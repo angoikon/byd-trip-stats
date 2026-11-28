@@ -536,10 +536,39 @@ class VehicleEventFactsTest {
     @Test
     fun `only a charge that ended just now is news`() {
         // The push gate, as a value rather than a branch inside a class that needs a Context.
-        // The other two are finalised at the next ignition, hours after the charge ended.
-        assertTrue(ChargeOrigin.LIVE.announced)
-        assertFalse(ChargeOrigin.RECOVERED.announced)
-        assertFalse(ChargeOrigin.SOC_ESTIMATE.announced)
+        // A reconstructed session is found at the next ignition, hours after the charge ended.
+        assertTrue(ChargeOrigin.LIVE.isNews(sinceLastSampleMs = null, chargeCarriedOn = false))
+        assertFalse(ChargeOrigin.SOC_ESTIMATE.isNews(sinceLastSampleMs = 0L, chargeCarriedOn = false))
+        // A recovered session finalised the next morning is history, and so is a push whose wait
+        // slept through the night with the head unit.
+        assertFalse(ChargeOrigin.RECOVERED.isNews(8 * 3_600_000L, chargeCarriedOn = false))
+    }
+
+    /**
+     * Dev Seal, 2026-11-28: the Feyree timer ended #346 at 04:41:47 and BYD's daily restart went
+     * 25 s later, inside the pause hold, so the app closed it at its next start and no "charging
+     * complete" came. The last sample was under 2.5 min old at the close, and under 6 by the push
+     * a pause hold later.
+     */
+    @Test
+    fun `a recovered charge that ended minutes before the app came back is news`() {
+        assertTrue(ChargeOrigin.RECOVERED.isNews(140_000L, chargeCarriedOn = false))
+        assertTrue(ChargeOrigin.RECOVERED.isNews(340_000L, chargeCarriedOn = false))
+        assertTrue(ChargeOrigin.RECOVERED.isNews(0L, chargeCarriedOn = false))
+        assertTrue(ChargeOrigin.RECOVERED.isNews(ChargeOrigin.RECOVERED_NEWS_MS, chargeCarriedOn = false))
+        assertFalse(ChargeOrigin.RECOVERED.isNews(ChargeOrigin.RECOVERED_NEWS_MS + 1, chargeCarriedOn = false))
+    }
+
+    @Test
+    fun `a recovered charge that carried on is no finish`() {
+        assertFalse(ChargeOrigin.RECOVERED.isNews(140_000L, chargeCarriedOn = true))
+    }
+
+    @Test
+    fun `a recovered charge with no age, or one from the future, is not news`() {
+        assertFalse(ChargeOrigin.RECOVERED.isNews(sinceLastSampleMs = null, chargeCarriedOn = false))
+        // A clock that stepped back puts the last sample ahead of the close.
+        assertFalse(ChargeOrigin.RECOVERED.isNews(-5_000L, chargeCarriedOn = false))
     }
 
     /**

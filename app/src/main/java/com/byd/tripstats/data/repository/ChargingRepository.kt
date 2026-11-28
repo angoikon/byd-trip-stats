@@ -223,9 +223,16 @@ class ChargingRepository private constructor(context: Context) {
                 _isCharging.value = true
                 Log.i(TAG, "Resumed active charging session ${session.id}")
             } else {
-                // The app was killed mid-charge, so this row is finalised long after the fact.
-                closePersistedActiveSession(session, points, carConfig)
-                    ?.let { notifyChargingFinished(it.id, settleWaitMs = 0L, origin = ChargeOrigin.RECOVERED) }
+                // The app was killed with the session open, so this row is finalised after the
+                // fact: usually hours after, and then the close is history. It goes on the wire
+                // now, as before. When the last sample is only minutes old, the app was killed
+                // after the charge ended (BYD's daily restart waits for that) and the close is
+                // also news, which announceRecoveredCloseIfNews pushes once a pause hold has shown
+                // the charge didn't carry on (ChargeOrigin.isNews).
+                closePersistedActiveSession(session, points, carConfig)?.let { closed ->
+                    notifyChargingFinished(closed.id, settleWaitMs = 0L, origin = ChargeOrigin.RECOVERED)
+                    announceRecoveredCloseIfNews(closed)
+                }
             }
         }
     }
@@ -417,12 +424,9 @@ class ChargingRepository private constructor(context: Context) {
             try {
                 if (settleWaitMs > 0L) delay(settleWaitMs + SETTLE_SEND_MARGIN_MS)
                 val row = sessionDao.getSessionById(sessionId) ?: return@launch
-                val prefs = PreferencesManager(appContext)
                 VehicleEvents.getInstance(appContext).onChargingSessionClosed(
                     session = row,
-                    // The charging screen's own rule: the session's price when it has one (0.0 is
-                    // a valid "free"), otherwise the global tariff, and no cost without either.
-                    ratePerKwh = row.pricePerKwh ?: prefs.getCachedElectricityPrice().takeIf { it > 0.0 },
+                    ratePerKwh = ratePerKwh(row),
                     origin = origin,
                 )
             } catch (e: CancellationException) {
@@ -435,6 +439,51 @@ class ChargingRepository private constructor(context: Context) {
             }
         }
     }
+
+    /**
+     * Pushes a recovered close that is news ([ChargeOrigin.isNews]): its last sample is minutes
+     * old, and one pause hold later the charge hasn't carried on. The wait is the hold the live
+     * path would have closed it after, so a charge only paused across the restart gets the same
+     * chance to come back. MQTT already has the close ([notifyChargingFinished]), so a process
+     * that dies meanwhile costs only the push, which recovered closes never had before. Written to
+     * diag.log, because whether a "charging complete" was due is otherwise invisible after the fact.
+     */
+    private fun announceRecoveredCloseIfNews(closed: ChargingSessionEntity) {
+        val endTime = closed.endTime ?: return
+        if (!ChargeOrigin.RECOVERED.isNews(System.currentTimeMillis() - endTime, chargeCarriedOn = false)) return
+        scope.launch {
+            // No handler on the scope, as in notifyChargingFinished: this runs at cold start.
+            try {
+                delay(chargePauseHoldMs(DiLink5Platform.isDiLink5) + SETTLE_SEND_MARGIN_MS)
+                val row = sessionDao.getSessionById(closed.id) ?: return@launch
+                val carriedOn = chargeCarriedOn(row.id, sessionDao.getMostRecentSession()?.id, _isCharging.value)
+                // Measured again, on the wall clock: delay() runs on the monotonic one, which stops
+                // while the head unit sleeps (DiLink-5 does, minutes after switch-off), and a wait
+                // that slept through would announce at the next wake a charge that ended hours ago.
+                val sinceLastSampleMs = System.currentTimeMillis() - endTime
+                val news = ChargeOrigin.RECOVERED.isNews(sinceLastSampleMs, carriedOn)
+                DiagLog.event(appContext, TAG,
+                    "🔌 charge session ${row.id} recovered, last sample ${sinceLastSampleMs / 1000}s ago — " +
+                        when {
+                            news -> "announced"
+                            carriedOn -> "not announced: the charge carried on"
+                            else -> "not announced: no longer news"
+                        })
+                if (news) VehicleEvents.getInstance(appContext).onRecoveredChargeEnded(row, ratePerKwh(row))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                Log.w(TAG, "Could not announce recovered charging session ${closed.id}", t)
+            }
+        }
+    }
+
+    /**
+     * The charging screen's own rule: the session's price when it has one (0.0 is a valid
+     * "free"), otherwise the global tariff, and no cost without either.
+     */
+    private fun ratePerKwh(row: ChargingSessionEntity): Double? =
+        row.pricePerKwh ?: PreferencesManager(appContext).getCachedElectricityPrice().takeIf { it > 0.0 }
 
     /**
      * After a near-full off-state session closes, the BMS keeps recomputing SoC upward for
@@ -790,6 +839,22 @@ class ChargingRepository private constructor(context: Context) {
          */
         internal fun holdsChargePause(isDiLink5: Boolean, gear: String, pausedForMs: Long): Boolean =
             !isDiLink5 && gear != "D" && gear != "R" && pausedForMs in 0 until CHARGE_PAUSE_HOLD_MS
+
+        /**
+         * Whether charging went on after the recovered session [closedId]: it is charging now, or
+         * a later session exists ([mostRecentId], by start time). Either means the restart fell in
+         * a pause, not at the end of the charge, and its close is no "charging complete".
+         */
+        internal fun chargeCarriedOn(closedId: Long, mostRecentId: Long?, chargingNow: Boolean): Boolean =
+            chargingNow || (mostRecentId != null && mostRecentId != closedId)
+
+        /**
+         * How long the live path holds a session through a pause before closing it: here on
+         * DiLink-3 ([CHARGE_PAUSE_HOLD_MS]), in the data source on DiLink-5
+         * ([com.byd.tripstats.sdk.DI5_CHARGING_PAUSE_HOLD_MS]).
+         */
+        internal fun chargePauseHoldMs(isDiLink5: Boolean): Long =
+            if (isDiLink5) com.byd.tripstats.sdk.DI5_CHARGING_PAUSE_HOLD_MS else CHARGE_PAUSE_HOLD_MS
 
         /**
          * The saved state a reconstruction measures from, moved to the end of [recorded] when that

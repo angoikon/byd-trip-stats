@@ -1,3 +1,12 @@
+## [2.22.0] - Unreleased
+
+> **What's new in a nutshell**
+>
+> **A charge that ends just before the head unit restarts now still gets its *Charging finished* message.** BYD restarts the head unit of a parked car about once a day, but never while it is charging, so the restart often comes seconds after a timed or scheduled charge ends, before the app has closed the session. The session itself was always saved in full; only the Telegram message went missing.
+
+### Fixed
+- **Telegram: *Charging finished* now comes even when the head unit restarted just after the charge** — BYD's cloud service restarts the head unit of a switched-off car about once a day, and it waits while the car is charging, so it often restarts the moment a charge ends. On the maintainer's Seal, the wallbox's 3-hour timer ended a charge at 04:41:47 and the head unit restarted 25 seconds later. The app keeps a session open for 3 minutes after the power stops, because a charge pauses for a few seconds when you switch the car on, so the restart came before the session was closed. The app closed it when it came back a minute and a half later, with every figure intact. But a session closed after a restart is usually one the app finds hours later, at the next drive, and the app never sent a message for those, since *Charging finished* about last night isn't news any more. Now a session whose last reading is at most 15 minutes old is announced after the same 3-minute wait (5 minutes on DiLink-5), so that a charge that was only paused across the restart can carry on first. If charging comes back in that time, no message is sent. The message also appears in the web companion's notification feed. MQTT is unchanged: it receives every session at once, as before, with `origin` set to `recovered`.
+
 ## [2.21.0] - 2026-Nov-24
 
 > **What's new in a nutshell**

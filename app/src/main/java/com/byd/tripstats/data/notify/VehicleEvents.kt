@@ -127,8 +127,10 @@ class VehicleEvents private constructor(private val context: Context) {
     /**
      * A charging session that has just closed, fired from `ChargingRepository` by each of the
      * three paths that can finalise one. [origin] says which, and the channels split on it the
-     * same way the trip above splits on `liveClose`: the push takes [ChargeOrigin.announced]
-     * closes only, MQTT takes all three and carries [origin] in the payload.
+     * same way the trip above splits on `liveClose`: the push takes live closes here, MQTT takes
+     * all three and carries [origin] in the payload. A recovered close can be news too
+     * ([ChargeOrigin.isNews]), but that is known only a pause hold later, so its push comes
+     * separately, through [onRecoveredChargeEnded].
      *
      * A charge the app did not witness is still a charge that happened, and leaving those off the
      * wire would publish the exception and withhold the rule. The payloads differ in vocabulary —
@@ -142,23 +144,46 @@ class VehicleEvents private constructor(private val context: Context) {
      * out of charging on a handshake, and each flap closes a row.
      */
     fun onChargingSessionClosed(session: ChargingSessionEntity, ratePerKwh: Double?, origin: ChargeOrigin) {
+        val event = chargingEvent(session, ratePerKwh, origin) ?: return
+        MqttConnectionManager.queueEvent(context, "charge_session", event.facts)
+
+        if (origin != ChargeOrigin.LIVE) {
+            Log.i(TAG, "Charging session ${session.id} finalised as ${origin.wireName} — not announced")
+            return
+        }
+        publish(event, pushEnabled = telegram.chargingFinishedEnabled.value)
+    }
+
+    /**
+     * The push for a recovered close that turned out to be news ([ChargeOrigin.isNews]): its last
+     * sample was minutes old, and a pause hold later the charge had not carried on. BYD's daily
+     * DiLink-3 restart produces exactly these. [onChargingSessionClosed] put it on the wire at the
+     * close, so only the push and the companion's feed get it here.
+     */
+    fun onRecoveredChargeEnded(session: ChargingSessionEntity, ratePerKwh: Double?) {
+        val event = chargingEvent(session, ratePerKwh, ChargeOrigin.RECOVERED) ?: return
+        publish(event, pushEnabled = telegram.chargingFinishedEnabled.value)
+    }
+
+    /** The charging event for [session], or null when it is dropped on every channel (logged). */
+    private fun chargingEvent(session: ChargingSessionEntity, ratePerKwh: Double?, origin: ChargeOrigin): VehicleEvent? {
         val socEnd = preferredSoc(session.socEndPanel, session.socEnd) ?: preferredSocMissing(session)
-            ?: return
+            ?: return null
         if ((session.kwhAdded ?: 0.0) < MIN_CHARGE_KWH) {
             // Said out loud because the row still exists: a session can clear the storage floor
             // and miss this one, and without a line here the only symptom is a charge in History
             // that the broker never heard of.
             Log.i(TAG, "Charging session ${session.id} added ${session.kwhAdded} kWh — below the floor, not published")
-            return
+            return null
         }
         // A window that ends before it starts is a head unit whose clock stepped back, not a
         // charge. Publishing it would file the session ahead of itself on any timeline.
         val endTime = session.endTime
         if (endTime != null && endTime < session.startTime) {
             Log.w(TAG, "Charging session ${session.id} ends before it starts — clock step, not published")
-            return
+            return null
         }
-        val event = TelegramEventMessages.chargingFinished(
+        return TelegramEventMessages.chargingFinished(
                 sessionId = session.id,
                 socEnd = socEnd,
                 socStart = preferredSoc(session.socStartPanel, session.socStart) ?: session.socStart,
@@ -175,13 +200,6 @@ class VehicleEvents private constructor(private val context: Context) {
                 origin = origin,
                 closedAtMs = System.currentTimeMillis(),
         )
-        MqttConnectionManager.queueEvent(context, "charge_session", event.facts)
-
-        if (!origin.announced) {
-            Log.i(TAG, "Charging session ${session.id} finalised as ${origin.wireName} — not announced")
-            return
-        }
-        publish(event, pushEnabled = telegram.chargingFinishedEnabled.value)
     }
 
     /**

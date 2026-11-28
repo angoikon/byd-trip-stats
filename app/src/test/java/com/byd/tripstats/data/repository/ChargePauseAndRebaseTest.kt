@@ -13,6 +13,9 @@ import org.junit.Test
  * - [ChargingRepository.holdsChargePause] — a pause in the charge doesn't end the session;
  * - [ChargingRepository.rebaseOnRecordedCharge] — a reconstruction measures from the end of a
  *   session that already recorded the charge.
+ *
+ * Plus [ChargingRepository.chargeCarriedOn], which keeps a session closed across a restart in a
+ * pause from being announced as finished.
  */
 class ChargePauseAndRebaseTest {
 
@@ -56,6 +59,31 @@ class ChargePauseAndRebaseTest {
     @Test
     fun `the hold ends before the service's 5-minute self-stop`() {
         assertTrue(hold < 5 * 60_000L)
+    }
+
+    // ── Recovered close: did the charge carry on? ─────────────────────────────
+
+    @Test
+    fun `a recovered session that is still the latest, with no charge on, ended there`() {
+        assertFalse(ChargingRepository.chargeCarriedOn(closedId = 346L, mostRecentId = 346L, chargingNow = false))
+    }
+
+    @Test
+    fun `charging again, or a later session, means the charge carried on`() {
+        assertTrue(ChargingRepository.chargeCarriedOn(closedId = 346L, mostRecentId = 346L, chargingNow = true))
+        assertTrue(ChargingRepository.chargeCarriedOn(closedId = 346L, mostRecentId = 347L, chargingNow = false))
+    }
+
+    @Test
+    fun `no session read back is not a carried-on charge`() {
+        assertFalse(ChargingRepository.chargeCarriedOn(closedId = 346L, mostRecentId = null, chargingNow = false))
+    }
+
+    /** A recovered close waits as long as that platform's live path would have held the session. */
+    @Test
+    fun `a recovered close waits out the platform's own pause hold`() {
+        assertEquals(hold, ChargingRepository.chargePauseHoldMs(isDiLink5 = false))
+        assertEquals(com.byd.tripstats.sdk.DI5_CHARGING_PAUSE_HOLD_MS, ChargingRepository.chargePauseHoldMs(isDiLink5 = true))
     }
 
     // ── Reconstruction baseline ───────────────────────────────────────────────
