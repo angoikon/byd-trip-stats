@@ -1403,13 +1403,15 @@
     <string name="driving_widget_arrange">Arrange on screen</string>
     <string name="driving_widget_arrange_done">Done</string>
     <string name="driving_widget_reset_positions">Reset positions</string>
-    <!-- Essentials dashboard layout. English only until the layout is final; translated then. -->
+    <!-- Essentials dashboard layout -->
     <string name="essentials_current_trip">Current Trip</string>
     <string name="essentials_estimated_range">Estimated range</string>
     <string name="essentials_driving_time">Driving time</string>
     <string name="essentials_avg_speed">Avg speed</string>
     <string name="essentials_avg_consumption">Avg consumption</string>
     <string name="essentials_energy_used">Energy used</string>
+    <!-- The trip figure under "Energy used"; its own key, as distance_since_last_charge_label runs long in many languages. -->
+    <string name="essentials_since_charge">Since last charge</string>
     <string name="essentials_last_trip">Last trip · %1$s</string>
     <string name="essentials_no_trips_yet">No trips recorded yet</string>
     <string name="essentials_battery_temp">Battery temp</string>
@@ -1427,7 +1429,7 @@
     <string name="essentials_trip_slot">Trip %1$d</string>
     <string name="essentials_journey_never">Not started yet</string>
     <string name="essentials_journey_since">Since %1$s</string>
-    <string name="essentials_journey_span">%1$s – %2$s</string>
+    <string name="essentials_journey_span" translatable="false">%1$s – %2$s</string>
     <string name="essentials_journey_start">Start</string>
     <string name="essentials_journey_hint">Start it as you set off</string>
     <string name="essentials_journey_until_back">Until you\'re back</string>

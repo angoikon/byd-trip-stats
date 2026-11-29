@@ -375,13 +375,13 @@ private fun TripTab(
                 .background(if (recording) RegenGreen else content.copy(alpha = 0.35f), CircleShape)
         )
         Spacer(Modifier.width(10.dp))
-        Text(
+        // A third of split screen is narrow for "Τρέχουσα διαδρομή" and the like: a size smaller first.
+        FitText(
             text = label,
             style = MaterialTheme.typography.titleMedium,
+            smaller = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
             color = content,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -800,7 +800,7 @@ private fun TripStatsGrid(
             { m ->
                 TripStat(
                     icon = Icons.Filled.EvStation,
-                    label = stringResource(R.string.distance_since_last_charge_label),
+                    label = stringResource(R.string.essentials_since_charge),
                     value = distanceSinceChargeKm?.let { formatTripDistance(unitSystem.convertDistance(it)) } ?: dash,
                     unit = distanceUnit,
                     dimmed = false,
@@ -1629,13 +1629,13 @@ private fun ShortcutTile(
                 verticalArrangement = Arrangement.spacedBy(if (compact) 1.dp else 2.dp)
             ) {
                 val lineStyle = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium
-                Text(
+                // A quarter of split screen cuts names such as "Batteriezustand": a size smaller first.
+                FitText(
                     text = title,
                     style = lineStyle,
+                    smaller = if (compact) MaterialTheme.typography.labelMedium else lineStyle,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (value != null) {
@@ -1649,12 +1649,11 @@ private fun ShortcutTile(
                         if (subtitle != null) Spacer(Modifier.width(if (compact) 6.dp else 8.dp))
                     }
                     if (subtitle != null) {
-                        Text(
+                        FitText(
                             text = subtitle,
                             style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+                            smaller = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1685,6 +1684,32 @@ private fun ShortcutTile(
             }
         }
     }
+}
+
+/**
+ * One line of text in [style], or in [smaller] when it doesn't fit, and cut short only if it still
+ * doesn't. Tried again only when the text changes, as [ReadingText] does.
+ */
+@Composable
+private fun FitText(
+    text: String,
+    style: androidx.compose.ui.text.TextStyle,
+    smaller: androidx.compose.ui.text.TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+    fontWeight: FontWeight? = null,
+) {
+    var small by remember(text) { mutableStateOf(false) }
+    Text(
+        text = text,
+        style = if (small) smaller else style,
+        fontWeight = fontWeight,
+        color = color,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+        onTextLayout = { if (!small && it.hasVisualOverflow && smaller != style) small = true },
+    )
 }
 
 /**
