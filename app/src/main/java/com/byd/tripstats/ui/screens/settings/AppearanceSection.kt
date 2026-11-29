@@ -159,9 +159,10 @@ internal fun AppearanceSection(
                 listOf(
                     DashboardLayout.CLASSIC to stringResource(R.string.dashboard_layout_classic),
                     DashboardLayout.CARDS to stringResource(R.string.dashboard_layout_cards),
+                    DashboardLayout.ESSENTIALS to stringResource(R.string.dashboard_layout_essentials),
                 ).forEach { (layout, label) ->
-                    // Cards is a Pro layout — always shown, but locked until unlocked.
-                    val locked = layout == DashboardLayout.CARDS && !isPro
+                    // A Pro layout is always shown, but locked until unlocked.
+                    val locked = layout.requiresPro && !isPro
                     val selected = dashboardLayout == layout
                     Button(
                         onClick = {
@@ -197,8 +198,8 @@ internal fun AppearanceSection(
         }
     }
 
-    // Only while Classic is the layout in use; Cards arranges its own tiles.
-    if (!(isPro && dashboardLayout == DashboardLayout.CARDS)) {
+    // Only while Classic is the layout in use; Cards and Essentials arrange their own tiles.
+    if (dashboardLayout.shownWith(isPro) == DashboardLayout.CLASSIC) {
         // The buttons follow the Row's reading direction, as the dashboard does, so the one on
         // the left of the screen is always labelled Left (START in English, END in Hebrew).
         val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl

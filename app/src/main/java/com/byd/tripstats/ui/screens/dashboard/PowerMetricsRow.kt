@@ -119,10 +119,8 @@ fun PowerMetricsRow(
     val speedSubtitle = if (parked) stringResource(R.string.speed_state_parked)
     else stringResource(R.string.speed_state_driving)
 
-    val projectedRangeKm = tripDataPoints.lastOrNull()?.projectedRangeKm?.takeIf { it > 0 }
-    val rangeKm = projectedRangeKm
-        ?: telemetry.electricDrivingRangeKm.toDouble().takeIf { it > 0 }
-        ?: 0.0
+    val projectedRangeKm = latestProjectedRangeKm(tripDataPoints)
+    val rangeKm = displayRangeKm(projectedRangeKm, telemetry)
 
     // Power tile: a tap toggles the view between the motor power and the instant consumption —
     // the same kind of view flag as the battery tile's.
@@ -305,6 +303,19 @@ fun PowerMetricsRow(
         )
     }
 }
+
+/** The newest projected range on the chart, km; null before there is one. */
+internal fun latestProjectedRangeKm(tripDataPoints: List<RangeDataPoint>): Double? =
+    tripDataPoints.lastOrNull()?.projectedRangeKm?.takeIf { it > 0 }
+
+/**
+ * The Range readout's figure (the CARDS tile and the Essentials range block): the projection, else
+ * the car's own estimate, else 0.
+ */
+internal fun displayRangeKm(projectedRangeKm: Double?, telemetry: VehicleTelemetry): Double =
+    projectedRangeKm
+        ?: telemetry.electricDrivingRangeKm.toDouble().takeIf { it > 0 }
+        ?: 0.0
 
 /**
  * The instant consumption as the Power readout shows it, in the user's units: an em dash below

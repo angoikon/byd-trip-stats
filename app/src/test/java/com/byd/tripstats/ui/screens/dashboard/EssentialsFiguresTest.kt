@@ -1,0 +1,52 @@
+package com.byd.tripstats.ui.screens.dashboard
+
+import com.byd.tripstats.data.local.entity.TripEntity
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** The trip figures the Essentials layout and the trip bar show. Pure JVM. */
+class EssentialsFiguresTest {
+
+    private fun trip(km: Double, minutes: Long, kwh: Double, offMinutes: Long = 0) = TripEntity(
+        startTime = 0L,
+        endTime = (minutes + offMinutes) * 60_000L,
+        startOdometer = 1000.0,
+        endOdometer = 1000.0 + km,
+        startSoc = 80.0,
+        startTotalDischarge = 500.0,
+        endTotalDischarge = 500.0 + kwh,
+        isActive = false,
+        offStateDurationMs = offMinutes * 60_000L,
+    )
+
+    @Test fun `a finished trip's figures exclude its time parked with the trip open`() {
+        val f = tripFiguresOf(trip(km = 60.0, minutes = 45, kwh = 9.0, offMinutes = 20))
+        assertEquals(60.0, f.distanceKm, 1e-9)
+        assertEquals(45 * 60_000L, f.drivingMs)
+        assertEquals(80.0, f.avgSpeedKmh!!, 1e-9)
+        assertEquals(9.0, f.energyKwh, 1e-9)
+        assertEquals(15.0, f.consumptionKwhPer100km!!, 1e-9)
+    }
+
+    @Test fun `a hop under half a kilometre has no consumption`() {
+        assertNull(tripFiguresOf(trip(km = 0.3, minutes = 2, kwh = 0.2)).consumptionKwhPer100km)
+    }
+
+    @Test fun `the open trip's average speed is over the odometer distance`() {
+        val f = liveTripFigures(distanceKm = 10.4, odometerDistanceKm = 10.0, energyKwh = 1.5, elapsedMs = 600_000L)
+        assertEquals(60.0, f.avgSpeedKmh!!, 1e-9)
+        assertEquals(1.5 / 10.4 * 100.0, f.consumptionKwhPer100km!!, 1e-9)
+    }
+
+    @Test fun `the open trip has no average speed in its first ten seconds`() {
+        assertNull(liveTripFigures(0.1, 0.1, 0.0, elapsedMs = 9_000L).avgSpeedKmh)
+    }
+
+    @Test fun `driving time reads as the trip history writes it`() {
+        assertEquals("0min", formatDrivingTime(59_000L))
+        assertEquals("42min", formatDrivingTime(42 * 60_000L))
+        assertEquals("7h 42min", formatDrivingTime((7 * 60 + 42) * 60_000L))
+        assertEquals("0min", formatDrivingTime(-5L))
+    }
+}

@@ -46,6 +46,11 @@ fun AppNavigation(
     viewModel: DashboardViewModel,
     modifier: Modifier = Modifier
 ) {
+    // Back only while there's a screen to go back to. A second tap on a back arrow while the screen
+    // is still sliding away would otherwise pop the dashboard too, leaving a blank app.
+    val navigateBack: () -> Unit = {
+        if (navController.previousBackStackEntry != null) navController.popBackStack()
+    }
     NavHost(
         navController = navController,
         startDestination = Screen.Dashboard.route,
@@ -76,7 +81,7 @@ fun AppNavigation(
                     navController.navigate(Screen.TripDetail.createRoute(tripId))
                 },
                 onNavigateBack = {
-                    navController.popBackStack()
+                    navigateBack()
                 },
                 onNavigateToSeasonalAnalysis = {
                     navController.navigate(Screen.SeasonalAnalysis.route)
@@ -101,7 +106,7 @@ fun AppNavigation(
                 tripId = tripId,
                 viewModel = viewModel,
                 onNavigateBack = {
-                    navController.popBackStack()
+                    navigateBack()
                 }
             )
         }
@@ -110,7 +115,7 @@ fun AppNavigation(
             SettingsScreen(
                 viewModel = viewModel,
                 onNavigateBack = {
-                    navController.popBackStack()
+                    navigateBack()
                 },
                 onNavigateToBackup = {
                     navController.navigate(Screen.LocalBackup.route)
@@ -124,7 +129,7 @@ fun AppNavigation(
         composable(Screen.LocalBackup.route) {
             LocalBackupScreen(
                 viewModel = viewModel,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navigateBack() }
             )
         }
 
@@ -134,7 +139,7 @@ fun AppNavigation(
                 onSessionClick = { sessionId ->
                     navController.navigate(Screen.ChargingDetail.createRoute(sessionId))
                 },
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navigateBack() }
             )
         }
 
@@ -148,14 +153,14 @@ fun AppNavigation(
             ChargingDetailScreen(
                 sessionId = sessionId,
                 viewModel = viewModel,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navigateBack() }
             )
         }
 
         composable(Screen.BatteryDegradation.route) {
             BatteryDegradationScreen(
                 viewModel = viewModel,
-                onNavigateBack = { navController.popBackStack() },
+                onNavigateBack = { navigateBack() },
                 onNavigateToSettings = { navController.navigate(Screen.Settings.route) }
             )
         }
@@ -163,7 +168,7 @@ fun AppNavigation(
         composable(Screen.SeasonalAnalysis.route) {
             SeasonalAnalysisScreen(
                 viewModel = viewModel,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navigateBack() }
             )
         }
 
@@ -173,7 +178,7 @@ fun AppNavigation(
                 onTripClick = { tripId ->
                     navController.navigate(Screen.TripDetail.createRoute(tripId))
                 },
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navigateBack() }
             )
         }
 
@@ -186,14 +191,14 @@ fun AppNavigation(
                         popUpTo(Screen.TripHistory.route) { inclusive = true }
                     }
                 },
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navigateBack() }
             )
         }
 
         composable(Screen.TripGoals.route) {
             TripGoalsScreen(
                 viewModel = viewModel,
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navigateBack() }
             )
         }
     }

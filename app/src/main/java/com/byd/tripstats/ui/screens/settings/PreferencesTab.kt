@@ -89,6 +89,7 @@ internal fun AppPreferencesTab(
                 when (dashboardLayout) {
                     DashboardLayout.CLASSIC -> R.string.dashboard_layout_classic
                     DashboardLayout.CARDS   -> R.string.dashboard_layout_cards
+                    DashboardLayout.ESSENTIALS -> R.string.dashboard_layout_essentials
                 }
             )
             val unitsLabel = stringResource(

@@ -1,0 +1,1236 @@
+package com.byd.tripstats.ui.screens.dashboard
+
+import android.text.format.DateUtils
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.ScaleFactor
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.byd.tripstats.R
+import com.byd.tripstats.data.config.CarConfig
+import com.byd.tripstats.data.local.entity.TripEntity
+import com.byd.tripstats.data.model.VehicleTelemetry
+import com.byd.tripstats.data.preferences.PreferencesManager
+import com.byd.tripstats.data.preferences.RangeWindow
+import com.byd.tripstats.data.preferences.UnitSystem
+import com.byd.tripstats.data.preferences.altitudeUnit
+import com.byd.tripstats.data.preferences.consumptionUnit
+import com.byd.tripstats.data.preferences.convertDistance
+import com.byd.tripstats.data.preferences.convertEfficiency
+import com.byd.tripstats.data.preferences.convertSpeed
+import com.byd.tripstats.data.preferences.displayLabel
+import com.byd.tripstats.data.preferences.distanceUnit
+import com.byd.tripstats.data.preferences.speedUnit
+import com.byd.tripstats.data.preferences.DashboardCardId
+import com.byd.tripstats.sdk.VehicleTelemetrySnapshot
+import com.byd.tripstats.ui.components.BrandSwitch
+import com.byd.tripstats.ui.components.RangeDataPoint
+import com.byd.tripstats.ui.theme.BatteryBlue
+import com.byd.tripstats.ui.theme.BydEcoTealDim
+import com.byd.tripstats.ui.theme.BydElectricAzure
+import com.byd.tripstats.ui.theme.BydElectricBlue
+import com.byd.tripstats.ui.theme.BydErrorRed
+import com.byd.tripstats.ui.theme.RegenGreen
+import com.byd.tripstats.ui.theme.extendedColors
+import com.byd.tripstats.ui.theme.isNeon
+import com.byd.tripstats.ui.viewmodel.DashboardViewModel
+import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/**
+ * What the Essentials layout reads from the ViewModel beyond what every layout gets. Collected by
+ * [rememberEssentialsData] only while Essentials is the layout shown, so the others don't run these.
+ */
+@Immutable
+data class EssentialsData(
+    val rangeByWindow: Map<RangeWindow, Int>,
+    val lastTrip: TripEntity?,
+    val chargesThisMonth: DashboardViewModel.ChargeSummary,
+)
+
+@Composable
+fun rememberEssentialsData(viewModel: DashboardViewModel): EssentialsData {
+    val rangeByWindow by viewModel.rangeByWindow.collectAsState()
+    val lastTrip by viewModel.lastCompletedTrip.collectAsState()
+    val charges by viewModel.chargesThisMonth.collectAsState()
+    return remember(rangeByWindow, lastTrip, charges) { EssentialsData(rangeByWindow, lastTrip, charges) }
+}
+
+/**
+ * The Essentials dashboard. It leaves out what the car's own cluster already shows (speed, power)
+ * and leads with what it doesn't: the range over every window at once, the trip's figures, and the
+ * car's condition, beside a picture of the chosen car.
+ *
+ * Full width: the trip tabs and the trip card on the left, the car on the right; a row of five
+ * cards under them; a row of shortcuts at the bottom. A narrow window (split screen, or a phone)
+ * stacks them and drops the picture.
+ */
+@Composable
+fun EssentialsDashboard(
+    telemetry: VehicleTelemetry,
+    vehicleSnapshot: VehicleTelemetrySnapshot?,
+    data: EssentialsData,
+    tripDataPoints: List<RangeDataPoint>,
+    isInTrip: Boolean,
+    autoTripDetection: Boolean,
+    onStartTrip: () -> Unit,
+    onEndTrip: () -> Unit,
+    onToggleAutoDetection: () -> Unit,
+    tripDistanceKm: Double,
+    distanceSinceChargeKm: Double?,
+    liveSessionStartMs: Long?,
+    liveOffStateMs: Long,
+    liveOdometerDistanceKm: Double,
+    liveAccumulatedKwh: Double,
+    unitSystem: UnitSystem,
+    compactWidth: Boolean,
+    onNavigateToBatteryDegradation: () -> Unit,
+    onShowBattery12vHistory: () -> Unit,
+    onNavigateToCharging: () -> Unit,
+    onNavigateToHistory: () -> Unit,
+    onOpenReports: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val prefs = remember { PreferencesManager(context.applicationContext) }
+    val selectedCar by prefs.selectedCarConfig.collectAsState(initial = prefs.getCachedSelectedCarConfig())
+
+    val tripCard: @Composable (Modifier) -> Unit = { m ->
+        TripCard(
+            telemetry = telemetry,
+            vehicleSnapshot = vehicleSnapshot,
+            data = data,
+            tripDataPoints = tripDataPoints,
+            isInTrip = isInTrip,
+            autoTripDetection = autoTripDetection,
+            onStartTrip = onStartTrip,
+            onEndTrip = onEndTrip,
+            onToggleAutoDetection = onToggleAutoDetection,
+            tripDistanceKm = tripDistanceKm,
+            distanceSinceChargeKm = distanceSinceChargeKm,
+            liveSessionStartMs = liveSessionStartMs,
+            liveOffStateMs = liveOffStateMs,
+            liveOdometerDistanceKm = liveOdometerDistanceKm,
+            liveAccumulatedKwh = liveAccumulatedKwh,
+            unitSystem = unitSystem,
+            selectedCar = selectedCar,
+            modifier = m,
+        )
+    }
+    val cards: @Composable (DashboardCardSlot, Modifier) -> Unit = { slot, m ->
+        EssentialsCard(slot, telemetry, vehicleSnapshot, unitSystem, onShowBattery12vHistory, m)
+    }
+    val shortcuts: @Composable (Modifier, Boolean) -> Unit = { m, dense ->
+        ShortcutTiles(
+            telemetry = telemetry,
+            vehicleSnapshot = vehicleSnapshot,
+            charges = data.chargesThisMonth,
+            dense = dense,
+            onNavigateToBatteryDegradation = onNavigateToBatteryDegradation,
+            onNavigateToCharging = onNavigateToCharging,
+            onNavigateToHistory = onNavigateToHistory,
+            onOpenReports = onOpenReports,
+            modifier = m,
+        )
+    }
+
+    // Split screen is told apart from full width as the dashboard's top bar does: this window
+    // against the display's long edge.
+    val configuration = LocalConfiguration.current
+    val narrow = compactWidth || remember(configuration.screenWidthDp) {
+        val dm = android.content.res.Resources.getSystem().displayMetrics
+        val fullDp = maxOf(dm.widthPixels, dm.heightPixels) / dm.density
+        fullDp > 0f && configuration.screenWidthDp < fullDp * 0.72f
+    }
+
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        if (narrow) {
+            // One scrolling column; the picture would only push the figures down. The card's height
+            // follows the arrangement it picks from its own width (see TripCard): the range above
+            // the figures needs about half as much again as the two side by side.
+            val stackedCard = maxWidth - 24.dp - TRIP_CARD_PADDING * 2 < STACK_BELOW
+            Column(
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                TripTabs(isRecording = isInTrip, modifier = Modifier.fillMaxWidth().height(44.dp))
+                tripCard(Modifier.fillMaxWidth().height(if (stackedCard) 480.dp else 300.dp))
+                CompositionLocalProvider(LocalDashboardCardDense provides true) {
+                    DashboardCardSlot.entries.chunked(2).forEach { pair ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().height(46.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            pair.forEach { slot -> cards(slot, Modifier.weight(1f).fillMaxHeight()) }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+                shortcuts(Modifier.fillMaxWidth(), true)
+            }
+        } else {
+            val cardsHeight = (maxHeight * 0.22f).coerceIn(110.dp, 160.dp)
+            val tilesHeight = (maxHeight * 0.12f).coerceIn(60.dp, 84.dp)
+            // Five cards across: below ~200 dp each, their figures take the smaller size.
+            val compactCards = (maxWidth - 24.dp - 48.dp) / 5 < 200.dp
+            // The trip card takes 58 % of the width (64 % under 1100 dp, where 58 % cut its longer
+            // names short), but never so little that it would have to put the range above the
+            // figures, which this row is too short for; the picture gives way.
+            val leftShare = if (maxWidth < 1100.dp) 0.64f else 0.58f
+            val leftWidth = maxOf((maxWidth - 24.dp) * leftShare, STACK_BELOW + TRIP_CARD_PADDING * 2)
+                .coerceAtMost(maxWidth - 24.dp)
+            // The rest, and a little under the trip card's right edge so its rounded corners sit on it.
+            val pictureWidth = maxWidth - 24.dp - leftWidth + PICTURE_UNDER_CARD
+            Column(
+                modifier = Modifier.fillMaxSize().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    CarHero(
+                        carId = selectedCar?.id,
+                        modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(pictureWidth)
+                    )
+                    Column(
+                        modifier = Modifier.fillMaxHeight().width(leftWidth),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        TripTabs(isRecording = isInTrip, modifier = Modifier.fillMaxWidth().height(48.dp))
+                        tripCard(Modifier.fillMaxWidth().weight(1f))
+                    }
+                }
+                CompositionLocalProvider(LocalDashboardCardCompact provides compactCards) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(cardsHeight),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        DashboardCardSlot.entries.forEach { slot -> cards(slot, Modifier.weight(1f).fillMaxHeight()) }
+                    }
+                }
+                shortcuts(Modifier.fillMaxWidth().height(tilesHeight), false)
+            }
+        }
+    }
+}
+
+/** Narrower than this, the trip card puts the range above the figures instead of beside them. */
+private val STACK_BELOW: Dp = 520.dp
+
+/** The trip card's padding either side of its content. */
+private val TRIP_CARD_PADDING: Dp = 16.dp
+
+/** The cards in the row under the trip card, in order. */
+internal enum class DashboardCardSlot { BATTERY_TEMP, HV_12V, MOTORS, ALTITUDE_INCLINE, AIR_QUALITY }
+
+// ── Trip tabs ────────────────────────────────────────────────────────────────
+
+/**
+ * The trips the card can show. Only the current trip for now; Trip 1 and Trip 2 take the two thirds
+ * left free beside it.
+ */
+@Composable
+private fun TripTabs(isRecording: Boolean, modifier: Modifier = Modifier) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        TripTab(
+            label = stringResource(R.string.essentials_current_trip),
+            selected = true,
+            recording = isRecording,
+            modifier = Modifier.weight(1f).fillMaxHeight()
+        )
+        Spacer(Modifier.weight(2f))
+    }
+}
+
+@Composable
+private fun TripTab(label: String, selected: Boolean, recording: Boolean, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(50)
+    Row(
+        modifier = modifier
+            .clip(shape)
+            .then(
+                if (selected) Modifier.background(BydElectricAzure)
+                else Modifier
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            )
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        val content = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
+        // Green while this trip is recording.
+        Box(
+            modifier = Modifier
+                .size(9.dp)
+                .background(if (recording) RegenGreen else content.copy(alpha = 0.35f), CircleShape)
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = content,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+// ── Trip card ────────────────────────────────────────────────────────────────
+
+@Composable
+private fun TripCard(
+    telemetry: VehicleTelemetry,
+    vehicleSnapshot: VehicleTelemetrySnapshot?,
+    data: EssentialsData,
+    tripDataPoints: List<RangeDataPoint>,
+    isInTrip: Boolean,
+    autoTripDetection: Boolean,
+    onStartTrip: () -> Unit,
+    onEndTrip: () -> Unit,
+    onToggleAutoDetection: () -> Unit,
+    tripDistanceKm: Double,
+    distanceSinceChargeKm: Double?,
+    liveSessionStartMs: Long?,
+    liveOffStateMs: Long,
+    liveOdometerDistanceKm: Double,
+    liveAccumulatedKwh: Double,
+    unitSystem: UnitSystem,
+    selectedCar: CarConfig?,
+    modifier: Modifier = Modifier,
+) {
+    EssentialsSurface(modifier = modifier) {
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = TRIP_CARD_PADDING, vertical = 12.dp)) {
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                val range: @Composable (Modifier) -> Unit = { m ->
+                    RangeBlock(
+                        telemetry = telemetry,
+                        tripDataPoints = tripDataPoints,
+                        rangeByWindow = data.rangeByWindow,
+                        unitSystem = unitSystem,
+                        selectedCar = selectedCar,
+                        modifier = m
+                    )
+                }
+                val stats: @Composable (Modifier) -> Unit = { m ->
+                    TripStatsBlock(
+                        isInTrip = isInTrip,
+                        lastTrip = data.lastTrip,
+                        tripDistanceKm = tripDistanceKm,
+                        distanceSinceChargeKm = distanceSinceChargeKm,
+                        liveSessionStartMs = liveSessionStartMs,
+                        liveOffStateMs = liveOffStateMs,
+                        liveOdometerDistanceKm = liveOdometerDistanceKm,
+                        liveAccumulatedKwh = liveAccumulatedKwh,
+                        unitSystem = unitSystem,
+                        modifier = m
+                    )
+                }
+                if (maxWidth < STACK_BELOW) {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        range(Modifier.fillMaxWidth().weight(0.45f))
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 10.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        stats(Modifier.fillMaxWidth().weight(0.55f))
+                    }
+                } else {
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        range(Modifier.weight(0.42f).fillMaxHeight())
+                        VerticalDivider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
+                        )
+                        stats(Modifier.weight(0.58f).fillMaxHeight())
+                    }
+                }
+            }
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 10.dp),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+            CurrentTripControls(
+                telemetry = telemetry,
+                liveGear = vehicleSnapshot?.gear,
+                isInTrip = isInTrip,
+                autoTripDetection = autoTripDetection,
+                onStartTrip = onStartTrip,
+                onEndTrip = onEndTrip,
+                onToggleAutoDetection = onToggleAutoDetection,
+                modifier = Modifier.fillMaxWidth().height(44.dp)
+            )
+        }
+    }
+}
+
+/**
+ * The range for the chosen window, large, with the other two windows beside it. The large figure is
+ * the Range tile's own ([displayRangeKm]), so the layouts agree; the chip opens the same window
+ * choice as the tile, as a dialog so a stray tap while driving can't change it.
+ */
+@Composable
+private fun RangeBlock(
+    telemetry: VehicleTelemetry,
+    tripDataPoints: List<RangeDataPoint>,
+    rangeByWindow: Map<RangeWindow, Int>,
+    unitSystem: UnitSystem,
+    selectedCar: CarConfig?,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val prefs = remember { PreferencesManager(context.applicationContext) }
+    val scope = rememberCoroutineScope()
+    val rangeWindow by prefs.rangeWindow.collectAsState(initial = prefs.getCachedRangeWindow())
+    var showWindowDialog by remember { mutableStateOf(false) }
+
+    val projectedRangeKm = latestProjectedRangeKm(tripDataPoints)
+    val rangeKm = displayRangeKm(projectedRangeKm, telemetry)
+    val fuelRangeKm = phevFuelRangeKm(telemetry, selectedCar)
+    val accent = accentTextColor(MaterialTheme.extendedColors.range)
+
+    BoxWithConstraints(modifier = modifier) {
+        val bigSize = minOf(maxHeight.value * 0.34f, maxWidth.value * 0.22f).coerceIn(34f, 92f).sp
+        Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                text = if (projectedRangeKm != null) stringResource(R.string.essentials_estimated_range)
+                else "${stringResource(R.string.essentials_estimated_range)} · ${stringResource(R.string.chart_bms_estimate)}",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = accent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = unitSystem.convertDistance(rangeKm).roundToInt().toString(),
+                        fontSize = bigSize,
+                        lineHeight = bigSize,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        modifier = Modifier.alignByBaseline()
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = unitSystem.distanceUnit,
+                        fontSize = bigSize * 0.34f,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        modifier = Modifier.alignByBaseline()
+                    )
+                }
+                VerticalDivider(
+                    modifier = Modifier.padding(horizontal = 12.dp).height(bigSize.value.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RangeWindow.entries.filter { it != rangeWindow }.forEach { window ->
+                        OtherWindowRange(window, rangeByWindow[window], unitSystem)
+                    }
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                RangeWindowChip(
+                    label = stringResource(R.string.range_subtitle_window, rangeWindow.displayLabel(unitSystem)),
+                    accent = accent,
+                    onClick = { showWindowDialog = true }
+                )
+                // PHEV: the petrol and combined range under the EV projection, as the Range tile's subtitle.
+                if (fuelRangeKm != null) {
+                    Text(
+                        text = stringResource(
+                            R.string.range_subtitle_phev,
+                            "${unitSystem.convertDistance(fuelRangeKm.toDouble()).toInt()}",
+                            "${unitSystem.convertDistance(rangeKm + fuelRangeKm).toInt()}"
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+    }
+
+    if (showWindowDialog) {
+        RangeWindowDialog(
+            current = rangeWindow,
+            unitSystem = unitSystem,
+            onPick = { window ->
+                showWindowDialog = false
+                scope.launch { prefs.saveRangeWindow(window) }
+            },
+            onDismiss = { showWindowDialog = false }
+        )
+    }
+}
+
+@Composable
+private fun OtherWindowRange(window: RangeWindow, rangeKm: Int?, unitSystem: UnitSystem) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        val value = rangeKm?.let { unitSystem.convertDistance(it.toDouble()).roundToInt().toString() } ?: "—"
+        ReadingText(
+            value = "$value ${unitSystem.distanceUnit}",
+            style = MaterialTheme.typography.titleLarge,
+            unitScale = 0.65f,
+            figureScale = 1.1f
+        )
+        Text(
+            text = stringResource(R.string.range_subtitle_window, window.displayLabel(unitSystem)),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
+    }
+}
+
+@Composable
+private fun RangeWindowChip(label: String, accent: Color, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    Row(
+        modifier = Modifier
+            .clip(shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .clickable(onClick = onClick)
+            .padding(start = 12.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Filled.BarChart, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1
+        )
+        Icon(
+            Icons.Filled.ArrowDropDown,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp)
+        )
+    }
+}
+
+/**
+ * The trip's figures, three by two. While no trip is open it shows the last finished trip's, dimmed
+ * and labelled with when it ended, rather than a block of zeros. The distance since the last charge
+ * is the car's, not the trip's, so it is never dimmed.
+ */
+@Composable
+private fun TripStatsBlock(
+    isInTrip: Boolean,
+    lastTrip: TripEntity?,
+    tripDistanceKm: Double,
+    distanceSinceChargeKm: Double?,
+    liveSessionStartMs: Long?,
+    liveOffStateMs: Long,
+    liveOdometerDistanceKm: Double,
+    liveAccumulatedKwh: Double,
+    unitSystem: UnitSystem,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val elapsedMs = rememberTripElapsedMs(liveSessionStartMs, liveOffStateMs)
+    val figures: TripFigures? = when {
+        isInTrip -> liveTripFigures(tripDistanceKm, liveOdometerDistanceKm, liveAccumulatedKwh, elapsedMs)
+        lastTrip != null -> tripFiguresOf(lastTrip)
+        else -> null
+    }
+    val dimmed = !isInTrip
+    val caption: String? = when {
+        isInTrip -> null
+        lastTrip != null -> {
+            val ended = lastTrip.endTime ?: lastTrip.startTime
+            val whenText = remember(ended) {
+                val flags = if (DateUtils.isToday(ended)) DateUtils.FORMAT_SHOW_TIME
+                else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_TIME
+                DateUtils.formatDateTime(context, ended, flags)
+            }
+            stringResource(R.string.essentials_last_trip, whenText)
+        }
+        else -> stringResource(R.string.essentials_no_trips_yet)
+    }
+
+    val dash = "—"
+    val distanceUnit = unitSystem.distanceUnit
+    Column(modifier = modifier) {
+        if (caption != null) {
+            Text(
+                text = caption,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(Modifier.height(4.dp))
+        }
+        // Two columns, as in the mock-up: three across left ~120 dp a figure at full width, which cut
+        // "kWh/100km" and the longer names short.
+        val cells: List<@Composable (Modifier) -> Unit> = listOf(
+            { m ->
+                TripStat(
+                    icon = Icons.Filled.Place,
+                    label = stringResource(R.string.stat_distance),
+                    value = figures?.let { formatTripDistance(unitSystem.convertDistance(it.distanceKm)) } ?: dash,
+                    unit = distanceUnit,
+                    dimmed = dimmed,
+                    modifier = m
+                )
+            },
+            { m ->
+                TripStat(
+                    icon = Icons.Filled.Schedule,
+                    label = stringResource(R.string.essentials_driving_time),
+                    value = figures?.let { formatDrivingTime(it.drivingMs) } ?: dash,
+                    dimmed = dimmed,
+                    modifier = m
+                )
+            },
+            { m ->
+                TripStat(
+                    icon = Icons.Filled.Bolt,
+                    label = stringResource(R.string.essentials_avg_consumption),
+                    value = figures?.consumptionKwhPer100km?.let { "%.1f".format(unitSystem.convertEfficiency(it)) } ?: dash,
+                    unit = unitSystem.consumptionUnit,
+                    dimmed = dimmed,
+                    modifier = m
+                )
+            },
+            { m ->
+                TripStat(
+                    icon = Icons.Filled.BatteryChargingFull,
+                    label = stringResource(R.string.essentials_energy_used),
+                    value = figures?.let { "%.1f".format(it.energyKwh) } ?: dash,
+                    unit = "kWh",
+                    dimmed = dimmed,
+                    modifier = m
+                )
+            },
+            { m ->
+                TripStat(
+                    icon = Icons.Filled.Speed,
+                    label = stringResource(R.string.essentials_avg_speed),
+                    value = figures?.avgSpeedKmh?.let { "%.0f".format(unitSystem.convertSpeed(it)) } ?: dash,
+                    unit = unitSystem.speedUnit,
+                    dimmed = dimmed,
+                    modifier = m
+                )
+            },
+            { m ->
+                TripStat(
+                    icon = Icons.Filled.EvStation,
+                    label = stringResource(R.string.distance_since_last_charge_label),
+                    value = distanceSinceChargeKm?.let { formatTripDistance(unitSystem.convertDistance(it)) } ?: dash,
+                    unit = distanceUnit,
+                    dimmed = false,
+                    modifier = m
+                )
+            },
+        )
+        Column(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.SpaceEvenly) {
+            cells.chunked(2).forEach { pair ->
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    pair.forEach { cell -> cell(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * One figure of the trip: its name, then the figure with its [unit] smaller and grey beside it. The
+ * unit is set apart rather than left to [ReadingText], which would enlarge the 100 of kWh/100km as a
+ * figure. A [value] with its units inside it ("7h 42min") goes through [ReadingText] whole.
+ */
+@Composable
+private fun TripStat(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    dimmed: Boolean,
+    modifier: Modifier = Modifier,
+    unit: String? = null,
+) {
+    Column(modifier = modifier.padding(end = 8.dp).alpha(if (dimmed) 0.6f else 1f)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = accentTextColor(BydElectricBlue), modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(5.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Row {
+            ReadingText(
+                value = value,
+                style = MaterialTheme.typography.titleLarge,
+                unitScale = 0.6f,
+                figureScale = 1.2f,
+                modifier = Modifier.alignByBaseline()
+            )
+            if (unit != null) {
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = unit,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.alignByBaseline()
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The current trip's controls: the Auto switch and Record/Stop, with the trip bar's own
+ * confirmations, and the car's state beside them.
+ */
+@Composable
+private fun CurrentTripControls(
+    telemetry: VehicleTelemetry,
+    liveGear: String?,
+    isInTrip: Boolean,
+    autoTripDetection: Boolean,
+    onStartTrip: () -> Unit,
+    onEndTrip: () -> Unit,
+    onToggleAutoDetection: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var showStopDialog by remember { mutableStateOf(false) }
+    var showManualWarning by remember { mutableStateOf(false) }
+    if (showStopDialog) {
+        StopRecordingDialog(
+            autoTripDetection = autoTripDetection,
+            onDismiss = { showStopDialog = false },
+            onStop = {
+                showStopDialog = false
+                stopRecording(autoTripDetection, onToggleAutoDetection, onEndTrip)
+            }
+        )
+    }
+    if (showManualWarning) {
+        SwitchToManualDialog(
+            onDismiss = { showManualWarning = false },
+            onSwitch = {
+                showManualWarning = false
+                onToggleAutoDetection()
+            }
+        )
+    }
+
+    val gear = liveGear ?: telemetry.gear
+    val status = tripStatus(isInTrip, gear, telemetry.speed)
+    val recordDisabled = !isInTrip && autoTripDetection
+
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        val pill = RoundedCornerShape(50)
+        Row(
+            modifier = Modifier
+                .fillMaxHeight()
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, pill)
+                .padding(start = 16.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.auto_short),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.width(10.dp))
+            BrandSwitch(
+                checked = autoTripDetection,
+                onCheckedChange = { enabled ->
+                    if (!enabled) showManualWarning = true else onToggleAutoDetection()
+                }
+            )
+        }
+        Button(
+            onClick = { if (isInTrip) showStopDialog = true else onStartTrip() },
+            enabled = !recordDisabled,
+            modifier = Modifier.fillMaxHeight(),
+            shape = pill,
+            contentPadding = PaddingValues(start = 14.dp, end = 18.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (isInTrip) BydErrorRed else BydElectricAzure,
+                contentColor = Color.White,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+            )
+        ) {
+            Icon(
+                imageVector = if (isInTrip) Icons.Filled.Stop else Icons.Filled.PlayArrow,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(if (isInTrip) R.string.btn_stop else R.string.btn_record),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.size(8.dp).background(status.color, CircleShape))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = if (isInTrip) status.text else "$gear · ${status.text}",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+// ── The car ──────────────────────────────────────────────────────────────────
+
+/**
+ * The chosen car's picture, faded into the dashboard's background along the trip card's side and the
+ * bottom so it suits every theme. Setup can't finish without choosing a car, so there's always one;
+ * an id the catalog no longer has leaves the space empty. Takes only the car's id, so the live
+ * updates don't redraw it.
+ */
+@Composable
+private fun CarHero(carId: String?, modifier: Modifier = Modifier) {
+    val imageRes = remember(carId) { CarImages.bodyFor(carId)?.let { CarImages.imageFor(it) } }
+    val background = MaterialTheme.colorScheme.background
+    val density = LocalDensity.current
+    val placement = remember(density) {
+        with(density) { CarPicturePlacement((PICTURE_UNDER_CARD + CAR_GAP).toPx(), CAR_EDGE_GAP.toPx()) }
+    }
+    if (imageRes != null) {
+        val painter = painterResource(imageRes)
+        Box(modifier = modifier.clip(RoundedCornerShape(14.dp))) {
+            Image(
+                painter = painter,
+                contentDescription = null,
+                contentScale = placement,
+                alignment = placement,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .drawWithCache {
+                        val clear = background.copy(alpha = 0f)
+                        // From the trip card's edge up to where the car may begin, so the fade never
+                        // reaches the car itself.
+                        val fade = placement.cardSide
+                        val side = if (layoutDirection == LayoutDirection.Ltr) {
+                            Brush.horizontalGradient(0f to background, 1f to clear, startX = 0f, endX = fade)
+                        } else {
+                            Brush.horizontalGradient(
+                                0f to clear, 1f to background, startX = size.width - fade, endX = size.width
+                            )
+                        }
+                        val bottom = Brush.verticalGradient(0.8f to clear, 1f to background)
+                        // A picture shorter than its space sits on the bottom edge: its top melts
+                        // into the background over the upper part of the sky.
+                        val picture = painter.intrinsicSize
+                        val pictureTop = size.height -
+                            picture.height * placement.computeScaleFactor(picture, size).scaleY
+                        val top = if (pictureTop >= 1f) {
+                            Brush.verticalGradient(
+                                0f to background, 1f to clear,
+                                startY = pictureTop,
+                                endY = pictureTop + (size.height - pictureTop) * 0.3f
+                            )
+                        } else null
+                        onDrawBehind {
+                            drawRect(side)
+                            drawRect(bottom)
+                            top?.let { drawRect(it) }
+                        }
+                    }
+            )
+        }
+    }
+}
+
+/** How far the picture's space reaches under the trip card, so its rounded corners sit on the card. */
+private val PICTURE_UNDER_CARD = 24.dp
+
+/** The least road between the trip card and the car's nose, so the car doesn't crowd the figures. */
+private val CAR_GAP = 40.dp
+
+/** The least room between the car's tail and the screen's edge. */
+private val CAR_EDGE_GAP = 12.dp
+
+/** Where the car lies across every picture's width: its nose from about 8 %, its tail to about 88 %. */
+internal const val CAR_FROM = 0.08f
+internal const val CAR_TO = 0.88f
+
+/**
+ * Sizes and places a car picture in its space. The picture fills the space, cut where it overhangs,
+ * unless the car would then come nearer the trip card than [cardSide] or the screen's edge than
+ * [edgeSide]; it is then made just small enough for the car to fit between the two. The car is
+ * centred between them, the picture cut on the screen-edge side, and the picture rests on the bottom
+ * edge, so one made smaller leaves sky to fade above it. The trip card is on the start side: the
+ * left, or the right in a right-to-left language. The car isn't mirrored, as its number plate would be.
+ */
+internal class CarPicturePlacement(val cardSide: Float, private val edgeSide: Float) : ContentScale, Alignment {
+
+    override fun computeScaleFactor(srcSize: Size, dstSize: Size): ScaleFactor {
+        val fill = maxOf(dstSize.width / srcSize.width, dstSize.height / srcSize.height)
+        val room = (dstSize.width - cardSide - edgeSide).coerceAtLeast(1f)
+        val carFits = room / (srcSize.width * (CAR_TO - CAR_FROM))
+        val scale = minOf(fill, carFits)
+        return ScaleFactor(scale, scale)
+    }
+
+    override fun align(size: IntSize, space: IntSize, layoutDirection: LayoutDirection): IntOffset {
+        val ltr = layoutDirection == LayoutDirection.Ltr
+        val pictureWidth = size.width.toFloat()
+        val leftRoom = if (ltr) cardSide else edgeSide
+        val rightRoom = if (ltr) edgeSide else cardSide
+        val x = ((leftRoom + space.width - rightRoom) / 2f - pictureWidth * (CAR_FROM + CAR_TO) / 2f).let {
+            // No strip of background at the screen's edge; one on the card's side fades away.
+            if (ltr) it.coerceAtLeast(space.width - pictureWidth) else it.coerceAtMost(0f)
+        }
+        return IntOffset(x.roundToInt(), space.height - size.height)
+    }
+}
+
+// ── Cards ────────────────────────────────────────────────────────────────────
+
+/**
+ * One card of the row under the trip card. HV/12V and the motors are the CARDS layout's own (the
+ * motors without their kW line, which the car's cluster shows); the rest read the same sources as
+ * the other layouts' cards.
+ */
+@Composable
+private fun EssentialsCard(
+    slot: DashboardCardSlot,
+    telemetry: VehicleTelemetry,
+    vehicleSnapshot: VehicleTelemetrySnapshot?,
+    unitSystem: UnitSystem,
+    onShowBattery12vHistory: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when (slot) {
+        DashboardCardSlot.BATTERY_TEMP -> {
+            val temps = batteryTemps(telemetry, vehicleSnapshot)
+            CardTile(
+                title = stringResource(R.string.essentials_battery_temp),
+                value = "${temps.avg?.let { formatCelsius(it) } ?: "—"} °C",
+                subtitle = if (temps.min != null && temps.max != null) {
+                    stringResource(R.string.essentials_cells_temp_range, "%.0f".format(temps.min), "%.0f".format(temps.max))
+                } else null,
+                icon = Icons.Filled.DeviceThermostat,
+                color = BatteryBlue,
+                modifier = modifier
+            )
+        }
+
+        DashboardCardSlot.HV_12V -> DashboardStatCard(
+            id = DashboardCardId.HV_12V,
+            telemetry = telemetry,
+            vehicleSnapshot = vehicleSnapshot,
+            onShowBattery12vHistory = onShowBattery12vHistory,
+            modifier = modifier
+        )
+
+        DashboardCardSlot.MOTORS -> DashboardStatCard(
+            id = DashboardCardId.MOTORS,
+            telemetry = telemetry,
+            vehicleSnapshot = vehicleSnapshot,
+            showMotorPower = false,
+            modifier = modifier
+        )
+
+        DashboardCardSlot.ALTITUDE_INCLINE -> {
+            val altitude = formatAltitudeAboveSeaLevel(
+                telemetry.locationAltitude, telemetry.locationLatitude, telemetry.locationLongitude, unitSystem
+            )
+            val slope = vehicleSnapshot?.roadSlopeDeg
+            CardTile(
+                title = stringResource(R.string.essentials_altitude_incline),
+                value = "$altitude ${unitSystem.altitudeUnit}",
+                subtitle = if (slope != null) stringResource(R.string.essentials_incline_value, "%+.1f".format(slope))
+                else stringResource(R.string.altitude_subtitle_sea_level),
+                icon = Icons.Filled.Terrain,
+                color = BydEcoTealDim,
+                modifier = modifier
+            )
+        }
+
+        DashboardCardSlot.AIR_QUALITY -> {
+            val inside = vehicleSnapshot?.pm25InCar
+            val outside = vehicleSnapshot?.pm25OutCar
+            CardTile(
+                title = stringResource(R.string.essentials_particulates),
+                value = "${inside ?: "—"} µg/m³",
+                subtitle = outside?.let { stringResource(R.string.essentials_pm25_outside, it.toString()) },
+                icon = Icons.Filled.Air,
+                color = RegenGreen,
+                modifier = modifier
+            )
+        }
+    }
+}
+
+// ── Shortcuts ────────────────────────────────────────────────────────────────
+
+@Composable
+private fun ShortcutTiles(
+    telemetry: VehicleTelemetry,
+    vehicleSnapshot: VehicleTelemetrySnapshot?,
+    charges: DashboardViewModel.ChargeSummary,
+    dense: Boolean,
+    onNavigateToBatteryDegradation: () -> Unit,
+    onNavigateToCharging: () -> Unit,
+    onNavigateToHistory: () -> Unit,
+    onOpenReports: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val soh = displaySohPercent(telemetry, vehicleSnapshot)
+    val tiles: List<@Composable (Modifier) -> Unit> = listOf(
+        { m ->
+            ShortcutTile(
+                icon = Icons.Filled.MonitorHeart,
+                color = RegenGreen,
+                title = stringResource(R.string.nav_battery_health),
+                value = soh?.let { "%.1f%%".format(it) } ?: "—",
+                subtitle = null,
+                progress = soh?.let { (it / 100.0).toFloat() },
+                onClick = onNavigateToBatteryDegradation,
+                modifier = m
+            )
+        },
+        { m ->
+            ShortcutTile(
+                icon = Icons.Filled.EvStation,
+                color = RegenGreen,
+                title = stringResource(R.string.essentials_tile_charges),
+                value = charges.count.toString(),
+                subtitle = stringResource(R.string.essentials_tile_charges_month, "%.0f".format(charges.kwhAdded)),
+                onClick = onNavigateToCharging,
+                modifier = m
+            )
+        },
+        { m ->
+            ShortcutTile(
+                icon = Icons.Filled.Route,
+                color = BydElectricBlue,
+                title = stringResource(R.string.essentials_tile_history),
+                value = null,
+                subtitle = stringResource(R.string.essentials_tile_history_sub),
+                onClick = onNavigateToHistory,
+                modifier = m
+            )
+        },
+        { m ->
+            ShortcutTile(
+                icon = Icons.Filled.BarChart,
+                color = BatteryBlue,
+                title = stringResource(R.string.essentials_tile_reports),
+                value = null,
+                subtitle = stringResource(R.string.essentials_tile_reports_sub),
+                onClick = onOpenReports,
+                modifier = m
+            )
+        },
+    )
+    if (dense) {
+        // Split screen: two by two, short.
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            tiles.chunked(2).forEach { pair ->
+                Row(modifier = Modifier.fillMaxWidth().height(58.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
+                }
+            }
+        }
+    } else {
+        Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            tiles.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
+        }
+    }
+}
+
+/** A shortcut: icon, title, a figure and a line under it, and the chevron of a link. */
+@Composable
+private fun ShortcutTile(
+    icon: ImageVector,
+    color: Color,
+    title: String,
+    value: String?,
+    subtitle: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    progress: Float? = null,
+) {
+    EssentialsSurface(modifier = modifier, accent = color, onClick = onClick) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, contentDescription = null, tint = accentTextColor(color), modifier = Modifier.size(30.dp))
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (value != null) {
+                        Text(
+                            text = value,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 1
+                        )
+                        if (subtitle != null) Spacer(Modifier.width(8.dp))
+                    }
+                    if (subtitle != null) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+                if (progress != null) {
+                    val track = MaterialTheme.colorScheme.outlineVariant
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(track)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(progress.coerceIn(0f, 1f))
+                                .background(color)
+                        )
+                    }
+                }
+            }
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/**
+ * The container every Essentials block sits in: the Cards layout's ([CardTile]) — primary container,
+ * 14 dp corners, a thin outline, in Neon an outline tinted by [accent].
+ */
+@Composable
+private fun EssentialsSurface(
+    modifier: Modifier = Modifier,
+    accent: Color = BydElectricBlue,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val neon = MaterialTheme.isNeon
+    val shape = RoundedCornerShape(14.dp)
+    Card(
+        modifier = modifier
+            .border(
+                width = if (neon) 1.5.dp else 1.dp,
+                color = if (neon) accent.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant,
+                shape = shape
+            )
+            .then(if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+        shape = shape
+    ) {
+        content()
+    }
+}
+
+// ── Formatting ───────────────────────────────────────────────────────────────
+
+/** A finished trip's figures, the way the open trip's are worked out ([liveTripFigures]). */
+internal fun tripFiguresOf(trip: TripEntity): TripFigures {
+    val distanceKm = trip.distance ?: 0.0
+    val drivingMs = trip.duration ?: 0L
+    return TripFigures(
+        distanceKm = distanceKm,
+        drivingMs = drivingMs,
+        avgSpeedKmh = if (drivingMs > 10_000L) distanceKm / (drivingMs / 3_600_000.0) else null,
+        energyKwh = trip.energyConsumed ?: 0.0,
+        consumptionKwhPer100km = trip.efficiency?.takeIf { distanceKm > 0.5 },
+    )
+}
+
+/** "7h 42min", or "42min" under an hour — as the trip history writes a trip's duration. */
+internal fun formatDrivingTime(ms: Long): String {
+    val minutesTotal = ms.coerceAtLeast(0L) / 60_000L
+    val hours = minutesTotal / 60
+    val minutes = minutesTotal % 60
+    return if (hours > 0) "${hours}h ${minutes}min" else "${minutes}min"
+}
+
+/** A distance in the display unit: one decimal under 100, whole above. */
+internal fun formatTripDistance(distance: Double): String =
+    if (abs(distance) < 100.0) "%.1f".format(distance) else "%.0f".format(distance)
+
+/** 37 or 37.5: the BMS reports whole degrees, so the average of two is a whole or a half. */
+private fun formatCelsius(celsius: Double): String =
+    if (abs(celsius - celsius.roundToInt()) < 0.05) celsius.roundToInt().toString() else "%.1f".format(celsius)

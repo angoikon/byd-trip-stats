@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.sp
 import com.byd.tripstats.data.model.VehicleTelemetry
 import com.byd.tripstats.data.preferences.UnitSystem
 import com.byd.tripstats.data.preferences.consumptionUnit
-import com.byd.tripstats.data.preferences.convertDistance
+import com.byd.tripstats.data.preferences.convertSpeed
 import com.byd.tripstats.data.preferences.convertEfficiency
 import com.byd.tripstats.data.preferences.speedUnit
 import androidx.compose.ui.res.stringResource
@@ -49,43 +49,12 @@ fun TripControls(
     var showStopConfirmDialog by remember { mutableStateOf(false) }
 
     if (showStopConfirmDialog) {
-        AlertDialog(
-            onDismissRequest = { showStopConfirmDialog = false },
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            icon = {
-                Icon(
-                    Icons.Filled.Stop,
-                    contentDescription = null,
-                    tint = BydErrorRed,
-                    modifier = Modifier.size(32.dp)
-                )
-            },
-            title = { Text(stringResource(R.string.stop_recording_title), fontWeight = FontWeight.Bold) },
-            text = {
-                Text(
-                    buildString {
-                        append(stringResource(R.string.stop_recording_msg))
-                        if (autoTripDetection) {
-                            append("\n\nAutomatic trip recording will be turned off and future trips will be manual until you switch it back on.")
-                        }
-                    },
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showStopConfirmDialog = false
-                        if (autoTripDetection) {
-                            onToggleAutoDetection()
-                        }
-                        onEndTrip()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = BydErrorRed)
-                ) { Text(stringResource(R.string.stop_trip_action)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showStopConfirmDialog = false }) { Text(stringResource(R.string.keep_recording_action)) }
+        StopRecordingDialog(
+            autoTripDetection = autoTripDetection,
+            onDismiss = { showStopConfirmDialog = false },
+            onStop = {
+                showStopConfirmDialog = false
+                stopRecording(autoTripDetection, onToggleAutoDetection, onEndTrip)
             }
         )
     }
@@ -104,81 +73,23 @@ fun TripControls(
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
         )
     ) {
-        var elapsedMs by remember(liveSessionStartMs, liveOffStateMs) {
-            mutableStateOf(
-                liveSessionStartMs?.let {
-                    (System.currentTimeMillis() - it - liveOffStateMs).coerceAtLeast(0L)
-                } ?: 0L
-            )
-        }
-        LaunchedEffect(liveSessionStartMs, liveOffStateMs) {
-            if (liveSessionStartMs == null) return@LaunchedEffect
-            while (true) {
-                delay(1000L)
-                elapsedMs = (System.currentTimeMillis() - liveSessionStartMs - liveOffStateMs)
-                    .coerceAtLeast(0L)
-            }
-        }
+        val elapsedMs = rememberTripElapsedMs(liveSessionStartMs, liveOffStateMs)
 
         var showManualWarning by remember { mutableStateOf(false) }
         if (showManualWarning) {
-            AlertDialog(
-                onDismissRequest = { showManualWarning = false },
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                icon = {
-                    Icon(Icons.Filled.WarningAmber, null,
-                        tint = MaterialTheme.colorScheme.error)
-                },
-                title = {
-                    Text(stringResource(R.string.stop_recording_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold)
-                },
-                text = {
-                    Text(
-                        stringResource(R.string.manual_tracking_warning) + "\n\n" +
-                                stringResource(R.string.manual_tracking_note),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        showManualWarning = false
-                        onToggleAutoDetection()
-                    }) {
-                        Text(stringResource(R.string.switch_to_manual),
-                            color = MaterialTheme.colorScheme.error,
-                            fontWeight = FontWeight.SemiBold)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showManualWarning = false }) {
-                        Text(stringResource(R.string.keep_auto))
-                    }
+            SwitchToManualDialog(
+                onDismiss = { showManualWarning = false },
+                onSwitch = {
+                    showManualWarning = false
+                    onToggleAutoDetection()
                 }
             )
         }
 
         val gear = liveGear ?: telemetry.gear
-        val autoParkedInTrip = isInTrip && gear == "P"
-
-        val gearColor = when {
-            gear == "R"            -> com.byd.tripstats.ui.theme.AccelerationOrange
-            autoParkedInTrip       -> MaterialTheme.colorScheme.onSurfaceVariant
-            isInTrip               -> MaterialTheme.colorScheme.primary
-            else                   -> MaterialTheme.colorScheme.onSurfaceVariant
-        }
-        val statusText = when {
-            isInTrip && telemetry.speed > 0.5    -> stringResource(R.string.state_driving)
-            isInTrip && gear in listOf("D", "R") -> stringResource(R.string.state_ready)
-            autoParkedInTrip                     -> stringResource(R.string.state_stopped)
-            isInTrip                             -> stringResource(R.string.state_trip_in_progress)
-            gear == "D"                          -> stringResource(R.string.state_ready_to_drive)
-            gear == "R"                          -> stringResource(R.string.state_reverse)
-            gear == "P"                          -> stringResource(R.string.state_waiting)
-            gear == "N"                          -> stringResource(R.string.state_neutral)
-            else                                 -> stringResource(R.string.state_waiting)
-        }
+        val status = tripStatus(isInTrip, gear, telemetry.speed)
+        val gearColor = status.color
+        val statusText = status.text
 
         val autoLabel: @Composable () -> Unit = {
             Text(text = stringResource(R.string.auto_short), fontSize = 12.sp, fontWeight = FontWeight.Medium)
@@ -205,13 +116,9 @@ fun TripControls(
         val elapsedS   = (elapsedMs % 60_000L) / 1000L
         val elapsedStr = "%02d:%02d:%02d".format(elapsedH, elapsedM, elapsedS)
 
-        val distKm = liveDistanceKm
-        val speedDistKm = liveOdometerDistanceKm.takeIf { it > 0.0 } ?: distKm
-        val avgSpeedDisplay = if (elapsedMs > 10_000L) {
-            unitSystem.convertDistance(speedDistKm) / (elapsedMs / 3_600_000.0)
-        } else 0.0
-        val kwhPer100km = if (distKm > 0.5) (liveAccumulatedKwh / distKm) * 100.0 else 0.0
-        val effDisplay  = unitSystem.convertEfficiency(kwhPer100km)
+        val figures = liveTripFigures(liveDistanceKm, liveOdometerDistanceKm, liveAccumulatedKwh, elapsedMs)
+        val avgSpeedDisplay = unitSystem.convertSpeed(figures.avgSpeedKmh ?: 0.0)
+        val effDisplay  = unitSystem.convertEfficiency(figures.consumptionKwhPer100km ?: 0.0)
 
         val recordDisabled = !isInTrip && autoTripDetection
 
@@ -372,6 +279,171 @@ fun TripControls(
             }
         }
     }
+}
+
+/**
+ * The open trip's driving time in ms — the time since [liveSessionStartMs] less [liveOffStateMs],
+ * ticking once a second. 0 with no trip open.
+ */
+@Composable
+internal fun rememberTripElapsedMs(liveSessionStartMs: Long?, liveOffStateMs: Long): Long {
+    var elapsedMs by remember(liveSessionStartMs, liveOffStateMs) {
+        mutableStateOf(
+            liveSessionStartMs?.let {
+                (System.currentTimeMillis() - it - liveOffStateMs).coerceAtLeast(0L)
+            } ?: 0L
+        )
+    }
+    LaunchedEffect(liveSessionStartMs, liveOffStateMs) {
+        if (liveSessionStartMs == null) return@LaunchedEffect
+        while (true) {
+            delay(1000L)
+            elapsedMs = (System.currentTimeMillis() - liveSessionStartMs - liveOffStateMs)
+                .coerceAtLeast(0L)
+        }
+    }
+    return elapsedMs
+}
+
+/** A trip's figures in metric units. Null where there is too little of the trip yet to show one. */
+@Immutable
+internal data class TripFigures(
+    val distanceKm: Double,
+    val drivingMs: Long,
+    val avgSpeedKmh: Double?,
+    val energyKwh: Double,
+    val consumptionKwhPer100km: Double?,
+)
+
+/**
+ * The open trip's figures, as the trip bar and the Essentials layout both show them. The average
+ * speed is over the odometer distance where there is one, as the finished trip's will be (end − start
+ * odometer over the driving time), and needs 10 s of driving; the consumption needs 0.5 km.
+ */
+internal fun liveTripFigures(
+    distanceKm: Double,
+    odometerDistanceKm: Double,
+    energyKwh: Double,
+    elapsedMs: Long,
+): TripFigures {
+    val speedDistKm = odometerDistanceKm.takeIf { it > 0.0 } ?: distanceKm
+    return TripFigures(
+        distanceKm = distanceKm,
+        drivingMs = elapsedMs,
+        avgSpeedKmh = if (elapsedMs > 10_000L) speedDistKm / (elapsedMs / 3_600_000.0) else null,
+        energyKwh = energyKwh,
+        consumptionKwhPer100km = if (distanceKm > 0.5) energyKwh / distanceKm * 100.0 else null,
+    )
+}
+
+/** What the trip controls say about the car, and the colour of the dot beside it. */
+internal data class TripStatus(val text: String, val color: Color)
+
+@Composable
+internal fun tripStatus(isInTrip: Boolean, gear: String, speedKmh: Double): TripStatus {
+    val autoParkedInTrip = isInTrip && gear == "P"
+    val color = when {
+        gear == "R"            -> com.byd.tripstats.ui.theme.AccelerationOrange
+        autoParkedInTrip       -> MaterialTheme.colorScheme.onSurfaceVariant
+        isInTrip               -> MaterialTheme.colorScheme.primary
+        else                   -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val text = when {
+        isInTrip && speedKmh > 0.5           -> stringResource(R.string.state_driving)
+        isInTrip && gear in listOf("D", "R") -> stringResource(R.string.state_ready)
+        autoParkedInTrip                     -> stringResource(R.string.state_stopped)
+        isInTrip                             -> stringResource(R.string.state_trip_in_progress)
+        gear == "D"                          -> stringResource(R.string.state_ready_to_drive)
+        gear == "R"                          -> stringResource(R.string.state_reverse)
+        gear == "P"                          -> stringResource(R.string.state_waiting)
+        gear == "N"                          -> stringResource(R.string.state_neutral)
+        else                                 -> stringResource(R.string.state_waiting)
+    }
+    return TripStatus(text, color)
+}
+
+/**
+ * Ends the open trip from the Stop button. Stopping by hand also switches automatic recording off,
+ * or the next tick would start a new trip at once; [StopRecordingDialog] says so first.
+ */
+internal fun stopRecording(autoTripDetection: Boolean, onToggleAutoDetection: () -> Unit, onEndTrip: () -> Unit) {
+    if (autoTripDetection) onToggleAutoDetection()
+    onEndTrip()
+}
+
+/** The Stop button's confirmation. */
+@Composable
+internal fun StopRecordingDialog(autoTripDetection: Boolean, onDismiss: () -> Unit, onStop: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        icon = {
+            Icon(
+                Icons.Filled.Stop,
+                contentDescription = null,
+                tint = BydErrorRed,
+                modifier = Modifier.size(32.dp)
+            )
+        },
+        title = { Text(stringResource(R.string.stop_recording_title), fontWeight = FontWeight.Bold) },
+        text = {
+            Text(
+                buildString {
+                    append(stringResource(R.string.stop_recording_msg))
+                    if (autoTripDetection) {
+                        append("\n\nAutomatic trip recording will be turned off and future trips will be manual until you switch it back on.")
+                    }
+                },
+                style = MaterialTheme.typography.bodyMedium
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = onStop,
+                colors = ButtonDefaults.buttonColors(containerColor = BydErrorRed)
+            ) { Text(stringResource(R.string.stop_trip_action)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.keep_recording_action)) }
+        }
+    )
+}
+
+/** The warning before the Auto switch is turned off. */
+@Composable
+internal fun SwitchToManualDialog(onDismiss: () -> Unit, onSwitch: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        icon = {
+            Icon(Icons.Filled.WarningAmber, null,
+                tint = MaterialTheme.colorScheme.error)
+        },
+        title = {
+            Text(stringResource(R.string.stop_recording_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold)
+        },
+        text = {
+            Text(
+                stringResource(R.string.manual_tracking_warning) + "\n\n" +
+                        stringResource(R.string.manual_tracking_note),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = onSwitch) {
+                Text(stringResource(R.string.switch_to_manual),
+                    color = MaterialTheme.colorScheme.error,
+                    fontWeight = FontWeight.SemiBold)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.keep_auto))
+            }
+        }
+    )
 }
 
 @Composable

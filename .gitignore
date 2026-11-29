@@ -3,6 +3,8 @@
 build
 debug
 .DS_Store
+# Full-size originals of the Essentials car pictures; the app ships 1600-px copies in res/drawable-nodpi.
+art/
 local.properties
 release
 *.jks

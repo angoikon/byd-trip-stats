@@ -24,6 +24,8 @@ import com.byd.tripstats.data.local.entity.TripTagCrossRef
 import com.byd.tripstats.data.local.entity.combinedEfficiency
 import com.byd.tripstats.data.model.BatteryVoltageHistoryPoint
 import com.byd.tripstats.data.model.VehicleTelemetry
+import com.byd.tripstats.data.entitlement.EntitlementManager
+import com.byd.tripstats.data.preferences.DashboardLayout
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.preferences.RangeWindow
 import com.byd.tripstats.data.preferences.SocSource
@@ -333,6 +335,37 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /**
+     * The newest finished trip. The Essentials layout shows its figures, dimmed, while no trip is
+     * open, rather than a block of zeros. Built from [completedTrips], so the trip in progress
+     * rewriting its row every second doesn't rebuild it.
+     */
+    val lastCompletedTrip: StateFlow<TripEntity?> = completedTrips
+        .map { trips -> trips.maxByOrNull { it.endTime ?: it.startTime } }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** How many charges finished this calendar month, and the energy they added. */
+    data class ChargeSummary(val count: Int, val kwhAdded: Double)
+
+    /**
+     * This calendar month's finished charges, for the Essentials layout's Charges tile. Counted from
+     * the charge's start, as [distanceThisMonth] counts trips; the month is read when a session
+     * changes, so a dashboard left open across the 1st catches up at the next charge.
+     */
+    val chargesThisMonth: StateFlow<ChargeSummary> = allChargingSessions
+        .map { sessions ->
+            val monthStart = Calendar.getInstance().apply {
+                set(Calendar.DAY_OF_MONTH, 1)
+                set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0);       set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            val month = sessions.filter { !it.isActive && it.startTime >= monthStart }
+            ChargeSummary(month.size, month.sumOf { it.kwhAdded ?: 0.0 })
+        }
+        .distinctUntilChanged()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ChargeSummary(0, 0.0))
+
     // ── Cost attribution & distance-between-charges ────────────────────────────
 
     /**
@@ -381,6 +414,21 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     // Battery). Eagerly so the telemetry loop can read .value synchronously.
     private val rangeWindow: StateFlow<RangeWindow> = preferencesManager.rangeWindow
         .stateIn(viewModelScope, SharingStarted.Eagerly, preferencesManager.getCachedRangeWindow())
+
+    // Whether the dashboard shows the Essentials layout, which sets the range over every
+    // RangeWindow side by side (see rangeByWindow). The other layouts show only the chosen window,
+    // so the others are projected only while this holds. Eagerly, as rangeWindow, for the loop.
+    private val essentialsLayoutActive: StateFlow<Boolean> =
+        combine(preferencesManager.dashboardLayout, EntitlementManager.isPro) { layout, pro ->
+            layout.shownWith(pro) == DashboardLayout.ESSENTIALS
+        }
+            .distinctUntilChanged()
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Eagerly,
+                preferencesManager.getCachedDashboardLayout()
+                    .shownWith(EntitlementManager.isProNow()) == DashboardLayout.ESSENTIALS
+            )
 
     // The completed driving the projection's window reaches back into (see windowRate): the
     // newest plausible trips covering MAX_WINDOW_KM, the same trips the efficiency charts count.
@@ -1466,6 +1514,18 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     private val _activeRangeModel = MutableStateFlow(RangeModel.BASELINE)
     val activeRangeModel: StateFlow<RangeModel> = _activeRangeModel.asStateFlow()
 
+    /**
+     * The projected range over each [RangeWindow], in whole km, for the Essentials layout: it shows
+     * the chosen window's range large and the other two beside it. Each window has its own EMA
+     * ([windowEma]), restarted whenever the main projection's is, so a window reads as the main
+     * figure would if it were the chosen one. Empty while Essentials isn't the layout in use; a
+     * window is missing while there is no energy reading to project from. The large figure itself
+     * still comes from [tripDataPoints], as on the other layouts, so the layouts never disagree.
+     */
+    private val _rangeByWindow = MutableStateFlow<Map<RangeWindow, Int>>(emptyMap())
+    val rangeByWindow: StateFlow<Map<RangeWindow, Int>> = _rangeByWindow.asStateFlow()
+    private val windowEma = mutableMapOf<RangeWindow, Double>()
+
     /** Sets the active range-model tier, logging only on a genuine transition (e.g.
      *  BASELINE → RECENT_DRIVING, and any fallback) so an
      *  unexpectedly low-tier projection on a given car/firmware is diagnosable from logs.
@@ -1528,7 +1588,16 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
      * trip (see rangeRate). Advances the rate's EMA and sets the active tier. The range is null
      * when the remaining-energy read is unusable, and the consumption with it.
      */
-    private fun projectRange(telemetry: VehicleTelemetry): RangeProjection {
+    /** What a projection works from: this trip's window series, the driving before it, the car's baseline, the energy left. */
+    private class ProjectionInputs(
+        val trip: List<Pair<Double, Double>>,
+        val history: DrivingHistory?,
+        val baselineWhPerKm: Double,
+        val remainingEnergyWh: Double,
+        val isPhev: Boolean,
+    )
+
+    private fun projectionInputs(telemetry: VehicleTelemetry): ProjectionInputs {
         val car = currentCarConfig()
         // PHEVs: use the usable EV-only battery capacity for the EV range leg;
         // fall back to gross batteryKwh if phevUsableBatteryKwh is not defined.
@@ -1548,12 +1617,57 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             batteryKwh, effectiveSoc, telemetry.batteryRemainPowerEV, isPhev,
             packKwh = car?.batteryKwh, evReserveSocPct = car?.phevEvReserveSocPct,
         )
-        val rangeRate = rangeRate(
+        return ProjectionInputs(
             trip = energySamples.map { it.distanceKm to it.cumulativeEnergyWh },
             history = drivingHistoryFor(car),
+            baselineWhPerKm = baselineWhPerKm,
+            remainingEnergyWh = remainingEnergyWh,
+            isPhev = isPhev,
+        )
+    }
+
+    /**
+     * [rangeByWindow] from [inputs], each window through its own EMA, from scratch when [restart].
+     * The same steps as [projectRange]'s, without its side effects (the active tier, the cap log).
+     * Clears it while Essentials isn't the layout in use.
+     */
+    private fun projectEveryWindow(inputs: ProjectionInputs, restart: Boolean) {
+        if (!essentialsLayoutActive.value) {
+            windowEma.clear()
+            if (_rangeByWindow.value.isNotEmpty()) _rangeByWindow.value = emptyMap()
+            return
+        }
+        if (restart) windowEma.clear()
+        val ranges = buildMap {
+            for (window in RangeWindow.entries) {
+                val windowRate = rangeRate(inputs.trip, inputs.history, window.km, inputs.baselineWhPerKm)
+                val rate = emaStep(windowEma[window], windowRate.whPerKm)
+                windowEma[window] = rate
+                if (inputs.remainingEnergyWh > 0.0) {
+                    put(window, kotlin.math.round(projectedEvRangeKm(
+                        inputs.remainingEnergyWh, rate, inputs.baselineWhPerKm, inputs.isPhev,
+                        windowRate.referenceWhPerKm
+                    )).toInt())
+                }
+            }
+        }
+        _rangeByWindow.value = ranges
+    }
+
+    private fun projectRange(telemetry: VehicleTelemetry): RangeProjection {
+        val inputs = projectionInputs(telemetry)
+        val baselineWhPerKm = inputs.baselineWhPerKm
+        val isPhev = inputs.isPhev
+        val remainingEnergyWh = inputs.remainingEnergyWh
+        val rangeRate = rangeRate(
+            trip = inputs.trip,
+            history = inputs.history,
             windowKm = rangeWindow.value.km,
             baselineWhPerKm = baselineWhPerKm
         )
+        // The EMA starting over (every caller that wants a fresh projection nulls it) starts the
+        // other windows' over too.
+        projectEveryWindow(inputs, restart = smoothedWhPerKm == null)
         val rate = emaStep(smoothedWhPerKm, rangeRate.whPerKm)
         smoothedWhPerKm = rate
         // The optimism cap bounds a downhill balloon inside projectedEvRangeKm. Log only when
@@ -1946,6 +2060,21 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             combine(drivingHistory, rangeWindow) { _, _ -> }.collect {
                 val telemetry = currentTelemetry.value ?: return@collect
                 reprojectLatestPoint(telemetry, withReadings = false)
+            }
+        }
+
+        // Essentials coming on screen fills the range over every window now. The next projection
+        // is 100 m away while driving and doesn't come at all while parked in a trip. Also when
+        // the first reading arrives or the history loads, for a cold start onto Essentials. Leaves
+        // the main projection and its EMA alone: switching layouts mustn't move the figure.
+        viewModelScope.launch {
+            combine(
+                essentialsLayoutActive,
+                drivingHistory,
+                currentTelemetry.map { it != null }.distinctUntilChanged(),
+            ) { _, _, _ -> }.collect {
+                val telemetry = currentTelemetry.value ?: return@collect
+                projectEveryWindow(projectionInputs(telemetry), restart = true)
             }
         }
 

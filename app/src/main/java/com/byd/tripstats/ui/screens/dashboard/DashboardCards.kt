@@ -88,6 +88,8 @@ fun DashboardStatCard(
     onShowBattery12vHistory: () -> Unit = {},
     onShowLifetimeEnergy: () -> Unit = {},
     onShowTyreDialog: () -> Unit = {},
+    /** The motor card's kW line. Essentials leaves it out: the car's own cluster shows the power. */
+    showMotorPower: Boolean = true,
 ) {
     // In edit mode the tile is dragged/toggled, so its own tap targets are disabled.
     val batteryClick = onNavigateToBatteryDegradation.takeIf { interactive }
@@ -118,19 +120,8 @@ fun DashboardStatCard(
                 if (pct == "—") stringResource(R.string.soh_value, "—")
                 else stringResource(R.string.soh_value, "$pct${if (src.isNotEmpty()) " ($src)" else ""}")
             }
-            val batteryTempSubtitle: String? = run {
-                val cellMin = telemetry.batteryCellTempMin.toDouble().takeIf { it > 0.0 }
-                    ?: vehicleSnapshot?.statisticCellTempMin
-                val cellMax = telemetry.batteryCellTempMax.toDouble().takeIf { it > 0.0 }
-                    ?: vehicleSnapshot?.statisticCellTempMax
-                val avg = if (cellMin != null && cellMax != null && cellMax >= cellMin && (cellMax - cellMin) <= 25) {
-                    (cellMin + cellMax) / 2.0
-                } else {
-                    vehicleSnapshot?.statisticCellTempAvg
-                }
-                avg?.takeIf { it.isFinite() && it in -40.0..120.0 }
-                    ?.let { stringResource(R.string.battery_temp_value, it.toInt()) }
-            }
+            val batteryTempSubtitle: String? = batteryTemps(telemetry, vehicleSnapshot).avg
+                ?.let { stringResource(R.string.battery_temp_value, it.toInt()) }
             CardTile(
                 title = stringResource(R.string.stat_battery),
                 value = sohDisplay,
@@ -217,12 +208,13 @@ fun DashboardStatCard(
             val isStopped = liveMotorSpeedKmh < 0.5
             val frontMotorRpm = if (isStopped) null else liveFrontRpm.takeIf { it >= 10 }
             val rearMotorRpm = if (isStopped) null else liveRearRpm.takeIf { it >= 10 }
+            val kwLine = "$liveEnginePower kW".takeIf { showMotorPower }
 
             when (selectedCar?.drivetrain) {
                 Drivetrain.FWD -> CardTile(
                     title = stringResource(R.string.stat_front_motor),
                     value = frontMotorRpm?.let { "$it RPM" } ?: "0 RPM",
-                    subtitle = "$liveEnginePower kW",
+                    subtitle = kwLine,
                     iconRes = R.drawable.ic_motor_axle,
                     color = BydElectricBlue,
                     modifier = modifier
@@ -230,7 +222,7 @@ fun DashboardStatCard(
                 Drivetrain.RWD -> CardTile(
                     title = stringResource(R.string.stat_rear_motor),
                     value = rearMotorRpm?.let { "$it RPM" } ?: "0 RPM",
-                    subtitle = "$liveEnginePower kW",
+                    subtitle = kwLine,
                     iconRes = R.drawable.ic_motor_axle,
                     color = BydElectricBlue,
                     modifier = modifier
@@ -247,11 +239,10 @@ fun DashboardStatCard(
                             else -> null
                         }
                     }
-                    val kwLine = "$liveEnginePower kW"
                     CardTile(
                         title = stringResource(R.string.stat_front_rear_motors),
                         value = "${frontMotorRpm ?: "0"} / ${rearMotorRpm ?: "0"} RPM",
-                        subtitle = if (drivetrainLabel != null) "$drivetrainLabel · $kwLine" else kwLine,
+                        subtitle = listOfNotNull(drivetrainLabel, kwLine).joinToString(" · ").ifEmpty { null },
                         iconRes = R.drawable.ic_motor_axle,
                         color = BydElectricBlue,
                         modifier = modifier
@@ -326,12 +317,48 @@ fun DashboardStatCard(
     }
 }
 
+/** The battery's cell temperatures in °C, each null when the car doesn't report it. */
+internal data class BatteryTemps(val min: Double?, val max: Double?, val avg: Double?)
+
+/**
+ * The cell temperatures as the Battery card reads them: the BMS min/max, else the statistic
+ * device's; the average is their midpoint while they are a plausible pair (≤ 25 °C apart), else the
+ * statistic average, and only within −40…120 °C.
+ */
+internal fun batteryTemps(telemetry: VehicleTelemetry, vehicleSnapshot: VehicleTelemetrySnapshot?): BatteryTemps {
+    val cellMin = telemetry.batteryCellTempMin.toDouble().takeIf { it > 0.0 }
+        ?: vehicleSnapshot?.statisticCellTempMin
+    val cellMax = telemetry.batteryCellTempMax.toDouble().takeIf { it > 0.0 }
+        ?: vehicleSnapshot?.statisticCellTempMax
+    val pair = cellMin != null && cellMax != null && cellMax >= cellMin && (cellMax - cellMin) <= 25
+    val avg = if (pair) (cellMin!! + cellMax!!) / 2.0 else vehicleSnapshot?.statisticCellTempAvg
+    return BatteryTemps(
+        min = cellMin.takeIf { pair },
+        max = cellMax.takeIf { pair },
+        avg = avg?.takeIf { it.isFinite() && it in -40.0..120.0 },
+    )
+}
+
+/**
+ * The battery's state of health in %, as the Battery card reads it: the statistic device's figure
+ * within 50–110 %, else the BMS figure (or its estimate) within 1–110 %. Null with neither.
+ */
+internal fun displaySohPercent(telemetry: VehicleTelemetry, vehicleSnapshot: VehicleTelemetrySnapshot?): Double? {
+    val statSoh = vehicleSnapshot?.statisticBatterySoh ?: telemetry.statisticBatterySoh
+    return when {
+        statSoh != null && statSoh in 50.0..110.0 -> statSoh
+        telemetry.soh in 1..110 -> telemetry.soh.toDouble()
+        else -> null
+    }
+}
+
 /**
  * A four-row tile: (1) icon + title, (2) value, (3) flexible gap, (4) subtitle at
  * the far bottom. Fills the height it is given so the subtitle stays pinned down.
+ * The CARDS layout's cards and the Essentials layout's both use it.
  */
 @Composable
-private fun CardTile(
+internal fun CardTile(
     title: String,
     value: String,
     color: Color,

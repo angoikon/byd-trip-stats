@@ -1,13 +1,31 @@
 package com.byd.tripstats.data.preferences
 
 /**
- * Dashboard layout variants.
+ * Dashboard layout variants. Persisted by [name], so a constant must never be renamed.
  *
  * [CLASSIC] is the original chart-centric layout available to everyone.
  * [CARDS] is the Pro-only redesign: no central chart, larger separated tiles
  * with a user-customisable (show/hide + drag-to-reorder) middle section.
+ * [ESSENTIALS] leaves out what the car's own cluster already shows (speed, power) and leads with
+ * what it doesn't: the range over every window at once, the trip's figures, the car's condition.
  */
-enum class DashboardLayout { CLASSIC, CARDS }
+enum class DashboardLayout {
+    CLASSIC, CARDS, ESSENTIALS;
+
+    /**
+     * Whether the layout needs Pro. Essentials is Pro until its tier is decided: opening it to
+     * everyone later is a one-word change, taking it back from people who had it is not.
+     */
+    val requiresPro: Boolean
+        get() = when (this) {
+            CLASSIC -> false
+            CARDS -> true
+            ESSENTIALS -> true
+        }
+
+    /** The layout the dashboard shows for this choice: a Pro layout without Pro falls back to [CLASSIC]. */
+    fun shownWith(isPro: Boolean): DashboardLayout = if (requiresPro && !isPro) CLASSIC else this
+}
 
 /**
  * Which side of a [DashboardLayout.CLASSIC] screen the range chart and trip bar take; the vehicle

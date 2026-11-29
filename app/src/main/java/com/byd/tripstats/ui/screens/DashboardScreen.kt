@@ -29,6 +29,7 @@ import com.byd.tripstats.data.config.CarCatalog
 import com.byd.tripstats.data.model.VehicleTelemetry
 import com.byd.tripstats.data.preferences.ClassicCardColumns
 import com.byd.tripstats.data.preferences.ClassicChartSide
+import com.byd.tripstats.data.preferences.DashboardLayout
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.preferences.SocSource
 import com.byd.tripstats.data.preferences.UnitSystem
@@ -88,7 +89,11 @@ fun DashboardScreen(
 
     val isPro by com.byd.tripstats.data.entitlement.EntitlementManager.isPro.collectAsState()
     val dashboardLayout by prefs.dashboardLayout.collectAsState(initial = prefs.getCachedDashboardLayout())
-    val useCardsLayout = isPro && dashboardLayout == com.byd.tripstats.data.preferences.DashboardLayout.CARDS
+    val shownLayout = dashboardLayout.shownWith(isPro)
+    val useCardsLayout = shownLayout == DashboardLayout.CARDS
+    val useEssentialsLayout = shownLayout == DashboardLayout.ESSENTIALS
+    // Only while Essentials is shown, so the other layouts don't run its queries.
+    val essentialsData = if (useEssentialsLayout) rememberEssentialsData(viewModel) else null
     val classicChartSide by prefs.classicChartSide.collectAsState(initial = prefs.getCachedClassicChartSide())
     val classicCardColumns by prefs.classicCardColumns.collectAsState(initial = prefs.getCachedClassicCardColumns())
     // Editing the CARDS grid is a full-screen action; in a narrow split-screen window the
@@ -177,8 +182,9 @@ fun DashboardScreen(
                     // The battery + consumption shortcuts normally live inside the
                     // animated Classic diagram, so the top bar only shows them when
                     // animations are off. The CARDS layout has no such host, so it must
-                    // always show them (except while editing cards).
-                    if ((!dashboardIconsEnabled || useCardsLayout) && !cardsEditMode) {
+                    // always show them (except while editing cards). Essentials shows the
+                    // battery only: its Reports and History tiles stand for the other two.
+                    if ((!dashboardIconsEnabled || useCardsLayout || useEssentialsLayout) && !cardsEditMode) {
                         IconButton(onClick = onNavigateToCharging) {
                             CompactBattery(
                                 soc = (if (socSource == SocSource.PANEL) telemetry?.socPanel?.toFloat() else telemetry?.soc?.toFloat()) ?: 0f,
@@ -188,19 +194,21 @@ fun DashboardScreen(
 
                         Spacer(modifier = Modifier.width(12.dp))
 
-                        IconButton(onClick = { consumptionExpanded = true }) {
-                            Icon(
-                                imageVector = Icons.Filled.BarChart,
-                                contentDescription = "Consumption Charts",
-                                tint = RegenGreen,
-                                modifier = Modifier.size(26.dp)
-                            )
-                        }
+                        if (!useEssentialsLayout) {
+                            IconButton(onClick = { consumptionExpanded = true }) {
+                                Icon(
+                                    imageVector = Icons.Filled.BarChart,
+                                    contentDescription = "Consumption Charts",
+                                    tint = RegenGreen,
+                                    modifier = Modifier.size(26.dp)
+                                )
+                            }
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
+                        }
                     }
 
-                    if (!cardsEditMode) {
+                    if (!cardsEditMode && !useEssentialsLayout) {
                         IconButton(onClick = onNavigateToHistory) {
                             Icon(
                                 imageVector = Icons.Filled.History,
@@ -304,6 +312,8 @@ fun DashboardScreen(
                 cardsEditMode = cardsEditMode,
                 classicChartSide = classicChartSide,
                 classicCardColumns = classicCardColumns,
+                essentialsData = essentialsData,
+                onNavigateToHistory = onNavigateToHistory,
                 modifier = Modifier.padding(paddingValues)
             )
             if (currentTelemetry.speedGetterWedged) {
@@ -439,6 +449,32 @@ fun DashboardScreen(
     }
 }
 
+/** The consumption charts full size, for the layouts with no EnergyFlow diagram to open them in. */
+@Composable
+private fun ConsumptionChartsDialog(
+    usageCharts: DashboardViewModel.UsageCharts,
+    onCustomUsageRange: (DashboardViewModel.UsageRange) -> Unit,
+    onClose: () -> Unit,
+) {
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onClose,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(0.92f).fillMaxHeight(0.82f),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.primaryContainer
+        ) {
+            com.byd.tripstats.ui.components.ConsumptionChartExpanded(
+                usage = usageCharts,
+                onCustomRange = onCustomUsageRange,
+                onClose = onClose,
+                modifier = Modifier.fillMaxSize().padding(12.dp)
+            )
+        }
+    }
+}
+
 @Composable
 private fun SpeedWedgeBanner(modifier: Modifier = Modifier) {
     Surface(
@@ -509,12 +545,48 @@ fun DashboardContent(
     cardsEditMode: Boolean = false,
     classicChartSide: ClassicChartSide = ClassicChartSide.START,
     classicCardColumns: ClassicCardColumns = ClassicCardColumns.TWO,
+    /** Non-null while the Essentials layout is shown (see rememberEssentialsData). */
+    essentialsData: EssentialsData? = null,
+    onNavigateToHistory: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val prefs = remember { PreferencesManager(context.applicationContext) }
     val unitSystem by prefs.unitSystem.collectAsState(initial = prefs.getCachedUnitSystem())
 
     val styledModifier = modifier.background(MaterialTheme.colorScheme.background)
+
+    if (essentialsData != null) {
+        EssentialsDashboard(
+            telemetry = telemetry,
+            vehicleSnapshot = vehicleSnapshot,
+            data = essentialsData,
+            tripDataPoints = tripDataPoints,
+            isInTrip = isInTrip,
+            autoTripDetection = autoTripDetection,
+            onStartTrip = onStartTrip,
+            onEndTrip = onEndTrip,
+            onToggleAutoDetection = onToggleAutoDetection,
+            tripDistanceKm = tripDistanceKm,
+            distanceSinceChargeKm = distanceSinceChargeKm,
+            liveSessionStartMs = liveSessionStartMs,
+            liveOffStateMs = liveOffStateMs,
+            liveOdometerDistanceKm = liveOdometerDistanceKm,
+            liveAccumulatedKwh = liveAccumulatedKwh,
+            unitSystem = unitSystem,
+            compactWidth = widthSizeClass == WindowWidthSizeClass.Compact,
+            onNavigateToBatteryDegradation = onNavigateToBatteryDegradation,
+            onShowBattery12vHistory = onShowBattery12vHistory,
+            onNavigateToCharging = onNavigateToCharging,
+            onNavigateToHistory = onNavigateToHistory,
+            onOpenReports = onConsumptionExpand,
+            modifier = styledModifier
+        )
+        // Its Reports tile opens the consumption charts, as the CARDS top bar's chart icon does.
+        if (consumptionExpanded) {
+            ConsumptionChartsDialog(usageCharts, onCustomUsageRange, onConsumptionClose)
+        }
+        return
+    }
 
     if (useCardsLayout) {
         CardsDashboard(
@@ -548,23 +620,7 @@ fun DashboardContent(
         // The CARDS layout has no EnergyFlow to host the consumption charts, so open
         // them in a dialog when the top-bar icon is tapped.
         if (consumptionExpanded) {
-            androidx.compose.ui.window.Dialog(
-                onDismissRequest = onConsumptionClose,
-                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
-            ) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(0.92f).fillMaxHeight(0.82f),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    com.byd.tripstats.ui.components.ConsumptionChartExpanded(
-                        usage = usageCharts,
-                        onCustomRange = onCustomUsageRange,
-                        onClose = onConsumptionClose,
-                        modifier = Modifier.fillMaxSize().padding(12.dp)
-                    )
-                }
-            }
+            ConsumptionChartsDialog(usageCharts, onCustomUsageRange, onConsumptionClose)
         }
         return
     }

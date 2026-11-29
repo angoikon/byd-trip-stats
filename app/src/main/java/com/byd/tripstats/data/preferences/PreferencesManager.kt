@@ -123,9 +123,9 @@ class PreferencesManager(private val context: Context) {
     }
 
     // ── Dashboard layout (Pro) ────────────────────────────────────────────────
-    // CLASSIC is the chart-centric default for everyone; CARDS is the Pro-only
-    // customisable tile layout. Gating is enforced at the UI (EntitlementManager);
-    // this only persists the user's choice.
+    // CLASSIC is the chart-centric default for everyone; CARDS and ESSENTIALS are Pro
+    // (DashboardLayout.requiresPro). Gating is enforced where the layout is shown
+    // (DashboardLayout.shownWith); this only persists the user's choice.
 
     val dashboardLayout: Flow<DashboardLayout> = context.dataStore.data
         .map {
