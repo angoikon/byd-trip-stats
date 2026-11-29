@@ -1333,9 +1333,10 @@
     <string name="dashboard_no_cards_hint">All cards hidden. Tap the pencil to add some back.</string>
     <string name="reorder_card">Drag to reorder</string>
     <string name="pref_dashboard_layout">Dashboard Layout</string>
-    <string name="dashboard_layout_desc">Choose how the dashboard is arranged. Cards is a larger, customisable layout — tap the pencil on the dashboard to show, hide and reorder tiles.</string>
+    <string name="dashboard_layout_desc">Choose how the dashboard is arranged. Cards is a larger, customisable layout — tap the pencil on the dashboard to show, hide and reorder tiles. Essentials leaves out what the car\'s own display already shows and leads with the range, the trip and the car\'s condition.</string>
     <string name="dashboard_layout_classic">Classic</string>
     <string name="dashboard_layout_cards">Cards</string>
+    <string name="dashboard_layout_essentials">Essentials</string>
     <string name="pref_chart_side">Range chart side</string>
     <string name="chart_side_desc">Classic layout: the side of the screen the range chart and Trip Tracking take. The vehicle cards fill the other side — handy on a right-hand-drive car.</string>
     <string name="chart_side_left">Left</string>
@@ -1401,4 +1402,25 @@
     <string name="driving_widget_arrange">Arrange on screen</string>
     <string name="driving_widget_arrange_done">Done</string>
     <string name="driving_widget_reset_positions">Reset positions</string>
+    <!-- Essentials dashboard layout. English only until the layout is final; translated then. -->
+    <string name="essentials_current_trip">Current Trip</string>
+    <string name="essentials_estimated_range">Estimated range</string>
+    <string name="essentials_driving_time">Driving time</string>
+    <string name="essentials_avg_speed">Avg speed</string>
+    <string name="essentials_avg_consumption">Avg consumption</string>
+    <string name="essentials_energy_used">Energy used</string>
+    <string name="essentials_last_trip">Last trip · %1$s</string>
+    <string name="essentials_no_trips_yet">No trips recorded yet</string>
+    <string name="essentials_battery_temp">Battery temp</string>
+    <string name="essentials_cells_temp_range">Cells %1$s – %2$s °C</string>
+    <string name="essentials_altitude_incline">Altitude &amp; incline</string>
+    <string name="essentials_incline_value">Incline %1$s°</string>
+    <string name="essentials_particulates">Particulates (PM2.5)</string>
+    <string name="essentials_pm25_outside">Outside: %1$s µg/m³</string>
+    <string name="essentials_tile_charges">Charges</string>
+    <string name="essentials_tile_charges_month">This month · %1$s kWh</string>
+    <string name="essentials_tile_history">History</string>
+    <string name="essentials_tile_history_sub">All trips</string>
+    <string name="essentials_tile_reports">Reports</string>
+    <string name="essentials_tile_reports_sub">Stats &amp; charts</string>
 </resources>

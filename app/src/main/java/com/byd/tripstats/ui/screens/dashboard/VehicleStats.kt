@@ -398,8 +398,8 @@ internal fun readingParts(value: String): List<Pair<String, ReadingPart>> {
             // A decimal point or comma inside a number: 13.70, or 13,70 where the locale writes it so.
             (c == '.' || c == ',') && value.getOrNull(i - 1)?.isDigit() == true && next?.isDigit() == true ->
                 ReadingPart.FIGURE
-            // A minus sign that starts a number: -5 °C.
-            (c == '-' || c == '−') && next?.isDigit() == true && value.getOrNull(i - 1)?.isDigit() != true ->
+            // A sign that starts a number: -5 °C, or an incline of +1.0°.
+            (c == '-' || c == '−' || c == '+') && next?.isDigit() == true && value.getOrNull(i - 1)?.isDigit() != true ->
                 ReadingPart.FIGURE
             else -> ReadingPart.UNIT
         }

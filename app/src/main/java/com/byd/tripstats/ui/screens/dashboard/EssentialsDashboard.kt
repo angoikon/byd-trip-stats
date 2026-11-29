@@ -95,9 +95,10 @@ fun rememberEssentialsData(viewModel: DashboardViewModel): EssentialsData {
  * and leads with what it doesn't: the range over every window at once, the trip's figures, and the
  * car's condition, beside a picture of the chosen car.
  *
- * Full width: the trip tabs and the trip card on the left, the car on the right; a row of five
- * cards under them; a row of shortcuts at the bottom. A narrow window (split screen, or a phone)
- * stacks them and drops the picture.
+ * Full width: one card with the trip tabs, the range, the trip's figures and its controls on the
+ * left and the car on the right, fading into the card; a row of five cards under it; a row of
+ * shortcuts at the bottom. A narrow window (split screen, or a phone) stacks them and drops the
+ * picture.
  */
 @Composable
 fun EssentialsDashboard(
@@ -129,7 +130,8 @@ fun EssentialsDashboard(
     val prefs = remember { PreferencesManager(context.applicationContext) }
     val selectedCar by prefs.selectedCarConfig.collectAsState(initial = prefs.getCachedSelectedCarConfig())
 
-    val tripCard: @Composable (Modifier) -> Unit = { m ->
+    // figuresWidth: the trip's side of a card that shows the car on the rest; null, no picture.
+    val tripCard: @Composable (Modifier, Dp?) -> Unit = { m, figuresWidth ->
         TripCard(
             telemetry = telemetry,
             vehicleSnapshot = vehicleSnapshot,
@@ -148,18 +150,19 @@ fun EssentialsDashboard(
             liveAccumulatedKwh = liveAccumulatedKwh,
             unitSystem = unitSystem,
             selectedCar = selectedCar,
+            figuresWidth = figuresWidth,
             modifier = m,
         )
     }
     val cards: @Composable (DashboardCardSlot, Modifier) -> Unit = { slot, m ->
         EssentialsCard(slot, telemetry, vehicleSnapshot, unitSystem, onShowBattery12vHistory, m)
     }
-    val shortcuts: @Composable (Modifier, Boolean) -> Unit = { m, dense ->
+    val shortcuts: @Composable (Modifier, ShortcutArrangement) -> Unit = { m, arrangement ->
         ShortcutTiles(
             telemetry = telemetry,
             vehicleSnapshot = vehicleSnapshot,
             charges = data.chargesThisMonth,
-            dense = dense,
+            arrangement = arrangement,
             onNavigateToBatteryDegradation = onNavigateToBatteryDegradation,
             onNavigateToCharging = onNavigateToCharging,
             onNavigateToHistory = onNavigateToHistory,
@@ -179,59 +182,60 @@ fun EssentialsDashboard(
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         if (narrow) {
-            // One scrolling column; the picture would only push the figures down. The card's height
-            // follows the arrangement it picks from its own width (see TripCard): the range above
-            // the figures needs about half as much again as the two side by side.
-            val stackedCard = maxWidth - 24.dp - TRIP_CARD_PADDING * 2 < STACK_BELOW
+            // One column, without the picture, fitted to the window when it can be: split screen on
+            // the car is about 635 × 540 dp, and had to be scrolled for the shortcuts. A window too
+            // short for that (a phone held upright) scrolls. Below STACK_BELOW the card puts the
+            // range above the figures, which needs about half as much height again.
+            val inner = maxWidth - 24.dp
+            val stackedCard = inner - TRIP_CARD_PADDING * 2 < STACK_BELOW
+            val shortcutArrangement =
+                if (inner >= SHORTCUTS_IN_ONE_ROW) ShortcutArrangement.ROW_COMPACT else ShortcutArrangement.GRID
+            val shortcutsHeight = if (shortcutArrangement == ShortcutArrangement.ROW_COMPACT) 52.dp else 124.dp
+            val cardRows = (DashboardCardSlot.entries.size + 1) / 2
+            val cardsHeight = NARROW_CARD_HEIGHT * cardRows + NARROW_GAP * (cardRows - 1)
+            val tripMin = if (stackedCard) STACKED_TRIP_CARD_MIN else TRIP_CARD_MIN
+            val fits = maxHeight - 24.dp - NARROW_GAP * 2 - cardsHeight - shortcutsHeight >= tripMin
+            val scroll = rememberScrollState()
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .then(if (fits) Modifier else Modifier.verticalScroll(scroll))
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(NARROW_GAP)
             ) {
-                TripTabs(isRecording = isInTrip, modifier = Modifier.fillMaxWidth().height(44.dp))
-                tripCard(Modifier.fillMaxWidth().height(if (stackedCard) 480.dp else 300.dp))
+                tripCard(
+                    Modifier.fillMaxWidth().then(if (fits) Modifier.weight(1f) else Modifier.height(tripMin + 40.dp)),
+                    null
+                )
                 CompositionLocalProvider(LocalDashboardCardDense provides true) {
                     DashboardCardSlot.entries.chunked(2).forEach { pair ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().height(46.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            modifier = Modifier.fillMaxWidth().height(NARROW_CARD_HEIGHT),
+                            horizontalArrangement = Arrangement.spacedBy(NARROW_GAP)
                         ) {
                             pair.forEach { slot -> cards(slot, Modifier.weight(1f).fillMaxHeight()) }
                             if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
-                shortcuts(Modifier.fillMaxWidth(), true)
+                shortcuts(Modifier.fillMaxWidth().height(shortcutsHeight), shortcutArrangement)
             }
         } else {
             val cardsHeight = (maxHeight * 0.22f).coerceIn(110.dp, 160.dp)
             val tilesHeight = (maxHeight * 0.12f).coerceIn(60.dp, 84.dp)
             // Five cards across: below ~200 dp each, their figures take the smaller size.
             val compactCards = (maxWidth - 24.dp - 48.dp) / 5 < 200.dp
-            // The trip card takes 58 % of the width (64 % under 1100 dp, where 58 % cut its longer
+            // The trip's side takes 58 % of the card (64 % under 1100 dp, where 58 % cut its longer
             // names short), but never so little that it would have to put the range above the
-            // figures, which this row is too short for; the picture gives way.
-            val leftShare = if (maxWidth < 1100.dp) 0.64f else 0.58f
-            val leftWidth = maxOf((maxWidth - 24.dp) * leftShare, STACK_BELOW + TRIP_CARD_PADDING * 2)
+            // figures, which this card is too short for; the picture gives way.
+            val share = if (maxWidth < 1100.dp) 0.64f else 0.58f
+            val figuresWidth = maxOf((maxWidth - 24.dp) * share, STACK_BELOW + TRIP_CARD_PADDING * 2)
                 .coerceAtMost(maxWidth - 24.dp)
-            // The rest, and a little under the trip card's right edge so its rounded corners sit on it.
-            val pictureWidth = maxWidth - 24.dp - leftWidth + PICTURE_UNDER_CARD
             Column(
                 modifier = Modifier.fillMaxSize().padding(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                    CarHero(
-                        carId = selectedCar?.id,
-                        modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(pictureWidth)
-                    )
-                    Column(
-                        modifier = Modifier.fillMaxHeight().width(leftWidth),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        TripTabs(isRecording = isInTrip, modifier = Modifier.fillMaxWidth().height(48.dp))
-                        tripCard(Modifier.fillMaxWidth().weight(1f))
-                    }
-                }
+                tripCard(Modifier.fillMaxWidth().weight(1f), figuresWidth)
                 CompositionLocalProvider(LocalDashboardCardCompact provides compactCards) {
                     Row(
                         modifier = Modifier.fillMaxWidth().height(cardsHeight),
@@ -240,7 +244,7 @@ fun EssentialsDashboard(
                         DashboardCardSlot.entries.forEach { slot -> cards(slot, Modifier.weight(1f).fillMaxHeight()) }
                     }
                 }
-                shortcuts(Modifier.fillMaxWidth().height(tilesHeight), false)
+                shortcuts(Modifier.fillMaxWidth().height(tilesHeight), ShortcutArrangement.ROW)
             }
         }
     }
@@ -252,14 +256,31 @@ private val STACK_BELOW: Dp = 520.dp
 /** The trip card's padding either side of its content. */
 private val TRIP_CARD_PADDING: Dp = 16.dp
 
+/** The trip tabs' height, at the top of the trip card. */
+private val TAB_HEIGHT: Dp = 40.dp
+
+/**
+ * The least height of a trip card with the range beside the figures, and with the range above them:
+ * the tabs, three rows of figures at their smallest, a caption and the controls.
+ */
+private val TRIP_CARD_MIN: Dp = 270.dp
+private val STACKED_TRIP_CARD_MIN: Dp = 480.dp
+
+/** A narrow window's card rows, and its gaps. */
+private val NARROW_CARD_HEIGHT: Dp = 42.dp
+private val NARROW_GAP: Dp = 8.dp
+
+/** From this width a narrow window has room for the four shortcuts in one row, without their chevrons. */
+private val SHORTCUTS_IN_ONE_ROW: Dp = 560.dp
+
 /** The cards in the row under the trip card, in order. */
 internal enum class DashboardCardSlot { BATTERY_TEMP, HV_12V, MOTORS, ALTITUDE_INCLINE, AIR_QUALITY }
 
 // ── Trip tabs ────────────────────────────────────────────────────────────────
 
 /**
- * The trips the card can show. Only the current trip for now; Trip 1 and Trip 2 take the two thirds
- * left free beside it.
+ * The trips the card can show, along its top. Only the current trip for now; Trip 1 and Trip 2 take
+ * the two thirds left free beside it.
  */
 @Composable
 private fun TripTabs(isRecording: Boolean, modifier: Modifier = Modifier) {
@@ -330,69 +351,83 @@ private fun TripCard(
     liveAccumulatedKwh: Double,
     unitSystem: UnitSystem,
     selectedCar: CarConfig?,
+    /** The width the tabs, the range, the figures and the controls take; the car has the rest. Null: no car. */
+    figuresWidth: Dp?,
     modifier: Modifier = Modifier,
 ) {
     EssentialsSurface(modifier = modifier) {
-        Column(modifier = Modifier.fillMaxSize().padding(horizontal = TRIP_CARD_PADDING, vertical = 12.dp)) {
-            BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                val range: @Composable (Modifier) -> Unit = { m ->
-                    RangeBlock(
-                        telemetry = telemetry,
-                        tripDataPoints = tripDataPoints,
-                        rangeByWindow = data.rangeByWindow,
-                        unitSystem = unitSystem,
-                        selectedCar = selectedCar,
-                        modifier = m
-                    )
-                }
-                val stats: @Composable (Modifier) -> Unit = { m ->
-                    TripStatsBlock(
-                        isInTrip = isInTrip,
-                        lastTrip = data.lastTrip,
-                        tripDistanceKm = tripDistanceKm,
-                        distanceSinceChargeKm = distanceSinceChargeKm,
-                        liveSessionStartMs = liveSessionStartMs,
-                        liveOffStateMs = liveOffStateMs,
-                        liveOdometerDistanceKm = liveOdometerDistanceKm,
-                        liveAccumulatedKwh = liveAccumulatedKwh,
-                        unitSystem = unitSystem,
-                        modifier = m
-                    )
-                }
-                if (maxWidth < STACK_BELOW) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        range(Modifier.fillMaxWidth().weight(0.45f))
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 10.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant
-                        )
-                        stats(Modifier.fillMaxWidth().weight(0.55f))
-                    }
-                } else {
-                    Row(modifier = Modifier.fillMaxSize()) {
-                        range(Modifier.weight(0.42f).fillMaxHeight())
-                        VerticalDivider(
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant
-                        )
-                        stats(Modifier.weight(0.58f).fillMaxHeight())
-                    }
-                }
+        Box(modifier = Modifier.fillMaxSize()) {
+            if (figuresWidth != null) {
+                CarHero(carId = selectedCar?.id, modifier = Modifier.fillMaxSize().padding(start = figuresWidth))
             }
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 10.dp),
-                color = MaterialTheme.colorScheme.outlineVariant
-            )
-            CurrentTripControls(
-                telemetry = telemetry,
-                liveGear = vehicleSnapshot?.gear,
-                isInTrip = isInTrip,
-                autoTripDetection = autoTripDetection,
-                onStartTrip = onStartTrip,
-                onEndTrip = onEndTrip,
-                onToggleAutoDetection = onToggleAutoDetection,
-                modifier = Modifier.fillMaxWidth().height(44.dp)
-            )
+            Column(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .then(if (figuresWidth != null) Modifier.width(figuresWidth) else Modifier.fillMaxWidth())
+                    .padding(horizontal = TRIP_CARD_PADDING, vertical = 12.dp)
+            ) {
+                TripTabs(isRecording = isInTrip, modifier = Modifier.fillMaxWidth().height(TAB_HEIGHT))
+                Spacer(Modifier.height(10.dp))
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    val range: @Composable (Modifier) -> Unit = { m ->
+                        RangeBlock(
+                            telemetry = telemetry,
+                            tripDataPoints = tripDataPoints,
+                            rangeByWindow = data.rangeByWindow,
+                            unitSystem = unitSystem,
+                            selectedCar = selectedCar,
+                            modifier = m
+                        )
+                    }
+                    val stats: @Composable (Modifier) -> Unit = { m ->
+                        TripStatsBlock(
+                            isInTrip = isInTrip,
+                            lastTrip = data.lastTrip,
+                            tripDistanceKm = tripDistanceKm,
+                            distanceSinceChargeKm = distanceSinceChargeKm,
+                            liveSessionStartMs = liveSessionStartMs,
+                            liveOffStateMs = liveOffStateMs,
+                            liveOdometerDistanceKm = liveOdometerDistanceKm,
+                            liveAccumulatedKwh = liveAccumulatedKwh,
+                            unitSystem = unitSystem,
+                            modifier = m
+                        )
+                    }
+                    if (maxWidth < STACK_BELOW) {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            range(Modifier.fillMaxWidth().weight(0.45f))
+                            HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 10.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant
+                            )
+                            stats(Modifier.fillMaxWidth().weight(0.55f))
+                        }
+                    } else {
+                        Row(modifier = Modifier.fillMaxSize()) {
+                            range(Modifier.weight(0.42f).fillMaxHeight())
+                            VerticalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant
+                            )
+                            stats(Modifier.weight(0.58f).fillMaxHeight())
+                        }
+                    }
+                }
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+                CurrentTripControls(
+                    telemetry = telemetry,
+                    liveGear = vehicleSnapshot?.gear,
+                    isInTrip = isInTrip,
+                    autoTripDetection = autoTripDetection,
+                    onStartTrip = onStartTrip,
+                    onEndTrip = onEndTrip,
+                    onToggleAutoDetection = onToggleAutoDetection,
+                    modifier = Modifier.fillMaxWidth().height(44.dp)
+                )
+            }
         }
     }
 }
@@ -665,15 +700,37 @@ private fun TripStatsBlock(
                 )
             },
         )
-        Column(modifier = Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.SpaceEvenly) {
-            cells.chunked(2).forEach { pair ->
-                Row(modifier = Modifier.fillMaxWidth()) {
-                    pair.forEach { cell -> cell(Modifier.weight(1f)) }
+        // The figures take what height the three rows have left, so the last row isn't cut off
+        // where the card is short: under the last trip's caption, or in split screen.
+        val fontScale = LocalDensity.current.fontScale
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            val scale = tripStatScale(maxHeight.value / 3f, fontScale)
+            CompositionLocalProvider(LocalTripStatScale provides scale) {
+                Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceEvenly) {
+                    cells.chunked(2).forEach { pair ->
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            pair.forEach { cell -> cell(Modifier.weight(1f)) }
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+/** How large a trip figure is drawn: 1 is its full size. Set by [TripStatsBlock] from its height. */
+private val LocalTripStatScale = compositionLocalOf { 1f }
+
+/** A trip figure's name line, and its figure line at full size, in dp at a font scale of 1. */
+private const val TRIP_STAT_NAME_LINE = 20f
+private const val TRIP_STAT_FIGURE_LINE = 32f
+
+/**
+ * The size, as a share of the full size, at which a trip figure fits [rowHeightDp]: its name keeps
+ * its size, the figure's line takes the rest. No larger than full size, nor smaller than 60 %.
+ */
+internal fun tripStatScale(rowHeightDp: Float, fontScale: Float): Float =
+    ((rowHeightDp - TRIP_STAT_NAME_LINE * fontScale) / (TRIP_STAT_FIGURE_LINE * fontScale)).coerceIn(0.6f, 1f)
 
 /**
  * One figure of the trip: its name, then the figure with its [unit] smaller and grey beside it. The
@@ -702,18 +759,21 @@ private fun TripStat(
             )
         }
         Row {
+            val scale = LocalTripStatScale.current
+            val full = MaterialTheme.typography.titleLarge
             ReadingText(
                 value = value,
-                style = MaterialTheme.typography.titleLarge,
+                style = if (scale < 1f) full.copy(fontSize = full.fontSize * scale, lineHeight = full.lineHeight * scale) else full,
                 unitScale = 0.6f,
                 figureScale = 1.2f,
                 modifier = Modifier.alignByBaseline()
             )
             if (unit != null) {
                 Spacer(Modifier.width(4.dp))
+                val unitStyle = MaterialTheme.typography.bodyMedium
                 Text(
                     text = unit,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = if (scale < 1f) unitStyle.copy(fontSize = unitStyle.fontSize * maxOf(scale, 0.8f)) else unitStyle,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -834,22 +894,23 @@ private fun CurrentTripControls(
 // ── The car ──────────────────────────────────────────────────────────────────
 
 /**
- * The chosen car's picture, faded into the dashboard's background along the trip card's side and the
- * bottom so it suits every theme. Setup can't finish without choosing a car, so there's always one;
- * an id the catalog no longer has leaves the space empty. Takes only the car's id, so the live
- * updates don't redraw it.
+ * The chosen car's picture, on the trip card's far side: flush with the card's edges there (the card
+ * rounds its corners) and fading into the card towards the trip's figures, so the two read as one.
+ * Setup can't finish without choosing a car, so there's always one; an id the catalog no longer has
+ * leaves the space empty. Takes only the car's id, so the live updates don't redraw it.
  */
 @Composable
 private fun CarHero(carId: String?, modifier: Modifier = Modifier) {
     val imageRes = remember(carId) { CarImages.bodyFor(carId)?.let { CarImages.imageFor(it) } }
-    val background = MaterialTheme.colorScheme.background
+    // The card's own colour (EssentialsSurface), so the fade ends in it in every theme.
+    val card = MaterialTheme.colorScheme.primaryContainer
     val density = LocalDensity.current
     val placement = remember(density) {
-        with(density) { CarPicturePlacement((PICTURE_UNDER_CARD + CAR_GAP).toPx(), CAR_EDGE_GAP.toPx()) }
+        with(density) { CarPicturePlacement(CAR_GAP.toPx(), CAR_EDGE_GAP.toPx()) }
     }
     if (imageRes != null) {
         val painter = painterResource(imageRes)
-        Box(modifier = modifier.clip(RoundedCornerShape(14.dp))) {
+        Box(modifier = modifier) {
             Image(
                 painter = painter,
                 contentDescription = null,
@@ -861,33 +922,23 @@ private fun CarHero(carId: String?, modifier: Modifier = Modifier) {
                 modifier = Modifier
                     .fillMaxSize()
                     .drawWithCache {
-                        val clear = background.copy(alpha = 0f)
-                        // From the trip card's edge up to where the car may begin, so the fade never
-                        // reaches the car itself.
-                        val fade = placement.cardSide
-                        val side = if (layoutDirection == LayoutDirection.Ltr) {
-                            Brush.horizontalGradient(0f to background, 1f to clear, startX = 0f, endX = fade)
-                        } else {
-                            Brush.horizontalGradient(
-                                0f to clear, 1f to background, startX = size.width - fade, endX = size.width
-                            )
-                        }
-                        val bottom = Brush.verticalGradient(0.8f to clear, 1f to background)
-                        // A picture shorter than its space sits on the bottom edge: its top melts
-                        // into the background over the upper part of the sky.
+                        val fade = easedFade(card)
                         val picture = painter.intrinsicSize
+                        val (from, to) = placement.fadeSpan(picture, size, layoutDirection)
+                        val side = Brush.horizontalGradient(*fade, startX = from, endX = to)
+                        // A picture shorter than its space sits on the bottom edge: its top melts
+                        // into the card over the upper part of the sky.
                         val pictureTop = size.height -
                             picture.height * placement.computeScaleFactor(picture, size).scaleY
                         val top = if (pictureTop >= 1f) {
                             Brush.verticalGradient(
-                                0f to background, 1f to clear,
+                                *fade,
                                 startY = pictureTop,
                                 endY = pictureTop + (size.height - pictureTop) * 0.3f
                             )
                         } else null
                         onDrawBehind {
                             drawRect(side)
-                            drawRect(bottom)
                             top?.let { drawRect(it) }
                         }
                     }
@@ -896,13 +947,20 @@ private fun CarHero(carId: String?, modifier: Modifier = Modifier) {
     }
 }
 
-/** How far the picture's space reaches under the trip card, so its rounded corners sit on the card. */
-private val PICTURE_UNDER_CARD = 24.dp
+/**
+ * From [color] to clear along an S-curve (smoothstep): a straight fade's sudden start reads as an
+ * edge of its own beside the solid card.
+ */
+private fun easedFade(color: Color): Array<Pair<Float, Color>> =
+    Array(9) { i ->
+        val t = i / 8f
+        t to color.copy(alpha = color.alpha * (1f - t * t * (3f - 2f * t)))
+    }
 
-/** The least road between the trip card and the car's nose, so the car doesn't crowd the figures. */
+/** The least road between the trip's figures and the car's nose, so the car doesn't crowd them. */
 private val CAR_GAP = 40.dp
 
-/** The least room between the car's tail and the screen's edge. */
+/** The least room between the car's tail and the card's edge. */
 private val CAR_EDGE_GAP = 12.dp
 
 /** Where the car lies across every picture's width: its nose from about 8 %, its tail to about 88 %. */
@@ -911,17 +969,17 @@ internal const val CAR_TO = 0.88f
 
 /**
  * Sizes and places a car picture in its space. The picture fills the space, cut where it overhangs,
- * unless the car would then come nearer the trip card than [cardSide] or the screen's edge than
+ * unless the car would then come nearer the trip's figures than [figuresSide] or the card's edge than
  * [edgeSide]; it is then made just small enough for the car to fit between the two. The car is
- * centred between them, the picture cut on the screen-edge side, and the picture rests on the bottom
- * edge, so one made smaller leaves sky to fade above it. The trip card is on the start side: the
- * left, or the right in a right-to-left language. The car isn't mirrored, as its number plate would be.
+ * centred between them, the picture cut on the card-edge side, and the picture rests on the bottom
+ * edge, so one made smaller leaves sky to fade above it. The figures are on the start side: the left,
+ * or the right in a right-to-left language. The car isn't mirrored, as its number plate would be.
  */
-internal class CarPicturePlacement(val cardSide: Float, private val edgeSide: Float) : ContentScale, Alignment {
+internal class CarPicturePlacement(private val figuresSide: Float, private val edgeSide: Float) : ContentScale, Alignment {
 
     override fun computeScaleFactor(srcSize: Size, dstSize: Size): ScaleFactor {
         val fill = maxOf(dstSize.width / srcSize.width, dstSize.height / srcSize.height)
-        val room = (dstSize.width - cardSide - edgeSide).coerceAtLeast(1f)
+        val room = (dstSize.width - figuresSide - edgeSide).coerceAtLeast(1f)
         val carFits = room / (srcSize.width * (CAR_TO - CAR_FROM))
         val scale = minOf(fill, carFits)
         return ScaleFactor(scale, scale)
@@ -930,13 +988,31 @@ internal class CarPicturePlacement(val cardSide: Float, private val edgeSide: Fl
     override fun align(size: IntSize, space: IntSize, layoutDirection: LayoutDirection): IntOffset {
         val ltr = layoutDirection == LayoutDirection.Ltr
         val pictureWidth = size.width.toFloat()
-        val leftRoom = if (ltr) cardSide else edgeSide
-        val rightRoom = if (ltr) edgeSide else cardSide
+        val leftRoom = if (ltr) figuresSide else edgeSide
+        val rightRoom = if (ltr) edgeSide else figuresSide
         val x = ((leftRoom + space.width - rightRoom) / 2f - pictureWidth * (CAR_FROM + CAR_TO) / 2f).let {
-            // No strip of background at the screen's edge; one on the card's side fades away.
+            // No strip of card at the card's edge; one on the figures' side is faded over (fadeSpan).
             if (ltr) it.coerceAtLeast(space.width - pictureWidth) else it.coerceAtMost(0f)
         }
         return IntOffset(x.roundToInt(), space.height - size.height)
+    }
+
+    /**
+     * Where the fade into the card runs, as x in the space: from the picture's edge on the figures'
+     * side, where the card's colour is solid, to the car, which the fade never reaches. A picture
+     * set in from the space's edge so shows no hard edge where it begins.
+     */
+    fun fadeSpan(srcSize: Size, dstSize: Size, layoutDirection: LayoutDirection): Pair<Float, Float> {
+        val scale = computeScaleFactor(srcSize, dstSize).scaleX
+        // As Image measures it: the scaled picture and the space, each rounded to whole px.
+        val drawn = IntSize((srcSize.width * scale).roundToInt(), (srcSize.height * scale).roundToInt())
+        val space = IntSize(dstSize.width.roundToInt(), dstSize.height.roundToInt())
+        val left = align(drawn, space, layoutDirection).x.toFloat()
+        return if (layoutDirection == LayoutDirection.Ltr) {
+            left.coerceAtLeast(0f) to left + drawn.width * CAR_FROM
+        } else {
+            (left + drawn.width).coerceAtMost(dstSize.width) to left + drawn.width * CAR_TO
+        }
     }
 }
 
@@ -956,6 +1032,8 @@ private fun EssentialsCard(
     onShowBattery12vHistory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Split screen's cards are one line without a subtitle, so a pair of readings shares the line.
+    val dense = LocalDashboardCardDense.current
     when (slot) {
         DashboardCardSlot.BATTERY_TEMP -> {
             val temps = batteryTemps(telemetry, vehicleSnapshot)
@@ -992,10 +1070,12 @@ private fun EssentialsCard(
                 telemetry.locationAltitude, telemetry.locationLatitude, telemetry.locationLongitude, unitSystem
             )
             val slope = vehicleSnapshot?.roadSlopeDeg
+            val slopeText = slope?.let { "%+.1f".format(it) }
             CardTile(
                 title = stringResource(R.string.essentials_altitude_incline),
-                value = "$altitude ${unitSystem.altitudeUnit}",
-                subtitle = if (slope != null) stringResource(R.string.essentials_incline_value, "%+.1f".format(slope))
+                value = if (dense && slopeText != null) "$altitude ${unitSystem.altitudeUnit} / $slopeText°"
+                else "$altitude ${unitSystem.altitudeUnit}",
+                subtitle = if (slopeText != null) stringResource(R.string.essentials_incline_value, slopeText)
                 else stringResource(R.string.altitude_subtitle_sea_level),
                 icon = Icons.Filled.Terrain,
                 color = BydEcoTealDim,
@@ -1008,7 +1088,8 @@ private fun EssentialsCard(
             val outside = vehicleSnapshot?.pm25OutCar
             CardTile(
                 title = stringResource(R.string.essentials_particulates),
-                value = "${inside ?: "—"} µg/m³",
+                // Inside / outside, as the title of a pair reads elsewhere (HV / 12V).
+                value = if (dense && outside != null) "${inside ?: "—"} / $outside µg/m³" else "${inside ?: "—"} µg/m³",
                 subtitle = outside?.let { stringResource(R.string.essentials_pm25_outside, it.toString()) },
                 icon = Icons.Filled.Air,
                 color = RegenGreen,
@@ -1020,12 +1101,22 @@ private fun EssentialsCard(
 
 // ── Shortcuts ────────────────────────────────────────────────────────────────
 
+/** How the four shortcuts are set out. */
+internal enum class ShortcutArrangement {
+    /** Full width: one row. */
+    ROW,
+    /** A narrow window wide enough for one row: the tiles without their chevrons, and shorter lines. */
+    ROW_COMPACT,
+    /** A narrower window: two by two. */
+    GRID,
+}
+
 @Composable
 private fun ShortcutTiles(
     telemetry: VehicleTelemetry,
     vehicleSnapshot: VehicleTelemetrySnapshot?,
     charges: DashboardViewModel.ChargeSummary,
-    dense: Boolean,
+    arrangement: ShortcutArrangement,
     onNavigateToBatteryDegradation: () -> Unit,
     onNavigateToCharging: () -> Unit,
     onNavigateToHistory: () -> Unit,
@@ -1033,6 +1124,7 @@ private fun ShortcutTiles(
     modifier: Modifier = Modifier,
 ) {
     val soh = displaySohPercent(telemetry, vehicleSnapshot)
+    val compact = arrangement == ShortcutArrangement.ROW_COMPACT
     val tiles: List<@Composable (Modifier) -> Unit> = listOf(
         { m ->
             ShortcutTile(
@@ -1042,17 +1134,21 @@ private fun ShortcutTiles(
                 value = soh?.let { "%.1f%%".format(it) } ?: "—",
                 subtitle = null,
                 progress = soh?.let { (it / 100.0).toFloat() },
+                compact = compact,
                 onClick = onNavigateToBatteryDegradation,
                 modifier = m
             )
         },
         { m ->
+            val kwh = "%.0f".format(charges.kwhAdded)
             ShortcutTile(
                 icon = Icons.Filled.EvStation,
                 color = RegenGreen,
                 title = stringResource(R.string.essentials_tile_charges),
                 value = charges.count.toString(),
-                subtitle = stringResource(R.string.essentials_tile_charges_month, "%.0f".format(charges.kwhAdded)),
+                // A quarter of split screen has room for the energy, not for "This month".
+                subtitle = if (compact) "$kwh kWh" else stringResource(R.string.essentials_tile_charges_month, kwh),
+                compact = compact,
                 onClick = onNavigateToCharging,
                 modifier = m
             )
@@ -1064,6 +1160,7 @@ private fun ShortcutTiles(
                 title = stringResource(R.string.essentials_tile_history),
                 value = null,
                 subtitle = stringResource(R.string.essentials_tile_history_sub),
+                compact = compact,
                 onClick = onNavigateToHistory,
                 modifier = m
             )
@@ -1075,28 +1172,31 @@ private fun ShortcutTiles(
                 title = stringResource(R.string.essentials_tile_reports),
                 value = null,
                 subtitle = stringResource(R.string.essentials_tile_reports_sub),
+                compact = compact,
                 onClick = onOpenReports,
                 modifier = m
             )
         },
     )
-    if (dense) {
-        // Split screen: two by two, short.
+    if (arrangement == ShortcutArrangement.GRID) {
         Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             tiles.chunked(2).forEach { pair ->
-                Row(modifier = Modifier.fillMaxWidth().height(58.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     pair.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
                 }
             }
         }
     } else {
-        Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp)) {
             tiles.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
         }
     }
 }
 
-/** A shortcut: icon, title, a figure and a line under it, and the chevron of a link. */
+/**
+ * A shortcut: icon, title, a figure and a line under it, and the chevron of a link. [compact] leaves
+ * out the chevron and sets it smaller, for a quarter of split screen.
+ */
 @Composable
 private fun ShortcutTile(
     icon: ImageVector,
@@ -1107,18 +1207,28 @@ private fun ShortcutTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     progress: Float? = null,
+    compact: Boolean = false,
 ) {
     EssentialsSurface(modifier = modifier, accent = color, onClick = onClick) {
         Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = if (compact) 10.dp else 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(icon, contentDescription = null, tint = accentTextColor(color), modifier = Modifier.size(30.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = accentTextColor(color),
+                modifier = Modifier.size(if (compact) 22.dp else 30.dp)
+            )
+            Spacer(Modifier.width(if (compact) 8.dp else 12.dp))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(if (compact) 1.dp else 2.dp)
+            ) {
+                val lineStyle = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = lineStyle,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
@@ -1128,17 +1238,17 @@ private fun ShortcutTile(
                     if (value != null) {
                         Text(
                             text = value,
-                            style = MaterialTheme.typography.titleMedium,
+                            style = lineStyle,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1
                         )
-                        if (subtitle != null) Spacer(Modifier.width(8.dp))
+                        if (subtitle != null) Spacer(Modifier.width(if (compact) 6.dp else 8.dp))
                     }
                     if (subtitle != null) {
                         Text(
                             text = subtitle,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -1150,7 +1260,7 @@ private fun ShortcutTile(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(4.dp)
+                            .height(if (compact) 3.dp else 4.dp)
                             .clip(RoundedCornerShape(50))
                             .background(track)
                     ) {
@@ -1163,11 +1273,13 @@ private fun ShortcutTile(
                     }
                 }
             }
-            Icon(
-                Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (!compact) {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

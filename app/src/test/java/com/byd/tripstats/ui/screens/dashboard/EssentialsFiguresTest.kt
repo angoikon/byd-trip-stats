@@ -3,6 +3,7 @@ package com.byd.tripstats.ui.screens.dashboard
 import com.byd.tripstats.data.local.entity.TripEntity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The trip figures the Essentials layout and the trip bar show. Pure JVM. */
@@ -48,5 +49,16 @@ class EssentialsFiguresTest {
         assertEquals("42min", formatDrivingTime(42 * 60_000L))
         assertEquals("7h 42min", formatDrivingTime((7 * 60 + 42) * 60_000L))
         assertEquals("0min", formatDrivingTime(-5L))
+    }
+
+    @Test fun `trip figures keep full size where three rows fit and shrink where they don't`() {
+        // Driving on the car: the rows have ~58 dp each.
+        assertEquals(1f, tripStatScale(58f, 1f), 1e-6f)
+        // Parked in split screen, under the last trip's caption: ~45 dp each.
+        val tight = tripStatScale(45f, 1f)
+        assertTrue("figures shrink, got $tight", tight < 1f && tight > 0.6f)
+        // Never below 60 %, nor larger with a larger system font.
+        assertEquals(0.6f, tripStatScale(10f, 1f), 1e-6f)
+        assertTrue(tripStatScale(58f, 1.3f) < tripStatScale(58f, 1f))
     }
 }

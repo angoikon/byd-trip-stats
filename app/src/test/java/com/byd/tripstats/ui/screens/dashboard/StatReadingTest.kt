@@ -44,6 +44,11 @@ class StatReadingTest {
     @Test
     fun `a minus sign and a decimal comma belong to the number`() {
         assertEquals(listOf("Ambient: " to UNIT, "-5" to FIGURE, " °C" to UNIT), parts("Ambient: -5 °C"))
+        // Split screen's altitude and incline on one line.
+        assertEquals(
+            listOf("172" to FIGURE, " m " to UNIT, "/" to SEPARATOR, " " to UNIT, "+1.0" to FIGURE, "°" to UNIT),
+            parts("172 m / +1.0°")
+        )
         assertEquals(listOf("13,70" to FIGURE, " V" to UNIT), parts("13,70 V"))
         // A full stop that ends a word is not a decimal point.
         assertEquals(listOf("Temp. " to UNIT, "16" to FIGURE), parts("Temp. 16"))
