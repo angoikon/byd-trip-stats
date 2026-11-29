@@ -61,4 +61,22 @@ class EssentialsFiguresTest {
         assertEquals(0.6f, tripStatScale(10f, 1f), 1e-6f)
         assertTrue(tripStatScale(58f, 1.3f) < tripStatScale(58f, 1f))
     }
+
+    @Test fun `a journey adds the drive under way to its finished drives`() {
+        val totals = com.byd.tripstats.data.repository.JourneyRules.Totals(
+            distanceKm = 350.0, drivingMs = 250 * 60_000L, energyKwh = 58.0, drives = 2
+        )
+        val live = liveTripFigures(distanceKm = 50.0, odometerDistanceKm = 50.0, energyKwh = 7.0, elapsedMs = 50 * 60_000L)
+        val f = journeyFigures(totals, live)
+        assertEquals(400.0, f.distanceKm, 1e-9)
+        assertEquals(300 * 60_000L, f.drivingMs)
+        assertEquals(65.0, f.energyKwh, 1e-9)
+        assertEquals(16.25, f.consumptionKwhPer100km!!, 1e-9)
+        assertEquals(80.0, f.avgSpeedKmh!!, 1e-9)
+        // just started, nothing driven yet: no average to show
+        val fresh = journeyFigures(null, null)
+        assertNull(fresh.avgSpeedKmh)
+        assertNull(fresh.consumptionKwhPer100km)
+    }
 }
+

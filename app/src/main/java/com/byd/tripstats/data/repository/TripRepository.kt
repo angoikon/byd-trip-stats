@@ -1385,6 +1385,12 @@ class TripRepository private constructor(context: Context) {
     }
 
     private suspend fun handleWatchdogTick() {
+        // Trip 1 / Trip 2 whose last day has run out, whether or not a trip is open.
+        try {
+            JourneyRepository.getInstance(appContext).settle(System.currentTimeMillis())
+        } catch (e: Exception) {
+            Log.w(TAG, "Journey settle failed: ${e.message}")
+        }
         if (tripState != TripState.ACTIVE) return
         val now = System.currentTimeMillis()
         if (carOffSinceMs > 0L) {
@@ -1990,6 +1996,14 @@ class TripRepository private constructor(context: Context) {
             Log.w(TAG, "Trip-finished event failed for trip $tripId: ${e.message}")
         }
 
+        // Trip 1 / Trip 2: a round trip this drive brought home stops with it, and a stop that
+        // waited for it (under way at midnight) is settled. Never lets the close fail.
+        try {
+            JourneyRepository.getInstance(appContext).onTripClosed(tripId, System.currentTimeMillis())
+        } catch (e: Exception) {
+            Log.w(TAG, "Journey check failed for trip $tripId: ${e.message}")
+        }
+
         resetTripState()
         Log.i(TAG, "Trip ended id=$tripId")
     }
@@ -2060,7 +2074,7 @@ class TripRepository private constructor(context: Context) {
         previousTelemetry: VehicleTelemetry?
     ): String? {
         val reason = movementStartReason(t, previousTelemetry) ?: return null
-        val carSpeed = startSpeedKmh(t.speed, t.locationGpsSpeed, t.speedFromGps, DiLink5Platform.isDiLink5)
+        val carSpeed = startSpeedKmh(t.speed, t.locationGpsSpeed, t.speedFromGps, DiLink5Platform.isDiLink5, t.carReadsPark)
         if (!di5SwitchedOffBlocksStart(DiLink5Platform.isDiLink5, t.bodyworkPowerLevel, carSpeed)) return reason
         // A refused start is the trip that didn't happen, so it goes on record — at most once a
         // minute, in case something keeps looking like movement while the car stands switched off.
@@ -2107,7 +2121,7 @@ class TripRepository private constructor(context: Context) {
         // Fallbacks: unambiguous movement even if carOn/gear not yet populated. On DiLink-5 the
         // speed is the car's own; GPS alone doesn't count there (startSpeedKmh), and a drive the
         // car's speed misses shows on the odometer below within ~100 m.
-        val startSpeed = startSpeedKmh(t.speed, t.locationGpsSpeed, t.speedFromGps, DiLink5Platform.isDiLink5)
+        val startSpeed = startSpeedKmh(t.speed, t.locationGpsSpeed, t.speedFromGps, DiLink5Platform.isDiLink5, t.carReadsPark)
         if (startSpeed > 5.0) {
             return "speed=${"%.1f".format(startSpeed)} gps=${t.locationGpsSpeed}"
         }
@@ -3088,11 +3102,22 @@ class TripRepository private constructor(context: Context) {
          * ([odometerShowsMovement]), so GPS alone isn't needed there.
          *
          * DiLink-3 keeps the higher of the two: when its getters wedge, speed and odometer both
-         * read 0 and GPS is the only sign of a drive.
+         * read 0 and GPS is the only sign of a drive. Except while the car reports P
+         * ([carReadsPark]): a wedged getter reads 0, never P, so the car is parked and the GPS
+         * speed is a fix wandering under a roof. On the maintainer's Seal (2026-11-29), parked
+         * and woken remotely, one fix at 6.9 km/h opened trip 965 with the gearbox reading P.
          */
-        internal fun startSpeedKmh(speed: Double, gpsSpeed: Double?, speedFromGps: Boolean, isDiLink5: Boolean): Double =
+        internal fun startSpeedKmh(
+            speed: Double,
+            gpsSpeed: Double?,
+            speedFromGps: Boolean,
+            isDiLink5: Boolean,
+            carReadsPark: Boolean = false,
+        ): Double =
             if (isDiLink5) {
                 if (speedFromGps) 0.0 else speed
+            } else if (speedFromGps && carReadsPark) {
+                0.0
             } else {
                 maxOf(speed, gpsSpeed ?: 0.0)
             }

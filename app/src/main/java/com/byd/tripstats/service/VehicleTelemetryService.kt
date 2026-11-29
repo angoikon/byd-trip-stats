@@ -569,7 +569,10 @@ class VehicleTelemetryService : Service() {
                         lastTelemetry = telemetry
 
                         batteryVoltageHistoryRepository?.onTelemetry(telemetry)
-                        tripRepository?.processTelemetry(telemetry)
+                        // A dev replay (emulator only) owns the trip pipeline while it runs.
+                        if (!com.byd.tripstats.mock.TripReplayEngine.running) {
+                            tripRepository?.processTelemetry(telemetry)
+                        }
                         chargingRepository?.onTelemetry(telemetry, carConfig)
                         abrpConnectionManager?.onTelemetry(telemetry, carConfig, serviceScope)
                         mqttConnectionManager?.onTelemetry(telemetry, carConfig, serviceScope)

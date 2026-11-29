@@ -50,6 +50,8 @@ fun ExportDialog(
     trip: TripEntity,
     dataPoints: List<TripDataPointEntity>,
     onDismiss: () -> Unit,
+    /** False until the trip's points have loaded: every export that carries them waits for it. */
+    dataPointsLoaded: Boolean = true,
     unitSystem: UnitSystem = UnitSystem.METRIC,
     socSource: SocSource = SocSource.PANEL,
     stats: TripStatsEntity? = null,
@@ -59,7 +61,9 @@ fun ExportDialog(
 ) {
     val context          = LocalContext.current
     val stableTrip       = remember { trip }
-    val stableDataPoints = remember { dataPoints.toList() }
+    // Taken once the points have loaded, and kept: a copy taken before held none, and the
+    // exports then carried a trip without a single reading.
+    val stableDataPoints = remember(dataPointsLoaded) { dataPoints.toList() }
 
     // Overview figures + derived analyses, carried inside every JSON/HTML export so the
     // viewer shows what the app's Overview tab shows. Built once from the same captured
@@ -140,7 +144,7 @@ fun ExportDialog(
                             }
                         }
                     },
-                    enabled = !uploadInProgress && stableDataPoints.isNotEmpty(),
+                    enabled = !uploadInProgress && dataPointsLoaded && stableDataPoints.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     if (uploadInProgress) {
@@ -156,6 +160,13 @@ fun ExportDialog(
                     Text(
                         if (uploadInProgress) stringResource(R.string.export_uploading)
                         else stringResource(R.string.export_share_link)
+                    )
+                }
+                if (!dataPointsLoaded) {
+                    Text(
+                        stringResource(R.string.export_loading_points),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 uploadError?.let { err ->
@@ -181,6 +192,7 @@ fun ExportDialog(
                             saveTripAsCSV(context, stableTrip, stableDataPoints)
                             onDismiss()
                         },
+                        enabled = dataPointsLoaded,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.Filled.TableChart, null, modifier = Modifier.size(20.dp))
@@ -193,6 +205,7 @@ fun ExportDialog(
                             saveTripAsJSON(context, stableTrip, stableDataPoints, report)
                             onDismiss()
                         },
+                        enabled = dataPointsLoaded,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.Filled.DataObject, null, modifier = Modifier.size(20.dp))
@@ -205,6 +218,7 @@ fun ExportDialog(
                             saveTripAsHtml(context, stableTrip, stableDataPoints, report)
                             onDismiss()
                         },
+                        enabled = dataPointsLoaded,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.Filled.Public, null, modifier = Modifier.size(20.dp))
@@ -242,7 +256,7 @@ fun ExportDialog(
                             )
                             onDismiss()
                         },
-                        enabled = telegramConfig != null && !telegramSending,
+                        enabled = telegramConfig != null && !telegramSending && dataPointsLoaded,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Send, null, modifier = Modifier.size(20.dp))
@@ -259,7 +273,7 @@ fun ExportDialog(
                             )
                             onDismiss()
                         },
-                        enabled = telegramConfig != null && !telegramSending,
+                        enabled = telegramConfig != null && !telegramSending && dataPointsLoaded,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Send, null, modifier = Modifier.size(20.dp))
@@ -276,7 +290,7 @@ fun ExportDialog(
                             )
                             onDismiss()
                         },
-                        enabled = telegramConfig != null && !telegramSending,
+                        enabled = telegramConfig != null && !telegramSending && dataPointsLoaded,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Icon(Icons.AutoMirrored.Filled.Send, null, modifier = Modifier.size(20.dp))

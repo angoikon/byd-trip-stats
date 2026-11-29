@@ -101,6 +101,8 @@ private const val SPEED_STALE_GRACE_MS = 3_500L
 // How recently the Speed device's event stream must have fired for it to "own" the
 // displayed speed (so the poll getter, which can freeze at a stale 0, doesn't clobber it).
 private const val SPEED_EVENT_FRESHNESS_MS = 3_000L
+/** How long a gear the car reported stands as its gear for [VehicleTelemetry.carReadsPark]. The gearbox is polled every ~5 s. */
+private const val GEAR_READ_FRESH_MS = 60_000L
 // Min spacing between committed typed-speed pushes (onSpeedChanged). The cluster can fire
 // these faster than the UI needs; ~100 ms (10 Hz) keeps the speedometer visually instant
 // without recomposing on every sub-frame event. Matches Kinex's onSpeedChanged throttle.
@@ -440,6 +442,10 @@ data class VehicleTelemetrySnapshot(
     // True when getCurrentSpeed() is wedged at 0 while GPS shows the car is clearly moving —
     // the "needs a head-unit (car off/on) cycle after a mid-session install" state.
     val speedGetterWedged: Boolean = false,
+    // The car itself reported P in the last minute (an event, a getter, the daemon or the vehicle
+    // property, never inferred from speed). A getter that has stopped answering reads 0, which is
+    // N or nothing, never P, so the car is parked, whatever GPS says. See TripRepository.startSpeedKmh.
+    val carReadsPark: Boolean = false,
     val speedAccelerateDeepness: Int? = null,
     val speedBrakeDeepness: Int? = null,
     val gearboxBrakePedalState: Int? = null,
@@ -730,6 +736,7 @@ data class VehicleTelemetrySnapshot(
             enginePower = enginePower ?: 0,
             speedGetterWedged = speedGetterWedged,
             speedFromGps = directSpeedKmh <= 0.1 && effectiveSpeed > 0.0,
+            carReadsPark = carReadsPark,
             totalDischarge = statisticTotalElecConValue ?: 0.0,
             totalElecConPHM = statisticTotalElecConPHMValue,
             battery12vVoltage = battery12vVoltage ?: 0.0,
@@ -1416,6 +1423,10 @@ class BydVehicleDataSource(context: Context) {
     @Volatile private var daemonGearKnown: Boolean = false
     // Same, for the GEAR_SELECTION vehicle property on Android Automotive head units (DiLink 100).
     @Volatile private var aaosGearKnown: Boolean = false
+    // The last gear the car itself reported (an event, a getter, the daemon or the vehicle
+    // property; never inferred from speed), and when. See toTelemetry's carReadsPark.
+    @Volatile private var lastReadGear: String? = null
+    @Volatile private var lastReadGearElapsedMs: Long = 0L
     // Last time EV_CHARGE_STATE read CHARGING (DiLink 100); 0 = never. See computeChargingActive.
     @Volatile private var lastAaosChargingElapsedMs: Long = 0L
     // Last speed the daemon itself pushed — the vehicle-property speed only stands in when it is stale.
@@ -1550,6 +1561,7 @@ class BydVehicleDataSource(context: Context) {
             val label = mapGearValue(gear)
             _currentGearRaw.value = gear
             _gear.value = label
+            noteGearRead(label)
             publishSnapshot()
             // Release-safe: confirms the gear EVENT fires on a physical shift (independent of
             // speed). If this never appears, gear is poll-only on this firmware.
@@ -1568,6 +1580,7 @@ class BydVehicleDataSource(context: Context) {
             // that reflects a physical P→D shift — and it fires instantly, even while
             // stationary. Drive gear from it so the dashboard updates the moment you shift.
             mapGearboxAutoModeToGear(type)?.let { label ->
+                noteGearRead(label)
                 if (_gear.value != label) {
                     _gear.value = label
                     publishSnapshot()
@@ -2893,7 +2906,7 @@ class BydVehicleDataSource(context: Context) {
             brakePedalState?.let {
                 _gearboxBrakePedalState.value = it
             }
-            normalizedGear?.let { _gear.value = it }
+            normalizedGear?.let { _gear.value = it; noteGearRead(it) }
             // gear-source diagnostic (release-safe): what the gearbox getter actually returns
             // vs the committed gear, at standstill too — confirms whether the firmware reports
             // gear only while moving. Throttled.
@@ -5398,6 +5411,7 @@ class BydVehicleDataSource(context: Context) {
                 val instrGear = rawGearStr ?: rawGearInt?.let(::mapGearValue)
                 if (instrGear != null) {
                     _gear.value = instrGear
+                    noteGearRead(instrGear)
                     instrumentGearKnown = true
                     Log.d(TAG, "⚙️ gear (instrument fallback): $instrGear (str=$rawGearStr int=$rawGearInt)")
                 }
@@ -5724,6 +5738,7 @@ class BydVehicleDataSource(context: Context) {
         var changed = false
         if (gear != null && gear.isNotEmpty()) {
             daemonGearKnown = true
+            noteGearRead(gear)
             if (_gear.value != gear) { _gear.value = gear; changed = true }
         }
         // One copy for all four fields, and none when the push repeats what the snapshot holds —
@@ -5806,6 +5821,7 @@ class BydVehicleDataSource(context: Context) {
 
         AaosPlatform.gearLetter(gearSelection)?.let { letter ->
             aaosGearKnown = true
+            noteGearRead(letter)
             if (_gear.value != letter) { _gear.value = letter; changed = true }
         }
 
@@ -6364,6 +6380,8 @@ class BydVehicleDataSource(context: Context) {
         // decimal-accurate. toTelemetry uses this to know when the whole-kW enginePower fallback is
         // allowed to override chargingPower (net) vs. must defer to it (gross getter).
         val chargingPowerFromNet = !recentPackPower && !recentDirectPower && recentCapacityActivity
+        // Set as the gear below is resolved; arguments are evaluated in order.
+        var carReadsParkNow = false
         _vehicleSnapshot.value = VehicleTelemetrySnapshot(
             wifiSsid = currentWifiSsid(),
             isChargingActive = computeChargingActive(),
@@ -6403,7 +6421,11 @@ class BydVehicleDataSource(context: Context) {
                 // Override to "D" only when clearly moving forward; leave R alone (low-speed
                 // reverse is legitimate) and stay above creep speed to avoid false flips.
                 if (resolved == "P" && _vehicleSnapshot.value.directSpeedKmh > 5.0) "D" else resolved
+            }.also { resolvedGear ->
+                carReadsParkNow = resolvedGear == "P" && lastReadGear == "P" &&
+                    SystemClock.elapsedRealtime() - lastReadGearElapsedMs <= GEAR_READ_FRESH_MS
             },
+            carReadsPark = carReadsParkNow,
             chargeState = _chargeState.value,
             remainMinutes = _remainMinutes.value,
             remainHours = _remainHours.value,
@@ -8203,6 +8225,11 @@ class BydVehicleDataSource(context: Context) {
             }
         }
         return null
+    }
+
+    private fun noteGearRead(label: String) {
+        lastReadGear = label
+        lastReadGearElapsedMs = SystemClock.elapsedRealtime()
     }
 
     private fun mapGearValue(gear: Int): String = when (gear) {

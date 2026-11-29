@@ -19,6 +19,10 @@ interface TripDao {
     @Query("SELECT * FROM trips WHERE isActive = 1 LIMIT 1")
     suspend fun getActiveTrip(): TripEntity?
 
+    /** The trips under way at [at]: started before it and ended after it, or still open. For a Trip 1/2 stop. */
+    @Query("SELECT * FROM trips WHERE startTime < :at AND (endTime IS NULL OR endTime > :at)")
+    suspend fun getTripsAcross(at: Long): List<TripEntity>
+
     /** Where the last finished trip ended, for anchoring the next one (see TripRepository.anchoredStartOdometer). */
     @Query("SELECT endOdometer FROM trips WHERE isActive = 0 AND endOdometer IS NOT NULL ORDER BY startTime DESC LIMIT 1")
     suspend fun getLastEndOdometer(): Double?

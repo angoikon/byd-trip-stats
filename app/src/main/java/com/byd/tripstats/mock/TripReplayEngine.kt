@@ -37,6 +37,13 @@ import kotlinx.serialization.json.jsonPrimitive
  */
 object TripReplayEngine {
 
+    /**
+     * True while a replay feeds the trip pipeline. The telemetry service then stops feeding its own
+     * packets to it: on an emulator they are a parked car with odometer 0, and every one of them
+     * between two replayed packets read as a switch-off and a jump back to 0 km.
+     */
+    @Volatile var running: Boolean = false
+
     /** One replayable packet: original epoch millis + the reconstructed telemetry. */
     data class ReplayPoint(val originalMs: Long, val telemetry: VehicleTelemetry)
 

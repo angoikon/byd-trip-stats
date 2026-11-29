@@ -8,8 +8,8 @@ import org.junit.Test
  */
 class TripStartSpeedTest {
 
-    private fun start(speed: Double, gps: Double?, fromGps: Boolean, di5: Boolean = true) =
-        TripRepository.startSpeedKmh(speed, gps, fromGps, di5)
+    private fun start(speed: Double, gps: Double?, fromGps: Boolean, di5: Boolean = true, park: Boolean = false) =
+        TripRepository.startSpeedKmh(speed, gps, fromGps, di5, park)
 
     @Test fun `GPS alone doesn't open a DiLink-5 trip`() {
         // Shark 6, 2026-10-17/18, parked under a roof: trip 48 opened on 7.0 kn, trip 60 on 14.3 kn
@@ -31,5 +31,17 @@ class TripStartSpeedTest {
         assertEquals(12.964000225067139, start(12.964000225067139, 12.964000225067139, fromGps = true, di5 = false), 0.0)
         assertEquals(19.4, start(3.0, 19.4, fromGps = false, di5 = false), 0.0)
         assertEquals(3.0, start(3.0, null, fromGps = false, di5 = false), 0.0)
+    }
+
+    @Test fun `GPS alone doesn't open a DiLink-3 trip while the car reports P`() {
+        // Seal, 2026-11-29, parked and woken remotely: trip 965 opened on one fix at 6.9 km/h
+        assertEquals(0.0, start(6.875999879837036, 6.875999879837036, fromGps = true, di5 = false, park = true), 0.0)
+    }
+
+    @Test fun `without a P from the car, DiLink-3 still opens on GPS`() {
+        // a wedged gear getter reads 0 (N) or nothing, so carReadsPark stays false
+        assertEquals(12.9, start(12.9, 12.9, fromGps = true, di5 = false, park = false), 0.0)
+        // with a speed of the car's own, the higher of the two still counts
+        assertEquals(9.0, start(8.0, 9.0, fromGps = false, di5 = false, park = true), 1e-9)
     }
 }

@@ -272,6 +272,7 @@
     <string name="export_save_downloads">Save to Downloads folder</string>
     <string name="export_save_csv">Save as CSV</string>
     <string name="export_save_json">Save as JSON</string>
+    <string name="export_loading_points">Loading the trip\'s readings…</string>
     <string name="export_save_html">Save as HTML viewer (double-click to open)</string>
     <string name="export_send_telegram">Send to Telegram bot</string>
     <string name="export_telegram_not_configured">Send to Telegram bot (not configured)</string>
@@ -1423,4 +1424,31 @@
     <string name="essentials_tile_history_sub">All trips</string>
     <string name="essentials_tile_reports">Reports</string>
     <string name="essentials_tile_reports_sub">Stats &amp; charts</string>
+    <string name="essentials_trip_slot">Trip %1$d</string>
+    <string name="essentials_journey_never">Not started yet</string>
+    <string name="essentials_journey_since">Since %1$s</string>
+    <string name="essentials_journey_span">%1$s – %2$s</string>
+    <string name="essentials_journey_start">Start</string>
+    <string name="essentials_journey_hint">Start it as you set off</string>
+    <string name="essentials_journey_until_back">Until you\'re back</string>
+    <string name="essentials_journey_until_end_of">Until the end of %1$s</string>
+    <string name="essentials_journey_back_at_start">Back where it started</string>
+    <string name="essentials_journey_finished">Finished</string>
+    <string name="essentials_journey_stopped">Stopped</string>
+    <string name="essentials_journey_resume">Resume</string>
+    <string name="essentials_auto_stop_title">Stop by itself</string>
+    <string name="essentials_auto_stop_round_trip">Round trip</string>
+    <string name="essentials_auto_stop_round_trip_desc">When a drive ends back where it started</string>
+    <string name="essentials_auto_stop_weekend">Weekend</string>
+    <string name="essentials_auto_stop_weekend_desc">At the end of %1$s</string>
+    <string name="essentials_auto_stop_custom">Custom</string>
+    <string name="essentials_auto_stop_custom_desc">After a number of days, the start day included</string>
+    <plurals name="essentials_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="essentials_days_fewer">Fewer days</string>
+    <string name="essentials_days_more">More days</string>
+    <string name="essentials_stop_journey_title">Stop %1$s?</string>
+    <string name="essentials_stop_journey_text">Its drives so far stay counted. Starting it again begins a new one.</string>
 </resources>

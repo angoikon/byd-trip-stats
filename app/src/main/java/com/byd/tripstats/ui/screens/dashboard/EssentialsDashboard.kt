@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,7 +42,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.byd.tripstats.R
 import com.byd.tripstats.data.config.CarConfig
+import com.byd.tripstats.data.local.entity.JourneyAutoStop
+import com.byd.tripstats.data.local.entity.JourneyEnd
+import com.byd.tripstats.data.local.entity.JourneyEntity
 import com.byd.tripstats.data.local.entity.TripEntity
+import com.byd.tripstats.data.repository.JourneyRepository
+import com.byd.tripstats.data.repository.JourneyRules
 import com.byd.tripstats.data.model.VehicleTelemetry
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.preferences.RangeWindow
@@ -80,6 +86,21 @@ data class EssentialsData(
     val rangeByWindow: Map<RangeWindow, Int>,
     val lastTrip: TripEntity?,
     val chargesThisMonth: DashboardViewModel.ChargeSummary,
+    /** Trip 1 and Trip 2, by slot; empty until loaded. */
+    val journeys: Map<Int, DashboardViewModel.JourneyState>,
+    /** Which trip the card shows: 0 for the current trip, else a slot. */
+    val shownSlot: Int,
+    val journeyActions: JourneyActions,
+)
+
+/** What the trip tabs and Trip 1 / Trip 2's controls do, by slot. */
+@Immutable
+class JourneyActions(
+    val show: (Int) -> Unit,
+    val start: (Int) -> Unit,
+    val stop: (Int) -> Unit,
+    val resume: (Int) -> Unit,
+    val setChoice: (Int, JourneyRepository.Choice) -> Unit,
 )
 
 @Composable
@@ -87,7 +108,20 @@ fun rememberEssentialsData(viewModel: DashboardViewModel): EssentialsData {
     val rangeByWindow by viewModel.rangeByWindow.collectAsState()
     val lastTrip by viewModel.lastCompletedTrip.collectAsState()
     val charges by viewModel.chargesThisMonth.collectAsState()
-    return remember(rangeByWindow, lastTrip, charges) { EssentialsData(rangeByWindow, lastTrip, charges) }
+    val journeys by viewModel.journeys.collectAsState()
+    val shownSlot by viewModel.essentialsShownSlot.collectAsState()
+    val actions = remember(viewModel) {
+        JourneyActions(
+            show = viewModel::showEssentialsSlot,
+            start = viewModel::startJourney,
+            stop = viewModel::stopJourney,
+            resume = viewModel::resumeJourney,
+            setChoice = viewModel::setJourneyChoice,
+        )
+    }
+    return remember(rangeByWindow, lastTrip, charges, journeys, shownSlot) {
+        EssentialsData(rangeByWindow, lastTrip, charges, journeys, shownSlot, actions)
+    }
 }
 
 /**
@@ -279,28 +313,50 @@ internal enum class DashboardCardSlot { BATTERY_TEMP, HV_12V, MOTORS, ALTITUDE_I
 // ── Trip tabs ────────────────────────────────────────────────────────────────
 
 /**
- * The trips the card can show, along its top. Only the current trip for now; Trip 1 and Trip 2 take
- * the two thirds left free beside it.
+ * The trips the card can show, along its top: the current trip, and Trip 1 and Trip 2, which the
+ * driver starts by hand for a weekend or a holiday. A dot is green while its trip records.
  */
 @Composable
-private fun TripTabs(isRecording: Boolean, modifier: Modifier = Modifier) {
+private fun TripTabs(
+    shownSlot: Int,
+    currentRecording: Boolean,
+    journeys: Map<Int, DashboardViewModel.JourneyState>,
+    onShow: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         TripTab(
             label = stringResource(R.string.essentials_current_trip),
-            selected = true,
-            recording = isRecording,
+            selected = shownSlot == 0,
+            recording = currentRecording,
+            onClick = { onShow(0) },
             modifier = Modifier.weight(1f).fillMaxHeight()
         )
-        Spacer(Modifier.weight(2f))
+        JourneyRepository.SLOTS.forEach { slot ->
+            TripTab(
+                label = stringResource(R.string.essentials_trip_slot, slot),
+                selected = shownSlot == slot,
+                recording = journeys[slot]?.journey?.isRunning == true,
+                onClick = { onShow(slot) },
+                modifier = Modifier.weight(1f).fillMaxHeight()
+            )
+        }
     }
 }
 
 @Composable
-private fun TripTab(label: String, selected: Boolean, recording: Boolean, modifier: Modifier = Modifier) {
+private fun TripTab(
+    label: String,
+    selected: Boolean,
+    recording: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val shape = RoundedCornerShape(50)
     Row(
         modifier = modifier
             .clip(shape)
+            .clickable(onClick = onClick)
             .then(
                 if (selected) Modifier.background(BydElectricAzure)
                 else Modifier
@@ -355,6 +411,10 @@ private fun TripCard(
     figuresWidth: Dp?,
     modifier: Modifier = Modifier,
 ) {
+    val shownSlot = data.shownSlot
+    // The open drive's figures: the current trip's, and the live part of a running Trip 1 / Trip 2.
+    val elapsedMs = rememberTripElapsedMs(liveSessionStartMs, liveOffStateMs)
+    val live = liveTripFigures(tripDistanceKm, liveOdometerDistanceKm, liveAccumulatedKwh, elapsedMs)
     EssentialsSurface(modifier = modifier) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (figuresWidth != null) {
@@ -366,7 +426,13 @@ private fun TripCard(
                     .then(if (figuresWidth != null) Modifier.width(figuresWidth) else Modifier.fillMaxWidth())
                     .padding(horizontal = TRIP_CARD_PADDING, vertical = 12.dp)
             ) {
-                TripTabs(isRecording = isInTrip, modifier = Modifier.fillMaxWidth().height(TAB_HEIGHT))
+                TripTabs(
+                    shownSlot = shownSlot,
+                    currentRecording = isInTrip,
+                    journeys = data.journeys,
+                    onShow = data.journeyActions.show,
+                    modifier = Modifier.fillMaxWidth().height(TAB_HEIGHT)
+                )
                 Spacer(Modifier.height(10.dp))
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
                     val range: @Composable (Modifier) -> Unit = { m ->
@@ -380,18 +446,11 @@ private fun TripCard(
                         )
                     }
                     val stats: @Composable (Modifier) -> Unit = { m ->
-                        TripStatsBlock(
-                            isInTrip = isInTrip,
-                            lastTrip = data.lastTrip,
-                            tripDistanceKm = tripDistanceKm,
-                            distanceSinceChargeKm = distanceSinceChargeKm,
-                            liveSessionStartMs = liveSessionStartMs,
-                            liveOffStateMs = liveOffStateMs,
-                            liveOdometerDistanceKm = liveOdometerDistanceKm,
-                            liveAccumulatedKwh = liveAccumulatedKwh,
-                            unitSystem = unitSystem,
-                            modifier = m
-                        )
+                        if (shownSlot == 0) {
+                            CurrentTripStats(isInTrip, data.lastTrip, live, distanceSinceChargeKm, unitSystem, m)
+                        } else {
+                            JourneyStats(data.journeys[shownSlot], isInTrip, live, distanceSinceChargeKm, unitSystem, m)
+                        }
                     }
                     if (maxWidth < STACK_BELOW) {
                         Column(modifier = Modifier.fillMaxSize()) {
@@ -417,16 +476,25 @@ private fun TripCard(
                     modifier = Modifier.padding(vertical = 8.dp),
                     color = MaterialTheme.colorScheme.outlineVariant
                 )
-                CurrentTripControls(
-                    telemetry = telemetry,
-                    liveGear = vehicleSnapshot?.gear,
-                    isInTrip = isInTrip,
-                    autoTripDetection = autoTripDetection,
-                    onStartTrip = onStartTrip,
-                    onEndTrip = onEndTrip,
-                    onToggleAutoDetection = onToggleAutoDetection,
-                    modifier = Modifier.fillMaxWidth().height(44.dp)
-                )
+                if (shownSlot == 0) {
+                    CurrentTripControls(
+                        telemetry = telemetry,
+                        liveGear = vehicleSnapshot?.gear,
+                        isInTrip = isInTrip,
+                        autoTripDetection = autoTripDetection,
+                        onStartTrip = onStartTrip,
+                        onEndTrip = onEndTrip,
+                        onToggleAutoDetection = onToggleAutoDetection,
+                        modifier = Modifier.fillMaxWidth().height(44.dp)
+                    )
+                } else {
+                    JourneyControls(
+                        slot = shownSlot,
+                        state = data.journeys[shownSlot],
+                        actions = data.journeyActions,
+                        modifier = Modifier.fillMaxWidth().height(44.dp)
+                    )
+                }
             }
         }
     }
@@ -585,45 +653,85 @@ private fun RangeWindowChip(label: String, accent: Color, onClick: () -> Unit) {
 }
 
 /**
- * The trip's figures, three by two. While no trip is open it shows the last finished trip's, dimmed
- * and labelled with when it ended, rather than a block of zeros. The distance since the last charge
- * is the car's, not the trip's, so it is never dimmed.
+ * The current trip's figures. While no trip is open it shows the last finished trip's, dimmed and
+ * labelled with when it ended, rather than a block of zeros.
  */
 @Composable
-private fun TripStatsBlock(
+private fun CurrentTripStats(
     isInTrip: Boolean,
     lastTrip: TripEntity?,
-    tripDistanceKm: Double,
+    live: TripFigures,
     distanceSinceChargeKm: Double?,
-    liveSessionStartMs: Long?,
-    liveOffStateMs: Long,
-    liveOdometerDistanceKm: Double,
-    liveAccumulatedKwh: Double,
     unitSystem: UnitSystem,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-    val elapsedMs = rememberTripElapsedMs(liveSessionStartMs, liveOffStateMs)
     val figures: TripFigures? = when {
-        isInTrip -> liveTripFigures(tripDistanceKm, liveOdometerDistanceKm, liveAccumulatedKwh, elapsedMs)
+        isInTrip -> live
         lastTrip != null -> tripFiguresOf(lastTrip)
         else -> null
     }
-    val dimmed = !isInTrip
     val caption: String? = when {
         isInTrip -> null
-        lastTrip != null -> {
-            val ended = lastTrip.endTime ?: lastTrip.startTime
-            val whenText = remember(ended) {
-                val flags = if (DateUtils.isToday(ended)) DateUtils.FORMAT_SHOW_TIME
-                else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_TIME
-                DateUtils.formatDateTime(context, ended, flags)
-            }
-            stringResource(R.string.essentials_last_trip, whenText)
-        }
+        lastTrip != null -> stringResource(R.string.essentials_last_trip, rememberWhen(lastTrip.endTime ?: lastTrip.startTime))
         else -> stringResource(R.string.essentials_no_trips_yet)
     }
+    TripStatsGrid(figures, dimmed = !isInTrip, caption, distanceSinceChargeKm, unitSystem, modifier)
+}
 
+/**
+ * Trip 1 or Trip 2's figures: its finished drives, and the drive under way while it runs. Dimmed
+ * once it has ended, as the current trip's are between drives; dashes before it has ever run.
+ */
+@Composable
+private fun JourneyStats(
+    state: DashboardViewModel.JourneyState?,
+    isInTrip: Boolean,
+    live: TripFigures,
+    distanceSinceChargeKm: Double?,
+    unitSystem: UnitSystem,
+    modifier: Modifier = Modifier,
+) {
+    val journey = state?.journey
+    val figures = journey?.let {
+        journeyFigures(state.totals, live.takeIf { journey.isRunning && isInTrip })
+    }
+    val caption = when {
+        state == null -> null // still loading
+        journey == null -> stringResource(R.string.essentials_journey_never)
+        journey.isRunning -> stringResource(R.string.essentials_journey_since, rememberWhen(journey.startTime))
+        else -> stringResource(
+            R.string.essentials_journey_span,
+            rememberWhen(journey.startTime),
+            rememberWhen(journey.endTime ?: journey.startTime),
+        )
+    }
+    TripStatsGrid(figures, dimmed = journey?.isRunning != true, caption, distanceSinceChargeKm, unitSystem, modifier)
+}
+
+/** "15:27" today, "Nov 28, 15:27" on another day: when a trip started or ended. */
+@Composable
+private fun rememberWhen(ms: Long): String {
+    val context = LocalContext.current
+    return remember(ms) {
+        val flags = if (DateUtils.isToday(ms)) DateUtils.FORMAT_SHOW_TIME
+        else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_TIME
+        DateUtils.formatDateTime(context, ms, flags)
+    }
+}
+
+/**
+ * The figures, three by two, under an optional [caption]. The distance since the last charge is
+ * the car's, not the trip's, so it is never dimmed.
+ */
+@Composable
+private fun TripStatsGrid(
+    figures: TripFigures?,
+    dimmed: Boolean,
+    caption: String?,
+    distanceSinceChargeKm: Double?,
+    unitSystem: UnitSystem,
+    modifier: Modifier = Modifier,
+) {
     val dash = "—"
     val distanceUnit = unitSystem.distanceUnit
     Column(modifier = modifier) {
@@ -889,6 +997,301 @@ private fun CurrentTripControls(
             )
         }
     }
+}
+
+// ── Trip 1 / Trip 2 ──────────────────────────────────────────────────────────
+
+/**
+ * A journey's figures: its finished drives ([totals]) and the drive under way ([live], while it
+ * runs), worked out as a finished trip's are ([tripFiguresOf]).
+ */
+internal fun journeyFigures(totals: JourneyRules.Totals?, live: TripFigures?): TripFigures {
+    val distanceKm = (totals?.distanceKm ?: 0.0) + (live?.distanceKm ?: 0.0)
+    val drivingMs = (totals?.drivingMs ?: 0L) + (live?.drivingMs ?: 0L)
+    val energyKwh = (totals?.energyKwh ?: 0.0) + (live?.energyKwh ?: 0.0)
+    return TripFigures(
+        distanceKm = distanceKm,
+        drivingMs = drivingMs,
+        avgSpeedKmh = if (drivingMs > 10_000L) distanceKm / (drivingMs / 3_600_000.0) else null,
+        energyKwh = energyKwh,
+        consumptionKwhPer100km = if (distanceKm > 0.5) energyKwh / distanceKm * 100.0 else null,
+    )
+}
+
+/**
+ * Trip 1 or Trip 2's controls: Start / Stop, how it stops by itself (changeable while it runs), and
+ * where it stands. A round trip stopped on coming home can be resumed, in case that was an errand.
+ */
+@Composable
+private fun JourneyControls(
+    slot: Int,
+    state: DashboardViewModel.JourneyState?,
+    actions: JourneyActions,
+    modifier: Modifier = Modifier,
+) {
+    val journey = state?.journey
+    val running = journey?.isRunning == true
+    // A running journey's own stop; otherwise the choice its next start takes.
+    val choice = if (running) {
+        JourneyRepository.Choice(journey!!.autoStopKind, journey.days)
+    } else {
+        state?.choice ?: JourneyRepository.Choice(JourneyAutoStop.ROUND_TRIP, JourneyRepository.DEFAULT_DAYS)
+    }
+    var showStopDialog by remember { mutableStateOf(false) }
+    var showChoiceDialog by remember { mutableStateOf(false) }
+    val name = stringResource(R.string.essentials_trip_slot, slot)
+    if (showStopDialog) {
+        StopJourneyDialog(
+            name = name,
+            onDismiss = { showStopDialog = false },
+            onStop = { showStopDialog = false; actions.stop(slot) }
+        )
+    }
+    if (showChoiceDialog) {
+        AutoStopDialog(
+            current = choice,
+            onPick = { picked -> showChoiceDialog = false; actions.setChoice(slot, picked) },
+            onDismiss = { showChoiceDialog = false }
+        )
+    }
+
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        val pill = RoundedCornerShape(50)
+        Button(
+            onClick = { if (running) showStopDialog = true else actions.start(slot) },
+            modifier = Modifier.fillMaxHeight(),
+            shape = pill,
+            contentPadding = PaddingValues(start = 14.dp, end = 18.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (running) BydErrorRed else BydElectricAzure,
+                contentColor = Color.White
+            )
+        ) {
+            Icon(
+                imageVector = if (running) Icons.Filled.Stop else Icons.Filled.PlayArrow,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(if (running) R.string.btn_stop else R.string.essentials_journey_start),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        AutoStopChip(choice = choice, onClick = { showChoiceDialog = true }, modifier = Modifier.fillMaxHeight())
+        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .background(
+                        if (running) RegenGreen else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        CircleShape
+                    )
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = journeyStatus(journey),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            if (journey?.endKind == JourneyEnd.BACK_AT_START) {
+                TextButton(onClick = { actions.resume(slot) }) {
+                    Text(
+                        text = stringResource(R.string.essentials_journey_resume),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = accentTextColor(BydElectricBlue)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Where a journey stands, beside its controls. */
+@Composable
+private fun journeyStatus(journey: JourneyEntity?): String {
+    val context = LocalContext.current
+    return when {
+        journey == null -> stringResource(R.string.essentials_journey_hint)
+        journey.isRunning -> {
+            val stopAt = journey.stopAt
+            if (stopAt == null) {
+                stringResource(R.string.essentials_journey_until_back)
+            } else {
+                // The last day, by name within a week and by date beyond: "Sunday", "Dec 12".
+                val lastDayMs = stopAt - 1L
+                val day = remember(lastDayMs) {
+                    val withinWeek = lastDayMs - System.currentTimeMillis() < 6L * 24 * 3_600_000
+                    val flags = if (withinWeek) DateUtils.FORMAT_SHOW_WEEKDAY
+                    else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH
+                    DateUtils.formatDateTime(context, lastDayMs, flags)
+                }
+                stringResource(R.string.essentials_journey_until_end_of, day)
+            }
+        }
+        else -> stringResource(
+            when (journey.endKind) {
+                JourneyEnd.BACK_AT_START -> R.string.essentials_journey_back_at_start
+                JourneyEnd.TIME -> R.string.essentials_journey_finished
+                JourneyEnd.MANUAL, null -> R.string.essentials_journey_stopped
+            }
+        )
+    }
+}
+
+/** The name of a way of stopping: "Round trip", "Weekend", "3 days". */
+@Composable
+private fun autoStopLabel(choice: JourneyRepository.Choice): String = when (choice.autoStop) {
+    JourneyAutoStop.ROUND_TRIP -> stringResource(R.string.essentials_auto_stop_round_trip)
+    JourneyAutoStop.WEEKEND -> stringResource(R.string.essentials_auto_stop_weekend)
+    JourneyAutoStop.DAYS -> pluralStringResource(R.plurals.essentials_days, choice.days, choice.days)
+}
+
+@Composable
+private fun AutoStopChip(choice: JourneyRepository.Choice, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(50)
+    Row(
+        modifier = modifier
+            .clip(shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .clickable(onClick = onClick)
+            .padding(start = 12.dp, end = 6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(Icons.Filled.Timer, contentDescription = null, tint = accentTextColor(BydElectricBlue), modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = autoStopLabel(choice),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1
+        )
+        Icon(
+            Icons.Filled.ArrowDropDown,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp)
+        )
+    }
+}
+
+/**
+ * How Trip 1 or Trip 2 stops by itself: on coming back where it started, at the end of the
+ * weekend, or after a number of days set with a − / + stepper (no keyboard on the car's screen).
+ */
+@Composable
+private fun AutoStopDialog(
+    current: JourneyRepository.Choice,
+    onPick: (JourneyRepository.Choice) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var selected by remember { mutableStateOf(current.autoStop) }
+    var days by remember { mutableStateOf(current.days.coerceIn(1, JourneyRules.MAX_DAYS)) }
+    val context = LocalContext.current
+    val weekendEnd = remember {
+        JourneyRepository.weekendLastDay().getDisplayName(java.time.format.TextStyle.FULL, context.resources.configuration.locales[0])
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        title = { Text(stringResource(R.string.essentials_auto_stop_title)) },
+        text = {
+            Column {
+                AutoStopOption(
+                    selected = selected == JourneyAutoStop.ROUND_TRIP,
+                    title = stringResource(R.string.essentials_auto_stop_round_trip),
+                    description = stringResource(R.string.essentials_auto_stop_round_trip_desc),
+                    onSelect = { selected = JourneyAutoStop.ROUND_TRIP }
+                )
+                AutoStopOption(
+                    selected = selected == JourneyAutoStop.WEEKEND,
+                    title = stringResource(R.string.essentials_auto_stop_weekend),
+                    description = stringResource(R.string.essentials_auto_stop_weekend_desc, weekendEnd),
+                    onSelect = { selected = JourneyAutoStop.WEEKEND }
+                )
+                AutoStopOption(
+                    selected = selected == JourneyAutoStop.DAYS,
+                    title = stringResource(R.string.essentials_auto_stop_custom),
+                    description = stringResource(R.string.essentials_auto_stop_custom_desc),
+                    onSelect = { selected = JourneyAutoStop.DAYS }
+                )
+                // The stepper; using it picks Custom.
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 48.dp, top = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    FilledTonalIconButton(
+                        onClick = { days = (days - 1).coerceAtLeast(1); selected = JourneyAutoStop.DAYS },
+                        enabled = days > 1
+                    ) { Icon(Icons.Filled.Remove, contentDescription = stringResource(R.string.essentials_days_fewer)) }
+                    Text(
+                        text = pluralStringResource(R.plurals.essentials_days, days, days),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (selected == JourneyAutoStop.DAYS) 1f else 0.5f),
+                        modifier = Modifier.widthIn(min = 96.dp).padding(horizontal = 12.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                    FilledTonalIconButton(
+                        onClick = { days = (days + 1).coerceAtMost(JourneyRules.MAX_DAYS); selected = JourneyAutoStop.DAYS },
+                        enabled = days < JourneyRules.MAX_DAYS
+                    ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.essentials_days_more)) }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onPick(JourneyRepository.Choice(selected, days)) }) { Text(stringResource(R.string.done)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
+    )
+}
+
+@Composable
+private fun AutoStopOption(selected: Boolean, title: String, description: String, onSelect: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onSelect)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = onSelect)
+        Spacer(Modifier.width(8.dp))
+        Column {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun StopJourneyDialog(name: String, onDismiss: () -> Unit, onStop: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        icon = { Icon(Icons.Filled.Stop, contentDescription = null, tint = BydErrorRed, modifier = Modifier.size(32.dp)) },
+        title = { Text(stringResource(R.string.essentials_stop_journey_title, name), fontWeight = FontWeight.Bold) },
+        text = { Text(stringResource(R.string.essentials_stop_journey_text), style = MaterialTheme.typography.bodyMedium) },
+        confirmButton = {
+            Button(onClick = onStop, colors = ButtonDefaults.buttonColors(containerColor = BydErrorRed)) {
+                Text(stringResource(R.string.btn_stop))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
+    )
 }
 
 // ── The car ──────────────────────────────────────────────────────────────────

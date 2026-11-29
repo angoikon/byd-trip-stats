@@ -60,6 +60,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.combine as combineFlows
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -88,6 +89,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val tripRepository      = TripRepository.getInstance(application)
     private val chargingRepository  = ChargingRepository.getInstance(application)
+    private val journeyRepository   = com.byd.tripstats.data.repository.JourneyRepository.getInstance(application)
     private val batteryVoltageHistoryRepository = BatteryVoltageHistoryRepository.getInstance(application)
     private val preferencesManager  = PreferencesManager(application)
     val updateRepository            = UpdateRepository.getInstance(application)
@@ -345,6 +347,68 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /**
+     * Trip 1 or Trip 2 as the Essentials card shows it: the slot's newest journey (null if it has
+     * never run), how its next start will stop, and what its finished drives add up to. The open
+     * drive is added on screen, from the live trip figures.
+     */
+    @androidx.compose.runtime.Immutable
+    data class JourneyState(
+        val slot: Int,
+        val journey: com.byd.tripstats.data.local.entity.JourneyEntity?,
+        val choice: com.byd.tripstats.data.repository.JourneyRepository.Choice,
+        val totals: com.byd.tripstats.data.repository.JourneyRules.Totals?,
+    )
+
+    val journeys: StateFlow<Map<Int, JourneyState>> =
+        combine(journeyRepository.latestPerSlot, journeyRepository.choices, completedTrips) { latest, choices, trips ->
+            com.byd.tripstats.data.repository.JourneyRepository.SLOTS.associateWith { slot ->
+                val journey = latest.firstOrNull { it.slot == slot }
+                JourneyState(
+                    slot = slot,
+                    journey = journey,
+                    choice = choices.getValue(slot),
+                    totals = journey?.let {
+                        com.byd.tripstats.data.repository.JourneyRules.totals(trips, it.startTime, it.endTime ?: Long.MAX_VALUE)
+                    },
+                )
+            }
+        }
+            .distinctUntilChanged()
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** Which trip the Essentials card shows: 0 for the current trip, 1 or 2 for Trip 1 / Trip 2. */
+    val essentialsShownSlot: StateFlow<Int> = journeyRepository.shownSlot
+
+    fun showEssentialsSlot(slot: Int) = journeyRepository.showSlot(slot)
+
+    /** Starts Trip [slot] now, from where the car is, for a round trip to come back to. */
+    fun startJourney(slot: Int) {
+        val telemetry = tripRepository.latestTelemetry.value
+        viewModelScope.launch {
+            journeyRepository.start(
+                slot, System.currentTimeMillis(), telemetry?.locationLatitude, telemetry?.locationLongitude
+            )
+        }
+    }
+
+    fun stopJourney(slot: Int) {
+        viewModelScope.launch { journeyRepository.stop(slot, System.currentTimeMillis()) }
+    }
+
+    fun resumeJourney(slot: Int) {
+        viewModelScope.launch { journeyRepository.resume(slot) }
+    }
+
+    fun setJourneyChoice(slot: Int, choice: com.byd.tripstats.data.repository.JourneyRepository.Choice) {
+        viewModelScope.launch {
+            journeyRepository.setChoice(slot, choice)
+            // A new stop that has already passed ends the journey now, not at the next minute.
+            journeyRepository.settle(System.currentTimeMillis())
+        }
+    }
+
     /** How many charges finished this calendar month, and the energy they added. */
     data class ChargeSummary(val count: Int, val kwhAdded: Double)
 
@@ -520,11 +584,21 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             if (id == null) flowOf(null) else tripRepository.getTripById(id)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    private val _selectedTripPointsLoadedFor = MutableStateFlow<Long?>(null)
+
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val selectedTripDataPoints: StateFlow<List<TripDataPointEntity>> =
         _selectedTripId.flatMapLatest { id ->
-            if (id == null) flowOf(emptyList()) else tripRepository.getDataPointsForTrip(id)
+            if (id == null) flowOf(emptyList())
+            else tripRepository.getDataPointsForTrip(id).onEach { _selectedTripPointsLoadedFor.value = id }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /**
+     * The trip whose points [selectedTripDataPoints] holds, once its query has answered: until
+     * then the list is empty, and an export taken from it held no points (trip 964, 2026-11-29,
+     * opened while another trip was recording).
+     */
+    val selectedTripPointsLoadedFor: StateFlow<Long?> = _selectedTripPointsLoadedFor.asStateFlow()
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val selectedTripStats: StateFlow<TripStatsEntity?> =
@@ -2037,6 +2111,11 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         // The dashboard shows the altitude above sea level, which reads the geoid grid from the APK.
         viewModelScope.launch(Dispatchers.IO) { Geoid.preload() }
 
+        // Trip 1 / Trip 2 whose last day ran out while the app wasn't running.
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { journeyRepository.settle(System.currentTimeMillis()) }
+        }
+
         // One-time (2.9.1): backfill precise SoH from each data point's rawJson into the
         // sohPrecise column so the degradation chart/report are decimal-accurate across all
         // history (no false up-tick where rounded data meets the new precise recording).
@@ -3004,10 +3083,13 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                     com.byd.tripstats.mock.TripReplayEngine.parse(file.readText())
                 }
                 var fed = 0
+                com.byd.tripstats.mock.TripReplayEngine.running = true
                 com.byd.tripstats.mock.TripReplayEngine
                     .replayFlow(points, speedMultiplier)
                     .collect { telemetry ->
                         tripRepository.processTelemetry(telemetry)
+                        // The cards that read the live snapshot follow the replay too.
+                        _mockVehicleSnapshot.value = telemetry.toMockVehicleSnapshot()
                         fed++
                         if (fed % 25 == 0) {
                             _replayStatus.value = "Replay: $fed/${points.size}"
@@ -3018,6 +3100,8 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 Log.e(TAG, "Trip replay failed", e)
                 _replayStatus.value = "Replay failed: ${e.message}"
             } finally {
+                com.byd.tripstats.mock.TripReplayEngine.running = false
+                if (!_isMockModeActive.value) _mockVehicleSnapshot.value = null
                 _isReplayActive.value = false
                 replayJob = null
             }

@@ -14,6 +14,8 @@ import com.byd.tripstats.data.local.dao.TripStatsDao
 import com.byd.tripstats.data.local.dao.TripSegmentDao
 import com.byd.tripstats.data.local.dao.ChargingSessionDao
 import com.byd.tripstats.data.local.dao.TagDao
+import com.byd.tripstats.data.local.dao.JourneyDao
+import com.byd.tripstats.data.local.entity.JourneyEntity
 import com.byd.tripstats.data.local.entity.TripDataPointEntity
 import com.byd.tripstats.data.local.entity.TripEntity
 import com.byd.tripstats.data.local.entity.TripStatsEntity
@@ -37,9 +39,10 @@ import java.io.File
         ChargingSessionEntity::class,
         ChargingDataPointEntity::class,
         TagEntity::class,
-        TripTagCrossRef::class
+        TripTagCrossRef::class,
+        JourneyEntity::class
     ],
-    version = 14,
+    version = 15,
     // Schemas are exported to app/schemas/ and committed — see the ksp { } block in
     // app/build.gradle.kts for why.
     exportSchema = true
@@ -52,6 +55,7 @@ abstract class BydStatsDatabase : RoomDatabase() {
     abstract fun tripSegmentDao(): TripSegmentDao
     abstract fun chargingSessionDao(): ChargingSessionDao
     abstract fun tagDao(): TagDao
+    abstract fun journeyDao(): JourneyDao
 
     companion object {
         private const val TAG = "BydStatsDatabase"
@@ -97,7 +101,7 @@ abstract class BydStatsDatabase : RoomDatabase() {
                     .addMigrations(
                         MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6,
                         MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11,
-                        MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14
+                        MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15
                     )
                     .build()
                 INSTANCE = instance
@@ -402,6 +406,33 @@ abstract class BydStatsDatabase : RoomDatabase() {
                     db.execSQL("ALTER TABLE `charging_sessions` ADD COLUMN `energyReceivedKwh` REAL")
                     Log.i(TAG, "MIGRATION_13_14: added charging_sessions.energyReceivedKwh")
                 }
+            }
+        }
+
+        // v15 (2.22.0): Trip 1 and Trip 2 on the Essentials dashboard. A new `journeys` table; no
+        // existing row is touched. The DDL is Room's for JourneyEntity, as in schemas/15.json
+        // (JourneyMigrationTest compares them), so the identity check passes.
+        internal const val JOURNEYS_CREATE_SQL =
+            "CREATE TABLE IF NOT EXISTS `journeys` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`slot` INTEGER NOT NULL, " +
+                "`startTime` INTEGER NOT NULL, " +
+                "`endTime` INTEGER, " +
+                "`autoStop` TEXT NOT NULL, " +
+                "`days` INTEGER NOT NULL, " +
+                "`stopAt` INTEGER, " +
+                "`startLatitude` REAL, " +
+                "`startLongitude` REAL, " +
+                "`farthestM` REAL NOT NULL, " +
+                "`endReason` TEXT)"
+        internal const val JOURNEYS_INDEX_SQL =
+            "CREATE INDEX IF NOT EXISTS `index_journeys_slot` ON `journeys` (`slot`)"
+
+        val MIGRATION_14_15 = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(JOURNEYS_CREATE_SQL)
+                db.execSQL(JOURNEYS_INDEX_SQL)
+                Log.i(TAG, "MIGRATION_14_15: added journeys")
             }
         }
 

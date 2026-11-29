@@ -27,6 +27,9 @@ data class VehicleTelemetry(
         // The car reported no speed of its own, so `speed` is the GPS reading (toTelemetry's
         // fallback). DiLink-5 won't open a trip on that alone (TripRepository.startSpeedKmh).
         @SerialName("speed_from_gps") val speedFromGps: Boolean = false,
+        // The car itself reported P within the last minute (BydVehicleDataSource.toTelemetry), so
+        // a GPS speed is a fix wandering under a roof. DiLink-3 won't open a trip on that alone.
+        @SerialName("car_reads_park") val carReadsPark: Boolean = false,
         @SerialName("total_discharge") val totalDischarge: Double,
         /** BYD PHM average consumption rate (kWh/100km). Null if the statistic device hasn't reported it. */
         @SerialName("total_elec_con_phm") val totalElecConPHM: Double? = null,

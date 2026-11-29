@@ -39,6 +39,7 @@ fun TripDetailScreen(
 ) {
     val trip by remember(tripId) { viewModel.getTripDetails(tripId) }.collectAsState()
     val dataPoints by remember(tripId) { viewModel.getTripDataPoints(tripId) }.collectAsState()
+    val pointsLoadedFor by viewModel.selectedTripPointsLoadedFor.collectAsState()
     val stats by remember(tripId) { viewModel.getTripStats(tripId) }.collectAsState()
     val tripMetrics by viewModel.tripDisplayMetrics.collectAsState()
     val regenEfficiencyPct = tripMetrics[tripId]?.regenEfficiencyPct
@@ -192,10 +193,13 @@ fun TripDetailScreen(
         }
     }
 
-    dialogData?.let { (capturedTrip, capturedPoints) ->
+    dialogData?.let { (capturedTrip, _) ->
+        // The live list, not the copy taken at the tap: that was empty when the tap came before
+        // the points had loaded. The dialog takes its own copy once they have.
         ExportDialog(
             trip = capturedTrip,
-            dataPoints = capturedPoints,
+            dataPoints = dataPoints,
+            dataPointsLoaded = pointsLoadedFor == tripId,
             onDismiss = { dialogData = null },
             unitSystem = unitSystem,
             socSource = socSource,
