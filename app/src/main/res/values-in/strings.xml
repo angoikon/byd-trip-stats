@@ -74,7 +74,6 @@
     <string name="change_drive_mode_hint">Ubah mode berkendara untuk menginisialisasi tampilan</string>
     <string name="slope_value">Kemiringan: %1$s°</string>
     <string name="ambient_temp_value">Sekitar: %1$s °C</string>
-    <string name="pm25_value">PM2.5: %1$s/%2$s μg/m³</string>
     <string name="cells_awaiting">Sel: menunggu data…</string>
     <string name="cells_range">Sel: %1$s – %2$s V</string>
     <string name="cells_min_only">Sel: %1$s V</string>
@@ -1388,8 +1387,6 @@
     <string name="essentials_cells_temp_range">Sel %1$s – %2$s °C</string>
     <string name="essentials_altitude_incline">Ketinggian &amp; kemiringan</string>
     <string name="essentials_incline_value">Kemiringan %1$s°</string>
-    <string name="essentials_particulates">Partikel (PM2.5)</string>
-    <string name="essentials_pm25_outside">Luar: %1$s µg/m³</string>
     <string name="essentials_tile_charges">Pengisian</string>
     <string name="essentials_tile_charges_month">Bulan ini · %1$s kWh</string>
     <string name="essentials_tile_history">Riwayat</string>

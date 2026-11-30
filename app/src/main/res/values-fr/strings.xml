@@ -66,7 +66,6 @@
     <string name="change_drive_mode_hint">Changer le mode de conduite pour initialiser l\'affichage</string>
     <string name="slope_value">Pente: %1$s°</string>
     <string name="ambient_temp_value">Ambiant: %1$s °C</string>
-    <string name="pm25_value">PM2,5: %1$s/%2$s μg/m³</string>
     <string name="cells_awaiting">Cellules: en attente de données…</string>
     <string name="cells_range">Cellules: %1$s – %2$s V</string>
     <string name="cells_min_only">Cellules: %1$s V</string>
@@ -1291,8 +1290,6 @@
     <string name="essentials_cells_temp_range">Cellules %1$s – %2$s °C</string>
     <string name="essentials_altitude_incline">Altitude et pente</string>
     <string name="essentials_incline_value">Pente %1$s°</string>
-    <string name="essentials_particulates">Particules (PM2.5)</string>
-    <string name="essentials_pm25_outside">Extérieur : %1$s µg/m³</string>
     <string name="essentials_tile_charges">Recharges</string>
     <string name="essentials_tile_charges_month">Ce mois · %1$s kWh</string>
     <string name="essentials_tile_history">Historique</string>

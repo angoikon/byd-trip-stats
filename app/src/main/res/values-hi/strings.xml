@@ -66,7 +66,6 @@
     <string name="change_drive_mode_hint">डिस्प्ले आरंभ करने के लिए ड्राइव मोड बदलें</string>
     <string name="slope_value">ढलान: %1$s°</string>
     <string name="ambient_temp_value">परिवेश तापमान: %1$s °C</string>
-    <string name="pm25_value">PM2.5: %1$s/%2$s μg/m³</string>
     <string name="cells_awaiting">सेल: प्रतीक्षा में…</string>
     <string name="cells_range">सेल: %1$s – %2$s V</string>
     <string name="cells_min_only">सेल: %1$s V</string>
@@ -1291,8 +1290,6 @@
     <string name="essentials_cells_temp_range">सेल %1$s – %2$s °C</string>
     <string name="essentials_altitude_incline">ऊंचाई और ढलान</string>
     <string name="essentials_incline_value">ढलान %1$s°</string>
-    <string name="essentials_particulates">कण (PM2.5)</string>
-    <string name="essentials_pm25_outside">बाहर: %1$s µg/m³</string>
     <string name="essentials_tile_charges">चार्ज</string>
     <string name="essentials_tile_charges_month">इस महीने · %1$s kWh</string>
     <string name="essentials_tile_history">इतिहास</string>

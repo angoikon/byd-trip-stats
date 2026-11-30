@@ -74,7 +74,6 @@
     <string name="change_drive_mode_hint">Смените режим вождения для инициализации дисплея</string>
     <string name="slope_value">Уклон: %1$s°</string>
     <string name="ambient_temp_value">Снаружи: %1$s °C</string>
-    <string name="pm25_value">PM2.5: %1$s/%2$s мкг/м³</string>
     <string name="cells_awaiting">Ячейки: ожидание данных…</string>
     <string name="cells_range">Ячейки: %1$s – %2$s В</string>
     <string name="cells_min_only">Ячейки: %1$s В</string>
@@ -1388,8 +1387,6 @@
     <string name="essentials_cells_temp_range">Ячейки %1$s – %2$s °C</string>
     <string name="essentials_altitude_incline">Высота и уклон</string>
     <string name="essentials_incline_value">Уклон %1$s°</string>
-    <string name="essentials_particulates">Частицы (PM2.5)</string>
-    <string name="essentials_pm25_outside">Снаружи: %1$s µg/m³</string>
     <string name="essentials_tile_charges">Зарядки</string>
     <string name="essentials_tile_charges_month">В этом месяце · %1$s kWh</string>
     <string name="essentials_tile_history">История</string>

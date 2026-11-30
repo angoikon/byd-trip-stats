@@ -133,25 +133,17 @@ fun DashboardStatCard(
             )
         }
 
-        DashboardCardId.ENVIRONMENT -> CardTile(
-            title = stringResource(R.string.stat_environment),
-            value = run {
-                val externalTemp = vehicleSnapshot?.instrumentOutCarTemperature
-                    ?: telemetry.instrumentOutCarTemperature
-                if (externalTemp != null) stringResource(R.string.ambient_temp_value, externalTemp)
-                else stringResource(R.string.ambient_temp_value, "—")
-            },
-            subtitle = run {
-                val pm25In = vehicleSnapshot?.pm25InCar
-                val pm25Out = vehicleSnapshot?.pm25OutCar
-                if (pm25In != null || pm25Out != null)
-                    stringResource(R.string.pm25_value, pm25In ?: "—", pm25Out ?: "—")
-                else null
-            },
-            icon = Icons.Filled.Public,
-            color = RegenGreen,
-            modifier = modifier
-        )
+        DashboardCardId.ENVIRONMENT -> {
+            val (value, subtitle) = environmentReading(telemetry, vehicleSnapshot)
+            CardTile(
+                title = stringResource(R.string.stat_environment),
+                value = value,
+                subtitle = subtitle,
+                icon = Icons.Filled.Public,
+                color = RegenGreen,
+                modifier = modifier
+            )
+        }
 
         DashboardCardId.HV_12V -> CardTile(
             title = stringResource(R.string.stat_hv_12v),
@@ -337,6 +329,31 @@ internal fun batteryTemps(telemetry: VehicleTelemetry, vehicleSnapshot: VehicleT
         max = cellMax.takeIf { pair },
         avg = avg?.takeIf { it.isFinite() && it in -40.0..120.0 },
     )
+}
+
+/**
+ * The particulates (PM2.5) inside / outside, in µg/m³, as the title of a pair reads elsewhere
+ * (HV / 12V); "—" for a side not read yet. Null with neither: cars without the sensors never get one.
+ */
+internal fun pm25Reading(inside: Int?, outside: Int?): String? =
+    if (inside == null && outside == null) null else "${inside ?: "—"} / ${outside ?: "—"} µg/m³"
+
+/**
+ * The Environment card's reading and the line under it, in every layout: the particulates, with the
+ * outside temperature under them, as the car's cluster already shows that. Split screen's one line
+ * keeps the particulates. A car with no particulate reading leads with the temperature instead.
+ */
+@Composable
+internal fun environmentReading(
+    telemetry: VehicleTelemetry,
+    vehicleSnapshot: VehicleTelemetrySnapshot?,
+): Pair<String, String?> {
+    val ambient = stringResource(
+        R.string.ambient_temp_value,
+        vehicleSnapshot?.instrumentOutCarTemperature ?: telemetry.instrumentOutCarTemperature ?: "—"
+    )
+    val pm25 = pm25Reading(vehicleSnapshot?.pm25InCar, vehicleSnapshot?.pm25OutCar)
+    return if (pm25 != null) pm25 to ambient else ambient to null
 }
 
 /**

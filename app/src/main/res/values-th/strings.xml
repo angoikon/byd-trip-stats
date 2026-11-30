@@ -66,7 +66,6 @@
     <string name="change_drive_mode_hint">เปลี่ยนโหมดขับขี่เพื่อเริ่มต้นการแสดงผล</string>
     <string name="slope_value">ความชัน: %1$s°</string>
     <string name="ambient_temp_value">อุณหภูมิอากาศ: %1$s °C</string>
-    <string name="pm25_value">PM2.5: %1$s/%2$s μg/m³</string>
     <string name="cells_awaiting">เซลล์: รอข้อมูล…</string>
     <string name="cells_range">เซลล์: %1$s – %2$s V</string>
     <string name="cells_min_only">เซลล์: %1$s V</string>
@@ -1291,8 +1290,6 @@
     <string name="essentials_cells_temp_range">เซลล์ %1$s – %2$s °C</string>
     <string name="essentials_altitude_incline">ความสูงและความลาดชัน</string>
     <string name="essentials_incline_value">ความลาดชัน %1$s°</string>
-    <string name="essentials_particulates">ฝุ่นละออง (PM2.5)</string>
-    <string name="essentials_pm25_outside">ภายนอก: %1$s µg/m³</string>
     <string name="essentials_tile_charges">การชาร์จ</string>
     <string name="essentials_tile_charges_month">เดือนนี้ · %1$s kWh</string>
     <string name="essentials_tile_history">ประวัติ</string>

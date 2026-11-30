@@ -74,7 +74,6 @@
     <string name="change_drive_mode_hint">Đổi chế độ lái để khởi tạo màn hình</string>
     <string name="slope_value">Độ dốc: %1$s°</string>
     <string name="ambient_temp_value">Môi trường: %1$s °C</string>
-    <string name="pm25_value">PM2.5: %1$s/%2$s μg/m³</string>
     <string name="cells_awaiting">Cell: đang chờ dữ liệu…</string>
     <string name="cells_range">Cell: %1$s – %2$s V</string>
     <string name="cells_min_only">Cell: %1$s V</string>
@@ -1388,8 +1387,6 @@
     <string name="essentials_cells_temp_range">Cell %1$s – %2$s °C</string>
     <string name="essentials_altitude_incline">Độ cao và độ dốc</string>
     <string name="essentials_incline_value">Độ dốc %1$s°</string>
-    <string name="essentials_particulates">Bụi mịn (PM2.5)</string>
-    <string name="essentials_pm25_outside">Bên ngoài: %1$s µg/m³</string>
     <string name="essentials_tile_charges">Lần sạc</string>
     <string name="essentials_tile_charges_month">Tháng này · %1$s kWh</string>
     <string name="essentials_tile_history">Lịch sử</string>

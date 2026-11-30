@@ -121,18 +121,9 @@ fun VehicleStats(
         }
         avg?.takeIf { it.isFinite() && it in -40.0..120.0 }?.let { stringResource(R.string.battery_temp_value, it.toInt()) }
     }
-    val environmentValue = run {
-        val externalTemp = vehicleSnapshot?.instrumentOutCarTemperature
-            ?: telemetry.instrumentOutCarTemperature
-        if (externalTemp != null) stringResource(R.string.ambient_temp_value, externalTemp) else stringResource(R.string.ambient_temp_value, "—")
-    }
-    val environmentSubtitle = run {
-        val pm25In = vehicleSnapshot?.pm25InCar
-        val pm25Out = vehicleSnapshot?.pm25OutCar
-        if (pm25In != null || pm25Out != null)
-            stringResource(R.string.pm25_value, pm25In ?: "—", pm25Out ?: "—")
-        else null
-    }
+    // As the Cards layout's Environment card: particulates lead, the outside temperature (which the
+    // car's cluster shows) under them.
+    val (environmentValue, environmentSubtitle) = environmentReading(telemetry, vehicleSnapshot)
 
     val cellMin = vehicleSnapshot?.statisticCellVoltageMin
         ?: telemetry.statisticCellVoltageMin
@@ -392,6 +383,9 @@ internal fun readingParts(value: String): List<Pair<String, ReadingPart>> {
         val c = value[i]
         val next = value.getOrNull(i + 1)
         return when {
+            // A slash inside a unit ("µg/m³") is part of it, not the "/" between two figures.
+            c == '/' && hasFigure && value.getOrNull(i - 1)?.isLetter() == true && next?.isLetter() == true ->
+                ReadingPart.UNIT
             c == '/' -> ReadingPart.SEPARATOR
             !hasFigure -> ReadingPart.FIGURE
             c.isDigit() || c == '—' -> ReadingPart.FIGURE

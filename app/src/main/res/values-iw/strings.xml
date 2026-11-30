@@ -74,7 +74,6 @@
     <string name="change_drive_mode_hint">שנו מצב נהיגה כדי לאתחל את התצוגה</string>
     <string name="slope_value">שיפוע: %1$s°</string>
     <string name="ambient_temp_value">סביבה: %1$s °C</string>
-    <string name="pm25_value">PM2.5: %1$s/%2$s מק"ג/מ³</string>
     <string name="cells_awaiting">תאים: ממתין לנתונים…</string>
     <string name="cells_range">תאים: %1$s – %2$s V</string>
     <string name="cells_min_only">תאים: %1$s V</string>
@@ -1388,8 +1387,6 @@
     <string name="essentials_cells_temp_range">תאים %1$s – %2$s °C</string>
     <string name="essentials_altitude_incline">גובה ושיפוע</string>
     <string name="essentials_incline_value">שיפוע %1$s°</string>
-    <string name="essentials_particulates">חלקיקים (PM2.5)</string>
-    <string name="essentials_pm25_outside">בחוץ: %1$s µg/m³</string>
     <string name="essentials_tile_charges">טעינות</string>
     <string name="essentials_tile_charges_month">החודש · %1$s kWh</string>
     <string name="essentials_tile_history">היסטוריה</string>

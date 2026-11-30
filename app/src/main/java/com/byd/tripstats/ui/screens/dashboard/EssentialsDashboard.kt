@@ -1543,20 +1543,6 @@ private fun EssentialsCard(
             )
         }
 
-        EssentialsCardId.AIR_QUALITY -> {
-            val inside = vehicleSnapshot?.pm25InCar
-            val outside = vehicleSnapshot?.pm25OutCar
-            CardTile(
-                title = stringResource(R.string.essentials_particulates),
-                // Inside / outside, as the title of a pair reads elsewhere (HV / 12V).
-                value = if (dense && outside != null) "${inside ?: "—"} / $outside µg/m³" else "${inside ?: "—"} µg/m³",
-                subtitle = outside?.let { stringResource(R.string.essentials_pm25_outside, it.toString()) },
-                icon = Icons.Filled.Air,
-                color = RegenGreen,
-                modifier = modifier
-            )
-        }
-
         EssentialsCardId.TYRES -> statCard(DashboardCardId.TYRES)
         EssentialsCardId.ENVIRONMENT -> statCard(DashboardCardId.ENVIRONMENT)
         EssentialsCardId.DRIVING -> statCard(DashboardCardId.DRIVING)
@@ -1657,13 +1643,17 @@ private fun ShortcutTiles(
         },
         { m ->
             val kwh = "%.0f".format(charges.kwhAdded)
+            // A quarter of split screen has room for the energy, not for "This month"; nor does a
+            // fifth of the car's screen once the count has two digits ("23 This month · 382 kWh").
+            // The dot keeps "23 · 382 kWh" from reading as 23 382 where a space groups thousands.
+            val shortLine = "· $kwh kWh"
             ShortcutTile(
                 icon = Icons.Filled.EvStation,
                 color = RegenGreen,
                 title = stringResource(R.string.essentials_tile_charges),
                 value = charges.count.toString(),
-                // A quarter of split screen has room for the energy, not for "This month".
-                subtitle = if (compact) "$kwh kWh" else stringResource(R.string.essentials_tile_charges_month, kwh),
+                subtitle = if (compact) shortLine else stringResource(R.string.essentials_tile_charges_month, kwh),
+                shortSubtitle = shortLine,
                 compact = compact,
                 onClick = onNavigateToCharging,
                 modifier = m
@@ -1754,6 +1744,8 @@ private fun ShortcutTile(
     modifier: Modifier = Modifier,
     progress: Float? = null,
     compact: Boolean = false,
+    /** Shown in place of [subtitle] when that doesn't fit. */
+    shortSubtitle: String? = null,
 ) {
     EssentialsSurface(modifier = modifier, accent = color, onClick = onClick) {
         Row(
@@ -1797,6 +1789,7 @@ private fun ShortcutTile(
                             style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
                             smaller = if (compact) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            shorter = shortSubtitle?.takeIf { it != subtitle },
                         )
                     }
                 }
@@ -1838,7 +1831,6 @@ private fun essentialsCardTitle(card: EssentialsCardId): String = when (card) {
     EssentialsCardId.HV_12V -> dashboardCardTitle(DashboardCardId.HV_12V)
     EssentialsCardId.MOTORS -> dashboardCardTitle(DashboardCardId.MOTORS)
     EssentialsCardId.ALTITUDE_INCLINE -> stringResource(R.string.essentials_altitude_incline)
-    EssentialsCardId.AIR_QUALITY -> stringResource(R.string.essentials_particulates)
     EssentialsCardId.TYRES -> dashboardCardTitle(DashboardCardId.TYRES)
     EssentialsCardId.ENVIRONMENT -> dashboardCardTitle(DashboardCardId.ENVIRONMENT)
     EssentialsCardId.DRIVING -> dashboardCardTitle(DashboardCardId.DRIVING)
@@ -1925,8 +1917,9 @@ private fun EssentialsCardsDialog(
 }
 
 /**
- * One line of text in [style], or in [smaller] when it doesn't fit, and cut short only if it still
- * doesn't. Tried again only when the text changes, as [ReadingText] does.
+ * One line of text in [style], or in [smaller] when it doesn't fit, then [shorter] (in [smaller]) when
+ * that doesn't fit either, and cut short only if it still doesn't. Tried again only when the text
+ * changes, as [ReadingText] does.
  */
 @Composable
 private fun FitText(
@@ -1936,17 +1929,27 @@ private fun FitText(
     color: Color,
     modifier: Modifier = Modifier,
     fontWeight: FontWeight? = null,
+    shorter: String? = null,
 ) {
-    var small by remember(text) { mutableStateOf(false) }
+    // 0: as given; 1: a size smaller; 2: the shorter text, a size smaller.
+    var step by remember(text, shorter) { mutableStateOf(0) }
     Text(
-        text = text,
-        style = if (small) smaller else style,
+        text = if (step == 2 && shorter != null) shorter else text,
+        style = if (step == 0) style else smaller,
         fontWeight = fontWeight,
         color = color,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,
-        onTextLayout = { if (!small && it.hasVisualOverflow && smaller != style) small = true },
+        onTextLayout = {
+            if (it.hasVisualOverflow) {
+                step = when {
+                    step == 0 && smaller != style -> 1
+                    step < 2 && shorter != null -> 2
+                    else -> step
+                }
+            }
+        },
     )
 }
 

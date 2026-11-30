@@ -74,7 +74,6 @@
     <string name="change_drive_mode_hint">Změňte jízdní režim pro inicializaci displeje</string>
     <string name="slope_value">Sklon: %1$s°</string>
     <string name="ambient_temp_value">Okolí: %1$s °C</string>
-    <string name="pm25_value">PM2.5: %1$s/%2$s μg/m³</string>
     <string name="cells_awaiting">Články: čekání na data…</string>
     <string name="cells_range">Články: %1$s – %2$s V</string>
     <string name="cells_min_only">Články: %1$s V</string>
@@ -1388,8 +1387,6 @@
     <string name="essentials_cells_temp_range">Články %1$s – %2$s °C</string>
     <string name="essentials_altitude_incline">Výška a sklon</string>
     <string name="essentials_incline_value">Sklon %1$s°</string>
-    <string name="essentials_particulates">Prachové částice (PM2.5)</string>
-    <string name="essentials_pm25_outside">Venku: %1$s µg/m³</string>
     <string name="essentials_tile_charges">Nabíjení</string>
     <string name="essentials_tile_charges_month">Tento měsíc · %1$s kWh</string>
     <string name="essentials_tile_history">Historie</string>

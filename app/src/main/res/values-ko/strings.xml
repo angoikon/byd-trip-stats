@@ -66,7 +66,6 @@
     <string name="change_drive_mode_hint">디스플레이 초기화를 위해 주행 모드 변경</string>
     <string name="slope_value">경사: %1$s°</string>
     <string name="ambient_temp_value">외부: %1$s °C</string>
-    <string name="pm25_value">PM2.5: %1$s/%2$s μg/m³</string>
     <string name="cells_awaiting">셀: 데이터 대기 중…</string>
     <string name="cells_range">셀: %1$s – %2$s V</string>
     <string name="cells_min_only">셀: %1$s V</string>
@@ -1291,8 +1290,6 @@
     <string name="essentials_cells_temp_range">셀 %1$s – %2$s °C</string>
     <string name="essentials_altitude_incline">고도 및 경사</string>
     <string name="essentials_incline_value">경사 %1$s°</string>
-    <string name="essentials_particulates">미세먼지 (PM2.5)</string>
-    <string name="essentials_pm25_outside">외부: %1$s µg/m³</string>
     <string name="essentials_tile_charges">충전</string>
     <string name="essentials_tile_charges_month">이번 달 · %1$s kWh</string>
     <string name="essentials_tile_history">기록</string>

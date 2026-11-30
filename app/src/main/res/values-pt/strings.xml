@@ -77,7 +77,6 @@
     <string name="change_drive_mode_hint">Altere o modo de condução para inicializar o ecrã</string>
     <string name="slope_value">Inclinação: %1$s°</string>
     <string name="ambient_temp_value">Ambiente: %1$s °C</string>
-    <string name="pm25_value">PM2.5: %1$s/%2$s μg/m³</string>
     <string name="cells_awaiting">Células: a aguardar dados…</string>
     <string name="cells_range">Células: %1$s – %2$s V</string>
     <string name="cells_min_only">Células: %1$s V</string>
@@ -1392,8 +1391,6 @@
     <string name="essentials_cells_temp_range">Células %1$s – %2$s °C</string>
     <string name="essentials_altitude_incline">Altitude e inclinação</string>
     <string name="essentials_incline_value">Inclinação %1$s°</string>
-    <string name="essentials_particulates">Partículas (PM2.5)</string>
-    <string name="essentials_pm25_outside">Exterior: %1$s µg/m³</string>
     <string name="essentials_tile_charges">Carregamentos</string>
     <string name="essentials_tile_charges_month">Este mês · %1$s kWh</string>
     <string name="essentials_tile_history">Histórico</string>

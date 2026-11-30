@@ -55,6 +55,19 @@ class StatReadingTest {
     }
 
     @Test
+    fun `the Environment card leads with particulates inside and outside`() {
+        assertEquals("7 / 19 µg/m³", pm25Reading(7, 19))
+        assertEquals("7 / — µg/m³", pm25Reading(7, null))
+        assertEquals("— / 19 µg/m³", pm25Reading(null, 19))
+        // Cars without the sensors: the card leads with the outside temperature instead.
+        assertEquals(null, pm25Reading(null, null))
+        assertEquals(
+            listOf("7" to FIGURE, " " to UNIT, "/" to SEPARATOR, " " to UNIT, "19" to FIGURE, " µg/m³" to UNIT),
+            parts("7 / 19 µg/m³")
+        )
+    }
+
+    @Test
     fun `a reading without figures keeps its words full size`() {
         assertEquals(
             listOf("Standard " to FIGURE, "/" to SEPARATOR, " Normal" to FIGURE),
