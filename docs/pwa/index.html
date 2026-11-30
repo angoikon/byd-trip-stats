@@ -2,17 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<!-- viewport-fit=cover: the installed iPhone app draws under the home indicator, so the bottom tab
-     bar pads itself by the safe-area inset (and the header too, should iOS ever put the page under
-     the status bar). The status bar itself is opaque ("black"), so the page starts below it: with
-     "black-translucent" the page ran under it, and iOS blurs whatever sits there, fading out
-     down to the header's buttons (seen on an iPhone, 2026-11-22). -->
+<!-- viewport-fit=cover: the installed iPhone app draws under the status bar and the home indicator,
+     so the header and the bottom tab bar pad themselves by the safe-area insets below. What iOS 26
+     draws behind the status bar depends on the header: see the note on .topbar. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>BYD Trip Stats</title>
 <link rel="manifest" href="manifest.json" />
 <meta name="theme-color" content="#0c0e11" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="BYD Stats" />
 <link rel="apple-touch-icon" href="icons/icon-192.png" />
 <link rel="icon" href="icons/icon-192.png" />
@@ -82,10 +80,13 @@ svg.i {
 @media (min-width: 760px)  { .m-only { display: none !important; } }
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
+/* Solid, and no backdrop-filter — keep it that way. Safari 26 takes the colour of a sticky bar at
+   the top and draws it behind the status bar; a bar with a backdrop blur it ignores, and lays its
+   own graded blur there instead, which reached down over the header's buttons on an iPhone
+   (2026-11-22, 2026-11-30). The old opaque header never had it. Same for the tab bar below. */
 .topbar {
   position: sticky; top: 0; z-index: 100;
-  background: rgba(12,14,17,0.9);
-  -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
   padding-top: env(safe-area-inset-top);
 }
@@ -626,8 +627,7 @@ span.star { cursor: default; }
   .tabbar {
     display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 100;
-    background: rgba(12,14,17,0.94);
-    -webkit-backdrop-filter: blur(14px) saturate(150%); backdrop-filter: blur(14px) saturate(150%);
+    background: var(--bg);
     border-top: 1px solid var(--line);
     padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   }

@@ -60,3 +60,6 @@ its production branch. To deploy by hand, run `npx wrangler deploy` from the rep
   the price change.
 - **The `google-site-verification` meta tag** in `index.html` proves ownership to Google
   Search Console (and, through its import, to Bing Webmaster Tools). Don't remove it.
+- **Visit counts** come from Cloudflare Web Analytics: the beacon script at the end of
+  `index.html` (cookieless; Cloudflare dashboard → Analytics & Logs → Web Analytics).
+  Ad and tracker blockers stop it, so the figures run low.
