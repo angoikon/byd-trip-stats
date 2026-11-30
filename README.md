@@ -88,7 +88,7 @@ No Electro setup, MQTT broker, or topic configuration is required for normal ope
 - HV and 12V bus voltage, tyre pressures per wheel (bar / PSI / kPa) and tyre temperatures (×4) where the car exposes them
 - Gear state, speed, engine power, regen detection
 - Instant consumption (kWh/100 km) on a tap of the dashboard's Power readout: motor power over speed, plus the climate / 12 V load learned per trip from the battery's counter
-- Environmentals card with ambient temperature and PM2.5 in/out readings where available
+- Environment card with PM2.5 in/out readings and the ambient temperature under them (the temperature leads where the car has no particulate sensors)
 - Driving widget on DiLink 100 — pick which values to show over other apps while you drive, and drag each where you want it
 
 **Range Projection Engine**
@@ -505,6 +505,7 @@ If you are running BYD Trip Stats on a **Dolphin, Atto 3, Atto 3 EVO, or any oth
 - [x] Atto 3 EVO (DiLink 100): battery, range, charging and on/off state through Android Automotive's vehicle data, plus the driving widget ✅ *(v2.17.2)*
 - [x] MQTT summaries of every finished trip and charging session; 4G for the app on DiLink 5 cars where BYD blocks it ✅ *(v2.18.0)*
 - [x] Range projected from your last 10, 100 or 500 km of driving across trips; distance and energy charts with custom dates; instant consumption on the dashboard ✅ *(v2.19.0)*
+- [x] Essentials dashboard layout *(Pro)* — what the car's own display doesn't show, beside a picture of your car, with Trip 1 and Trip 2 for weekends and holidays ✅ *(v2.22.0)*
 
 ### Planned
 

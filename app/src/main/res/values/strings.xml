@@ -46,6 +46,8 @@
     <string name="settings_tab_preferences">Preferences</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">About &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">Essentials dashboard layout</string>
+    <string name="pro_essentials_layout_info">A dashboard that leaves out what the car\'s own display already shows and leads with what it doesn\'t: the projected range over 10, 100 and 500 km at once, the trip\'s figures beside a picture of your car, and up to five cards of your choice. Trip 1 and Trip 2 add up every drive of a weekend or a holiday, and stop by themselves when you\'re back where you started, when the weekend ends or after the days you set. Choose it under Preferences → Appearance → Dashboard Layout once unlocked.</string>
     <string name="pro_cards_layout_title">Cards dashboard layout</string>
     <string name="pro_cards_layout_info">A larger, fully customisable dashboard: big, well-spaced tiles instead of the central chart. Tap the pencil to drag-reorder tiles, show or hide the ones you want, and tap the Range tile to open the projection chart full-size. Choose it under Preferences → Appearance → Dashboard Layout once unlocked.</string>
     <string name="pro_neon_theme_title">Neon theme</string>
@@ -1038,7 +1040,7 @@
     <string name="remove_code_action">Remove code</string>
     <string name="remove_code_title">Remove Pro unlock code?</string>
     <string name="remove_code_msg">This turns Pro off on this vehicle and disables the Pro features (Cards dashboard layout, Neon theme, cell imbalance alert, battery health report, screenshots, SD card backup). Your code isn\'t lost — you can re-enter it anytime to unlock again.</string>
-    <string name="pro_unlock_desc">Unlock premium features like the Cards dashboard layout, the Neon theme, the battery cell imbalance alert and dashboard screenshots with a one-time code for your vehicle — €9.99, lifetime, one car. Verified on-device — nothing leaves your car.</string>
+    <string name="pro_unlock_desc">Unlock premium features like the Essentials dashboard layout with Trip 1 and Trip 2, the Cards dashboard layout, the Neon theme, the battery cell imbalance alert and dashboard screenshots with a one-time code for your vehicle — €9.99, lifetime, one car. Verified on-device — nothing leaves your car.</string>
     <string name="vehicle_id_section_label">This vehicle\'s ID (send this when buying a licence):</string>
     <string name="vehicle_id_reading">Reading… start the car, then reopen Settings</string>
     <string name="vehicle_id_copied_msg">Vehicle ID copied</string>

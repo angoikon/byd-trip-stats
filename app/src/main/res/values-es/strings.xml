@@ -46,6 +46,8 @@
     <string name="settings_tab_preferences">Preferencias</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">Acerca de &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">Diseño del panel Esencial</string>
+    <string name="pro_essentials_layout_info">Un panel que deja fuera lo que ya muestra la pantalla del coche y empieza por lo que no muestra: la autonomía prevista para 10, 100 y 500 km a la vez, las cifras del viaje junto a una imagen de tu coche y hasta cinco tarjetas a tu elección. Viaje 1 y Viaje 2 suman todos los trayectos de un fin de semana o unas vacaciones y se detienen solos cuando vuelves al punto de partida, cuando termina el fin de semana o tras los días que elijas. Elígelo en Preferencias → Apariencia → Diseño del panel una vez desbloqueado.</string>
     <string name="pro_cards_layout_title">Diseño del panel con tarjetas</string>
     <string name="pro_cards_layout_info">Un panel más grande y totalmente personalizable: fichas grandes y bien espaciadas en lugar del gráfico central. Toca el lápiz para reordenar las fichas arrastrando, mostrar u ocultar las que quieras, y toca la ficha Autonomía para abrir el gráfico de proyección a tamaño completo. Elígelo en Preferencias → Apariencia → Diseño del panel una vez desbloqueado.</string>
     <string name="pro_neon_theme_title">Tema Neón</string>
@@ -1015,7 +1017,7 @@
     <string name="remove_code_action">Eliminar código</string>
     <string name="remove_code_title">¿Eliminar código de desbloqueo Pro?</string>
     <string name="remove_code_msg">Esto desactiva Pro en este vehículo y deshabilita las funciones Pro (diseño del panel con tarjetas, tema Neón, alerta de desequilibrio de celdas, informe de salud de la batería, capturas de pantalla, copia en tarjeta SD). Tu código no se pierde — puedes volver a introducirlo en cualquier momento para desbloquear de nuevo.</string>
-    <string name="pro_unlock_desc">Desbloquea funciones premium como el diseño del panel con tarjetas, el tema Neón, la alerta de desequilibrio de celdas y las capturas del panel con un código único para tu vehículo — 9,99 €, de por vida, un coche. Verificado en el dispositivo — nada sale de tu coche.</string>
+    <string name="pro_unlock_desc">Desbloquea funciones premium como el diseño Esencial con Viaje 1 y 2, el diseño del panel con tarjetas, el tema Neón, la alerta de desequilibrio de celdas y las capturas del panel con un código único para tu vehículo — 9,99 €, de por vida, un coche. Verificado en el dispositivo — nada sale de tu coche.</string>
     <string name="vehicle_id_section_label">ID de este vehículo (envía esto al comprar una licencia):</string>
     <string name="vehicle_id_reading">Leyendo… arranca el coche y vuelve a abrir Ajustes</string>
     <string name="vehicle_id_copied_msg">ID de vehículo copiado</string>

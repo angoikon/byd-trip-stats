@@ -43,6 +43,8 @@
     <string name="settings_tab_preferences">Preferensi</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">Tentang &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">Tata letak dasbor Esensial</string>
+    <string name="pro_essentials_layout_info">Dasbor yang meninggalkan apa yang sudah ditampilkan layar mobil dan mendahulukan apa yang tidak: perkiraan jarak tempuh untuk 10, 100 dan 500 km sekaligus, angka perjalanan di samping gambar mobil Anda, dan hingga lima kartu pilihan Anda. Liburan 1 dan Liburan 2 menjumlahkan setiap perjalanan selama akhir pekan atau liburan, dan berhenti sendiri saat Anda kembali ke titik awal, saat akhir pekan usai, atau setelah jumlah hari yang Anda atur. Pilih di Preferensi → Tampilan → Tata Letak Dasbor setelah dibuka.</string>
     <string name="pro_cards_layout_title">Tata letak dasbor kartu</string>
     <string name="pro_cards_layout_info">Dasbor yang lebih besar dan sepenuhnya dapat disesuaikan: ubin besar dengan jarak yang baik alih-alih grafik tengah. Ketuk pensil untuk menyusun ulang ubin dengan menyeret, menampilkan atau menyembunyikan yang Anda inginkan, dan ketuk ubin Jangkauan untuk membuka grafik proyeksi ukuran penuh. Pilih di Preferensi → Tampilan → Tata Letak Dasbor setelah dibuka.</string>
     <string name="pro_neon_theme_title">Tema Neon</string>
@@ -1012,7 +1014,7 @@
     <string name="remove_code_action">Hapus kode</string>
     <string name="remove_code_title">Hapus kode buka Pro?</string>
     <string name="remove_code_msg">Ini menonaktifkan Pro pada kendaraan ini dan menonaktifkan fitur Pro (tata letak dasbor kartu, tema Neon, peringatan ketidakseimbangan sel, laporan kesehatan baterai, tangkapan layar, cadangan kartu SD). Kode Anda tidak hilang — Anda dapat memasukkannya lagi kapan saja untuk membuka kembali.</string>
-    <string name="pro_unlock_desc">Buka fitur premium seperti tata letak dasbor kartu, tema Neon, peringatan ketidakseimbangan sel, dan tangkapan layar dasbor dengan kode sekali pakai untuk kendaraan Anda — 9,99 €, seumur hidup, satu mobil. Diverifikasi di perangkat — tidak ada yang meninggalkan mobil Anda.</string>
+    <string name="pro_unlock_desc">Buka fitur premium seperti tata letak Esensial dengan Liburan 1 dan 2, tata letak dasbor kartu, tema Neon, peringatan ketidakseimbangan sel, dan tangkapan layar dasbor dengan kode sekali pakai untuk kendaraan Anda — 9,99 €, seumur hidup, satu mobil. Diverifikasi di perangkat — tidak ada yang meninggalkan mobil Anda.</string>
     <string name="vehicle_id_section_label">ID kendaraan ini (kirim ini saat membeli lisensi):</string>
     <string name="vehicle_id_reading">Membaca… nyalakan mobil, lalu buka kembali Pengaturan</string>
     <string name="vehicle_id_copied_msg">ID kendaraan disalin</string>

@@ -46,6 +46,8 @@
     <string name="settings_tab_preferences">Preferanser</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">Om &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">Dashbordoppsettet Det viktigste</string>
+    <string name="pro_essentials_layout_info">Et dashbord som utelater det bilens egen skjerm allerede viser, og starter med det den ikke viser: forventet rekkevidde over 10, 100 og 500 km samtidig, turens tall ved siden av et bilde av bilen din og opptil fem kort etter eget valg. Reise 1 og Reise 2 summerer alle kjøreturer i en helg eller en ferie, og stopper av seg selv når du er tilbake der du startet, når helgen er over, eller etter antall dager du velger. Velg det under Preferanser → Utseende → Dashbordoppsett når det er låst opp.</string>
     <string name="pro_cards_layout_title">Kort-dashbordoppsett</string>
     <string name="pro_cards_layout_info">Et større, fullt tilpassbart dashbord: store, godt fordelte ruter i stedet for det sentrale diagrammet. Trykk på blyanten for å endre rekkefølge på ruter ved å dra, vise eller skjule dem du vil, og trykk på Rekkevidde-ruten for å åpne projeksjonsdiagrammet i full størrelse. Velg det under Preferanser → Utseende → Dashbordoppsett når det er låst opp.</string>
     <string name="pro_neon_theme_title">Neon-tema</string>
@@ -1015,7 +1017,7 @@
     <string name="remove_code_action">Fjern kode</string>
     <string name="remove_code_title">Fjerne Pro-opplåsingskode?</string>
     <string name="remove_code_msg">Dette slår av Pro på dette kjøretøyet og deaktiverer Pro-funksjonene (kort-dashbordoppsett, Neon-tema, varsel om celleubalanse, batterihelserapport, skjermbilder, sikkerhetskopi på SD-kort). Koden din går ikke tapt — du kan skrive den inn igjen når som helst for å låse opp på nytt.</string>
-    <string name="pro_unlock_desc">Lås opp premiumfunksjoner som kort-dashbordoppsettet, Neon-temaet, varselet om celleubalanse og dashbord-skjermbilder med en engangskode for kjøretøyet ditt — 9,99 €, livstid, én bil. Verifisert på enheten — ingenting forlater bilen din.</string>
+    <string name="pro_unlock_desc">Lås opp premiumfunksjoner som oppsettet Det viktigste med Reise 1 og 2, kort-dashbordoppsettet, Neon-temaet, varselet om celleubalanse og dashbord-skjermbilder med en engangskode for kjøretøyet ditt — 9,99 €, livstid, én bil. Verifisert på enheten — ingenting forlater bilen din.</string>
     <string name="vehicle_id_section_label">Dette kjøretøyets ID (send dette når du kjøper en lisens):</string>
     <string name="vehicle_id_reading">Leser… start bilen, og åpne deretter Innstillinger igjen</string>
     <string name="vehicle_id_copied_msg">Kjøretøy-ID kopiert</string>

@@ -46,6 +46,8 @@
     <string name="settings_tab_preferences">Voorkeuren</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">Over &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">Dashboardindeling Essentie</string>
+    <string name="pro_essentials_layout_info">Een dashboard dat weglaat wat het eigen scherm van de auto al toont en begint met wat het niet toont: de verwachte actieradius over 10, 100 en 500 km tegelijk, de cijfers van de rit naast een afbeelding van je auto en tot vijf kaarten naar keuze. Reis 1 en Reis 2 tellen elke rit van een weekend of vakantie op en stoppen vanzelf wanneer je terug bent op je vertrekpunt, wanneer het weekend voorbij is of na het aantal dagen dat je instelt. Kies het onder Voorkeuren → Weergave → Dashboardindeling zodra het is ontgrendeld.</string>
     <string name="pro_cards_layout_title">Kaarten-dashboardindeling</string>
     <string name="pro_cards_layout_info">Een groter, volledig aanpasbaar dashboard: grote, goed verdeelde tegels in plaats van de centrale grafiek. Tik op het potlood om tegels te herordenen door slepen, de gewenste te tonen of verbergen, en tik op de tegel Bereik om de projectiegrafiek op volledig formaat te openen. Kies het onder Voorkeuren → Weergave → Dashboardindeling zodra het is ontgrendeld.</string>
     <string name="pro_neon_theme_title">Neon-thema</string>
@@ -1015,7 +1017,7 @@
     <string name="remove_code_action">Code verwijderen</string>
     <string name="remove_code_title">Pro-ontgrendelcode verwijderen?</string>
     <string name="remove_code_msg">Dit schakelt Pro uit op dit voertuig en schakelt de Pro-functies uit (kaarten-dashboardindeling, Neon-thema, melding voor celonbalans, batterijconditierapport, schermafbeeldingen, back-up op SD-kaart). Je code gaat niet verloren — je kunt hem altijd opnieuw invoeren om opnieuw te ontgrendelen.</string>
-    <string name="pro_unlock_desc">Ontgrendel premiumfuncties zoals de kaarten-dashboardindeling, het Neon-thema, de melding voor celonbalans en dashboardscreenshots met een eenmalige code voor uw voertuig — € 9,99, levenslang, één auto. Op het apparaat geverifieerd — er verlaat niets uw auto.</string>
+    <string name="pro_unlock_desc">Ontgrendel premiumfuncties zoals de indeling Essentie met Reis 1 en 2, de kaarten-dashboardindeling, het Neon-thema, de melding voor celonbalans en dashboardscreenshots met een eenmalige code voor uw voertuig — € 9,99, levenslang, één auto. Op het apparaat geverifieerd — er verlaat niets uw auto.</string>
     <string name="vehicle_id_section_label">Het ID van dit voertuig (stuur dit bij het kopen van een licentie):</string>
     <string name="vehicle_id_reading">Lezen… start de auto en open Instellingen opnieuw</string>
     <string name="vehicle_id_copied_msg">Voertuig-ID gekopieerd</string>

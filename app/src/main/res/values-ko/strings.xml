@@ -39,6 +39,8 @@
     <string name="settings_tab_preferences">환경설정</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">정보 &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">에센셜 대시보드 레이아웃</string>
+    <string name="pro_essentials_layout_info">차량 자체 화면이 이미 보여 주는 정보는 빼고, 보여 주지 않는 정보를 앞세운 대시보드입니다. 10, 100, 500 km 기준 예상 주행 가능 거리를 한 번에, 차량 사진 옆에 주행 수치를, 그리고 원하는 카드를 최대 5개까지 보여 줍니다. 여행 1과 여행 2는 주말이나 휴가 동안의 모든 주행을 합산하며, 출발한 곳으로 돌아왔을 때, 주말이 끝났을 때, 또는 설정한 일수가 지나면 저절로 끝납니다. 잠금 해제 후 환경설정 → 모양 → 대시보드 레이아웃에서 선택하세요.</string>
     <string name="pro_cards_layout_title">카드 대시보드 레이아웃</string>
     <string name="pro_cards_layout_info">더 크고 완전히 사용자 지정 가능한 대시보드: 중앙 차트 대신 크고 여백이 넉넉한 타일을 표시합니다. 연필을 탭하여 타일을 드래그로 재정렬하고 원하는 타일을 표시하거나 숨기며, 주행 거리 타일을 탭하면 예측 차트를 전체 크기로 엽니다. 잠금 해제 후 환경설정 → 모양 → 대시보드 레이아웃에서 선택하세요.</string>
     <string name="pro_neon_theme_title">네온 테마</string>
@@ -936,7 +938,7 @@
     <string name="remove_code_action">코드 제거</string>
     <string name="remove_code_title">Pro 잠금 해제 코드를 제거할까요?</string>
     <string name="remove_code_msg">이 차량에서 Pro가 꺼지고 Pro 기능(카드 대시보드 레이아웃, 네온 테마, 셀 불균형 경고, 배터리 상태 보고서, 스크린샷, SD 카드 백업)이 비활성화됩니다. 코드는 사라지지 않습니다 — 언제든지 다시 입력하여 잠금을 해제할 수 있습니다.</string>
-    <string name="pro_unlock_desc">카드 대시보드 레이아웃, 네온 테마, 셀 불균형 경고, 대시보드 스크린샷 같은 프리미엄 기능을 차량 전용 일회성 코드로 잠금 해제하세요 — 9.99 €, 평생, 차량 1대. 기기에서 확인 — 아무것도 차량을 떠나지 않습니다.</string>
+    <string name="pro_unlock_desc">여행 1·2가 포함된 에센셜 레이아웃, 카드 대시보드 레이아웃, 네온 테마, 셀 불균형 경고, 대시보드 스크린샷 같은 프리미엄 기능을 차량 전용 일회성 코드로 잠금 해제하세요 — 9.99 €, 평생, 차량 1대. 기기에서 확인 — 아무것도 차량을 떠나지 않습니다.</string>
     <string name="vehicle_id_section_label">이 차량의 ID (라이선스 구매 시 전송):</string>
     <string name="vehicle_id_reading">읽는 중… 차를 시작하고 설정을 다시 여세요</string>
     <string name="vehicle_id_copied_msg">차량 ID가 복사되었습니다</string>

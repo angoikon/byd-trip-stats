@@ -43,6 +43,8 @@
     <string name="settings_tab_preferences">Beállítások</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">Névjegy és GYIK</string>
+    <string name="pro_essentials_layout_title">Lényeg műszerfal-elrendezés</string>
+    <string name="pro_essentials_layout_info">Műszerfal, amely kihagyja, amit az autó saját kijelzője már mutat, és azzal kezd, amit nem: a várható hatótávot 10, 100 és 500 km-re egyszerre, az út adatait az autója képe mellett, és legfeljebb öt választott kártyát. Az Utazás 1 és az Utazás 2 összeadja egy hétvége vagy nyaralás minden útját, és magától leáll, amikor visszaér a kiindulópontra, amikor véget ér a hétvége, vagy a beállított napok után. Feloldás után válassza a Beállítások → Megjelenés → Műszerfal elrendezése alatt.</string>
     <string name="pro_cards_layout_title">Kártyás műszerfal-elrendezés</string>
     <string name="pro_cards_layout_info">Nagyobb, teljesen testreszabható műszerfal: nagy, jól elrendezett csempék a központi diagram helyett. Koppintson a ceruzára a csempék húzással történő átrendezéséhez, a kívántak megjelenítéséhez vagy elrejtéséhez, és koppintson a Hatótáv csempére a projekciós diagram teljes méretű megnyitásához. Feloldás után válassza a Beállítások → Megjelenés → Műszerfal elrendezése alatt.</string>
     <string name="pro_neon_theme_title">Neon téma</string>
@@ -1012,7 +1014,7 @@
     <string name="remove_code_action">Kód eltávolítása</string>
     <string name="remove_code_title">Eltávolítja a Pro feloldókódot?</string>
     <string name="remove_code_msg">Ez kikapcsolja a Pro-t ezen a járművön, és letiltja a Pro funkciókat (kártyás műszerfal-elrendezés, Neon téma, cella-kiegyensúlyozatlansági riasztás, akku-állapotjelentés, képernyőképek, SD-kártyás mentés). A kódja nem vész el — bármikor újra beírhatja a feloldáshoz.</string>
-    <string name="pro_unlock_desc">Oldjon fel prémium funkciókat, például a kártyás műszerfal-elrendezést, a Neon témát, a cella-kiegyensúlyozatlansági riasztást és a műszerfal-képernyőképeket egyszeri kóddal a járművéhez — 9,99 €, élettartamra, egy autó. Az eszközön ellenőrizve — semmi sem hagyja el az autóját.</string>
+    <string name="pro_unlock_desc">Oldjon fel prémium funkciókat, például a Lényeg elrendezést (Utazás 1 és 2), a kártyás műszerfal-elrendezést, a Neon témát, a cella-kiegyensúlyozatlansági riasztást és a műszerfal-képernyőképeket egyszeri kóddal a járművéhez — 9,99 €, élettartamra, egy autó. Az eszközön ellenőrizve — semmi sem hagyja el az autóját.</string>
     <string name="vehicle_id_section_label">A jármű azonosítója (küldje el licencvásárláskor):</string>
     <string name="vehicle_id_reading">Olvasás… indítsa be az autót, majd nyissa meg újra a Beállításokat</string>
     <string name="vehicle_id_copied_msg">Járműazonosító másolva</string>

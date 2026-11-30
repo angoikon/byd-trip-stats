@@ -27,8 +27,43 @@ import com.byd.tripstats.sdk.DiLink5Platform
 import com.byd.tripstats.ui.theme.BydElectricAzure
 
 /**
- * The "Pro" settings tab — the unlock/status card, and what each Pro feature does (Cards
- * dashboard layout, Neon theme, cell-imbalance alert). The settings themselves live with the
+ * One dashboard layout in the Pro tab's layouts section: its screenshot, its name and what it does.
+ * Both screenshots are 1200 × 570 (the car's screen), so the two line up side by side.
+ */
+@Composable
+private fun LayoutPreview(
+    @androidx.annotation.DrawableRes image: Int,
+    name: String,
+    description: String,
+    info: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Image(
+            painter = painterResource(image),
+            contentDescription = description,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1200f / 570f)
+                .clip(RoundedCornerShape(12.dp)),
+            contentScale = ContentScale.Crop
+        )
+        Text(
+            name,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            info,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/**
+ * The "Pro" settings tab — the unlock/status card, and what each Pro feature does (Essentials
+ * dashboard layout with Trip 1 / Trip 2, Cards dashboard layout, Neon theme, cell-imbalance alert). The settings themselves live with the
  * others of their kind — Theme and Dashboard Layout on Preferences → Appearance, the alert on
  * Preferences → Battery — shown to everyone, with locked options that route here.
  */
@@ -58,7 +93,8 @@ internal fun ProTab() {
             onEnterCode = { showLicenseDialog = true },
         )
 
-        // ── Cards dashboard layout (informational, with preview) ──────────────────
+        // ── Dashboard layouts: Essentials and Cards side by side, each with a preview ──
+        // One section rather than two full-width screenshots, so the tab doesn't scroll for pages.
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
@@ -69,7 +105,7 @@ internal fun ProTab() {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        stringResource(R.string.pro_cards_layout_title),
+                        stringResource(R.string.pref_dashboard_layout),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -78,19 +114,38 @@ internal fun ProTab() {
                         ProBadge()
                     }
                 }
-                Image(
-                    painter = painterResource(R.drawable.cards_neon),
-                    contentDescription = stringResource(R.string.pro_cards_layout_title),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp)),
-                    contentScale = ContentScale.FillWidth
-                )
-                Text(
-                    stringResource(R.string.pro_cards_layout_info),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                val essentials: @Composable (Modifier) -> Unit = { m ->
+                    LayoutPreview(
+                        image = R.drawable.essentials_preview,
+                        name = stringResource(R.string.dashboard_layout_essentials),
+                        description = stringResource(R.string.pro_essentials_layout_title),
+                        info = stringResource(R.string.pro_essentials_layout_info),
+                        modifier = m
+                    )
+                }
+                val cards: @Composable (Modifier) -> Unit = { m ->
+                    LayoutPreview(
+                        image = R.drawable.cards_neon,
+                        name = stringResource(R.string.dashboard_layout_cards),
+                        description = stringResource(R.string.pro_cards_layout_title),
+                        info = stringResource(R.string.pro_cards_layout_info),
+                        modifier = m
+                    )
+                }
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    // Side by side on the car's full screen; one above the other in split screen.
+                    if (maxWidth >= 600.dp) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            essentials(Modifier.weight(1f))
+                            cards(Modifier.weight(1f))
+                        }
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            essentials(Modifier.fillMaxWidth())
+                            cards(Modifier.fillMaxWidth())
+                        }
+                    }
+                }
             }
         }
 

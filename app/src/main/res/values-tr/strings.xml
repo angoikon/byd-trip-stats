@@ -46,6 +46,8 @@
     <string name="settings_tab_preferences">Tercihler</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">Hakkında &amp; SSS</string>
+    <string name="pro_essentials_layout_title">Temel gösterge paneli düzeni</string>
+    <string name="pro_essentials_layout_info">Aracın kendi ekranının zaten gösterdiklerini dışarıda bırakan ve göstermediklerinden başlayan bir gösterge paneli: 10, 100 ve 500 km için tahmini menzil bir arada, yolculuğun değerleri aracınızın bir resminin yanında ve seçtiğiniz en fazla beş kart. Gezi 1 ve Gezi 2 bir hafta sonunun veya tatilin tüm sürüşlerini toplar; başladığınız yere döndüğünüzde, hafta sonu bittiğinde veya belirlediğiniz gün sayısından sonra kendiliğinden durur. Kilidi açıldıktan sonra Tercihler → Görünüm → Gösterge paneli düzeni altından seçin.</string>
     <string name="pro_cards_layout_title">Kartlı gösterge paneli düzeni</string>
     <string name="pro_cards_layout_info">Daha büyük, tamamen özelleştirilebilir bir gösterge paneli: merkezi grafik yerine büyük, iyi aralıklı döşemeler. Döşemeleri sürükleyerek yeniden sıralamak, istediklerinizi göstermek veya gizlemek için kaleme dokunun; projeksiyon grafiğini tam boyutta açmak için Menzil döşemesine dokunun. Kilidi açıldıktan sonra Tercihler → Görünüm → Gösterge paneli düzeni altından seçin.</string>
     <string name="pro_neon_theme_title">Neon teması</string>
@@ -1015,7 +1017,7 @@
     <string name="remove_code_action">Kodu kaldır</string>
     <string name="remove_code_title">Pro kilit açma kodu kaldırılsın mı?</string>
     <string name="remove_code_msg">Bu, bu araçta Pro\'yu kapatır ve Pro özelliklerini devre dışı bırakır (kartlı gösterge paneli düzeni, Neon teması, hücre dengesizliği uyarısı, batarya sağlık raporu, ekran görüntüleri, SD kart yedeği). Kodunuz kaybolmaz — tekrar kilidi açmak için istediğiniz zaman yeniden girebilirsiniz.</string>
-    <string name="pro_unlock_desc">Kartlı gösterge paneli düzeni, Neon teması, hücre dengesizliği uyarısı ve gösterge paneli ekran görüntüleri gibi premium özellikleri aracınıza özel tek seferlik bir kodla açın — 9,99 €, ömür boyu, tek araç. Cihazda doğrulanır — hiçbir şey aracınızdan çıkmaz.</string>
+    <string name="pro_unlock_desc">Gezi 1 ve 2 içeren Temel düzen, kartlı gösterge paneli düzeni, Neon teması, hücre dengesizliği uyarısı ve gösterge paneli ekran görüntüleri gibi premium özellikleri aracınıza özel tek seferlik bir kodla açın — 9,99 €, ömür boyu, tek araç. Cihazda doğrulanır — hiçbir şey aracınızdan çıkmaz.</string>
     <string name="vehicle_id_section_label">Bu aracın kimliği (lisans satın alırken bunu gönderin):</string>
     <string name="vehicle_id_reading">Okunuyor… aracı başlatın, ardından Ayarlar\'ı yeniden açın</string>
     <string name="vehicle_id_copied_msg">Araç kimliği kopyalandı</string>

@@ -46,6 +46,8 @@
     <string name="settings_tab_preferences">Inställningar</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">Om &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">Instrumentpanelslayouten Det viktigaste</string>
+    <string name="pro_essentials_layout_info">En instrumentpanel som utelämnar det bilens egen skärm redan visar och börjar med det den inte visar: beräknad räckvidd över 10, 100 och 500 km på en gång, resans siffror bredvid en bild av din bil och upp till fem kort som du väljer. Utflykt 1 och Utflykt 2 summerar varje körning under en helg eller semester och slutar av sig själva när du är tillbaka där du började, när helgen är slut eller efter det antal dagar du väljer. Välj den under Inställningar → Utseende → Instrumentpanelens layout när den är upplåst.</string>
     <string name="pro_cards_layout_title">Kort-instrumentpanelslayout</string>
     <string name="pro_cards_layout_info">En större, helt anpassningsbar instrumentpanel: stora, väl utspridda brickor i stället för det centrala diagrammet. Tryck på pennan för att ändra ordning på brickor genom att dra, visa eller dölja dem du vill, och tryck på brickan Räckvidd för att öppna projektionsdiagrammet i full storlek. Välj den under Inställningar → Utseende → Instrumentpanelens layout när den är upplåst.</string>
     <string name="pro_neon_theme_title">Neon-tema</string>
@@ -1015,7 +1017,7 @@
     <string name="remove_code_action">Ta bort kod</string>
     <string name="remove_code_title">Ta bort Pro-upplåsningskod?</string>
     <string name="remove_code_msg">Detta stänger av Pro på detta fordon och inaktiverar Pro-funktionerna (kort-instrumentpanelslayout, Neon-tema, varning för cellobalans, batterihälsorapport, skärmbilder, säkerhetskopia på SD-kort). Din kod går inte förlorad — du kan ange den igen när som helst för att låsa upp på nytt.</string>
-    <string name="pro_unlock_desc">Lås upp premiumfunktioner som kort-instrumentpanelslayouten, Neon-temat, varningen för cellobalans och skärmbilder av instrumentpanelen med en engångskod för ditt fordon — 9,99 €, livstid, en bil. Verifierat på enheten — inget lämnar din bil.</string>
+    <string name="pro_unlock_desc">Lås upp premiumfunktioner som layouten Det viktigaste med Utflykt 1 och 2, kort-instrumentpanelslayouten, Neon-temat, varningen för cellobalans och skärmbilder av instrumentpanelen med en engångskod för ditt fordon — 9,99 €, livstid, en bil. Verifierat på enheten — inget lämnar din bil.</string>
     <string name="vehicle_id_section_label">Det här fordonets ID (skicka detta när du köper en licens):</string>
     <string name="vehicle_id_reading">Läser… starta bilen och öppna sedan Inställningar igen</string>
     <string name="vehicle_id_copied_msg">Fordons-ID kopierat</string>

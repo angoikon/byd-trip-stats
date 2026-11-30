@@ -13,8 +13,8 @@ enum class DashboardLayout {
     CLASSIC, CARDS, ESSENTIALS;
 
     /**
-     * Whether the layout needs Pro. Essentials is Pro until its tier is decided: opening it to
-     * everyone later is a one-word change, taking it back from people who had it is not.
+     * Whether the layout needs Pro. Essentials is Pro, Trip 1 / Trip 2 and the car pictures with it
+     * (decided 2026-11-30), as Cards is: the layouts are what Pro, a tip, gives back.
      */
     val requiresPro: Boolean
         get() = when (this) {

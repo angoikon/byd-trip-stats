@@ -39,6 +39,8 @@
     <string name="settings_tab_preferences">Préférences</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">À propos &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">Disposition du tableau de bord Essentiel</string>
+    <string name="pro_essentials_layout_info">Un tableau de bord qui laisse de côté ce que l\'écran de la voiture affiche déjà et commence par ce qu\'il n\'affiche pas : l\'autonomie prévue sur 10, 100 et 500 km d\'un coup d\'œil, les chiffres du trajet à côté d\'une image de votre voiture et jusqu\'à cinq cartes de votre choix. Voyage 1 et Voyage 2 additionnent tous les trajets d\'un week-end ou de vacances et s\'arrêtent d\'eux-mêmes quand vous êtes revenu à votre point de départ, à la fin du week-end ou après le nombre de jours choisi. Choisissez-le sous Préférences → Apparence → Disposition du tableau de bord une fois débloqué.</string>
     <string name="pro_cards_layout_title">Disposition du tableau de bord en cartes</string>
     <string name="pro_cards_layout_info">Un tableau de bord plus grand et entièrement personnalisable : de grandes tuiles bien espacées au lieu du graphique central. Touchez le crayon pour réorganiser les tuiles par glisser-déposer, afficher ou masquer celles que vous voulez, et touchez la tuile Autonomie pour ouvrir le graphique de projection en plein écran. Choisissez-le sous Préférences → Apparence → Disposition du tableau de bord une fois débloqué.</string>
     <string name="pro_neon_theme_title">Thème Néon</string>
@@ -936,7 +938,7 @@
     <string name="remove_code_action">Supprimer le code</string>
     <string name="remove_code_title">Supprimer le code de déverrouillage Pro?</string>
     <string name="remove_code_msg">Cela désactive Pro sur ce véhicule et désactive les fonctionnalités Pro (disposition du tableau de bord en cartes, thème Néon, alerte de déséquilibre des cellules, rapport de santé de la batterie, captures d\'écran, sauvegarde sur carte SD). Votre code n\'est pas perdu — vous pouvez le ressaisir à tout moment pour déverrouiller à nouveau.</string>
-    <string name="pro_unlock_desc">Débloquez des fonctionnalités premium comme la disposition du tableau de bord en cartes, le thème Néon, l\'alerte de déséquilibre des cellules et les captures d\'écran du tableau de bord avec un code unique pour votre véhicule — 9,99 €, à vie, une voiture. Vérifié sur l\'appareil — rien ne quitte votre voiture.</string>
+    <string name="pro_unlock_desc">Débloquez des fonctionnalités premium comme la disposition Essentiel avec Voyage 1 et 2, la disposition du tableau de bord en cartes, le thème Néon, l\'alerte de déséquilibre des cellules et les captures d\'écran du tableau de bord avec un code unique pour votre véhicule — 9,99 €, à vie, une voiture. Vérifié sur l\'appareil — rien ne quitte votre voiture.</string>
     <string name="vehicle_id_section_label">ID de ce véhicule (à envoyer lors de l\'achat d\'une licence):</string>
     <string name="vehicle_id_reading">Lecture… démarrez la voiture, puis rouvrez les Paramètres</string>
     <string name="vehicle_id_copied_msg">ID véhicule copié</string>

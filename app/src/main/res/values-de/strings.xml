@@ -39,6 +39,8 @@
     <string name="settings_tab_preferences">Einstellungen</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">Über &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">Dashboard-Layout „Das Wesentliche“</string>
+    <string name="pro_essentials_layout_info">Ein Dashboard, das weglässt, was das Display des Autos schon zeigt, und mit dem beginnt, was es nicht zeigt: die erwartete Reichweite über 10, 100 und 500 km auf einen Blick, die Werte der Fahrt neben einem Bild Ihres Autos und bis zu fünf Karten Ihrer Wahl. Reise 1 und Reise 2 zählen alle Fahrten eines Wochenendes oder Urlaubs zusammen und enden von selbst, wenn Sie wieder am Ausgangspunkt sind, wenn das Wochenende vorbei ist oder nach der gewählten Zahl von Tagen. Wählen Sie es nach dem Freischalten unter Einstellungen → Darstellung → Dashboard-Layout.</string>
     <string name="pro_cards_layout_title">Karten-Dashboard-Layout</string>
     <string name="pro_cards_layout_info">Ein größeres, voll anpassbares Dashboard: große, gut verteilte Kacheln anstelle des zentralen Diagramms. Tippen Sie auf den Stift, um Kacheln per Ziehen neu anzuordnen und die gewünschten ein- oder auszublenden, und tippen Sie auf die Reichweite-Kachel, um das Projektionsdiagramm in voller Größe zu öffnen. Wählen Sie es nach dem Freischalten unter Einstellungen → Darstellung → Dashboard-Layout.</string>
     <string name="pro_neon_theme_title">Neon-Design</string>
@@ -936,7 +938,7 @@
     <string name="remove_code_action">Code entfernen</string>
     <string name="remove_code_title">Pro-Freischaltcode entfernen?</string>
     <string name="remove_code_msg">Dies schaltet Pro auf diesem Fahrzeug aus und deaktiviert die Pro-Funktionen (Karten-Dashboard-Layout, Neon-Design, Zellungleichgewicht-Alarm, Batteriegesundheitsbericht, Screenshots, SD-Karten-Backup). Ihr Code geht nicht verloren — Sie können ihn jederzeit erneut eingeben, um erneut freizuschalten.</string>
-    <string name="pro_unlock_desc">Schalten Sie Premium-Funktionen wie das Karten-Dashboard-Layout, das Neon-Design, den Zellungleichgewicht-Alarm und Dashboard-Screenshots mit einem einmaligen Code für Ihr Fahrzeug frei — 9,99 €, lebenslang, ein Auto. Auf dem Gerät verifiziert — nichts verlässt Ihr Auto.</string>
+    <string name="pro_unlock_desc">Schalten Sie Premium-Funktionen wie das Layout „Das Wesentliche“ mit Reise 1 und 2, das Karten-Dashboard-Layout, das Neon-Design, den Zellungleichgewicht-Alarm und Dashboard-Screenshots mit einem einmaligen Code für Ihr Fahrzeug frei — 9,99 €, lebenslang, ein Auto. Auf dem Gerät verifiziert — nichts verlässt Ihr Auto.</string>
     <string name="vehicle_id_section_label">Fahrzeug-ID dieses Autos (beim Kauf einer Lizenz mitschicken):</string>
     <string name="vehicle_id_reading">Lesen… Auto starten, dann Einstellungen neu öffnen</string>
     <string name="vehicle_id_copied_msg">Fahrzeug-ID kopiert</string>

@@ -46,6 +46,8 @@
     <string name="settings_tab_preferences">Preferências</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">Sobre &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">Esquema do painel Essencial</string>
+    <string name="pro_essentials_layout_info">Um painel que deixa de fora o que o ecrã do carro já mostra e começa pelo que não mostra: a autonomia prevista para 10, 100 e 500 km de uma vez, os números da viagem ao lado de uma imagem do seu carro e até cinco cartões à sua escolha. Passeio 1 e Passeio 2 somam todos os trajetos de um fim de semana ou de férias e param sozinhos quando regressa ao ponto de partida, quando o fim de semana acaba ou após os dias que definir. Escolha-o em Preferências → Aspeto → Esquema do painel depois de desbloqueado.</string>
     <string name="pro_cards_layout_title">Esquema do painel em cartões</string>
     <string name="pro_cards_layout_info">Um painel maior e totalmente personalizável: blocos grandes e bem espaçados em vez do gráfico central. Toque no lápis para reordenar os blocos arrastando, mostrar ou ocultar os que quiser, e toque no bloco Autonomia para abrir o gráfico de projeção em tamanho completo. Escolha-o em Preferências → Aspeto → Esquema do painel depois de desbloqueado.</string>
     <string name="pro_neon_theme_title">Tema Néon</string>
@@ -1015,7 +1017,7 @@
     <string name="remove_code_action">Remover código</string>
     <string name="remove_code_title">Remover código de desbloqueio Pro?</string>
     <string name="remove_code_msg">Isto desativa o Pro neste veículo e desativa as funcionalidades Pro (esquema do painel em cartões, tema Néon, alerta de desequilíbrio das células, relatório de saúde da bateria, capturas de ecrã, cópia em cartão SD). O seu código não se perde — pode introduzi-lo novamente a qualquer momento para desbloquear de novo.</string>
-    <string name="pro_unlock_desc">Desbloqueie funcionalidades premium como o esquema do painel em cartões, o tema Néon, o alerta de desequilíbrio das células e as capturas de ecrã do painel com um código único para o seu veículo — 9,99 €, vitalício, um carro. Verificado no dispositivo — nada sai do seu carro.</string>
+    <string name="pro_unlock_desc">Desbloqueie funcionalidades premium como o esquema Essencial com Passeio 1 e 2, o esquema do painel em cartões, o tema Néon, o alerta de desequilíbrio das células e as capturas de ecrã do painel com um código único para o seu veículo — 9,99 €, vitalício, um carro. Verificado no dispositivo — nada sai do seu carro.</string>
     <string name="vehicle_id_section_label">ID deste veículo (envie este quando comprar uma licença):</string>
     <string name="vehicle_id_reading">A ler… ligue o carro e reabra as Definições</string>
     <string name="vehicle_id_copied_msg">ID do veículo copiado</string>

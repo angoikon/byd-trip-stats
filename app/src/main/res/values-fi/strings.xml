@@ -46,6 +46,8 @@
     <string name="settings_tab_preferences">Asetukset</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">Tietoja &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">Olennaiset-kojelaudan asettelu</string>
+    <string name="pro_essentials_layout_info">Kojelauta, josta on jätetty pois se, minkä auton oma näyttö jo näyttää, ja joka alkaa siitä, mitä se ei näytä: arvioitu toimintamatka 10, 100 ja 500 km:n matkalta kerralla, matkan luvut autosi kuvan vieressä ja enintään viisi valitsemaasi korttia. Reissu 1 ja Reissu 2 laskevat yhteen kaikki viikonlopun tai loman ajot ja päättyvät itsestään, kun palaat lähtöpaikkaan, kun viikonloppu päättyy tai valitsemiesi päivien jälkeen. Valitse se kohdasta Asetukset → Ulkoasu → Kojelaudan asettelu, kun se on avattu.</string>
     <string name="pro_cards_layout_title">Korttikojelaudan asettelu</string>
     <string name="pro_cards_layout_info">Suurempi, täysin mukautettava kojelauta: suuria, hyvin aseteltuja ruutuja keskuskaavion sijaan. Napauta kynää järjestelläksesi ruutuja vetämällä sekä näyttääksesi tai piilottaaksesi haluamasi, ja napauta Toimintasäde-ruutua avataksesi ennustekaavion täysikokoisena. Valitse se kohdasta Asetukset → Ulkoasu → Kojelaudan asettelu, kun se on avattu.</string>
     <string name="pro_neon_theme_title">Neon-teema</string>
@@ -1015,7 +1017,7 @@
     <string name="remove_code_action">Poista koodi</string>
     <string name="remove_code_title">Poistetaanko Pro-avauskoodi?</string>
     <string name="remove_code_msg">Tämä poistaa Pron käytöstä tässä ajoneuvossa ja poistaa Pro-ominaisuudet käytöstä (korttikojelaudan asettelu, Neon-teema, kennojen epätasapainon hälytys, akun kuntoraportti, kuvakaappaukset, SD-korttivarmuuskopio). Koodisi ei katoa — voit syöttää sen uudelleen milloin tahansa avataksesi sen taas.</string>
-    <string name="pro_unlock_desc">Avaa premium-ominaisuuksia, kuten korttikojelaudan asettelu, Neon-teema, kennojen epätasapainon hälytys ja kojelaudan kuvakaappaukset, kertakoodilla ajoneuvollesi — 9,99 €, elinikäinen, yksi auto. Vahvistettu laitteessa — mikään ei poistu autostasi.</string>
+    <string name="pro_unlock_desc">Avaa premium-ominaisuuksia, kuten Olennaiset-asettelu (Reissu 1 ja 2), korttikojelaudan asettelu, Neon-teema, kennojen epätasapainon hälytys ja kojelaudan kuvakaappaukset, kertakoodilla ajoneuvollesi — 9,99 €, elinikäinen, yksi auto. Vahvistettu laitteessa — mikään ei poistu autostasi.</string>
     <string name="vehicle_id_section_label">Tämän ajoneuvon tunnus (lähetä tämä ostaessasi lisenssin):</string>
     <string name="vehicle_id_reading">Luetaan… käynnistä auto ja avaa Asetukset uudelleen</string>
     <string name="vehicle_id_copied_msg">Ajoneuvon tunnus kopioitu</string>

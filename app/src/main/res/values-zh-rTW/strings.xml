@@ -46,6 +46,8 @@
     <string name="settings_tab_preferences">偏好設定</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">關於 &amp; 常見問題</string>
+    <string name="pro_essentials_layout_title">精簡儀表板版面配置</string>
+    <string name="pro_essentials_layout_info">一個省去車輛本身螢幕已顯示內容、優先顯示其未顯示內容的儀表板：同時顯示 10、100 和 500 km 的預估續航，在愛車圖片旁顯示行程數據，並可選擇最多五張卡片。旅程 1 和旅程 2 匯總週末或假期中的每一次駕駛，並在您回到出發地、週末結束或達到您設定的天數後自動結束。解鎖後在 偏好設定 → 外觀 → 儀表板版面配置 中選擇。</string>
     <string name="pro_cards_layout_title">卡片式儀表板版面配置</string>
     <string name="pro_cards_layout_info">更大、可完全自訂的儀表板：以大而間距合理的磚取代中央圖表。點擊鉛筆可拖曳重新排序磚、顯示或隱藏所需的磚，點擊續航磚可全螢幕開啟預測圖表。解鎖後在 偏好設定 → 外觀 → 儀表板版面配置 中選擇。</string>
     <string name="pro_neon_theme_title">霓虹主題</string>
@@ -1015,7 +1017,7 @@
     <string name="remove_code_action">移除授權碼</string>
     <string name="remove_code_title">移除 Pro 授權碼？</string>
     <string name="remove_code_msg">這將關閉此車輛的 Pro 並停用 Pro 功能（卡片式儀表板版面配置、霓虹主題、電芯不平衡提醒、電池健康報告、截圖、SD 卡備份）。您的代碼不會遺失 — 可隨時重新輸入以再次解鎖。</string>
-    <string name="pro_unlock_desc">使用您車輛專屬的一次性代碼解鎖卡片式儀表板版面配置、霓虹主題、電芯不平衡提醒和儀表板截圖等進階功能 — 9.99 €，終身，一輛車。在裝置上驗證 — 無任何資料離開您的車輛。</string>
+    <string name="pro_unlock_desc">使用您車輛專屬的一次性代碼解鎖含旅程 1、2 的精簡版面配置、卡片式儀表板版面配置、霓虹主題、電芯不平衡提醒和儀表板截圖等進階功能 — 9.99 €，終身，一輛車。在裝置上驗證 — 無任何資料離開您的車輛。</string>
     <string name="vehicle_id_section_label">本車輛 ID（購買授權時請傳送此 ID）：</string>
     <string name="vehicle_id_reading">讀取中… 請啟動車輛，然後重新開啟設定</string>
     <string name="vehicle_id_copied_msg">車輛 ID 已複製</string>

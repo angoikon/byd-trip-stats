@@ -46,6 +46,8 @@
     <string name="settings_tab_preferences">設定</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">概要 &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">エッセンシャル ダッシュボードレイアウト</string>
+    <string name="pro_essentials_layout_info">車のディスプレイがすでに表示している情報を省き、表示していない情報を先頭に置いたダッシュボードです。10・100・500 km での予測航続距離を一度に表示し、走行の数値を愛車の画像の横に並べ、お好みのカードを最大 5 枚表示します。旅行 1 と旅行 2 は週末や休暇中のすべての走行を合計し、出発地点に戻ったとき、週末が終わったとき、または設定した日数が過ぎたときに自動で終了します。ロック解除後、設定 → 外観 → ダッシュボードのレイアウトで選択してください。</string>
     <string name="pro_cards_layout_title">カード式ダッシュボードレイアウト</string>
     <string name="pro_cards_layout_info">より大きく、完全にカスタマイズ可能なダッシュボード：中央のグラフの代わりに、大きく間隔の空いたタイルを表示します。鉛筆をタップしてタイルをドラッグで並べ替え、必要なものを表示・非表示にできます。航続距離タイルをタップすると予測グラフを全画面で開けます。ロック解除後、設定 → 外観 → ダッシュボードのレイアウトで選択してください。</string>
     <string name="pro_neon_theme_title">ネオンテーマ</string>
@@ -1015,7 +1017,7 @@
     <string name="remove_code_action">コードを削除</string>
     <string name="remove_code_title">Proロック解除コードを削除しますか？</string>
     <string name="remove_code_msg">これにより、この車両のProがオフになり、Pro機能（カード式ダッシュボードレイアウト、ネオンテーマ、セル不均衡アラート、バッテリー健康レポート、スクリーンショット、SDカードバックアップ）が無効になります。コードは失われません — いつでも再入力して再度ロック解除できます。</string>
-    <string name="pro_unlock_desc">カード式ダッシュボードレイアウト、ネオンテーマ、セル不均衡アラート、ダッシュボードのスクリーンショットなどのプレミアム機能を、お使いの車専用の一回限りのコードでロック解除します — 9.99 €、生涯、車1台。デバイス上で検証 — 車から何も送信されません。</string>
+    <string name="pro_unlock_desc">旅行 1・2 付きのエッセンシャルレイアウト、カード式ダッシュボードレイアウト、ネオンテーマ、セル不均衡アラート、ダッシュボードのスクリーンショットなどのプレミアム機能を、お使いの車専用の一回限りのコードでロック解除します — 9.99 €、生涯、車1台。デバイス上で検証 — 車から何も送信されません。</string>
     <string name="vehicle_id_section_label">この車両のID（ライセンス購入時にこれを送信）：</string>
     <string name="vehicle_id_reading">読み取り中… 車を起動してから設定を再度開いてください</string>
     <string name="vehicle_id_copied_msg">車両IDをコピーしました</string>

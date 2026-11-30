@@ -43,6 +43,8 @@
     <string name="settings_tab_preferences">Tùy chọn</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">Giới thiệu &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">Bố cục bảng điều khiển Thiết yếu</string>
+    <string name="pro_essentials_layout_info">Bảng điều khiển bỏ qua những gì màn hình xe đã hiển thị và ưu tiên những gì xe không hiển thị: quãng đường dự kiến cho 10, 100 và 500 km cùng lúc, số liệu chuyến đi bên cạnh hình ảnh xe của bạn và tối đa năm thẻ tùy chọn. Hành trình 1 và Hành trình 2 cộng dồn mọi chuyến lái trong cuối tuần hoặc kỳ nghỉ, và tự dừng khi bạn quay lại điểm xuất phát, khi cuối tuần kết thúc hoặc sau số ngày bạn đặt. Chọn trong Tùy chọn → Hiển thị → Bố cục bảng điều khiển sau khi mở khóa.</string>
     <string name="pro_cards_layout_title">Bố cục bảng điều khiển dạng thẻ</string>
     <string name="pro_cards_layout_info">Bảng điều khiển lớn hơn, tùy chỉnh hoàn toàn: các ô lớn, giãn cách hợp lý thay cho biểu đồ trung tâm. Chạm bút chì để sắp xếp lại ô bằng cách kéo, hiện hoặc ẩn các ô bạn muốn, và chạm ô Tầm hoạt động để mở biểu đồ dự báo ở kích thước đầy đủ. Chọn trong Tùy chọn → Hiển thị → Bố cục bảng điều khiển sau khi mở khóa.</string>
     <string name="pro_neon_theme_title">Giao diện Neon</string>
@@ -1012,7 +1014,7 @@
     <string name="remove_code_action">Xóa mã</string>
     <string name="remove_code_title">Xóa mã mở khóa Pro?</string>
     <string name="remove_code_msg">Thao tác này tắt Pro trên xe này và vô hiệu hóa các tính năng Pro (bố cục bảng điều khiển dạng thẻ, giao diện Neon, cảnh báo mất cân bằng cell, báo cáo sức khỏe pin, ảnh chụp màn hình, sao lưu thẻ SD). Mã của bạn không bị mất — bạn có thể nhập lại bất cứ lúc nào để mở khóa lại.</string>
-    <string name="pro_unlock_desc">Mở khóa các tính năng cao cấp như bố cục bảng điều khiển dạng thẻ, giao diện Neon, cảnh báo mất cân bằng cell và ảnh chụp màn hình bảng điều khiển bằng mã dùng một lần cho xe của bạn — 9,99 €, trọn đời, một xe. Xác minh trên thiết bị — không gì rời khỏi xe của bạn.</string>
+    <string name="pro_unlock_desc">Mở khóa các tính năng cao cấp như bố cục Thiết yếu với Hành trình 1 và 2, bố cục bảng điều khiển dạng thẻ, giao diện Neon, cảnh báo mất cân bằng cell và ảnh chụp màn hình bảng điều khiển bằng mã dùng một lần cho xe của bạn — 9,99 €, trọn đời, một xe. Xác minh trên thiết bị — không gì rời khỏi xe của bạn.</string>
     <string name="vehicle_id_section_label">ID xe này (gửi kèm khi mua giấy phép):</string>
     <string name="vehicle_id_reading">Đang đọc… khởi động xe, rồi mở lại Cài đặt</string>
     <string name="vehicle_id_copied_msg">Đã sao chép ID xe</string>

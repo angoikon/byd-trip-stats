@@ -81,7 +81,7 @@ The projection uses your consumption over your **last 10, 100 or 500 km** of dri
 On the car's full-width screen these sit in two columns of four; in split screen they stack in one column. If you'd rather give the range chart more of the width, **Settings → Preferences → Appearance → Vehicle cards → One column** keeps them in one narrow column at full width too, as before 2.21. They sit to the right of the range chart unless **Settings → Preferences → Appearance → Range chart side** is set to **Right**, which swaps the two: the cards on the left, the chart and Trip Tracking on the right, as some prefer on a right-hand-drive car. Typical cards include:
 
 - **Estimated SoH / Battery health**
-- **Temperature** (ambient + battery)
+- **Environment** — particulates (PM2.5) inside / outside, with the outside temperature under them; a car without particulate sensors shows the temperature instead
 - **HV / 12V**
 - **Front / Rear Motors** (RPM + power split)
 - **Odometer**
@@ -104,6 +104,22 @@ On DiLink 3, speed, gear, power and front-motor RPM update up to 10 times a seco
 ### Cards layout (Pro)
 
 **Settings → Preferences → Appearance → Dashboard Layout** switches to **Cards**: big tiles instead of the central chart. Tap the pencil to drag tiles into a new order or hide the ones you don't need, and long-press the Range tile for the projection chart full-size.
+
+### Essentials layout (Pro)
+
+**Settings → Preferences → Appearance → Dashboard Layout** → **Essentials** leaves out what the car's own display already shows, such as speed and power, and leads with what it doesn't:
+
+- **The trip card** — the projected range (the chip under it picks 10, 100 or 500 km; the other two sit beside it), the current trip's figures, **Auto** and **Record** / **Stop**, and a picture of your car. With no trip open it shows your last trip, dimmed.
+- **Trip 1 and Trip 2** — the tabs at the top of the card, for a weekend or a holiday. Tap **Start** as you set off and it adds up every drive from then on. The chip beside **Start** sets when it stops by itself:
+  - **Round trip** (the default) — when a drive ends within about 500 m of where you started, once you've been at least 2 km away. It ends with that drive, so a few minutes after you switch off. **Resume** carries on if you weren't done.
+  - **Weekend** — at the end of the weekend's last day where you are.
+  - **Custom** — after the number of days you set with − and +, the start day included.
+
+  Trip 1 and Trip 2 add up the trips the app records anyway; they record nothing of their own, so a trip you delete in History drops out of them too.
+- **The cards** — battery temperature on a cold-to-hot gauge, HV / 12 V, motor speeds, altitude and incline, and environment. **Edit** chooses up to five and their order, including the Cards layout's tyres, driving modes, odometer and total discharge.
+- **Shortcuts** — Battery Health, Charges and Trips (this month's energy and distance), and Charts (consumption, distance and energy).
+
+In split screen everything stacks into one column, without the picture.
 
 ---
 

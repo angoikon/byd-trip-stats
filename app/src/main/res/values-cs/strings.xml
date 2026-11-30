@@ -43,6 +43,8 @@
     <string name="settings_tab_preferences">Předvolby</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">O aplikaci a FAQ</string>
+    <string name="pro_essentials_layout_title">Rozvržení přehledu Základní</string>
+    <string name="pro_essentials_layout_info">Přehled, který vynechává, co už ukazuje displej vozu, a začíná tím, co neukazuje: předpokládaný dojezd pro 10, 100 a 500 km najednou, údaje o jízdě vedle obrázku vašeho vozu a až pět karet podle vašeho výběru. Cesta 1 a Cesta 2 sčítají všechny jízdy víkendu nebo dovolené a samy skončí, když se vrátíte tam, kde jste začali, když skončí víkend, nebo po zvoleném počtu dní. Po odemčení jej zvolte v Předvolby → Vzhled → Rozvržení přehledu.</string>
     <string name="pro_cards_layout_title">Rozvržení přehledu s kartami</string>
     <string name="pro_cards_layout_info">Větší, plně přizpůsobitelný přehled: velké, dobře rozmístěné dlaždice místo centrálního grafu. Klepnutím na tužku přeuspořádáte dlaždice tažením a zobrazíte nebo skryjete ty, které chcete; klepnutím na dlaždici Dojezd otevřete projekční graf na celou obrazovku. Po odemčení jej zvolte v Předvolby → Vzhled → Rozvržení přehledu.</string>
     <string name="pro_neon_theme_title">Motiv Neon</string>
@@ -1012,7 +1014,7 @@
     <string name="remove_code_action">Odebrat kód</string>
     <string name="remove_code_title">Odebrat odemykací kód Pro?</string>
     <string name="remove_code_msg">Tím se Pro na tomto vozidle vypne a deaktivují se funkce Pro (rozvržení přehledu s kartami, motiv Neon, upozornění na nerovnováhu článků, zpráva o zdraví baterie, snímky obrazovky, záloha na SD kartu). Váš kód se neztratí — můžete jej kdykoli znovu zadat a odemknout.</string>
-    <string name="pro_unlock_desc">Odemkněte prémiové funkce, jako je rozvržení přehledu s kartami, motiv Neon, upozornění na nerovnováhu článků a snímky obrazovky přehledu, jednorázovým kódem pro vaše vozidlo — 9,99 €, doživotně, jedno auto. Ověřeno na zařízení — nic neopouští vaše auto.</string>
+    <string name="pro_unlock_desc">Odemkněte prémiové funkce, jako je rozvržení přehledu Základní s Cestou 1 a 2, rozvržení přehledu s kartami, motiv Neon, upozornění na nerovnováhu článků a snímky obrazovky přehledu, jednorázovým kódem pro vaše vozidlo — 9,99 €, doživotně, jedno auto. Ověřeno na zařízení — nic neopouští vaše auto.</string>
     <string name="vehicle_id_section_label">ID tohoto vozidla (pošlete při koupi licence):</string>
     <string name="vehicle_id_reading">Čtení… nastartujte vůz a znovu otevřete Nastavení</string>
     <string name="vehicle_id_copied_msg">ID vozidla zkopírováno</string>

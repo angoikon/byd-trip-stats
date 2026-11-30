@@ -43,6 +43,8 @@
     <string name="settings_tab_preferences">Preferencje</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">O aplikacji i FAQ</string>
+    <string name="pro_essentials_layout_title">Układ pulpitu Najważniejsze</string>
+    <string name="pro_essentials_layout_info">Pulpit, który pomija to, co pokazuje już ekran samochodu, i zaczyna od tego, czego nie pokazuje: przewidywany zasięg dla 10, 100 i 500 km naraz, dane jazdy obok zdjęcia Twojego auta i do pięciu wybranych kart. Wyjazd 1 i Wyjazd 2 sumują wszystkie jazdy w weekend lub na urlopie i kończą się same, gdy wrócisz do punktu startu, gdy skończy się weekend lub po ustawionej liczbie dni. Wybierz go w Preferencje → Wygląd → Układ pulpitu po odblokowaniu.</string>
     <string name="pro_cards_layout_title">Układ pulpitu z kartami</string>
     <string name="pro_cards_layout_info">Większy, w pełni konfigurowalny pulpit: duże, dobrze rozmieszczone kafelki zamiast centralnego wykresu. Dotknij ołówka, aby zmieniać kolejność kafelków przez przeciąganie oraz pokazywać lub ukrywać wybrane, a dotknięcie kafelka Zasięg otwiera wykres projekcji na pełnym ekranie. Wybierz go w Preferencje → Wygląd → Układ pulpitu po odblokowaniu.</string>
     <string name="pro_neon_theme_title">Motyw Neon</string>
@@ -1012,7 +1014,7 @@
     <string name="remove_code_action">Usuń kod</string>
     <string name="remove_code_title">Usunąć kod odblokowujący Pro?</string>
     <string name="remove_code_msg">Wyłącza to Pro w tym pojeździe i dezaktywuje funkcje Pro (układ pulpitu z kartami, motyw Neon, alert nierównowagi ogniw, raport kondycji baterii, zrzuty ekranu, kopia na kartę SD). Twój kod nie przepada — możesz wpisać go ponownie w każdej chwili, aby znów odblokować.</string>
-    <string name="pro_unlock_desc">Odblokuj funkcje premium, takie jak układ pulpitu z kartami, motyw Neon, alert nierównowagi ogniw i zrzuty ekranu pulpitu, jednorazowym kodem dla swojego pojazdu — 9,99 €, dożywotnio, jeden samochód. Weryfikacja na urządzeniu — nic nie opuszcza Twojego auta.</string>
+    <string name="pro_unlock_desc">Odblokuj funkcje premium, takie jak układ Najważniejsze z Wyjazdem 1 i 2, układ pulpitu z kartami, motyw Neon, alert nierównowagi ogniw i zrzuty ekranu pulpitu, jednorazowym kodem dla swojego pojazdu — 9,99 €, dożywotnio, jeden samochód. Weryfikacja na urządzeniu — nic nie opuszcza Twojego auta.</string>
     <string name="vehicle_id_section_label">ID tego pojazdu (wyślij je przy zakupie licencji):</string>
     <string name="vehicle_id_reading">Odczytywanie… uruchom samochód, potem otwórz Ustawienia ponownie</string>
     <string name="vehicle_id_copied_msg">Skopiowano ID pojazdu</string>

@@ -43,6 +43,8 @@
     <string name="settings_tab_preferences">Preferințe</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">Despre și FAQ</string>
+    <string name="pro_essentials_layout_title">Aspectul de bord Esențial</string>
+    <string name="pro_essentials_layout_info">Un bord care lasă deoparte ce arată deja ecranul mașinii și începe cu ce nu arată: autonomia estimată pe 10, 100 și 500 km deodată, cifrele călătoriei lângă o imagine a mașinii dumneavoastră și până la cinci carduri la alegere. Excursie 1 și Excursie 2 adună fiecare drum dintr-un weekend sau dintr-o vacanță și se opresc singure când vă întoarceți de unde ați plecat, când se termină weekendul sau după numărul de zile ales. Alegeți-l din Preferințe → Afișare → Aspectul bordului după deblocare.</string>
     <string name="pro_cards_layout_title">Aspect de bord cu carduri</string>
     <string name="pro_cards_layout_info">Un bord mai mare, complet personalizabil: plăci mari, bine distanțate în locul graficului central. Atingeți creionul pentru a reordona plăcile prin glisare, a afișa sau ascunde cele dorite, și atingeți placa Autonomie pentru a deschide graficul de proiecție la dimensiune completă. Alegeți-l din Preferințe → Afișare → Aspectul bordului după deblocare.</string>
     <string name="pro_neon_theme_title">Temă Neon</string>
@@ -1012,7 +1014,7 @@
     <string name="remove_code_action">Elimină codul</string>
     <string name="remove_code_title">Eliminați codul de deblocare Pro?</string>
     <string name="remove_code_msg">Aceasta dezactivează Pro pe acest vehicul și dezactivează funcțiile Pro (aspect de bord cu carduri, temă Neon, alertă de dezechilibru al celulelor, raport de sănătate a bateriei, capturi de ecran, backup pe card SD). Codul dvs. nu se pierde — îl puteți reintroduce oricând pentru a debloca din nou.</string>
-    <string name="pro_unlock_desc">Deblocați funcții premium precum aspectul de bord cu carduri, tema Neon, alerta de dezechilibru al celulelor și capturile de ecran ale bordului cu un cod unic pentru vehiculul dvs. — 9,99 €, pe viață, o mașină. Verificat pe dispozitiv — nimic nu părăsește mașina.</string>
+    <string name="pro_unlock_desc">Deblocați funcții premium precum aspectul Esențial cu Excursie 1 și 2, aspectul de bord cu carduri, tema Neon, alerta de dezechilibru al celulelor și capturile de ecran ale bordului cu un cod unic pentru vehiculul dvs. — 9,99 €, pe viață, o mașină. Verificat pe dispozitiv — nimic nu părăsește mașina.</string>
     <string name="vehicle_id_section_label">ID-ul acestui vehicul (trimiteți-l la cumpărarea licenței):</string>
     <string name="vehicle_id_reading">Se citește… porniți mașina, apoi redeschideți Setările</string>
     <string name="vehicle_id_copied_msg">ID vehicul copiat</string>

@@ -46,6 +46,8 @@
     <string name="settings_tab_preferences">Preferenze</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">Info &amp; FAQ</string>
+    <string name="pro_essentials_layout_title">Layout del cruscotto Essenziale</string>
+    <string name="pro_essentials_layout_info">Un cruscotto che tralascia ciò che il display dell\'auto mostra già e parte da ciò che non mostra: l\'autonomia prevista su 10, 100 e 500 km in un colpo d\'occhio, i dati del viaggio accanto a un\'immagine della tua auto e fino a cinque schede a tua scelta. Gita 1 e Gita 2 sommano ogni tragitto di un fine settimana o di una vacanza e si fermano da sole quando torni al punto di partenza, quando finisce il fine settimana o dopo i giorni che imposti. Sceglilo in Preferenze → Aspetto → Layout del cruscotto una volta sbloccato.</string>
     <string name="pro_cards_layout_title">Layout del cruscotto a schede</string>
     <string name="pro_cards_layout_info">Un cruscotto più grande e completamente personalizzabile: riquadri grandi e ben distanziati al posto del grafico centrale. Tocca la matita per riordinare i riquadri trascinandoli, mostrare o nascondere quelli che vuoi, e tocca il riquadro Autonomia per aprire il grafico di proiezione a schermo intero. Sceglilo in Preferenze → Aspetto → Layout del cruscotto una volta sbloccato.</string>
     <string name="pro_neon_theme_title">Tema Neon</string>
@@ -1015,7 +1017,7 @@
     <string name="remove_code_action">Rimuovi codice</string>
     <string name="remove_code_title">Rimuovere il codice di sblocco Pro?</string>
     <string name="remove_code_msg">Questo disattiva Pro su questo veicolo e disabilita le funzioni Pro (layout del cruscotto a schede, tema Neon, avviso di squilibrio delle celle, report sulla salute della batteria, screenshot, backup su scheda SD). Il tuo codice non va perso — puoi reinserirlo in qualsiasi momento per sbloccare di nuovo.</string>
-    <string name="pro_unlock_desc">Sblocca funzioni premium come il layout del cruscotto a schede, il tema Neon, l\'avviso di squilibrio delle celle e gli screenshot del cruscotto con un codice una tantum per il tuo veicolo — 9,99 €, a vita, un\'auto. Verificato sul dispositivo — nulla lascia la tua auto.</string>
+    <string name="pro_unlock_desc">Sblocca funzioni premium come il layout Essenziale con Gita 1 e 2, il layout del cruscotto a schede, il tema Neon, l\'avviso di squilibrio delle celle e gli screenshot del cruscotto con un codice una tantum per il tuo veicolo — 9,99 €, a vita, un\'auto. Verificato sul dispositivo — nulla lascia la tua auto.</string>
     <string name="vehicle_id_section_label">ID di questo veicolo (invialo quando acquisti una licenza):</string>
     <string name="vehicle_id_reading">Lettura in corso… avvia l\'auto, poi riapri Impostazioni</string>
     <string name="vehicle_id_copied_msg">ID veicolo copiato</string>

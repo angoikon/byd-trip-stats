@@ -46,6 +46,8 @@
     <string name="settings_tab_preferences">偏好设置</string>
     <string name="settings_tab_pro">Pro</string>
     <string name="settings_tab_about">关于 &amp; 常见问题</string>
+    <string name="pro_essentials_layout_title">精简仪表板布局</string>
+    <string name="pro_essentials_layout_info">一个省去车辆自身屏幕已显示内容、优先显示其未显示内容的仪表板：同时显示 10、100 和 500 km 的预计续航，在爱车图片旁显示行程数据，并可选择最多五张卡片。旅程 1 和旅程 2 汇总周末或假期中的每一次驾驶，并在您回到出发地、周末结束或达到您设定的天数后自动结束。解锁后在 偏好设置 → 外观 → 仪表板布局 中选择。</string>
     <string name="pro_cards_layout_title">卡片式仪表板布局</string>
     <string name="pro_cards_layout_info">更大、可完全自定义的仪表板：以大而间距合理的磁贴取代中央图表。点击铅笔可拖动重新排序磁贴、显示或隐藏所需磁贴，点击续航磁贴可全屏打开预测图表。解锁后在 偏好设置 → 外观 → 仪表板布局 中选择。</string>
     <string name="pro_neon_theme_title">霓虹主题</string>
@@ -1015,7 +1017,7 @@
     <string name="remove_code_action">移除激活码</string>
     <string name="remove_code_title">移除 Pro 激活码？</string>
     <string name="remove_code_msg">这将关闭此车辆的 Pro 并停用 Pro 功能（卡片式仪表板布局、霓虹主题、电芯不平衡提醒、电池健康报告、截图、SD 卡备份）。您的代码不会丢失 — 可随时重新输入以再次解锁。</string>
-    <string name="pro_unlock_desc">使用您车辆专属的一次性代码解锁卡片式仪表板布局、霓虹主题、电芯不平衡提醒和仪表板截图等高级功能 — 9.99 €，终身，一辆车。在设备上验证 — 无任何数据离开您的车辆。</string>
+    <string name="pro_unlock_desc">使用您车辆专属的一次性代码解锁含旅程 1、2 的精简布局、卡片式仪表板布局、霓虹主题、电芯不平衡提醒和仪表板截图等高级功能 — 9.99 €，终身，一辆车。在设备上验证 — 无任何数据离开您的车辆。</string>
     <string name="vehicle_id_section_label">本车辆 ID（购买许可时请发送此 ID）：</string>
     <string name="vehicle_id_reading">读取中… 请启动车辆，然后重新打开设置</string>
     <string name="vehicle_id_copied_msg">车辆 ID 已复制</string>
