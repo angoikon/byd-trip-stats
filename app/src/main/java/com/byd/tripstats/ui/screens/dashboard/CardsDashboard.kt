@@ -330,40 +330,63 @@ fun CardsDashboard(
     }
 
     if (showChart) {
-        Dialog(
-            onDismissRequest = { showChart = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false)
+        RangeChartDialog(
+            tripDataPoints = tripDataPoints,
+            activeRangeModel = activeRangeModel,
+            liveSoc = if (socSource == SocSource.PANEL) telemetry.socPanel.toDouble() else telemetry.soc,
+            liveElectricRangeKm = telemetry.electricDrivingRangeKm,
+            unitSystem = unitSystem,
+            onDismiss = { showChart = false }
+        )
+    }
+}
+
+/**
+ * The range projection chart full-size, over the dashboard: the Cards layout's chart tile and long
+ * press on Range open it, and Essentials' range figure.
+ */
+@Composable
+internal fun RangeChartDialog(
+    tripDataPoints: List<RangeDataPoint>,
+    activeRangeModel: DashboardViewModel.RangeModel,
+    liveSoc: Double,
+    liveElectricRangeKm: Int,
+    unitSystem: UnitSystem,
+    onDismiss: () -> Unit,
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(0.92f).fillMaxHeight(0.82f),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
         ) {
-            Card(
-                modifier = Modifier.fillMaxWidth(0.92f).fillMaxHeight(0.82f),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-            ) {
-                Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.range_projection_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                        TextButton(onClick = { showChart = false }) {
-                            Text(stringResource(R.string.close))
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    RangeProjectionChart(
-                        dataPoints = tripDataPoints,
-                        activeRangeModel = activeRangeModel,
-                        liveSoc = if (socSource == SocSource.PANEL) telemetry.socPanel.toDouble() else telemetry.soc,
-                        liveElectricRangeKm = telemetry.electricDrivingRangeKm,
-                        useImperial = unitSystem.isImperial,
-                        modifier = Modifier.fillMaxSize()
+            Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.range_projection_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
                     )
+                    TextButton(onClick = onDismiss) {
+                        Text(stringResource(R.string.close))
+                    }
                 }
+                Spacer(Modifier.height(8.dp))
+                RangeProjectionChart(
+                    dataPoints = tripDataPoints,
+                    activeRangeModel = activeRangeModel,
+                    liveSoc = liveSoc,
+                    liveElectricRangeKm = liveElectricRangeKm,
+                    useImperial = unitSystem.isImperial,
+                    modifier = Modifier.fillMaxSize()
+                )
             }
         }
     }

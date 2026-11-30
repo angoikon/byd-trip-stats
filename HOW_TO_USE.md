@@ -109,7 +109,7 @@ On DiLink 3, speed, gear, power and front-motor RPM update up to 10 times a seco
 
 **Settings → Preferences → Appearance → Dashboard Layout** → **Essentials** leaves out what the car's own display already shows, such as speed and power, and leads with what it doesn't:
 
-- **The trip card** — the projected range (the chip under it picks 10, 100 or 500 km; the other two sit beside it), the current trip's figures, **Auto** and **Record** / **Stop**, and a picture of your car. With no trip open it shows your last trip, dimmed.
+- **The trip card** — the projected range (tap it for the projection chart full-size; the chip under it picks 10, 100 or 500 km; the other two sit beside it), the current trip's figures, **Auto** and **Record** / **Stop**, and a picture of your car. With no trip open it shows your last trip, dimmed.
 - **Trip 1 and Trip 2** — the tabs at the top of the card, for a weekend or a holiday. Tap **Start** as you set off and it adds up every drive from then on. The chip beside **Start** sets when it stops by itself:
   - **Round trip** (the default) — when a drive ends within about 500 m of where you started, once you've been at least 2 km away. It ends with that drive, so a few minutes after you switch off. **Resume** carries on if you weren't done.
   - **Weekend** — at the end of the weekend's last day where you are.

@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -58,6 +59,7 @@ import com.byd.tripstats.data.repository.JourneyRules
 import com.byd.tripstats.data.model.VehicleTelemetry
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.preferences.RangeWindow
+import com.byd.tripstats.data.preferences.SocSource
 import com.byd.tripstats.data.preferences.UnitSystem
 import com.byd.tripstats.data.preferences.altitudeUnit
 import com.byd.tripstats.data.preferences.consumptionUnit
@@ -150,6 +152,8 @@ fun EssentialsDashboard(
     vehicleSnapshot: VehicleTelemetrySnapshot?,
     data: EssentialsData,
     tripDataPoints: List<RangeDataPoint>,
+    activeRangeModel: DashboardViewModel.RangeModel,
+    socSource: SocSource,
     isInTrip: Boolean,
     autoTripDetection: Boolean,
     onStartTrip: () -> Unit,
@@ -190,6 +194,18 @@ fun EssentialsDashboard(
             onDismiss = { showCardsDialog = false }
         )
     }
+    // A tap on the range opens the projection chart, as the Cards layout's chart tile does.
+    var showRangeChart by remember { mutableStateOf(false) }
+    if (showRangeChart) {
+        RangeChartDialog(
+            tripDataPoints = tripDataPoints,
+            activeRangeModel = activeRangeModel,
+            liveSoc = if (socSource == SocSource.PANEL) telemetry.socPanel.toDouble() else telemetry.soc,
+            liveElectricRangeKm = telemetry.electricDrivingRangeKm,
+            unitSystem = unitSystem,
+            onDismiss = { showRangeChart = false }
+        )
+    }
 
     // figuresWidth: the trip's side of a card that shows the car on the rest; null, no picture.
     val tripCard: @Composable (Modifier, Dp?) -> Unit = { m, figuresWidth ->
@@ -212,6 +228,7 @@ fun EssentialsDashboard(
             unitSystem = unitSystem,
             selectedCar = selectedCar,
             figuresWidth = figuresWidth,
+            onOpenRangeChart = { showRangeChart = true },
             modifier = m,
         )
     }
@@ -441,6 +458,7 @@ private fun TripCard(
     selectedCar: CarConfig?,
     /** The width the tabs, the range, the figures and the controls take; the car has the rest. Null: no car. */
     figuresWidth: Dp?,
+    onOpenRangeChart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shownSlot = data.shownSlot
@@ -474,6 +492,7 @@ private fun TripCard(
                             rangeByWindow = data.rangeByWindow,
                             unitSystem = unitSystem,
                             selectedCar = selectedCar,
+                            onOpenChart = onOpenRangeChart,
                             modifier = m
                         )
                     }
@@ -535,7 +554,8 @@ private fun TripCard(
 /**
  * The range for the chosen window, large, with the other two windows beside it. The large figure is
  * the Range tile's own ([displayRangeKm]), so the layouts agree; the chip opens the same window
- * choice as the tile, as a dialog so a stray tap while driving can't change it.
+ * choice as the tile, as a dialog so a stray tap while driving can't change it. A tap on the label
+ * or the large figure opens the projection chart ([onOpenChart]), its line behind that figure.
  */
 @Composable
 private fun RangeBlock(
@@ -544,6 +564,7 @@ private fun RangeBlock(
     rangeByWindow: Map<RangeWindow, Int>,
     unitSystem: UnitSystem,
     selectedCar: CarConfig?,
+    onOpenChart: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -560,17 +581,35 @@ private fun RangeBlock(
     BoxWithConstraints(modifier = modifier) {
         val bigSize = minOf(maxHeight.value * 0.34f, maxWidth.value * 0.22f).coerceIn(34f, 92f).sp
         Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
-            Text(
-                text = if (projectedRangeKm != null) stringResource(R.string.essentials_estimated_range)
-                else "${stringResource(R.string.essentials_estimated_range)} · ${stringResource(R.string.chart_bms_estimate)}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = accent,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            // The chart icon, as on the Cards layout's chart tile, says the label opens the chart.
+            Row(
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onOpenChart),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ShowChart,
+                    contentDescription = stringResource(R.string.range_projection_title),
+                    tint = accent,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = if (projectedRangeKm != null) stringResource(R.string.essentials_estimated_range)
+                    else "${stringResource(R.string.essentials_estimated_range)} · ${stringResource(R.string.chart_bms_estimate)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = accent,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Row(modifier = Modifier.weight(1f)) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onOpenChart)
+                ) {
                     Text(
                         text = unitSystem.convertDistance(rangeKm).roundToInt().toString(),
                         fontSize = bigSize,

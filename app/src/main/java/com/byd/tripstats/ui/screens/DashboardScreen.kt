@@ -561,6 +561,8 @@ fun DashboardContent(
             vehicleSnapshot = vehicleSnapshot,
             data = essentialsData,
             tripDataPoints = tripDataPoints,
+            activeRangeModel = activeRangeModel,
+            socSource = socSource,
             isInTrip = isInTrip,
             autoTripDetection = autoTripDetection,
             onStartTrip = onStartTrip,
