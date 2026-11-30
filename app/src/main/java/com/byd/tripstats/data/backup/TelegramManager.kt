@@ -75,6 +75,12 @@ class TelegramManager private constructor(private val context: Context) {
         // sendFile() path to short-circuit before any bytes go on the wire.
         const val TELEGRAM_MAX_FILE_SIZE_BYTES = 50L * 1024 * 1024
 
+        /**
+         * Bot API cap for `getFile`: a bot can download files of at most 20 MB, though it may send
+         * up to 50. A backup between the two reaches the chat but can't come back through the app.
+         */
+        const val TELEGRAM_MAX_DOWNLOAD_BYTES = 20L * 1024 * 1024
+
         /** Bot API cap for a single sendMessage body. Longer text is rejected outright. */
         const val TELEGRAM_MAX_MESSAGE_CHARS = 4096
 
@@ -185,8 +191,12 @@ class TelegramManager private constructor(private val context: Context) {
 
             // Step 1: validate token via getMe
             val meJson = getRequest("$BASE_URL$trimmedToken/getMe")
-            if (!meJson.getBoolean("ok")) {
-                _state.value = TelegramState.Error("Invalid token — check and try again.")
+            if (!meJson.optBoolean("ok", false)) {
+                // 401 for a token Telegram doesn't know, 404 for one that isn't shaped like a token.
+                _state.value = TelegramState.Error(
+                    if (meJson.optInt("error_code") in setOf(401, 404)) "Invalid token — check and try again."
+                    else "Telegram: ${telegramDescription(meJson)}"
+                )
                 return@withContext
             }
             val botResult = meJson.getJSONObject("result")
@@ -196,8 +206,8 @@ class TelegramManager private constructor(private val context: Context) {
             // Step 2: fetch chat ID from updates
             _state.value = TelegramState.InProgress("Finding your chat ID…")
             val updatesJson = getRequest("$BASE_URL$trimmedToken/getUpdates")
-            if (!updatesJson.getBoolean("ok")) {
-                _state.value = TelegramState.Error("Could not fetch updates.")
+            if (!updatesJson.optBoolean("ok", false)) {
+                _state.value = TelegramState.Error("Could not fetch updates: ${telegramDescription(updatesJson)}")
                 return@withContext
             }
 
@@ -234,7 +244,7 @@ class TelegramManager private constructor(private val context: Context) {
 
         } catch (e: Exception) {
             Log.e(TAG, "Setup failed", e)
-            _state.value = TelegramState.Error("Setup failed: ${e.message}")
+            _state.value = TelegramState.Error("Setup failed: ${telegramErrorText(e, token.trim())}")
         }
     }
 
@@ -413,7 +423,7 @@ class TelegramManager private constructor(private val context: Context) {
 
         } catch (e: Exception) {
             Log.e(TAG, "Send failed", e)
-            _state.value = TelegramState.Error("Send failed: ${e.message}")
+            _state.value = TelegramState.Error("Send failed: ${telegramErrorText(e, _config.value?.token)}")
             false
         }
     }
@@ -690,11 +700,24 @@ class TelegramManager private constructor(private val context: Context) {
         withContext(Dispatchers.IO) {
             try {
                 val cfg = _config.value ?: throw Exception("Telegram not configured.")
+                // Telegram refuses it anyway; saying why, and what works instead, beats its "file is too big".
+                if (backup.fileSize > TELEGRAM_MAX_DOWNLOAD_BYTES) {
+                    _state.value = TelegramState.Error(tooBigToDownload(backup.fileSize))
+                    return@withContext null
+                }
                 _state.value = TelegramState.InProgress("Downloading ${backup.fileName}…")
 
                 // Step 1: resolve file path on Telegram servers
                 val fileJson = getRequest("$BASE_URL${cfg.token}/getFile?file_id=${backup.fileId}")
-                if (!fileJson.getBoolean("ok")) throw Exception("Could not resolve file path.")
+                if (!fileJson.optBoolean("ok", false)) {
+                    val reason = telegramDescription(fileJson)
+                    // A registry entry without its size (0) only finds out here.
+                    _state.value = TelegramState.Error(
+                        if (reason.contains("too big", ignoreCase = true)) tooBigToDownload(backup.fileSize)
+                        else "Download failed: $reason"
+                    )
+                    return@withContext null
+                }
                 val filePath = fileJson.getJSONObject("result").getString("file_path")
 
                 // Step 2: stream download
@@ -704,17 +727,24 @@ class TelegramManager private constructor(private val context: Context) {
                     connectTimeout = 15_000
                     readTimeout    = 60_000
                 }
-                conn.inputStream.use { input ->
-                    tempFile.outputStream().use { out -> input.copyTo(out) }
+                try {
+                    // Never read an HTTP error through inputStream: the exception it throws carries
+                    // this address, and the address holds the bot token.
+                    val code = conn.responseCode
+                    if (code !in 200..299) throw java.io.IOException("Telegram answered HTTP $code")
+                    conn.inputStream.use { input ->
+                        tempFile.outputStream().use { out -> input.copyTo(out) }
+                    }
+                } finally {
+                    conn.disconnect()
                 }
-                conn.disconnect()
 
                 _state.value = TelegramState.Success("Downloaded ${backup.fileName} ✓")
                 tempFile
 
             } catch (e: Exception) {
                 Log.e(TAG, "downloadBackup failed", e)
-                _state.value = TelegramState.Error("Download failed: ${e.message}")
+                _state.value = TelegramState.Error("Download failed: ${telegramErrorText(e, _config.value?.token)}")
                 null
             }
         }
@@ -864,17 +894,67 @@ class TelegramManager private constructor(private val context: Context) {
         return JSONObject(responseBody)
     }
 
+    /**
+     * A Bot API GET, answered as JSON whether it succeeded or not ([telegramResponse]); callers
+     * check "ok". An HTTP error is read from errorStream: reading it through inputStream throws an
+     * exception whose message is [urlString], bot token and all, and that message used to reach
+     * the screen.
+     */
     private fun getRequest(urlString: String): JSONObject {
         val conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
             requestMethod = "GET"
             connectTimeout = 10_000
             readTimeout = 10_000
         }
-        val body = try {
-            BufferedReader(InputStreamReader(conn.inputStream)).readText()
+        try {
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val body = stream?.let { BufferedReader(InputStreamReader(it)).use { r -> r.readText() } }
+            return telegramResponse(code, body)
         } finally {
             conn.disconnect()
         }
-        return JSONObject(body)
     }
+}
+
+/** A bot token where a Bot API address carries it: "bot123456789:AAF…". */
+private val BOT_TOKEN_IN_TEXT = Regex("""bot\d+:[A-Za-z0-9_-]+""")
+
+/**
+ * [text] with the bot token masked. Every Bot API address holds the token
+ * (`https://api.telegram.org/bot<token>/getFile…`), and Android's HttpURLConnection names the
+ * address in the exception it throws for an HTTP error, so an error message shown or logged as it
+ * comes can show the token. [token], when known, is masked wherever it appears on its own too.
+ */
+internal fun redactBotToken(text: String, token: String? = null): String {
+    val masked = BOT_TOKEN_IN_TEXT.replace(text, "bot•••")
+    return if (token.isNullOrBlank()) masked else masked.replace(token, "•••")
+}
+
+/** An exception's message fit for the banner or diag.log: the token masked, the type when it has no message. */
+internal fun telegramErrorText(e: Throwable, token: String? = null): String =
+    redactBotToken(e.message ?: e.javaClass.simpleName, token)
+
+/**
+ * A Bot API answer as JSON, error or not. Telegram answers errors with a JSON body too
+ * (`{"ok":false,"error_code":400,"description":"Bad Request: file is too big"}`), which callers
+ * read as they read a success; a body that isn't JSON becomes `{"ok":false}` with the HTTP status.
+ */
+internal fun telegramResponse(httpCode: Int, body: String?): JSONObject =
+    body?.let { runCatching { JSONObject(it) }.getOrNull() }
+        ?: JSONObject().put("ok", false).put("error_code", httpCode).put("description", "HTTP $httpCode")
+
+/** Telegram's reason for an answer that isn't "ok" ("Bad Request: file is too big"). */
+internal fun telegramDescription(json: JSONObject): String =
+    json.optString("description").ifBlank { "HTTP ${json.optInt("error_code")}" }
+
+/**
+ * Why a backup over [TelegramManager.TELEGRAM_MAX_DOWNLOAD_BYTES] can't be restored from the list,
+ * and the way that works. [bytes] is 0 when the registry never learnt the size.
+ */
+internal fun tooBigToDownload(bytes: Long): String {
+    val size = if (bytes > 0) "%.1f MB".format(java.util.Locale.ROOT, bytes / (1024.0 * 1024.0)) else "over 20 MB"
+    return "This backup is $size, and Telegram lets the app download at most 20 MB. " +
+        "Save it from the Telegram chat on your phone, upload it to Backups (Download) in the " +
+        "web companion's Files tab, and restore it from the backup list."
 }

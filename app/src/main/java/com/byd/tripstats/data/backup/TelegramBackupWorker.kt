@@ -139,7 +139,7 @@ class TelegramBackupWorker(
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Weekly Telegram backup failed", e)
-            diag("failed: ${e.javaClass.simpleName}: ${e.message}")
+            diag("failed: ${e.javaClass.simpleName}: ${telegramErrorText(e, telegramManager.config.value?.token)}")
             return retryOrGiveUp()
         } finally {
             tempFile.delete()
@@ -155,8 +155,7 @@ class TelegramBackupWorker(
     /** What sendFile left in the banner, minus the bot token an HTTP error's URL can carry. */
     private fun failureReason(telegram: TelegramManager): String {
         val message = (telegram.state.value as? TelegramManager.TelegramState.Error)?.message ?: "no reason given"
-        val token = telegram.config.value?.token
-        return if (token.isNullOrEmpty()) message else message.replace(token, "<token>")
+        return redactBotToken(message, telegram.config.value?.token)
     }
 
     private fun diag(message: String) = DiagLog.event(context, TAG, "scheduled backup: $message")
