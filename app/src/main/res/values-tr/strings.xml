@@ -1392,11 +1392,8 @@
     <string name="essentials_altitude_incline">Rakım ve eğim</string>
     <string name="essentials_incline_value">Eğim %1$s°</string>
     <string name="essentials_tile_charges">Şarjlar</string>
-    <string name="essentials_tile_charges_month">Bu ay · %1$s kWh</string>
-    <string name="essentials_tile_history">Geçmiş</string>
-    <string name="essentials_tile_history_sub">Tüm seyahatler</string>
-    <string name="essentials_tile_reports">Raporlar</string>
-    <string name="essentials_tile_reports_sub">İstatistikler ve grafikler</string>
+    <string name="essentials_tile_this_month">bu ay</string>
+    <string name="essentials_tile_trips">Seyahatler</string>
     <string name="essentials_tile_edit">Düzenle</string>
     <string name="essentials_tile_edit_sub">Kartları düzenle</string>
     <string name="essentials_cards_title">Gösterge paneli kartları</string>

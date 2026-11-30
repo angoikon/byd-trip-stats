@@ -1392,11 +1392,8 @@
     <string name="essentials_altitude_incline">Altitude e inclinação</string>
     <string name="essentials_incline_value">Inclinação %1$s°</string>
     <string name="essentials_tile_charges">Carregamentos</string>
-    <string name="essentials_tile_charges_month">Este mês · %1$s kWh</string>
-    <string name="essentials_tile_history">Histórico</string>
-    <string name="essentials_tile_history_sub">Todas as viagens</string>
-    <string name="essentials_tile_reports">Relatórios</string>
-    <string name="essentials_tile_reports_sub">Estatísticas e gráficos</string>
+    <string name="essentials_tile_this_month">este mês</string>
+    <string name="essentials_tile_trips">Viagens</string>
     <string name="essentials_tile_edit">Editar</string>
     <string name="essentials_tile_edit_sub">Reordenar cartões</string>
     <string name="essentials_cards_title">Cartões do painel</string>

@@ -1392,11 +1392,8 @@
     <string name="essentials_altitude_incline">標高と勾配</string>
     <string name="essentials_incline_value">勾配 %1$s°</string>
     <string name="essentials_tile_charges">充電</string>
-    <string name="essentials_tile_charges_month">今月 · %1$s kWh</string>
-    <string name="essentials_tile_history">履歴</string>
-    <string name="essentials_tile_history_sub">すべての走行</string>
-    <string name="essentials_tile_reports">レポート</string>
-    <string name="essentials_tile_reports_sub">統計とグラフ</string>
+    <string name="essentials_tile_this_month">今月</string>
+    <string name="essentials_tile_trips">走行</string>
     <string name="essentials_tile_edit">編集</string>
     <string name="essentials_tile_edit_sub">カードを並べ替え</string>
     <string name="essentials_cards_title">ダッシュボードのカード</string>

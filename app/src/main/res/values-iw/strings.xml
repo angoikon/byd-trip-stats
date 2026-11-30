@@ -1388,11 +1388,8 @@
     <string name="essentials_altitude_incline">גובה ושיפוע</string>
     <string name="essentials_incline_value">שיפוע %1$s°</string>
     <string name="essentials_tile_charges">טעינות</string>
-    <string name="essentials_tile_charges_month">החודש · %1$s kWh</string>
-    <string name="essentials_tile_history">היסטוריה</string>
-    <string name="essentials_tile_history_sub">כל הנסיעות</string>
-    <string name="essentials_tile_reports">דוחות</string>
-    <string name="essentials_tile_reports_sub">נתונים וגרפים</string>
+    <string name="essentials_tile_this_month">החודש</string>
+    <string name="essentials_tile_trips">נסיעות</string>
     <string name="essentials_tile_edit">עריכה</string>
     <string name="essentials_tile_edit_sub">סידור כרטיסים</string>
     <string name="essentials_cards_title">כרטיסי לוח המחוונים</string>

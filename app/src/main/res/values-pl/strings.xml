@@ -1388,11 +1388,8 @@
     <string name="essentials_altitude_incline">Wysokość i nachylenie</string>
     <string name="essentials_incline_value">Nachylenie %1$s°</string>
     <string name="essentials_tile_charges">Ładowania</string>
-    <string name="essentials_tile_charges_month">Ten miesiąc · %1$s kWh</string>
-    <string name="essentials_tile_history">Historia</string>
-    <string name="essentials_tile_history_sub">Wszystkie podróże</string>
-    <string name="essentials_tile_reports">Raporty</string>
-    <string name="essentials_tile_reports_sub">Statystyki i wykresy</string>
+    <string name="essentials_tile_this_month">w tym miesiącu</string>
+    <string name="essentials_tile_trips">Podróże</string>
     <string name="essentials_tile_edit">Edytuj</string>
     <string name="essentials_tile_edit_sub">Zmień kolejność kart</string>
     <string name="essentials_cards_title">Karty pulpitu</string>

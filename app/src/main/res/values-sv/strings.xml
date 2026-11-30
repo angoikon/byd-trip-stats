@@ -1392,11 +1392,8 @@
     <string name="essentials_altitude_incline">Höjd och lutning</string>
     <string name="essentials_incline_value">Lutning %1$s°</string>
     <string name="essentials_tile_charges">Laddningar</string>
-    <string name="essentials_tile_charges_month">Denna månad · %1$s kWh</string>
-    <string name="essentials_tile_history">Historik</string>
-    <string name="essentials_tile_history_sub">Alla resor</string>
-    <string name="essentials_tile_reports">Rapporter</string>
-    <string name="essentials_tile_reports_sub">Statistik och diagram</string>
+    <string name="essentials_tile_this_month">denna månad</string>
+    <string name="essentials_tile_trips">Resor</string>
     <string name="essentials_tile_edit">Redigera</string>
     <string name="essentials_tile_edit_sub">Ordna kort</string>
     <string name="essentials_cards_title">Instrumentpanelens kort</string>

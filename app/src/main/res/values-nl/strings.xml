@@ -1392,11 +1392,8 @@
     <string name="essentials_altitude_incline">Hoogte en helling</string>
     <string name="essentials_incline_value">Helling %1$s°</string>
     <string name="essentials_tile_charges">Laadbeurten</string>
-    <string name="essentials_tile_charges_month">Deze maand · %1$s kWh</string>
-    <string name="essentials_tile_history">Geschiedenis</string>
-    <string name="essentials_tile_history_sub">Alle ritten</string>
-    <string name="essentials_tile_reports">Rapporten</string>
-    <string name="essentials_tile_reports_sub">Statistieken en grafieken</string>
+    <string name="essentials_tile_this_month">deze maand</string>
+    <string name="essentials_tile_trips">Ritten</string>
     <string name="essentials_tile_edit">Bewerken</string>
     <string name="essentials_tile_edit_sub">Kaarten ordenen</string>
     <string name="essentials_cards_title">Dashboardkaarten</string>

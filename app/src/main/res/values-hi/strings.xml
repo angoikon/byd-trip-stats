@@ -1291,11 +1291,8 @@
     <string name="essentials_altitude_incline">ऊंचाई और ढलान</string>
     <string name="essentials_incline_value">ढलान %1$s°</string>
     <string name="essentials_tile_charges">चार्ज</string>
-    <string name="essentials_tile_charges_month">इस महीने · %1$s kWh</string>
-    <string name="essentials_tile_history">इतिहास</string>
-    <string name="essentials_tile_history_sub">सभी यात्राएं</string>
-    <string name="essentials_tile_reports">रिपोर्ट</string>
-    <string name="essentials_tile_reports_sub">आंकड़े और चार्ट</string>
+    <string name="essentials_tile_this_month">इस महीने</string>
+    <string name="essentials_tile_trips">यात्राएं</string>
     <string name="essentials_tile_edit">संपादित करें</string>
     <string name="essentials_tile_edit_sub">कार्ड का क्रम बदलें</string>
     <string name="essentials_cards_title">डैशबोर्ड कार्ड</string>

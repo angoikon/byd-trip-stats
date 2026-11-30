@@ -1388,11 +1388,8 @@
     <string name="essentials_altitude_incline">Высота и уклон</string>
     <string name="essentials_incline_value">Уклон %1$s°</string>
     <string name="essentials_tile_charges">Зарядки</string>
-    <string name="essentials_tile_charges_month">В этом месяце · %1$s kWh</string>
-    <string name="essentials_tile_history">История</string>
-    <string name="essentials_tile_history_sub">Все поездки</string>
-    <string name="essentials_tile_reports">Отчёты</string>
-    <string name="essentials_tile_reports_sub">Статистика и графики</string>
+    <string name="essentials_tile_this_month">в этом месяце</string>
+    <string name="essentials_tile_trips">Поездки</string>
     <string name="essentials_tile_edit">Изменить</string>
     <string name="essentials_tile_edit_sub">Порядок карточек</string>
     <string name="essentials_cards_title">Карточки панели</string>

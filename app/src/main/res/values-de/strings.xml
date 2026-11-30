@@ -1291,11 +1291,8 @@
     <string name="essentials_altitude_incline">Höhe &amp; Steigung</string>
     <string name="essentials_incline_value">Steigung %1$s°</string>
     <string name="essentials_tile_charges">Ladevorgänge</string>
-    <string name="essentials_tile_charges_month">Diesen Monat · %1$s kWh</string>
-    <string name="essentials_tile_history">Verlauf</string>
-    <string name="essentials_tile_history_sub">Alle Fahrten</string>
-    <string name="essentials_tile_reports">Berichte</string>
-    <string name="essentials_tile_reports_sub">Statistiken &amp; Diagramme</string>
+    <string name="essentials_tile_this_month">diesen Monat</string>
+    <string name="essentials_tile_trips">Fahrten</string>
     <string name="essentials_tile_edit">Bearbeiten</string>
     <string name="essentials_tile_edit_sub">Karten anordnen</string>
     <string name="essentials_cards_title">Dashboard-Karten</string>

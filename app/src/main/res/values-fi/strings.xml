@@ -1392,11 +1392,8 @@
     <string name="essentials_altitude_incline">Korkeus ja kaltevuus</string>
     <string name="essentials_incline_value">Kaltevuus %1$s°</string>
     <string name="essentials_tile_charges">Lataukset</string>
-    <string name="essentials_tile_charges_month">Tässä kuussa · %1$s kWh</string>
-    <string name="essentials_tile_history">Historia</string>
-    <string name="essentials_tile_history_sub">Kaikki matkat</string>
-    <string name="essentials_tile_reports">Raportit</string>
-    <string name="essentials_tile_reports_sub">Tilastot ja kaaviot</string>
+    <string name="essentials_tile_this_month">tässä kuussa</string>
+    <string name="essentials_tile_trips">Matkat</string>
     <string name="essentials_tile_edit">Muokkaa</string>
     <string name="essentials_tile_edit_sub">Järjestä kortit</string>
     <string name="essentials_cards_title">Kojelaudan kortit</string>

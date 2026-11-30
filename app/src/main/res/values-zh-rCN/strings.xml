@@ -1392,11 +1392,8 @@
     <string name="essentials_altitude_incline">海拔与坡度</string>
     <string name="essentials_incline_value">坡度 %1$s°</string>
     <string name="essentials_tile_charges">充电</string>
-    <string name="essentials_tile_charges_month">本月 · %1$s kWh</string>
-    <string name="essentials_tile_history">历史</string>
-    <string name="essentials_tile_history_sub">全部行程</string>
-    <string name="essentials_tile_reports">报告</string>
-    <string name="essentials_tile_reports_sub">统计与图表</string>
+    <string name="essentials_tile_this_month">本月</string>
+    <string name="essentials_tile_trips">行程</string>
     <string name="essentials_tile_edit">编辑</string>
     <string name="essentials_tile_edit_sub">重新排列卡片</string>
     <string name="essentials_cards_title">仪表板卡片</string>

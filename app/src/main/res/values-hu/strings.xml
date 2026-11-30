@@ -1388,11 +1388,8 @@
     <string name="essentials_altitude_incline">Magasság és lejtés</string>
     <string name="essentials_incline_value">Lejtés %1$s°</string>
     <string name="essentials_tile_charges">Töltések</string>
-    <string name="essentials_tile_charges_month">Ez a hónap · %1$s kWh</string>
-    <string name="essentials_tile_history">Előzmények</string>
-    <string name="essentials_tile_history_sub">Minden út</string>
-    <string name="essentials_tile_reports">Jelentések</string>
-    <string name="essentials_tile_reports_sub">Statisztikák és grafikonok</string>
+    <string name="essentials_tile_this_month">ebben a hónapban</string>
+    <string name="essentials_tile_trips">Utak</string>
     <string name="essentials_tile_edit">Szerkesztés</string>
     <string name="essentials_tile_edit_sub">Kártyák átrendezése</string>
     <string name="essentials_cards_title">Műszerfal kártyái</string>

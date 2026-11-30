@@ -1291,11 +1291,8 @@
     <string name="essentials_altitude_incline">Υψόμετρο &amp; κλίση</string>
     <string name="essentials_incline_value">Κλίση %1$s°</string>
     <string name="essentials_tile_charges">Φορτίσεις</string>
-    <string name="essentials_tile_charges_month">Αυτόν τον μήνα · %1$s kWh</string>
-    <string name="essentials_tile_history">Ιστορικό</string>
-    <string name="essentials_tile_history_sub">Όλες οι διαδρομές</string>
-    <string name="essentials_tile_reports">Αναφορές</string>
-    <string name="essentials_tile_reports_sub">Στατιστικά &amp; γραφήματα</string>
+    <string name="essentials_tile_this_month">αυτόν τον μήνα</string>
+    <string name="essentials_tile_trips">Διαδρομές</string>
     <string name="essentials_tile_edit">Επεξεργασία</string>
     <string name="essentials_tile_edit_sub">Αναδιάταξη καρτών</string>
     <string name="essentials_cards_title">Κάρτες πίνακα</string>

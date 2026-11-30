@@ -1388,11 +1388,8 @@
     <string name="essentials_altitude_incline">Altitudine și pantă</string>
     <string name="essentials_incline_value">Pantă %1$s°</string>
     <string name="essentials_tile_charges">Încărcări</string>
-    <string name="essentials_tile_charges_month">Luna aceasta · %1$s kWh</string>
-    <string name="essentials_tile_history">Istoric</string>
-    <string name="essentials_tile_history_sub">Toate călătoriile</string>
-    <string name="essentials_tile_reports">Rapoarte</string>
-    <string name="essentials_tile_reports_sub">Statistici și grafice</string>
+    <string name="essentials_tile_this_month">luna aceasta</string>
+    <string name="essentials_tile_trips">Călătorii</string>
     <string name="essentials_tile_edit">Editează</string>
     <string name="essentials_tile_edit_sub">Rearanjează cardurile</string>
     <string name="essentials_cards_title">Cardurile bordului</string>

@@ -1291,11 +1291,8 @@
     <string name="essentials_altitude_incline">고도 및 경사</string>
     <string name="essentials_incline_value">경사 %1$s°</string>
     <string name="essentials_tile_charges">충전</string>
-    <string name="essentials_tile_charges_month">이번 달 · %1$s kWh</string>
-    <string name="essentials_tile_history">기록</string>
-    <string name="essentials_tile_history_sub">모든 주행</string>
-    <string name="essentials_tile_reports">보고서</string>
-    <string name="essentials_tile_reports_sub">통계 및 차트</string>
+    <string name="essentials_tile_this_month">이번 달</string>
+    <string name="essentials_tile_trips">주행</string>
     <string name="essentials_tile_edit">편집</string>
     <string name="essentials_tile_edit_sub">카드 재정렬</string>
     <string name="essentials_cards_title">대시보드 카드</string>

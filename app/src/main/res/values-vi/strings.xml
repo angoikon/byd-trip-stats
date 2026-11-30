@@ -1388,11 +1388,8 @@
     <string name="essentials_altitude_incline">Độ cao và độ dốc</string>
     <string name="essentials_incline_value">Độ dốc %1$s°</string>
     <string name="essentials_tile_charges">Lần sạc</string>
-    <string name="essentials_tile_charges_month">Tháng này · %1$s kWh</string>
-    <string name="essentials_tile_history">Lịch sử</string>
-    <string name="essentials_tile_history_sub">Tất cả chuyến đi</string>
-    <string name="essentials_tile_reports">Báo cáo</string>
-    <string name="essentials_tile_reports_sub">Thống kê và biểu đồ</string>
+    <string name="essentials_tile_this_month">tháng này</string>
+    <string name="essentials_tile_trips">Chuyến đi</string>
     <string name="essentials_tile_edit">Chỉnh sửa</string>
     <string name="essentials_tile_edit_sub">Sắp xếp thẻ</string>
     <string name="essentials_cards_title">Thẻ bảng điều khiển</string>

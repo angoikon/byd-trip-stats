@@ -1392,11 +1392,8 @@
     <string name="essentials_altitude_incline">Høyde og stigning</string>
     <string name="essentials_incline_value">Stigning %1$s°</string>
     <string name="essentials_tile_charges">Ladinger</string>
-    <string name="essentials_tile_charges_month">Denne måneden · %1$s kWh</string>
-    <string name="essentials_tile_history">Historikk</string>
-    <string name="essentials_tile_history_sub">Alle turer</string>
-    <string name="essentials_tile_reports">Rapporter</string>
-    <string name="essentials_tile_reports_sub">Statistikk og grafer</string>
+    <string name="essentials_tile_this_month">denne måneden</string>
+    <string name="essentials_tile_trips">Turer</string>
     <string name="essentials_tile_edit">Rediger</string>
     <string name="essentials_tile_edit_sub">Ordne kort</string>
     <string name="essentials_cards_title">Dashbordkort</string>

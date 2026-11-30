@@ -1392,11 +1392,8 @@
     <string name="essentials_altitude_incline">Quota e pendenza</string>
     <string name="essentials_incline_value">Pendenza %1$s°</string>
     <string name="essentials_tile_charges">Ricariche</string>
-    <string name="essentials_tile_charges_month">Questo mese · %1$s kWh</string>
-    <string name="essentials_tile_history">Storico</string>
-    <string name="essentials_tile_history_sub">Tutti i viaggi</string>
-    <string name="essentials_tile_reports">Report</string>
-    <string name="essentials_tile_reports_sub">Statistiche e grafici</string>
+    <string name="essentials_tile_this_month">questo mese</string>
+    <string name="essentials_tile_trips">Viaggi</string>
     <string name="essentials_tile_edit">Modifica</string>
     <string name="essentials_tile_edit_sub">Riordina schede</string>
     <string name="essentials_cards_title">Schede del cruscotto</string>

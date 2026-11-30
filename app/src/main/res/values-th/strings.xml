@@ -1291,11 +1291,8 @@
     <string name="essentials_altitude_incline">ความสูงและความลาดชัน</string>
     <string name="essentials_incline_value">ความลาดชัน %1$s°</string>
     <string name="essentials_tile_charges">การชาร์จ</string>
-    <string name="essentials_tile_charges_month">เดือนนี้ · %1$s kWh</string>
-    <string name="essentials_tile_history">ประวัติ</string>
-    <string name="essentials_tile_history_sub">การเดินทางทั้งหมด</string>
-    <string name="essentials_tile_reports">รายงาน</string>
-    <string name="essentials_tile_reports_sub">สถิติและกราฟ</string>
+    <string name="essentials_tile_this_month">เดือนนี้</string>
+    <string name="essentials_tile_trips">การเดินทาง</string>
     <string name="essentials_tile_edit">แก้ไข</string>
     <string name="essentials_tile_edit_sub">จัดเรียงการ์ด</string>
     <string name="essentials_cards_title">การ์ดบนแดชบอร์ด</string>

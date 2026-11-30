@@ -1388,11 +1388,8 @@
     <string name="essentials_altitude_incline">Ketinggian &amp; kemiringan</string>
     <string name="essentials_incline_value">Kemiringan %1$s°</string>
     <string name="essentials_tile_charges">Pengisian</string>
-    <string name="essentials_tile_charges_month">Bulan ini · %1$s kWh</string>
-    <string name="essentials_tile_history">Riwayat</string>
-    <string name="essentials_tile_history_sub">Semua perjalanan</string>
-    <string name="essentials_tile_reports">Laporan</string>
-    <string name="essentials_tile_reports_sub">Statistik &amp; grafik</string>
+    <string name="essentials_tile_this_month">bulan ini</string>
+    <string name="essentials_tile_trips">Perjalanan</string>
     <string name="essentials_tile_edit">Edit</string>
     <string name="essentials_tile_edit_sub">Atur ulang kartu</string>
     <string name="essentials_cards_title">Kartu dasbor</string>

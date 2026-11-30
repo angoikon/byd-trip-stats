@@ -93,6 +93,8 @@ data class EssentialsData(
     val rangeByWindow: Map<RangeWindow, Int>,
     val lastTrip: TripEntity?,
     val chargesThisMonth: DashboardViewModel.ChargeSummary,
+    /** Distance of this calendar month's finished trips, in km, for the Trips shortcut. */
+    val distanceThisMonthKm: Double,
     /** Trip 1 and Trip 2, by slot; empty until loaded. */
     val journeys: Map<Int, DashboardViewModel.JourneyState>,
     /** Which trip the card shows: 0 for the current trip, else a slot. */
@@ -115,6 +117,7 @@ fun rememberEssentialsData(viewModel: DashboardViewModel): EssentialsData {
     val rangeByWindow by viewModel.rangeByWindow.collectAsState()
     val lastTrip by viewModel.lastCompletedTrip.collectAsState()
     val charges by viewModel.chargesThisMonth.collectAsState()
+    val distanceThisMonth by viewModel.distanceThisMonth.collectAsState()
     val journeys by viewModel.journeys.collectAsState()
     val shownSlot by viewModel.essentialsShownSlot.collectAsState()
     val actions = remember(viewModel) {
@@ -126,8 +129,8 @@ fun rememberEssentialsData(viewModel: DashboardViewModel): EssentialsData {
             setChoice = viewModel::setJourneyChoice,
         )
     }
-    return remember(rangeByWindow, lastTrip, charges, journeys, shownSlot) {
-        EssentialsData(rangeByWindow, lastTrip, charges, journeys, shownSlot, actions)
+    return remember(rangeByWindow, lastTrip, charges, distanceThisMonth, journeys, shownSlot) {
+        EssentialsData(rangeByWindow, lastTrip, charges, distanceThisMonth, journeys, shownSlot, actions)
     }
 }
 
@@ -164,7 +167,7 @@ fun EssentialsDashboard(
     onShowBattery12vHistory: () -> Unit,
     onNavigateToCharging: () -> Unit,
     onNavigateToHistory: () -> Unit,
-    onOpenReports: () -> Unit,
+    onOpenCharts: () -> Unit,
     modifier: Modifier = Modifier,
     tyreUnit: TyrePressureUnit = TyrePressureUnit.BAR,
     onShowTyreDialog: () -> Unit = {},
@@ -223,11 +226,13 @@ fun EssentialsDashboard(
             telemetry = telemetry,
             vehicleSnapshot = vehicleSnapshot,
             charges = data.chargesThisMonth,
+            distanceThisMonthKm = data.distanceThisMonthKm,
+            unitSystem = unitSystem,
             arrangement = arrangement,
             onNavigateToBatteryDegradation = onNavigateToBatteryDegradation,
             onNavigateToCharging = onNavigateToCharging,
             onNavigateToHistory = onNavigateToHistory,
-            onOpenReports = onOpenReports,
+            onOpenCharts = onOpenCharts,
             onEditCards = { showCardsDialog = true },
             modifier = m,
         )
@@ -1617,16 +1622,21 @@ private fun ShortcutTiles(
     telemetry: VehicleTelemetry,
     vehicleSnapshot: VehicleTelemetrySnapshot?,
     charges: DashboardViewModel.ChargeSummary,
+    distanceThisMonthKm: Double,
+    unitSystem: UnitSystem,
     arrangement: ShortcutArrangement,
     onNavigateToBatteryDegradation: () -> Unit,
     onNavigateToCharging: () -> Unit,
     onNavigateToHistory: () -> Unit,
-    onOpenReports: () -> Unit,
+    onOpenCharts: () -> Unit,
     onEditCards: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val soh = displaySohPercent(telemetry, vehicleSnapshot)
     val compact = arrangement == ShortcutArrangement.ROW_COMPACT
+    // Charges and Trips read as a pair, energy in and distance driven, both this month. Where
+    // "this month" doesn't fit beside the figure (split screen, longer languages) it is left out.
+    val thisMonth = stringResource(R.string.essentials_tile_this_month)
     val tiles: List<@Composable (Modifier) -> Unit> = listOf(
         { m ->
             ShortcutTile(
@@ -1642,18 +1652,13 @@ private fun ShortcutTiles(
             )
         },
         { m ->
-            val kwh = "%.0f".format(charges.kwhAdded)
-            // A quarter of split screen has room for the energy, not for "This month"; nor does a
-            // fifth of the car's screen once the count has two digits ("23 This month · 382 kWh").
-            // The dot keeps "23 · 382 kWh" from reading as 23 382 where a space groups thousands.
-            val shortLine = "· $kwh kWh"
             ShortcutTile(
                 icon = Icons.Filled.EvStation,
                 color = RegenGreen,
                 title = stringResource(R.string.essentials_tile_charges),
-                value = charges.count.toString(),
-                subtitle = if (compact) shortLine else stringResource(R.string.essentials_tile_charges_month, kwh),
-                shortSubtitle = shortLine,
+                value = "%.0f kWh".format(charges.kwhAdded),
+                subtitle = thisMonth,
+                shortSubtitle = "",
                 compact = compact,
                 onClick = onNavigateToCharging,
                 modifier = m
@@ -1663,23 +1668,25 @@ private fun ShortcutTiles(
             ShortcutTile(
                 icon = Icons.Filled.Route,
                 color = BydElectricBlue,
-                title = stringResource(R.string.essentials_tile_history),
-                value = null,
-                subtitle = stringResource(R.string.essentials_tile_history_sub),
+                title = stringResource(R.string.essentials_tile_trips),
+                value = "${unitSystem.convertDistance(distanceThisMonthKm).roundToInt()} ${unitSystem.distanceUnit}",
+                subtitle = thisMonth,
+                shortSubtitle = "",
                 compact = compact,
                 onClick = onNavigateToHistory,
                 modifier = m
             )
         },
         { m ->
+            // The consumption, distance and energy charts: "Stats & charts" promised more.
             ShortcutTile(
                 icon = Icons.Filled.BarChart,
                 color = BatteryBlue,
-                title = stringResource(R.string.essentials_tile_reports),
+                title = stringResource(R.string.tab_charts),
                 value = null,
-                subtitle = stringResource(R.string.essentials_tile_reports_sub),
+                subtitle = stringResource(R.string.stat_consumption),
                 compact = compact,
-                onClick = onOpenReports,
+                onClick = onOpenCharts,
                 modifier = m
             )
         },

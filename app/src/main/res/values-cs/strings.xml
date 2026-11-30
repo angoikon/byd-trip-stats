@@ -1388,11 +1388,8 @@
     <string name="essentials_altitude_incline">Výška a sklon</string>
     <string name="essentials_incline_value">Sklon %1$s°</string>
     <string name="essentials_tile_charges">Nabíjení</string>
-    <string name="essentials_tile_charges_month">Tento měsíc · %1$s kWh</string>
-    <string name="essentials_tile_history">Historie</string>
-    <string name="essentials_tile_history_sub">Všechny jízdy</string>
-    <string name="essentials_tile_reports">Přehledy</string>
-    <string name="essentials_tile_reports_sub">Statistiky a grafy</string>
+    <string name="essentials_tile_this_month">tento měsíc</string>
+    <string name="essentials_tile_trips">Jízdy</string>
     <string name="essentials_tile_edit">Upravit</string>
     <string name="essentials_tile_edit_sub">Uspořádat karty</string>
     <string name="essentials_cards_title">Karty přehledu</string>
