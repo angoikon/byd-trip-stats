@@ -1396,6 +1396,13 @@
     <string name="essentials_tile_history_sub">Все поездки</string>
     <string name="essentials_tile_reports">Отчёты</string>
     <string name="essentials_tile_reports_sub">Статистика и графики</string>
+    <string name="essentials_tile_edit">Изменить</string>
+    <string name="essentials_tile_edit_sub">Порядок карточек</string>
+    <string name="essentials_cards_title">Карточки панели</string>
+    <string name="essentials_cards_hint">До %1$d, в этом порядке.</string>
+    <string name="essentials_cards_default">По умолчанию</string>
+    <string name="essentials_move_up">Вверх</string>
+    <string name="essentials_move_down">Вниз</string>
     <string name="essentials_trip_slot">Путешествие %1$d</string>
     <string name="essentials_journey_never">Ещё не начато</string>
     <string name="essentials_journey_since">С %1$s</string>

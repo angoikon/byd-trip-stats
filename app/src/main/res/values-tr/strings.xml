@@ -1400,6 +1400,13 @@
     <string name="essentials_tile_history_sub">Tüm seyahatler</string>
     <string name="essentials_tile_reports">Raporlar</string>
     <string name="essentials_tile_reports_sub">İstatistikler ve grafikler</string>
+    <string name="essentials_tile_edit">Düzenle</string>
+    <string name="essentials_tile_edit_sub">Kartları düzenle</string>
+    <string name="essentials_cards_title">Gösterge paneli kartları</string>
+    <string name="essentials_cards_hint">En fazla %1$d, bu sırayla.</string>
+    <string name="essentials_cards_default">Varsayılan</string>
+    <string name="essentials_move_up">Yukarı taşı</string>
+    <string name="essentials_move_down">Aşağı taşı</string>
     <string name="essentials_trip_slot">Gezi %1$d</string>
     <string name="essentials_journey_never">Henüz başlamadı</string>
     <string name="essentials_journey_since">Başlangıç: %1$s</string>

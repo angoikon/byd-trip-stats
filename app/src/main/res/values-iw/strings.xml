@@ -1396,6 +1396,13 @@
     <string name="essentials_tile_history_sub">כל הנסיעות</string>
     <string name="essentials_tile_reports">דוחות</string>
     <string name="essentials_tile_reports_sub">נתונים וגרפים</string>
+    <string name="essentials_tile_edit">עריכה</string>
+    <string name="essentials_tile_edit_sub">סידור כרטיסים</string>
+    <string name="essentials_cards_title">כרטיסי לוח המחוונים</string>
+    <string name="essentials_cards_hint">עד %1$d, בסדר הזה.</string>
+    <string name="essentials_cards_default">ברירת מחדל</string>
+    <string name="essentials_move_up">הזז למעלה</string>
+    <string name="essentials_move_down">הזז למטה</string>
     <string name="essentials_trip_slot">טיול %1$d</string>
     <string name="essentials_journey_never">טרם התחיל</string>
     <string name="essentials_journey_since">מאז %1$s</string>

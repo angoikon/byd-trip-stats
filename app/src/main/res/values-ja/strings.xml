@@ -1400,6 +1400,13 @@
     <string name="essentials_tile_history_sub">すべての走行</string>
     <string name="essentials_tile_reports">レポート</string>
     <string name="essentials_tile_reports_sub">統計とグラフ</string>
+    <string name="essentials_tile_edit">編集</string>
+    <string name="essentials_tile_edit_sub">カードを並べ替え</string>
+    <string name="essentials_cards_title">ダッシュボードのカード</string>
+    <string name="essentials_cards_hint">最大 %1$d 枚、この順に表示。</string>
+    <string name="essentials_cards_default">デフォルト</string>
+    <string name="essentials_move_up">上へ移動</string>
+    <string name="essentials_move_down">下へ移動</string>
     <string name="essentials_trip_slot">旅行 %1$d</string>
     <string name="essentials_journey_never">未開始</string>
     <string name="essentials_journey_since">%1$s から</string>

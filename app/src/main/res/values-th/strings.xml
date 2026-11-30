@@ -1299,6 +1299,13 @@
     <string name="essentials_tile_history_sub">การเดินทางทั้งหมด</string>
     <string name="essentials_tile_reports">รายงาน</string>
     <string name="essentials_tile_reports_sub">สถิติและกราฟ</string>
+    <string name="essentials_tile_edit">แก้ไข</string>
+    <string name="essentials_tile_edit_sub">จัดเรียงการ์ด</string>
+    <string name="essentials_cards_title">การ์ดบนแดชบอร์ด</string>
+    <string name="essentials_cards_hint">สูงสุด %1$d ใบ ตามลำดับนี้</string>
+    <string name="essentials_cards_default">ค่าเริ่มต้น</string>
+    <string name="essentials_move_up">เลื่อนขึ้น</string>
+    <string name="essentials_move_down">เลื่อนลง</string>
     <string name="essentials_trip_slot">ทริป %1$d</string>
     <string name="essentials_journey_never">ยังไม่เริ่ม</string>
     <string name="essentials_journey_since">ตั้งแต่ %1$s</string>

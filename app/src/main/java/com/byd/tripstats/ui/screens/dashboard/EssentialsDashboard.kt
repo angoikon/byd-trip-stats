@@ -2,6 +2,13 @@ package com.byd.tripstats.ui.screens.dashboard
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.byd.tripstats.data.preferences.EssentialsCardId
+import com.byd.tripstats.ui.theme.AccelerationOrange
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -159,10 +166,27 @@ fun EssentialsDashboard(
     onNavigateToHistory: () -> Unit,
     onOpenReports: () -> Unit,
     modifier: Modifier = Modifier,
+    tyreUnit: TyrePressureUnit = TyrePressureUnit.BAR,
+    onShowTyreDialog: () -> Unit = {},
+    onShowLifetimeEnergy: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val prefs = remember { PreferencesManager(context.applicationContext) }
+    val scope = rememberCoroutineScope()
     val selectedCar by prefs.selectedCarConfig.collectAsState(initial = prefs.getCachedSelectedCarConfig())
+    // The row under the trip card: the driver's choice, in order (Edit shortcut).
+    val shownCards by prefs.essentialsCards.collectAsState(initial = prefs.getCachedEssentialsCards())
+    var showCardsDialog by remember { mutableStateOf(false) }
+    if (showCardsDialog) {
+        EssentialsCardsDialog(
+            current = shownCards,
+            onSave = { cards ->
+                showCardsDialog = false
+                scope.launch { prefs.saveEssentialsCards(cards) }
+            },
+            onDismiss = { showCardsDialog = false }
+        )
+    }
 
     // figuresWidth: the trip's side of a card that shows the car on the rest; null, no picture.
     val tripCard: @Composable (Modifier, Dp?) -> Unit = { m, figuresWidth ->
@@ -188,8 +212,11 @@ fun EssentialsDashboard(
             modifier = m,
         )
     }
-    val cards: @Composable (DashboardCardSlot, Modifier) -> Unit = { slot, m ->
-        EssentialsCard(slot, telemetry, vehicleSnapshot, unitSystem, onShowBattery12vHistory, m)
+    val cards: @Composable (EssentialsCardId, Modifier) -> Unit = { card, m ->
+        EssentialsCard(
+            card, telemetry, vehicleSnapshot, unitSystem, tyreUnit,
+            onShowBattery12vHistory, onShowTyreDialog, onShowLifetimeEnergy, m
+        )
     }
     val shortcuts: @Composable (Modifier, ShortcutArrangement) -> Unit = { m, arrangement ->
         ShortcutTiles(
@@ -201,6 +228,7 @@ fun EssentialsDashboard(
             onNavigateToCharging = onNavigateToCharging,
             onNavigateToHistory = onNavigateToHistory,
             onOpenReports = onOpenReports,
+            onEditCards = { showCardsDialog = true },
             modifier = m,
         )
     }
@@ -224,8 +252,9 @@ fun EssentialsDashboard(
             val stackedCard = inner - TRIP_CARD_PADDING * 2 < STACK_BELOW
             val shortcutArrangement =
                 if (inner >= SHORTCUTS_IN_ONE_ROW) ShortcutArrangement.ROW_COMPACT else ShortcutArrangement.GRID
-            val shortcutsHeight = if (shortcutArrangement == ShortcutArrangement.ROW_COMPACT) 52.dp else 124.dp
-            val cardRows = (DashboardCardSlot.entries.size + 1) / 2
+            // Two by two takes three rows with Edit.
+            val shortcutsHeight = if (shortcutArrangement == ShortcutArrangement.ROW_COMPACT) 52.dp else 190.dp
+            val cardRows = (shownCards.size + 1) / 2
             val cardsHeight = NARROW_CARD_HEIGHT * cardRows + NARROW_GAP * (cardRows - 1)
             val tripMin = if (stackedCard) STACKED_TRIP_CARD_MIN else TRIP_CARD_MIN
             val fits = maxHeight - 24.dp - NARROW_GAP * 2 - cardsHeight - shortcutsHeight >= tripMin
@@ -242,12 +271,12 @@ fun EssentialsDashboard(
                     null
                 )
                 CompositionLocalProvider(LocalDashboardCardDense provides true) {
-                    DashboardCardSlot.entries.chunked(2).forEach { pair ->
+                    shownCards.chunked(2).forEach { pair ->
                         Row(
                             modifier = Modifier.fillMaxWidth().height(NARROW_CARD_HEIGHT),
                             horizontalArrangement = Arrangement.spacedBy(NARROW_GAP)
                         ) {
-                            pair.forEach { slot -> cards(slot, Modifier.weight(1f).fillMaxHeight()) }
+                            pair.forEach { card -> cards(card, Modifier.weight(1f).fillMaxHeight()) }
                             if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
@@ -257,8 +286,9 @@ fun EssentialsDashboard(
         } else {
             val cardsHeight = (maxHeight * 0.22f).coerceIn(110.dp, 160.dp)
             val tilesHeight = (maxHeight * 0.12f).coerceIn(60.dp, 84.dp)
-            // Five cards across: below ~200 dp each, their figures take the smaller size.
-            val compactCards = (maxWidth - 24.dp - 48.dp) / 5 < 200.dp
+            // Up to five across: below ~200 dp each, their figures take the smaller size.
+            val across = shownCards.size.coerceAtLeast(1)
+            val compactCards = (maxWidth - 24.dp - 12.dp * (across - 1)) / across < 200.dp
             // The trip's side takes 58 % of the card (64 % under 1100 dp, where 58 % cut its longer
             // names short), but never so little that it would have to put the range above the
             // figures, which this card is too short for; the picture gives way.
@@ -275,7 +305,7 @@ fun EssentialsDashboard(
                         modifier = Modifier.fillMaxWidth().height(cardsHeight),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        DashboardCardSlot.entries.forEach { slot -> cards(slot, Modifier.weight(1f).fillMaxHeight()) }
+                        shownCards.forEach { card -> cards(card, Modifier.weight(1f).fillMaxHeight()) }
                     }
                 }
                 shortcuts(Modifier.fillMaxWidth().height(tilesHeight), ShortcutArrangement.ROW)
@@ -304,11 +334,8 @@ private val STACKED_TRIP_CARD_MIN: Dp = 480.dp
 private val NARROW_CARD_HEIGHT: Dp = 42.dp
 private val NARROW_GAP: Dp = 8.dp
 
-/** From this width a narrow window has room for the four shortcuts in one row, without their chevrons. */
+/** From this width a narrow window has room for the shortcuts in one row, without their chevrons. */
 private val SHORTCUTS_IN_ONE_ROW: Dp = 560.dp
-
-/** The cards in the row under the trip card, in order. */
-internal enum class DashboardCardSlot { BATTERY_TEMP, HV_12V, MOTORS, ALTITUDE_INCLINE, AIR_QUALITY }
 
 // ── Trip tabs ────────────────────────────────────────────────────────────────
 
@@ -1423,44 +1450,74 @@ internal class CarPicturePlacement(private val figuresSide: Float, private val e
 
 /**
  * One card of the row under the trip card. HV/12V and the motors are the CARDS layout's own (the
- * motors without their kW line, which the car's cluster shows); the rest read the same sources as
- * the other layouts' cards.
+ * motors without their kW line, which the car's cluster shows), and so are the cards offered beside
+ * the five (tyres, environment, driving, odometer, total discharge); the rest read the same sources
+ * as the other layouts' cards.
  */
 @Composable
 private fun EssentialsCard(
-    slot: DashboardCardSlot,
+    card: EssentialsCardId,
     telemetry: VehicleTelemetry,
     vehicleSnapshot: VehicleTelemetrySnapshot?,
     unitSystem: UnitSystem,
+    tyreUnit: TyrePressureUnit,
     onShowBattery12vHistory: () -> Unit,
+    onShowTyreDialog: () -> Unit,
+    onShowLifetimeEnergy: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Split screen's cards are one line without a subtitle, so a pair of readings shares the line.
     val dense = LocalDashboardCardDense.current
-    when (slot) {
-        DashboardCardSlot.BATTERY_TEMP -> {
+    // The Cards layout's own, for the cards Essentials offers beside its five.
+    val statCard: @Composable (DashboardCardId) -> Unit = { id ->
+        DashboardStatCard(
+            id = id,
+            telemetry = telemetry,
+            vehicleSnapshot = vehicleSnapshot,
+            tyreUnit = tyreUnit,
+            onShowBattery12vHistory = onShowBattery12vHistory,
+            onShowLifetimeEnergy = onShowLifetimeEnergy,
+            onShowTyreDialog = onShowTyreDialog,
+            modifier = modifier
+        )
+    }
+    when (card) {
+        EssentialsCardId.BATTERY_TEMP -> {
             val temps = batteryTemps(telemetry, vehicleSnapshot)
+            val cellRange = if (temps.min != null && temps.max != null) {
+                stringResource(R.string.essentials_cells_temp_range, "%.0f".format(temps.min), "%.0f".format(temps.max))
+            } else null
             CardTile(
                 title = stringResource(R.string.essentials_battery_temp),
                 value = "${temps.avg?.let { formatCelsius(it) } ?: "—"} °C",
-                subtitle = if (temps.min != null && temps.max != null) {
-                    stringResource(R.string.essentials_cells_temp_range, "%.0f".format(temps.min), "%.0f".format(temps.max))
-                } else null,
+                subtitle = cellRange,
                 icon = Icons.Filled.DeviceThermostat,
                 color = BatteryBlue,
-                modifier = modifier
+                modifier = modifier,
+                // The gauge, and the cells' spread beside it.
+                footer = {
+                    BatteryTempGauge(
+                        celsius = temps.avg,
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics { if (cellRange != null) contentDescription = cellRange }
+                    )
+                    if (temps.min != null && temps.max != null) {
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            text = "%.0f – %.0f °C".format(temps.min, temps.max),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
+                        )
+                    }
+                }
             )
         }
 
-        DashboardCardSlot.HV_12V -> DashboardStatCard(
-            id = DashboardCardId.HV_12V,
-            telemetry = telemetry,
-            vehicleSnapshot = vehicleSnapshot,
-            onShowBattery12vHistory = onShowBattery12vHistory,
-            modifier = modifier
-        )
+        EssentialsCardId.HV_12V -> statCard(DashboardCardId.HV_12V)
 
-        DashboardCardSlot.MOTORS -> DashboardStatCard(
+        EssentialsCardId.MOTORS -> DashboardStatCard(
             id = DashboardCardId.MOTORS,
             telemetry = telemetry,
             vehicleSnapshot = vehicleSnapshot,
@@ -1468,7 +1525,7 @@ private fun EssentialsCard(
             modifier = modifier
         )
 
-        DashboardCardSlot.ALTITUDE_INCLINE -> {
+        EssentialsCardId.ALTITUDE_INCLINE -> {
             val altitude = formatAltitudeAboveSeaLevel(
                 telemetry.locationAltitude, telemetry.locationLatitude, telemetry.locationLongitude, unitSystem
             )
@@ -1486,7 +1543,7 @@ private fun EssentialsCard(
             )
         }
 
-        DashboardCardSlot.AIR_QUALITY -> {
+        EssentialsCardId.AIR_QUALITY -> {
             val inside = vehicleSnapshot?.pm25InCar
             val outside = vehicleSnapshot?.pm25OutCar
             CardTile(
@@ -1498,6 +1555,61 @@ private fun EssentialsCard(
                 color = RegenGreen,
                 modifier = modifier
             )
+        }
+
+        EssentialsCardId.TYRES -> statCard(DashboardCardId.TYRES)
+        EssentialsCardId.ENVIRONMENT -> statCard(DashboardCardId.ENVIRONMENT)
+        EssentialsCardId.DRIVING -> statCard(DashboardCardId.DRIVING)
+        EssentialsCardId.ODOMETER -> statCard(DashboardCardId.ODOMETER)
+        EssentialsCardId.DISCHARGE -> statCard(DashboardCardId.DISCHARGE)
+    }
+}
+
+/** The battery gauge's span, in °C: the coldest and hottest a pack is reported at in practice. */
+internal const val GAUGE_MIN_C = -10.0
+internal const val GAUGE_MAX_C = 60.0
+
+/** Where [celsius] sits along the battery gauge, from 0 at [GAUGE_MIN_C] to 1 at [GAUGE_MAX_C]. */
+internal fun batteryGaugeFraction(celsius: Double): Float =
+    ((celsius - GAUGE_MIN_C) / (GAUGE_MAX_C - GAUGE_MIN_C)).toFloat().coerceIn(0f, 1f)
+
+/**
+ * The battery's temperature on a bar from cold to hot: blue where an LFP pack charges slowly (below
+ * ~15 °C), green where it is happiest, orange and red as it heats past 40 °C. A dot marks [celsius];
+ * none while the car reports no temperature.
+ */
+@Composable
+private fun BatteryTempGauge(celsius: Double?, modifier: Modifier = Modifier) {
+    val ring = MaterialTheme.colorScheme.primaryContainer
+    val dot = MaterialTheme.colorScheme.onSurface
+    val stops = remember {
+        arrayOf(
+            batteryGaugeFraction(-10.0) to BatteryBlue,
+            batteryGaugeFraction(12.0) to BatteryBlue,
+            batteryGaugeFraction(20.0) to RegenGreen,
+            batteryGaugeFraction(35.0) to RegenGreen,
+            batteryGaugeFraction(43.0) to AccelerationOrange,
+            batteryGaugeFraction(52.0) to BydErrorRed,
+        )
+    }
+    Canvas(modifier = modifier.height(16.dp)) {
+        val barHeight = 6.dp.toPx()
+        val radius = 6.dp.toPx()
+        val y = size.height / 2
+        // Inset by the dot's radius so the dot stays whole at either end.
+        val left = radius
+        val width = (size.width - radius * 2).coerceAtLeast(1f)
+        drawRoundRect(
+            brush = Brush.horizontalGradient(*stops, startX = left, endX = left + width),
+            topLeft = Offset(left, y - barHeight / 2),
+            size = Size(width, barHeight),
+            cornerRadius = CornerRadius(barHeight / 2),
+            alpha = if (celsius == null) 0.4f else 1f,
+        )
+        if (celsius != null) {
+            val x = left + width * batteryGaugeFraction(celsius)
+            drawCircle(ring, radius = radius + 2.dp.toPx(), center = Offset(x, y))
+            drawCircle(dot, radius = radius, center = Offset(x, y))
         }
     }
 }
@@ -1524,6 +1636,7 @@ private fun ShortcutTiles(
     onNavigateToCharging: () -> Unit,
     onNavigateToHistory: () -> Unit,
     onOpenReports: () -> Unit,
+    onEditCards: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val soh = displaySohPercent(telemetry, vehicleSnapshot)
@@ -1581,9 +1694,21 @@ private fun ShortcutTiles(
             )
         },
     )
+    // Edit, as in the mock-up: which cards the row shows, and in what order.
+    val edit: @Composable (Modifier) -> Unit = { m ->
+        ShortcutTile(
+            icon = Icons.Filled.Edit,
+            color = BydElectricBlue,
+            title = stringResource(R.string.essentials_tile_edit),
+            value = null,
+            subtitle = stringResource(R.string.essentials_tile_edit_sub),
+            onClick = onEditCards,
+            modifier = m
+        )
+    }
     if (arrangement == ShortcutArrangement.GRID) {
         Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            tiles.chunked(2).forEach { pair ->
+            (tiles + edit).chunked(2).forEach { pair ->
                 Row(modifier = Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     pair.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
                 }
@@ -1592,6 +1717,24 @@ private fun ShortcutTiles(
     } else {
         Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp)) {
             tiles.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
+            if (compact) {
+                // A quarter of split screen each leaves Edit room for its pencil only.
+                EssentialsSurface(
+                    modifier = Modifier.fillMaxHeight().aspectRatio(1f),
+                    onClick = onEditCards
+                ) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Icon(
+                            Icons.Filled.Edit,
+                            contentDescription = stringResource(R.string.essentials_tile_edit_sub),
+                            tint = accentTextColor(BydElectricBlue),
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+            } else {
+                edit(Modifier.weight(1f).fillMaxHeight())
+            }
         }
     }
 }
@@ -1614,16 +1757,16 @@ private fun ShortcutTile(
 ) {
     EssentialsSurface(modifier = modifier, accent = color, onClick = onClick) {
         Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = if (compact) 10.dp else 14.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = if (compact) 8.dp else 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 icon,
                 contentDescription = null,
                 tint = accentTextColor(color),
-                modifier = Modifier.size(if (compact) 22.dp else 30.dp)
+                modifier = Modifier.size(if (compact) 20.dp else 30.dp)
             )
-            Spacer(Modifier.width(if (compact) 8.dp else 12.dp))
+            Spacer(Modifier.width(if (compact) 6.dp else 12.dp))
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(if (compact) 1.dp else 2.dp)
@@ -1684,6 +1827,101 @@ private fun ShortcutTile(
             }
         }
     }
+}
+
+// ── Choosing the cards ───────────────────────────────────────────────────────
+
+/** A card's name as its own title reads, for the Edit dialog. */
+@Composable
+private fun essentialsCardTitle(card: EssentialsCardId): String = when (card) {
+    EssentialsCardId.BATTERY_TEMP -> stringResource(R.string.essentials_battery_temp)
+    EssentialsCardId.HV_12V -> dashboardCardTitle(DashboardCardId.HV_12V)
+    EssentialsCardId.MOTORS -> dashboardCardTitle(DashboardCardId.MOTORS)
+    EssentialsCardId.ALTITUDE_INCLINE -> stringResource(R.string.essentials_altitude_incline)
+    EssentialsCardId.AIR_QUALITY -> stringResource(R.string.essentials_particulates)
+    EssentialsCardId.TYRES -> dashboardCardTitle(DashboardCardId.TYRES)
+    EssentialsCardId.ENVIRONMENT -> dashboardCardTitle(DashboardCardId.ENVIRONMENT)
+    EssentialsCardId.DRIVING -> dashboardCardTitle(DashboardCardId.DRIVING)
+    EssentialsCardId.ODOMETER -> dashboardCardTitle(DashboardCardId.ODOMETER)
+    EssentialsCardId.DISCHARGE -> dashboardCardTitle(DashboardCardId.DISCHARGE)
+}
+
+/**
+ * Which cards the row shows, and in what order: up to [EssentialsCardId.MAX_SHOWN], ticked, moved
+ * with ↑ and ↓ (no dragging on the car's screen while it moves). The shown ones come first, in
+ * their order; the rest follow. *Default* puts back the five it started with.
+ */
+@Composable
+private fun EssentialsCardsDialog(
+    current: List<EssentialsCardId>,
+    onSave: (List<EssentialsCardId>) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var shown by remember { mutableStateOf(current) }
+    val rest = EssentialsCardId.entries.filter { it !in shown }
+    val full = shown.size >= EssentialsCardId.MAX_SHOWN
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        title = { Text(stringResource(R.string.essentials_cards_title)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text(
+                    text = stringResource(R.string.essentials_cards_hint, EssentialsCardId.MAX_SHOWN),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                (shown + rest).forEach { card ->
+                    val index = shown.indexOf(card)
+                    val isShown = index >= 0
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = isShown,
+                            enabled = isShown || !full,
+                            onCheckedChange = { tick -> shown = if (tick) shown + card else shown - card }
+                        )
+                        Text(
+                            text = essentialsCardTitle(card),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isShown || !full) 1f else 0.5f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (isShown) {
+                            IconButton(
+                                onClick = { shown = shown.toMutableList().apply { add(index - 1, removeAt(index)) } },
+                                enabled = index > 0
+                            ) {
+                                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.essentials_move_up))
+                            }
+                            IconButton(
+                                onClick = { shown = shown.toMutableList().apply { add(index + 1, removeAt(index)) } },
+                                enabled = index < shown.size - 1
+                            ) {
+                                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.essentials_move_down))
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(shown) }, enabled = shown.isNotEmpty()) { Text(stringResource(R.string.done)) }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = { shown = EssentialsCardId.DEFAULT_SHOWN }) {
+                    Text(stringResource(R.string.essentials_cards_default))
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            }
+        }
+    )
 }
 
 /**

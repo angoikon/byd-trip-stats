@@ -367,6 +367,8 @@ internal fun CardTile(
     icon: ImageVector? = null,
     iconRes: Int? = null,
     onClick: (() -> Unit)? = null,
+    /** The bottom line in place of [subtitle] (the Essentials battery card's gauge); not in split screen. */
+    footer: (@Composable RowScope.() -> Unit)? = null,
 ) {
     // In Neon, give the card an accent-tinted edge so it reads as a surface on black.
     val neon = MaterialTheme.isNeon
@@ -444,13 +446,21 @@ internal fun CardTile(
                     fontSize = if (LocalDashboardCardCompact.current) 18.sp else TextUnit.Unspecified
                 )
                 Spacer(Modifier.weight(1f))
-                Text(
-                    text = subtitle ?: "",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                if (footer != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        content = footer
+                    )
+                } else {
+                    Text(
+                        text = subtitle ?: "",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }

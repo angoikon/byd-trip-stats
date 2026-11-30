@@ -1396,6 +1396,13 @@
     <string name="essentials_tile_history_sub">Toate călătoriile</string>
     <string name="essentials_tile_reports">Rapoarte</string>
     <string name="essentials_tile_reports_sub">Statistici și grafice</string>
+    <string name="essentials_tile_edit">Editează</string>
+    <string name="essentials_tile_edit_sub">Rearanjează cardurile</string>
+    <string name="essentials_cards_title">Cardurile bordului</string>
+    <string name="essentials_cards_hint">Cel mult %1$d, în această ordine.</string>
+    <string name="essentials_cards_default">Implicit</string>
+    <string name="essentials_move_up">Mută în sus</string>
+    <string name="essentials_move_down">Mută în jos</string>
     <string name="essentials_trip_slot">Excursie %1$d</string>
     <string name="essentials_journey_never">Încă nepornită</string>
     <string name="essentials_journey_since">De la %1$s</string>

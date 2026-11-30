@@ -1396,6 +1396,13 @@
     <string name="essentials_tile_history_sub">Semua perjalanan</string>
     <string name="essentials_tile_reports">Laporan</string>
     <string name="essentials_tile_reports_sub">Statistik &amp; grafik</string>
+    <string name="essentials_tile_edit">Edit</string>
+    <string name="essentials_tile_edit_sub">Atur ulang kartu</string>
+    <string name="essentials_cards_title">Kartu dasbor</string>
+    <string name="essentials_cards_hint">Hingga %1$d, dalam urutan ini.</string>
+    <string name="essentials_cards_default">Bawaan</string>
+    <string name="essentials_move_up">Pindah ke atas</string>
+    <string name="essentials_move_down">Pindah ke bawah</string>
     <string name="essentials_trip_slot">Liburan %1$d</string>
     <string name="essentials_journey_never">Belum dimulai</string>
     <string name="essentials_journey_since">Sejak %1$s</string>

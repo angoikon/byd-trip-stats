@@ -1400,6 +1400,13 @@
     <string name="essentials_tile_history_sub">Kaikki matkat</string>
     <string name="essentials_tile_reports">Raportit</string>
     <string name="essentials_tile_reports_sub">Tilastot ja kaaviot</string>
+    <string name="essentials_tile_edit">Muokkaa</string>
+    <string name="essentials_tile_edit_sub">Järjestä kortit</string>
+    <string name="essentials_cards_title">Kojelaudan kortit</string>
+    <string name="essentials_cards_hint">Enintään %1$d, tässä järjestyksessä.</string>
+    <string name="essentials_cards_default">Oletus</string>
+    <string name="essentials_move_up">Siirrä ylös</string>
+    <string name="essentials_move_down">Siirrä alas</string>
     <string name="essentials_trip_slot">Reissu %1$d</string>
     <string name="essentials_journey_never">Ei aloitettu</string>
     <string name="essentials_journey_since">Alkaen %1$s</string>

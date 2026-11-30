@@ -1299,6 +1299,13 @@
     <string name="essentials_tile_history_sub">सभी यात्राएं</string>
     <string name="essentials_tile_reports">रिपोर्ट</string>
     <string name="essentials_tile_reports_sub">आंकड़े और चार्ट</string>
+    <string name="essentials_tile_edit">संपादित करें</string>
+    <string name="essentials_tile_edit_sub">कार्ड का क्रम बदलें</string>
+    <string name="essentials_cards_title">डैशबोर्ड कार्ड</string>
+    <string name="essentials_cards_hint">अधिकतम %1$d, इसी क्रम में।</string>
+    <string name="essentials_cards_default">डिफ़ॉल्ट</string>
+    <string name="essentials_move_up">ऊपर ले जाएं</string>
+    <string name="essentials_move_down">नीचे ले जाएं</string>
     <string name="essentials_trip_slot">सफ़र %1$d</string>
     <string name="essentials_journey_never">अभी शुरू नहीं हुआ</string>
     <string name="essentials_journey_since">%1$s से</string>

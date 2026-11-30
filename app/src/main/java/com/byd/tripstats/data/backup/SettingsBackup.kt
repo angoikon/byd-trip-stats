@@ -12,6 +12,7 @@ import com.byd.tripstats.data.preferences.ClassicCardColumns
 import com.byd.tripstats.data.preferences.ClassicChartSide
 import com.byd.tripstats.data.preferences.DashboardCardId
 import com.byd.tripstats.data.preferences.DashboardLayout
+import com.byd.tripstats.data.preferences.EssentialsCardId
 import com.byd.tripstats.data.preferences.OffStateMode
 import com.byd.tripstats.data.preferences.PowerMetricId
 import com.byd.tripstats.data.preferences.PreferencesManager
@@ -126,6 +127,7 @@ object SettingsBackup {
                 put("dashboardCardOrder",        JSONArray(pm.dashboardCardOrder.first().map { it.name }))
                 put("dashboardHiddenCards",      JSONArray(pm.dashboardHiddenCards.first().map { it.name }))
                 put("dashboardPowerOrder",       JSONArray(pm.dashboardPowerOrder.first().map { it.name }))
+                put("essentialsCards",           JSONArray(pm.essentialsCards.first().map { it.name }))
                 put("dashboardChartHidden",      pm.dashboardChartHidden.first())
                 put("dashboardShowRemainingKwh", pm.dashboardShowRemainingKwh.first())
                 put("dashboardShowDistanceSinceCharge", pm.dashboardShowDistanceSinceCharge.first())
@@ -402,6 +404,7 @@ object SettingsBackup {
             pm.saveDashboardCardLayout(order, hidden)
         }
         p.csv("dashboardPowerOrder")?.let { pm.saveDashboardPowerOrder(PowerMetricId.parseOrder(it)) }
+        p.csv("essentialsCards")?.let { pm.saveEssentialsCards(EssentialsCardId.parseShown(it)) }
 
         if (p.has("electricityPricePerKwh") || p.has("currencySymbol")) {
             pm.saveElectricityPrice(

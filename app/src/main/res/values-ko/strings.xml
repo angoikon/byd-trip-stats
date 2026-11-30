@@ -1299,6 +1299,13 @@
     <string name="essentials_tile_history_sub">모든 주행</string>
     <string name="essentials_tile_reports">보고서</string>
     <string name="essentials_tile_reports_sub">통계 및 차트</string>
+    <string name="essentials_tile_edit">편집</string>
+    <string name="essentials_tile_edit_sub">카드 재정렬</string>
+    <string name="essentials_cards_title">대시보드 카드</string>
+    <string name="essentials_cards_hint">최대 %1$d개, 이 순서로 표시.</string>
+    <string name="essentials_cards_default">기본값</string>
+    <string name="essentials_move_up">위로 이동</string>
+    <string name="essentials_move_down">아래로 이동</string>
     <string name="essentials_trip_slot">여행 %1$d</string>
     <string name="essentials_journey_never">아직 시작 안 함</string>
     <string name="essentials_journey_since">%1$s부터</string>

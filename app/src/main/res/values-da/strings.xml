@@ -1400,6 +1400,13 @@
     <string name="essentials_tile_history_sub">Alle ture</string>
     <string name="essentials_tile_reports">Rapporter</string>
     <string name="essentials_tile_reports_sub">Statistik og grafer</string>
+    <string name="essentials_tile_edit">Rediger</string>
+    <string name="essentials_tile_edit_sub">Arranger kort</string>
+    <string name="essentials_cards_title">Dashboardkort</string>
+    <string name="essentials_cards_hint">Op til %1$d, vist i denne rækkefølge.</string>
+    <string name="essentials_cards_default">Standard</string>
+    <string name="essentials_move_up">Flyt op</string>
+    <string name="essentials_move_down">Flyt ned</string>
     <string name="essentials_trip_slot">Rejse %1$d</string>
     <string name="essentials_journey_never">Ikke startet endnu</string>
     <string name="essentials_journey_since">Siden %1$s</string>

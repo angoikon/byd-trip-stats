@@ -78,5 +78,14 @@ class EssentialsFiguresTest {
         assertNull(fresh.avgSpeedKmh)
         assertNull(fresh.consumptionKwhPer100km)
     }
+
+    @Test fun `the battery gauge runs from -10 to 60 degrees and stops at its ends`() {
+        assertEquals(0f, batteryGaugeFraction(-10.0), 1e-6f)
+        assertEquals(1f, batteryGaugeFraction(60.0), 1e-6f)
+        assertEquals(0.5f, batteryGaugeFraction(25.0), 1e-6f)
+        // a frozen pack or a sensor's nonsense stays on the bar
+        assertEquals(0f, batteryGaugeFraction(-30.0), 1e-6f)
+        assertEquals(1f, batteryGaugeFraction(95.0), 1e-6f)
+    }
 }
 

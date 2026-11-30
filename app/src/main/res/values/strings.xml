@@ -1426,6 +1426,13 @@
     <string name="essentials_tile_history_sub">All trips</string>
     <string name="essentials_tile_reports">Reports</string>
     <string name="essentials_tile_reports_sub">Stats &amp; charts</string>
+    <string name="essentials_tile_edit">Edit</string>
+    <string name="essentials_tile_edit_sub">Rearrange cards</string>
+    <string name="essentials_cards_title">Dashboard cards</string>
+    <string name="essentials_cards_hint">Up to %1$d, shown in this order.</string>
+    <string name="essentials_cards_default">Default</string>
+    <string name="essentials_move_up">Move up</string>
+    <string name="essentials_move_down">Move down</string>
     <string name="essentials_trip_slot">Trip %1$d</string>
     <string name="essentials_journey_never">Not started yet</string>
     <string name="essentials_journey_since">Since %1$s</string>

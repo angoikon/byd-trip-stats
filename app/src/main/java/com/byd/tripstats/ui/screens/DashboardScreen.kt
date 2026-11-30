@@ -579,7 +579,10 @@ fun DashboardContent(
             onNavigateToCharging = onNavigateToCharging,
             onNavigateToHistory = onNavigateToHistory,
             onOpenReports = onConsumptionExpand,
-            modifier = styledModifier
+            modifier = styledModifier,
+            tyreUnit = tyreUnit,
+            onShowTyreDialog = onShowTyreDialog,
+            onShowLifetimeEnergy = onShowLifetimeEnergy,
         )
         // Its Reports tile opens the consumption charts, as the CARDS top bar's chart icon does.
         if (consumptionExpanded) {

@@ -1400,6 +1400,13 @@
     <string name="essentials_tile_history_sub">Todas as viagens</string>
     <string name="essentials_tile_reports">Relatórios</string>
     <string name="essentials_tile_reports_sub">Estatísticas e gráficos</string>
+    <string name="essentials_tile_edit">Editar</string>
+    <string name="essentials_tile_edit_sub">Reordenar cartões</string>
+    <string name="essentials_cards_title">Cartões do painel</string>
+    <string name="essentials_cards_hint">Até %1$d, nesta ordem.</string>
+    <string name="essentials_cards_default">Padrão</string>
+    <string name="essentials_move_up">Mover para cima</string>
+    <string name="essentials_move_down">Mover para baixo</string>
     <string name="essentials_trip_slot">Passeio %1$d</string>
     <string name="essentials_journey_never">Ainda não iniciado</string>
     <string name="essentials_journey_since">Desde %1$s</string>

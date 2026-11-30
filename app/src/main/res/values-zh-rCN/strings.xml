@@ -1400,6 +1400,13 @@
     <string name="essentials_tile_history_sub">全部行程</string>
     <string name="essentials_tile_reports">报告</string>
     <string name="essentials_tile_reports_sub">统计与图表</string>
+    <string name="essentials_tile_edit">编辑</string>
+    <string name="essentials_tile_edit_sub">重新排列卡片</string>
+    <string name="essentials_cards_title">仪表板卡片</string>
+    <string name="essentials_cards_hint">最多 %1$d 张，按此顺序显示。</string>
+    <string name="essentials_cards_default">默认</string>
+    <string name="essentials_move_up">上移</string>
+    <string name="essentials_move_down">下移</string>
     <string name="essentials_trip_slot">旅程 %1$d</string>
     <string name="essentials_journey_never">尚未开始</string>
     <string name="essentials_journey_since">自 %1$s</string>

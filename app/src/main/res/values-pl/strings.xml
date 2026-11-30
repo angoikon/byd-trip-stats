@@ -1396,6 +1396,13 @@
     <string name="essentials_tile_history_sub">Wszystkie podróże</string>
     <string name="essentials_tile_reports">Raporty</string>
     <string name="essentials_tile_reports_sub">Statystyki i wykresy</string>
+    <string name="essentials_tile_edit">Edytuj</string>
+    <string name="essentials_tile_edit_sub">Zmień kolejność kart</string>
+    <string name="essentials_cards_title">Karty pulpitu</string>
+    <string name="essentials_cards_hint">Do %1$d, w tej kolejności.</string>
+    <string name="essentials_cards_default">Domyślne</string>
+    <string name="essentials_move_up">Przesuń w górę</string>
+    <string name="essentials_move_down">Przesuń w dół</string>
     <string name="essentials_trip_slot">Wyjazd %1$d</string>
     <string name="essentials_journey_never">Jeszcze nie rozpoczęto</string>
     <string name="essentials_journey_since">Od %1$s</string>

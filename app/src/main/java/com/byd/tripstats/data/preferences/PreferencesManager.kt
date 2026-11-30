@@ -50,6 +50,7 @@ private val DASHBOARD_CARD_ORDER         = stringPreferencesKey("dashboard_card_
 private val DASHBOARD_HIDDEN_CARDS       = stringPreferencesKey("dashboard_hidden_cards")
 private val DASHBOARD_CHART_HIDDEN       = booleanPreferencesKey("dashboard_chart_hidden")
 private val DASHBOARD_POWER_ORDER        = stringPreferencesKey("dashboard_power_order")
+private val ESSENTIALS_CARDS             = stringPreferencesKey("essentials_cards")
 private val SOC_SOURCE                   = stringPreferencesKey("soc_source")
 private val RANGE_WINDOW                 = stringPreferencesKey("range_window")
 private val DASHBOARD_SHOW_REMAINING_KWH = booleanPreferencesKey("dashboard_show_remaining_kwh")
@@ -212,6 +213,20 @@ class PreferencesManager(private val context: Context) {
             it[DASHBOARD_HIDDEN_CARDS] = hiddenCsv
         }
         cache.edit().putString("dashboard_card_order", orderCsv).putString("dashboard_hidden_cards", hiddenCsv).apply()
+    }
+
+    /** The cards the Essentials layout shows under its trip card, in order (see [EssentialsCardId]). */
+    val essentialsCards: Flow<List<EssentialsCardId>> = context.dataStore.data
+        .map { EssentialsCardId.parseShown(it[ESSENTIALS_CARDS]) }
+        .onEach { cache.edit().putString("essentials_cards", EssentialsCardId.toCsv(it)).apply() }
+
+    fun getCachedEssentialsCards(): List<EssentialsCardId> =
+        EssentialsCardId.parseShown(cache.getString("essentials_cards", null))
+
+    suspend fun saveEssentialsCards(cards: List<EssentialsCardId>) {
+        val csv = EssentialsCardId.toCsv(EssentialsCardId.parseShown(EssentialsCardId.toCsv(cards)))
+        context.dataStore.edit { it[ESSENTIALS_CARDS] = csv }
+        cache.edit().putString("essentials_cards", csv).apply()
     }
 
     /** Order of the always-visible power-metric tiles (CARDS layout). */

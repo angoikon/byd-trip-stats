@@ -1396,6 +1396,13 @@
     <string name="essentials_tile_history_sub">Minden út</string>
     <string name="essentials_tile_reports">Jelentések</string>
     <string name="essentials_tile_reports_sub">Statisztikák és grafikonok</string>
+    <string name="essentials_tile_edit">Szerkesztés</string>
+    <string name="essentials_tile_edit_sub">Kártyák átrendezése</string>
+    <string name="essentials_cards_title">Műszerfal kártyái</string>
+    <string name="essentials_cards_hint">Legfeljebb %1$d, ebben a sorrendben.</string>
+    <string name="essentials_cards_default">Alapértelmezett</string>
+    <string name="essentials_move_up">Fel</string>
+    <string name="essentials_move_down">Le</string>
     <string name="essentials_trip_slot">Utazás %1$d</string>
     <string name="essentials_journey_never">Még nem indult</string>
     <string name="essentials_journey_since">Kezdet: %1$s</string>

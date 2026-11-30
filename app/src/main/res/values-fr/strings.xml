@@ -1299,6 +1299,13 @@
     <string name="essentials_tile_history_sub">Tous les trajets</string>
     <string name="essentials_tile_reports">Rapports</string>
     <string name="essentials_tile_reports_sub">Stats et graphiques</string>
+    <string name="essentials_tile_edit">Modifier</string>
+    <string name="essentials_tile_edit_sub">Réorganiser les cartes</string>
+    <string name="essentials_cards_title">Cartes du tableau de bord</string>
+    <string name="essentials_cards_hint">Jusqu\'à %1$d, dans cet ordre.</string>
+    <string name="essentials_cards_default">Par défaut</string>
+    <string name="essentials_move_up">Monter</string>
+    <string name="essentials_move_down">Descendre</string>
     <string name="essentials_trip_slot">Voyage %1$d</string>
     <string name="essentials_journey_never">Pas encore démarré</string>
     <string name="essentials_journey_since">Depuis %1$s</string>

@@ -1400,6 +1400,13 @@
     <string name="essentials_tile_history_sub">Alle ritten</string>
     <string name="essentials_tile_reports">Rapporten</string>
     <string name="essentials_tile_reports_sub">Statistieken en grafieken</string>
+    <string name="essentials_tile_edit">Bewerken</string>
+    <string name="essentials_tile_edit_sub">Kaarten ordenen</string>
+    <string name="essentials_cards_title">Dashboardkaarten</string>
+    <string name="essentials_cards_hint">Maximaal %1$d, in deze volgorde.</string>
+    <string name="essentials_cards_default">Standaard</string>
+    <string name="essentials_move_up">Omhoog</string>
+    <string name="essentials_move_down">Omlaag</string>
     <string name="essentials_trip_slot">Reis %1$d</string>
     <string name="essentials_journey_never">Nog niet gestart</string>
     <string name="essentials_journey_since">Sinds %1$s</string>

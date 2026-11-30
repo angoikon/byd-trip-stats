@@ -1400,6 +1400,13 @@
     <string name="essentials_tile_history_sub">Tutti i viaggi</string>
     <string name="essentials_tile_reports">Report</string>
     <string name="essentials_tile_reports_sub">Statistiche e grafici</string>
+    <string name="essentials_tile_edit">Modifica</string>
+    <string name="essentials_tile_edit_sub">Riordina schede</string>
+    <string name="essentials_cards_title">Schede del cruscotto</string>
+    <string name="essentials_cards_hint">Fino a %1$d, in quest\'ordine.</string>
+    <string name="essentials_cards_default">Predefinite</string>
+    <string name="essentials_move_up">Sposta su</string>
+    <string name="essentials_move_down">Sposta giù</string>
     <string name="essentials_trip_slot">Gita %1$d</string>
     <string name="essentials_journey_never">Non ancora avviata</string>
     <string name="essentials_journey_since">Da %1$s</string>
