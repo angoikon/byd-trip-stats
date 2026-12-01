@@ -159,6 +159,8 @@
     <string name="no_trips_yet">Henüz seyahat yok</string>
     <string name="no_favourite_trips">Henüz favori seyahat yok</string>
     <string name="no_matching_trips">Filtrelere uyan seyahat bulunamadı</string>
+    <string name="filter_by_date">Tarihe göre filtrele</string>
+    <string name="no_matching_sessions">Bu günlerde şarj yok</string>
     <string name="start_driving_hint">İlk seyahatinizi kaydetmek için sürüşe başlayın!</string>
     <string name="mark_favourite_hint">Favoriye eklemek için seyahatteki ☆ simgesine dokunun</string>
     <string name="adjust_filters_hint">Filtreleri ayarlamayı veya temizlemeyi deneyin</string>

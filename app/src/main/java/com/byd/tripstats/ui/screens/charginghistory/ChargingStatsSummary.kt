@@ -19,6 +19,8 @@ import com.byd.tripstats.ui.theme.RegenGreen
 internal fun ChargingStatsSummary(
     sessions : List<ChargingSessionEntity>,
     socSource: SocSource = SocSource.PANEL,
+    /** The car's lifetime energy out (the dashboard's Total Discharge); null while never read. */
+    lifetimeDischargeKwh: Double? = null,
 ) {
     val totalKwh      = sessions.sumOf { it.kwhAdded ?: 0.0 }
     val totalSessions = sessions.size
@@ -52,6 +54,12 @@ internal fun ChargingStatsSummary(
         ) {
             SummaryMetric(label = stringResource(R.string.charging_sessions_label), value = totalSessions.toString(), unit = "")
             SummaryMetric(label = stringResource(R.string.total_added_label), value = "%.1f".format(totalKwh), unit = "kWh")
+            // Energy in beside energy out: the car's own counter, the figure the dashboard shows.
+            SummaryMetric(
+                label = stringResource(R.string.stat_total_discharge),
+                value = lifetimeDischargeKwh?.let { "%.1f".format(it) } ?: "—",
+                unit = "kWh"
+            )
             SummaryMetric(label = stringResource(R.string.avg_soc_gain_label), value = avgSocFmt.format(avgSocDelta), unit = "%")
         }
     }

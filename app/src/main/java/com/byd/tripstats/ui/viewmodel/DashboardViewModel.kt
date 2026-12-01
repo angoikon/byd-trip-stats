@@ -227,6 +227,12 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     val currentTripId: StateFlow<Long?> = tripRepository.currentTripId
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /**
+     * A trip's readings as they're recorded, for the dashboards' elevation chart (ElevationChartDialog);
+     * collected only while that chart is open.
+     */
+    fun tripReadings(tripId: Long): Flow<List<TripDataPointEntity>> = tripRepository.getDataPointsForTrip(tripId)
+
     val batteryVoltageHistory24h: StateFlow<List<BatteryVoltageHistoryPoint>> =
         batteryVoltageHistoryRepository.history
 
@@ -277,10 +283,20 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             .edit().putBoolean("charging_favourites_only", next).apply()
     }
 
-    /** Charging sessions after applying the favourites-only quick toggle. */
+    /**
+     * The Charging history's date filter: sessions that started on these days. Kept while the app
+     * runs, not saved: a search, so the history never opens on last week's.
+     */
+    private val _chargingDateRange = MutableStateFlow<UsageRange?>(null)
+    val chargingDateRange: StateFlow<UsageRange?> = _chargingDateRange.asStateFlow()
+    fun setChargingDateRange(range: UsageRange?) { _chargingDateRange.value = range }
+
+    /** Charging sessions after the favourites-only toggle and the date filter; a session under way always shows. */
     val displayedChargingSessions: StateFlow<List<ChargingSessionEntity>> =
-        combine(allChargingSessions, _chargingFavouritesOnly) { sessions, favOnly ->
-            if (favOnly) sessions.filter { it.isFavourite } else sessions
+        combine(allChargingSessions, _chargingFavouritesOnly, _chargingDateRange) { sessions, favOnly, range ->
+            sessions.filter { s ->
+                (!favOnly || s.isFavourite) && (range == null || s.endTime == null || range.contains(s.startTime))
+            }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _selectedSessionId = MutableStateFlow<Long?>(null)
@@ -656,10 +672,18 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     enum class UsageBucketSize { DAY, WEEK, MONTH }
 
     /**
-     * A date range picked on the consumption charts: its first and last day (local midnight, ms).
-     * Up to a month is shown day by day, up to half a year week by week, longer month by month.
+     * A range of days picked on the consumption charts or in the histories' date filter: its first
+     * and last day (local midnight, ms). Up to a month is charted day by day, up to half a year
+     * week by week, longer month by month.
      */
     data class UsageRange(val firstDayMs: Long, val lastDayMs: Long) {
+        /** Whether [ms] falls on one of these days: from the first midnight to the one after the last day. */
+        fun contains(ms: Long, zone: java.time.ZoneId = java.time.ZoneId.systemDefault()): Boolean {
+            val end = java.time.Instant.ofEpochMilli(lastDayMs).atZone(zone).toLocalDate()
+                .plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+            return ms >= firstDayMs && ms < end
+        }
+
         val bucketSize: UsageBucketSize
             get() {
                 // Rounded, so a DST change (a 23- or 25-hour day) inside the range can't drop a day.
@@ -3358,15 +3382,23 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch { chargingRepository.setSessionPrice(sessionId, price) }
     }
 
+    /**
+     * The Trip history's date filter: trips that started on these days. Kept while the app runs,
+     * not saved with the other filters: a search, so the history never opens on last week's.
+     */
+    private val _tripDateRange = MutableStateFlow<UsageRange?>(null)
+    val tripDateRange: StateFlow<UsageRange?> = _tripDateRange.asStateFlow()
+    fun setTripDateRange(range: UsageRange?) { _tripDateRange.value = range }
+
     // Folded so sortedFilteredTrips stays within combine's 5-flow arity while still
-    // seeing per-trip tag membership for the tag filter.
-    private val filterAndTags = combine(_filterState, tripTagsMap) { f, m -> f to m }
+    // seeing per-trip tag membership for the tag filter, and the date filter.
+    private val filterAndTags = combine(_filterState, tripTagsMap, _tripDateRange) { f, m, r -> Triple(f, m, r) }
 
     val sortedFilteredTrips: StateFlow<List<TripEntity>> =
         combine(allTrips, tripDisplayMetrics, _sortField, _sortOrder, filterAndTags) {
             trips, metrics, field, order, filterTags ->
 
-            val (filter, tagMap) = filterTags
+            val (filter, tagMap, dateRange) = filterTags
             val active    = trips.filter { it.isActive }
             val completed = trips.filter { !it.isActive }
 
@@ -3389,6 +3421,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 (filter.maxSpeedMin    == null || spd    >= filter.maxSpeedMin)    &&
                 (filter.maxSpeedMax    == null || spd    <= filter.maxSpeedMax)    &&
                 (!filter.favouritesOnly || trip.isFavourite)                       &&
+                (dateRange == null || dateRange.contains(trip.startTime))          &&
                 (filter.tagIds.isEmpty() ||
                     tagMap[trip.id]?.any { it.id in filter.tagIds } == true)
             }

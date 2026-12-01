@@ -156,6 +156,8 @@
     <string name="no_trips_yet">Brak podróży</string>
     <string name="no_favourite_trips">Brak ulubionych podróży</string>
     <string name="no_matching_trips">Żadna podróż nie pasuje do filtrów</string>
+    <string name="filter_by_date">Filtruj według daty</string>
+    <string name="no_matching_sessions">Brak ładowań w tych dniach</string>
     <string name="start_driving_hint">Zacznij jeździć, aby zarejestrować pierwszą podróż!</string>
     <string name="mark_favourite_hint">Dotknij ☆ przy podróży, aby oznaczyć ją jako ulubioną</string>
     <string name="adjust_filters_hint">Spróbuj zmienić lub wyczyścić filtry</string>

@@ -89,7 +89,9 @@ fun EnergyFlowDiagram(
     onNavigateToCharging: () -> Unit = {},
     onShowTyreDialog: () -> Unit = {},
     tyreUnit: TyrePressureUnit = TyrePressureUnit.BAR,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Long press on Speed (in either view): the elevation chart of the trip. */
+    onShowElevation: () -> Unit = {},
 ) {
     val power = if (telemetry.isCharging && telemetry.chargingPower > 0.1) {
         -telemetry.chargingPower
@@ -374,7 +376,8 @@ fun EnergyFlowDiagram(
                         } else "${unitSystem.convertSpeed(displaySpeedKmh.toDouble()).toInt()}",
                         unit = if (showAltitude) unitSystem.altitudeUnit else speedUnit,
                         color = BydEcoTealDim,
-                        onClick = toggleSpeedReadout
+                        onClick = toggleSpeedReadout,
+                        onLongClick = onShowElevation
                     )
                     PowerMetric(
                         label = batteryReadoutLabel(batteryMode),
@@ -393,7 +396,8 @@ fun EnergyFlowDiagram(
                         },
                         unit = distanceUnit,
                         color = MaterialTheme.extendedColors.range,
-                        onClick = { showRangeWindowDialog = true }
+                        onClick = { showRangeWindowDialog = true },
+                        opens = true
                     )
                     // PHEV: petrol range as its own metric next to the EV range.
                     val selectedCarForFuel by appPrefs.selectedCarConfig

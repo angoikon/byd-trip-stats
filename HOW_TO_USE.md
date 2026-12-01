@@ -94,7 +94,7 @@ Notes:
 ### Bottom Metrics
 
 - **Power** — live motor output or regen. Tap to switch it to your **instant consumption** (*Consumption*, in kWh/100 km) and back: shown above 10 km/h, negative while regenerating, a dash when stopped
-- **Speed** — tap to switch it to your **altitude** above sea level (from the GPS, in metres or feet) and back; a dash while the GPS has no altitude, and expect the last digit to wander by a few metres
+- **Speed** — tap to switch it to your **altitude** above sea level (from the GPS, in metres or feet) and back, and long-press it for the trip's **elevation profile**; a dash while the GPS has no altitude, and expect the last digit to wander by a few metres
 - **Battery (SoC)** — tap to switch between the state of charge and the energy left in kWh
 - **Range** — the projected range; tap to choose the distance it is taken over (10 / 100 / 500 km). On the Cards layout the tile names that distance underneath (*Last 100 km*), or *BMS estimate* while it shows the car's own figure before a projection exists, and a long press opens the range chart
 - **Distance** — current engine-on segment distance; when a trip survives a brief stop the cumulative trip distance is shown alongside it. Tap to switch to the distance driven since your last charge
@@ -109,14 +109,14 @@ On DiLink 3, speed, gear, power and front-motor RPM update up to 10 times a seco
 
 **Settings → Preferences → Appearance → Dashboard Layout** → **Essentials** leaves out what the car's own display already shows, such as speed and power, and leads with what it doesn't:
 
-- **The trip card** — the projected range (tap it for the projection chart full-size; the chip under it picks 10, 100 or 500 km; the other two sit beside it), the current trip's figures, **Auto** and **Record** / **Stop**, and a picture of your car. With no trip open it shows your last trip, dimmed.
+- **The trip card** — the projected range (tap it for the projection chart full-size; the chip under it picks 10, 100 or 500 km; the other two sit beside it), the current trip's figures, **Auto** and **Record** / **Stop**, and a picture of your car with its name: tap the picture to change the car (the top bar leaves the name out while the picture shows it). With no trip open it shows your last trip, dimmed.
 - **Trip 1 and Trip 2** — the tabs at the top of the card, for a weekend or a holiday. Tap **Start** as you set off and it adds up every drive from then on. The chip beside **Start** sets when it stops by itself:
   - **Round trip** (the default) — when a drive ends within about 500 m of where you started, once you've been at least 2 km away. It ends with that drive, so a few minutes after you switch off. **Resume** carries on if you weren't done.
   - **Weekend** — at the end of the weekend's last day where you are.
   - **Custom** — after the number of days you set with − and +, the start day included.
 
   Trip 1 and Trip 2 add up the trips the app records anyway; they record nothing of their own, so a trip you delete in History drops out of them too.
-- **The cards** — battery temperature on a cold-to-hot gauge, HV / 12 V, motor speeds, altitude and incline, and environment. **Edit** chooses up to five and their order, including the Cards layout's tyres, driving modes, odometer and total discharge.
+- **The cards** — battery temperature on a cold-to-hot gauge, HV / 12 V, motor speeds, altitude and incline (tap it for the trip's elevation profile), and environment. A card with a › opens something. **Edit** chooses up to five and their order, including the Cards layout's tyres, driving modes, odometer and total discharge.
 - **Shortcuts** — Battery Health, Charges and Trips (this month's energy and distance), and Charts (consumption, distance and energy).
 
 In split screen everything stacks into one column, without the picture.
@@ -148,7 +148,8 @@ Open from the history icon.
 You can:
 - browse all trips
 - sort by six criteria (date, distance, energy, duration, efficiency, cost) with ascending/descending toggle
-- filter by date range, distance, energy, duration, and efficiency
+- filter by date with the **calendar** in the top bar: pick a day, or a first and a last day, and only the trips that started on those days are listed. The days show under the top bar: tap them to change the range, or **✕** to see every trip again. The range lasts until the app restarts
+- filter by distance, energy, duration, efficiency and tags with the filter button
 - open trip details
 - long-press to select multiple trips for comparison or export
 - see the **Monthly Cost** card at the top: distance, energy and cost per month (tap *Show more* for earlier months and the cost-history chart)
@@ -223,6 +224,8 @@ Charging sessions are recorded separately from trips and cover two scenarios:
 
 - **Car ON** — real-time session with full Power / SoC / Voltage / Temperature charts
 - **Car OFF** — SoC delta reconstruction on next wake-up covers overnight, timed, and remote charging when DiLink kills the app mid-charge
+
+The summary at the top shows the number of sessions, the **total added**, the car's **Total Discharge** (its lifetime energy out, the figure on the dashboard's Total Discharge card) and the average SoC gain. The **calendar** in the top bar filters the list by date, as in Trip History, and the summary then covers those days; Total Discharge stays the car's lifetime figure. The **star** shows only your favourite sessions.
 
 ### Charging Detail
 

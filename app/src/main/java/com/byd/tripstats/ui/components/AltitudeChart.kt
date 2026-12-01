@@ -39,9 +39,12 @@ fun AltitudeChart(
     dataPoints: List<TripDataPointEntity>,
     modifier: Modifier = Modifier
 ) {
-    if (dataPoints.isEmpty()) {
+    // Exactly 0 is "no altitude" (no GPS fix yet, see Geoid), not sea level: drawn, it pulled the
+    // line down to the axis at a trip's ends and stretched the scale below zero.
+    val points = remember(dataPoints) { dataPoints.filter { it.altitude != 0.0 } }
+    if (points.isEmpty()) {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
-            Text("No data available", style = MaterialTheme.typography.bodyLarge,
+            Text(stringResource(R.string.chart_no_data), style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         return
@@ -54,10 +57,10 @@ fun AltitudeChart(
     var touchPos by remember { mutableStateOf<Offset?>(null) }
     val intoTrip = stringResource(R.string.chart_into_trip)
 
-    val modes    = remember(dataPoints) { dataPoints.map { it.extractTripModes() } }
+    val modes    = remember(points) { points.map { it.extractTripModes() } }
     val hasModes = remember(modes) { modes.any { it.driveMode != 0 } }
     val singleDriveMode = remember(modes) { modes.singleDriveModeOrNull() }
-    val altitudes = remember(dataPoints) { dataPoints.map { it.altitudeAboveSeaLevel.toFloat() } }
+    val altitudes = remember(points) { points.map { it.altitudeAboveSeaLevel.toFloat() } }
 
     Canvas(modifier = modifier.fillMaxSize().pointerInput(Unit) {
         awaitEachGesture {
@@ -78,24 +81,24 @@ fun AltitudeChart(
         }
         val yMin = (rawMin / yStep).toInt() * yStep - yStep
         val yMax = (rawMax / yStep).toInt() * yStep + yStep
-        fun xOf(i: Int) = if (dataPoints.size == 1) padL + chartW / 2f
-                          else padL + i / (dataPoints.size - 1).toFloat() * chartW
+        fun xOf(i: Int) = if (points.size == 1) padL + chartW / 2f
+                          else padL + i / (points.size - 1).toFloat() * chartW
         fun yOf(v: Float): Float {
             return (padT + chartH * (1.0 - (v - yMin) / (yMax - yMin))).toFloat()
         }
-        val totalDuration = if (dataPoints.size > 1)
-            (dataPoints.last().timestamp - dataPoints.first().timestamp) / 1000.0 else 0.0
+        val totalDuration = if (points.size > 1)
+            (points.last().timestamp - points.first().timestamp) / 1000.0 else 0.0
 
         // ── Drive mode background bands ──────────────────────────────────────
-        if (hasModes && dataPoints.size >= 2) {
+        if (hasModes && points.size >= 2) {
             var bandStart = 0
             var bandMode = modes[0].driveMode
-            for (i in 1..dataPoints.size) {
-                val curMode = if (i < dataPoints.size) modes[i].driveMode else -1
-                if (curMode != bandMode || i == dataPoints.size) {
+            for (i in 1..points.size) {
+                val curMode = if (i < points.size) modes[i].driveMode else -1
+                if (curMode != bandMode || i == points.size) {
                     if (bandMode != 0) {
                         val x0 = xOf(bandStart)
-                        val x1 = if (i < dataPoints.size) xOf(i) else xOf(dataPoints.size - 1)
+                        val x1 = if (i < points.size) xOf(i) else xOf(points.size - 1)
                         drawRect(
                             color = driveModeColor(bandMode).copy(alpha = 0.07f),
                             topLeft = Offset(x0, padT),
@@ -131,25 +134,25 @@ fun AltitudeChart(
         nc.drawText("m", 18f, padT + chartH / 2f, yAxisPaint); nc.restore()
         drawLine(axisColor, Offset(padL, padT + chartH), Offset(w - padR, padT + chartH), 1.5f)
         val labelEvery = when {
-            dataPoints.size > 200 -> 40; dataPoints.size > 100 -> 20; dataPoints.size > 50 -> 10; else -> 5
+            points.size > 200 -> 40; points.size > 100 -> 20; points.size > 50 -> 10; else -> 5
         }
         val minLabelGap = 72f
         var lastLabelX = -minLabelGap
-        dataPoints.forEachIndexed { i, _ ->
-            if (i % labelEvery == 0 || i == dataPoints.size - 1) {
+        points.forEachIndexed { i, _ ->
+            if (i % labelEvery == 0 || i == points.size - 1) {
                 val x = xOf(i)
                 if (x - lastLabelX >= minLabelGap) {
-                    val secs = if (dataPoints.size > 1) (i / (dataPoints.size - 1).toFloat()) * totalDuration else 0.0
+                    val secs = if (points.size > 1) (i / (points.size - 1).toFloat()) * totalDuration else 0.0
                     nc.drawText("%d:%02d".format((secs / 60).toInt(), (secs % 60).toInt()), x, h - 8f, xLabelPaint)
                     lastLabelX = x
                 }
             }
         }
-        if (dataPoints.size >= 2) {
+        if (points.size >= 2) {
             val areaPath = Path().apply {
                 moveTo(xOf(0), yOf(altitudes[0]))
                 altitudes.drop(1).forEachIndexed { i, v -> lineTo(xOf(i + 1), yOf(v)) }
-                lineTo(xOf(dataPoints.size - 1), padT + chartH); lineTo(xOf(0), padT + chartH); close()
+                lineTo(xOf(points.size - 1), padT + chartH); lineTo(xOf(0), padT + chartH); close()
             }
             drawPath(areaPath, Brush.verticalGradient(
                 colors = listOf(BydArcticBlue.copy(alpha = 0.45f), BydArcticBlue.copy(alpha = 0f)),
@@ -165,10 +168,10 @@ fun AltitudeChart(
         }
         drawDriveModeLabel(singleDriveMode, padR, padT)
         touchPos?.let { tp ->
-            if (tp.x in padL..(w - padR) && dataPoints.size > 1) {
-                val idx = ((tp.x - padL) / chartW * (dataPoints.size - 1)).roundToInt().coerceIn(0, dataPoints.size - 1)
-                val secs = (idx / (dataPoints.size - 1).toFloat()) * totalDuration
-                val realTime = timeFmt.format(Date(dataPoints[idx].timestamp))
+            if (tp.x in padL..(w - padR) && points.size > 1) {
+                val idx = ((tp.x - padL) / chartW * (points.size - 1)).roundToInt().coerceIn(0, points.size - 1)
+                val secs = (idx / (points.size - 1).toFloat()) * totalDuration
+                val realTime = timeFmt.format(Date(points[idx].timestamp))
                 val durationStr = "+%d:%02d $intoTrip".format((secs / 60).toInt(), (secs % 60).toInt())
                 drawCrosshair(
                     cx = xOf(idx), cy = yOf(altitudes[idx]), w = w,

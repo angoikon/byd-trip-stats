@@ -159,6 +159,8 @@
     <string name="no_trips_yet">暂无行程</string>
     <string name="no_favourite_trips">暂无收藏行程</string>
     <string name="no_matching_trips">没有符合筛选条件的行程</string>
+    <string name="filter_by_date">按日期筛选</string>
+    <string name="no_matching_sessions">这些日期内没有充电记录</string>
     <string name="start_driving_hint">开始驾驶以记录您的第一次行程！</string>
     <string name="mark_favourite_hint">点击行程上的 ☆ 将其标记为收藏</string>
     <string name="adjust_filters_hint">请尝试调整或清除筛选条件</string>

@@ -1,6 +1,8 @@
 package com.byd.tripstats.ui.screens.dashboard
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -12,8 +14,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.ui.theme.isNeon
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PowerMetric(
     label: String,
@@ -22,17 +26,27 @@ fun PowerMetric(
     color: Color,
     modifier: Modifier = Modifier,
     compact: Boolean = true,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    /** A tap opens a dialog (Range's window) rather than switching in place: a ">" beside the label. */
+    opens: Boolean = false,
 ) {
     Column(
-        modifier = if (onClick != null) modifier.clickable { onClick() } else modifier,
+        modifier = when {
+            onLongClick != null -> modifier.combinedClickable(onClick = { onClick?.invoke() }, onLongClick = onLongClick)
+            onClick != null -> modifier.clickable { onClick() }
+            else -> modifier
+        },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = label,
-            style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = label,
+                style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (opens) OpensChevron(size = 16.dp)
+        }
         Row(
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.Center

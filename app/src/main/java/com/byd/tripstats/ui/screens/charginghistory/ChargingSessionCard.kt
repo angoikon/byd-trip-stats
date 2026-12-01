@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.byd.tripstats.R
+import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.data.local.entity.ChargingSessionEntity
 import com.byd.tripstats.data.preferences.SocSource
 import com.byd.tripstats.data.preferences.UnitSystem
@@ -105,7 +106,9 @@ internal fun ChargingSessionCard(
             }
         )
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        // The ">" of a row that opens the session; in selection mode a tap selects instead.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f).padding(16.dp)) {
 
             // Header row: checkbox + id + date + active badge + delete icon
             Row(
@@ -298,6 +301,8 @@ internal fun ChargingSessionCard(
                     tint  = BatteryBlue
                 )
             }
+        }
+        if (!selectionMode) OpensChevron(Modifier.padding(end = 10.dp))
         }
     }
 

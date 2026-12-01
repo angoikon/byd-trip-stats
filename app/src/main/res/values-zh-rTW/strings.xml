@@ -159,6 +159,8 @@
     <string name="no_trips_yet">尚無行程</string>
     <string name="no_favourite_trips">尚無收藏行程</string>
     <string name="no_matching_trips">沒有符合篩選條件的行程</string>
+    <string name="filter_by_date">依日期篩選</string>
+    <string name="no_matching_sessions">這些日期內沒有充電紀錄</string>
     <string name="start_driving_hint">開始駕車以記錄您的第一次行程！</string>
     <string name="mark_favourite_hint">點擊行程上的 ☆ 將其標記為收藏</string>
     <string name="adjust_filters_hint">請嘗試調整或清除篩選條件</string>

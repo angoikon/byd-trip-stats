@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.byd.tripstats.R
+import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.data.config.Drivetrain
 import com.byd.tripstats.data.model.VehicleTelemetry
 import com.byd.tripstats.data.preferences.PreferencesManager
@@ -470,9 +471,16 @@ internal fun ReadingText(
  * title line it costs the values no width.
  */
 @Composable
-internal fun StackedCardHeader(title: String, color: Color, icon: ImageVector? = null, iconRes: Int? = null) {
+internal fun StackedCardHeader(
+    title: String,
+    color: Color,
+    icon: ImageVector? = null,
+    iconRes: Int? = null,
+    /** The card opens a page or a dialog: a ">" at the header's end says so. */
+    opens: Boolean = false,
+) {
     val accent = accentTextColor(color)
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         when {
             icon != null -> Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.padding(end = 8.dp).size(24.dp))
             iconRes != null -> Icon(painterResource(id = iconRes), contentDescription = null, tint = accent, modifier = Modifier.padding(end = 8.dp).size(24.dp))
@@ -483,8 +491,10 @@ internal fun StackedCardHeader(title: String, color: Color, icon: ImageVector? =
             fontWeight = FontWeight.SemiBold,
             color      = accent,
             maxLines   = 1,
-            overflow   = TextOverflow.Ellipsis
+            overflow   = TextOverflow.Ellipsis,
+            modifier   = Modifier.weight(1f, fill = opens)
         )
+        if (opens) OpensChevron()
     }
 }
 
@@ -539,7 +549,7 @@ fun StatCard(
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.Center
             ) {
-                StackedCardHeader(title, color, icon as? ImageVector, iconRes)
+                StackedCardHeader(title, color, icon as? ImageVector, iconRes, opens = onClick != null)
                 Spacer(Modifier.height(4.dp))
                 // Figures 26 sp, units 15 sp.
                 ReadingText(value, MaterialTheme.typography.titleLarge, unitScale = 0.7f, figureScale = 1.18f)
@@ -576,7 +586,7 @@ fun StatCard(
                 )
             }
             Spacer(modifier = Modifier.width(spacerW))
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text       = title,
                     style      = if (compact) MaterialTheme.typography.labelMedium
@@ -606,6 +616,7 @@ fun StatCard(
                     )
                 }
             }
+            if (onClick != null) OpensChevron(size = if (compact) 18.dp else 20.dp)
         }
     }
 }

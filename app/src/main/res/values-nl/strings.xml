@@ -159,6 +159,8 @@
     <string name="no_trips_yet">Nog geen ritten</string>
     <string name="no_favourite_trips">Nog geen favoriete ritten</string>
     <string name="no_matching_trips">Geen ritten komen overeen met je filters</string>
+    <string name="filter_by_date">Filteren op datum</string>
+    <string name="no_matching_sessions">Geen laadbeurten op deze dagen</string>
     <string name="start_driving_hint">Begin te rijden om je eerste rit op te nemen!</string>
     <string name="mark_favourite_hint">Tik op de ☆ bij een rit om deze als favoriet te markeren</string>
     <string name="adjust_filters_hint">Probeer de filters aan te passen of te wissen</string>

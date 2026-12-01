@@ -50,6 +50,7 @@ import com.byd.tripstats.data.preferences.UnitSystem
 import com.byd.tripstats.data.preferences.isImperial
 import com.byd.tripstats.sdk.VehicleTelemetrySnapshot
 import com.byd.tripstats.ui.components.RangeDataPoint
+import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.ui.components.RangeProjectionChart
 import com.byd.tripstats.ui.theme.extendedColors
 import com.byd.tripstats.ui.theme.isNeon
@@ -93,6 +94,7 @@ fun CardsDashboard(
     onShowLifetimeEnergy: () -> Unit,
     onShowTyreDialog: () -> Unit,
     modifier: Modifier = Modifier,
+    onShowElevation: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val prefs = remember { PreferencesManager(context.applicationContext) }
@@ -158,6 +160,7 @@ fun CardsDashboard(
                     socSource = socSource,
                     compact = true,
                     onRangeLongClick = { showChart = true },
+                    onSpeedLongClick = onShowElevation,
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (!persistedChartHidden) {
@@ -235,6 +238,7 @@ fun CardsDashboard(
             socSource = socSource,
             editMode = editMode,
             onRangeLongClick = { showChart = true },
+            onSpeedLongClick = onShowElevation,
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -440,7 +444,7 @@ private fun ChartTile(
                 // gets the full height; the full view (long-press Range) keeps everything.
                 if (!compact) {
                     val accent = accentTextColor(MaterialTheme.extendedColors.range)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ShowChart,
                             contentDescription = null,
@@ -451,8 +455,11 @@ private fun ChartTile(
                         Text(
                             text = stringResource(R.string.range_projection_title),
                             style = MaterialTheme.typography.titleSmall,
-                            color = accent
+                            color = accent,
+                            modifier = Modifier.weight(1f)
                         )
+                        // A tap opens it full-size; not in edit mode, where a tap hides it.
+                        if (!editMode) OpensChevron()
                     }
                     Spacer(Modifier.height(6.dp))
                 }

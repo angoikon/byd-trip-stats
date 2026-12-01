@@ -35,6 +35,7 @@ import com.byd.tripstats.data.preferences.convertEfficiency
 import com.byd.tripstats.data.preferences.distanceUnit
 import androidx.compose.ui.res.stringResource
 import com.byd.tripstats.R
+import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.ui.components.BrandNavigationBar
 import com.byd.tripstats.ui.theme.*
 import com.byd.tripstats.ui.viewmodel.DashboardViewModel
@@ -287,9 +288,7 @@ private fun RouteInstanceRow(
                 fontWeight = FontWeight.Bold,
                 color = effColor
             )
-            Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.size(12.dp))
+            OpensChevron(size = 18.dp)
         }
     }
 }

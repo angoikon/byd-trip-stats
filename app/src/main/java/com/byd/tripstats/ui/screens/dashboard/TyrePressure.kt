@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.byd.tripstats.R
+import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.data.model.VehicleTelemetry
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.ui.theme.AccelerationOrange
@@ -161,7 +162,7 @@ internal fun TyreStatCard(
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.Center
         ) {
-            StackedCardHeader("${stringResource(R.string.stat_tyres)} · ${tyreUnit.label()}", BydElectricBlue, Icons.Filled.TireRepair)
+            StackedCardHeader("${stringResource(R.string.stat_tyres)} · ${tyreUnit.label()}", BydElectricBlue, Icons.Filled.TireRepair, opens = true)
             Spacer(modifier = Modifier.height(6.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -195,7 +196,7 @@ internal fun TyreStatCard(
                 modifier = Modifier.size(iconSize)
             )
             Spacer(modifier = Modifier.width(spacerW))
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -212,6 +213,8 @@ internal fun TyreStatCard(
                     StackedTyreCell("RR", telemetry.tyreTempRR.takeIf { it > 0 }, telemetry.tyrePressureRR, tyreUnit, rearBar, Modifier.weight(1f), dense = compact)
                 }
             }
+            // It opens the tyre dialog: the ">" the other cards that open something carry.
+            OpensChevron(Modifier.padding(start = 4.dp), size = if (compact) 18.dp else 20.dp)
         }
     }
 }

@@ -159,6 +159,8 @@
     <string name="no_trips_yet">Ingen ture endnu</string>
     <string name="no_favourite_trips">Ingen favoritture endnu</string>
     <string name="no_matching_trips">Ingen ture matcher dine filtre</string>
+    <string name="filter_by_date">Filtrer efter dato</string>
+    <string name="no_matching_sessions">Ingen opladninger på disse dage</string>
     <string name="start_driving_hint">Begynd at køre for at registrere din første tur!</string>
     <string name="mark_favourite_hint">Tryk på ☆ på en tur for at markere den som favorit</string>
     <string name="adjust_filters_hint">Prøv at justere eller rydde filtrene</string>

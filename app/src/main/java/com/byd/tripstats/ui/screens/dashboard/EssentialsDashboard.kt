@@ -176,6 +176,9 @@ fun EssentialsDashboard(
     tyreUnit: TyrePressureUnit = TyrePressureUnit.BAR,
     onShowTyreDialog: () -> Unit = {},
     onShowLifetimeEnergy: () -> Unit = {},
+    onShowElevation: () -> Unit = {},
+    /** Tap on the car's picture: the car choice, which leaves the top bar while the picture shows. */
+    onPickCar: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val prefs = remember { PreferencesManager(context.applicationContext) }
@@ -229,13 +232,14 @@ fun EssentialsDashboard(
             selectedCar = selectedCar,
             figuresWidth = figuresWidth,
             onOpenRangeChart = { showRangeChart = true },
+            onPickCar = onPickCar,
             modifier = m,
         )
     }
     val cards: @Composable (EssentialsCardId, Modifier) -> Unit = { card, m ->
         EssentialsCard(
             card, telemetry, vehicleSnapshot, unitSystem, tyreUnit,
-            onShowBattery12vHistory, onShowTyreDialog, onShowLifetimeEnergy, m
+            onShowBattery12vHistory, onShowTyreDialog, onShowLifetimeEnergy, onShowElevation, m
         )
     }
     val shortcuts: @Composable (Modifier, ShortcutArrangement) -> Unit = { m, arrangement ->
@@ -459,6 +463,7 @@ private fun TripCard(
     /** The width the tabs, the range, the figures and the controls take; the car has the rest. Null: no car. */
     figuresWidth: Dp?,
     onOpenRangeChart: () -> Unit,
+    onPickCar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shownSlot = data.shownSlot
@@ -468,7 +473,12 @@ private fun TripCard(
     EssentialsSurface(modifier = modifier) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (figuresWidth != null) {
-                CarHero(carId = selectedCar?.id, modifier = Modifier.fillMaxSize().padding(start = figuresWidth))
+                CarHero(
+                    carId = selectedCar?.id,
+                    carName = selectedCar?.displayName,
+                    onPickCar = onPickCar,
+                    modifier = Modifier.fillMaxSize().padding(start = figuresWidth)
+                )
             }
             Column(
                 modifier = Modifier
@@ -1371,10 +1381,17 @@ private fun StopJourneyDialog(name: String, onDismiss: () -> Unit, onStop: () ->
  * The chosen car's picture, on the trip card's far side: flush with the card's edges there (the card
  * rounds its corners) and fading into the card towards the trip's figures, so the two read as one.
  * Setup can't finish without choosing a car, so there's always one; an id the catalog no longer has
- * leaves the space empty. Takes only the car's id, so the live updates don't redraw it.
+ * leaves the space empty. Takes only the car, so the live updates don't redraw it. The car's name
+ * sits in a corner with a ">", and a tap anywhere on the picture opens the car choice: the top bar
+ * leaves the name out while the picture shows it (DashboardScreen).
  */
 @Composable
-private fun CarHero(carId: String?, modifier: Modifier = Modifier) {
+private fun CarHero(
+    carId: String?,
+    carName: String?,
+    onPickCar: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val imageRes = remember(carId) { CarImages.bodyFor(carId)?.let { CarImages.imageFor(it) } }
     // The card's own colour (EssentialsSurface), so the fade ends in it in every theme.
     val card = MaterialTheme.colorScheme.primaryContainer
@@ -1384,7 +1401,7 @@ private fun CarHero(carId: String?, modifier: Modifier = Modifier) {
     }
     if (imageRes != null) {
         val painter = painterResource(imageRes)
-        Box(modifier = modifier) {
+        Box(modifier = modifier.clickable(onClick = onPickCar)) {
             Image(
                 painter = painter,
                 contentDescription = null,
@@ -1417,6 +1434,28 @@ private fun CarHero(carId: String?, modifier: Modifier = Modifier) {
                         }
                     }
             )
+            // The car's name, which the top bar leaves out beside the picture, and the ">" of the
+            // car choice a tap opens. In the outer top corner, over the sky, clear of the car.
+            if (carName != null) {
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(12.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f))
+                        .padding(start = 12.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = carName.uppercase(),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.secondary,
+                        maxLines = 1
+                    )
+                    com.byd.tripstats.ui.components.OpensChevron(size = 18.dp)
+                }
+            }
         }
     }
 }
@@ -1508,6 +1547,7 @@ private fun EssentialsCard(
     onShowBattery12vHistory: () -> Unit,
     onShowTyreDialog: () -> Unit,
     onShowLifetimeEnergy: () -> Unit,
+    onShowElevation: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Split screen's cards are one line without a subtitle, so a pair of readings shares the line.
@@ -1583,6 +1623,8 @@ private fun EssentialsCard(
                 else stringResource(R.string.altitude_subtitle_sea_level),
                 icon = Icons.Filled.Terrain,
                 color = BydEcoTealDim,
+                // The trip's elevation, from its start: Classic and Cards open it from Speed.
+                onClick = onShowElevation,
                 modifier = modifier
             )
         }

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.byd.tripstats.R
+import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.data.config.Drivetrain
 import com.byd.tripstats.data.model.VehicleTelemetry
 import com.byd.tripstats.data.preferences.DashboardCardId
@@ -434,12 +435,13 @@ internal fun CardTile(
                 Spacer(Modifier.width(8.dp))
                 // Figures 18 sp, units 13 sp.
                 ReadingText(value, LocalTextStyle.current, unitScale = 0.8f, figureScale = 1.15f, fontSize = 16.sp)
+                if (onClick != null) OpensChevron(Modifier.padding(start = 4.dp), size = 18.dp)
             }
         } else {
             Column(
                 modifier = Modifier.fillMaxSize().padding(14.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     when {
                         icon != null -> Icon(imageVector = icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
                         iconRes != null -> Icon(painter = painterResource(id = iconRes), contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
@@ -450,8 +452,11 @@ internal fun CardTile(
                         style = MaterialTheme.typography.titleSmall,
                         color = accent,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = onClick != null)
                     )
+                    // A card that opens a page or a dialog says so, as the Essentials shortcuts do.
+                    if (onClick != null) OpensChevron()
                 }
                 Spacer(Modifier.height(8.dp))
                 // On the car (compact): figures 22.5 sp, units 12.6 sp.
@@ -541,6 +546,7 @@ private fun TyreCardTile(
                     TyreMini(telemetry.tyrePressureLR, tyreUnit, rearBar)
                     TyreMini(telemetry.tyrePressureRR, tyreUnit, rearBar)
                 }
+                OpensChevron(Modifier.padding(start = 4.dp), size = 18.dp)
             }
         } else {
         Column(
@@ -548,8 +554,8 @@ private fun TyreCardTile(
                 .fillMaxSize()
                 .padding(14.dp)
         ) {
-            // Row 1 — icon + title
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // Row 1 — icon + title, and the ">" of the tyre dialog it opens
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Filled.TireRepair,
                     contentDescription = null,
@@ -562,8 +568,10 @@ private fun TyreCardTile(
                     style = MaterialTheme.typography.titleSmall,
                     color = accent,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
+                OpensChevron()
             }
             Spacer(Modifier.height(4.dp))
             // Rows 2–3 — the 2×2 grid; weighted rows so both always fit the card height

@@ -207,7 +207,7 @@ fun ConsumptionChartExpanded(
                         ConsumptionTab.WEEK   -> stringResource(R.string.chart_weekly_consumption)
                         ConsumptionTab.MONTH  -> stringResource(R.string.chart_monthly_consumption)
                         ConsumptionTab.YEAR   -> stringResource(R.string.chart_yearly_consumption)
-                        ConsumptionTab.CUSTOM -> usage.customRange?.let { rangeLabel(it) }
+                        ConsumptionTab.CUSTOM -> usage.customRange?.let { dayRangeLabel(it) }
                             ?: stringResource(R.string.chart_custom_range)
                     }
                 },
@@ -344,7 +344,7 @@ fun ConsumptionChartExpanded(
     }
 
     if (showRangePicker) {
-        UsageRangeSheet(
+        DayRangeSheet(
             initial = usage.customRange,
             onDismiss = { showRangePicker = false },
             onPick = { range ->
@@ -417,7 +417,8 @@ private fun <T> SegmentedPills(
 }
 
 /** "3 Mar – 21 Jun", with the year when the range isn't all this year. */
-private fun rangeLabel(range: DashboardViewModel.UsageRange): String {
+/** "3 Nov – 12 Nov" (with the year when it isn't this one); the charts' custom tab and the histories' date filter. */
+internal fun dayRangeLabel(range: DashboardViewModel.UsageRange): String {
     val zone = ZoneId.systemDefault()
     val first = Instant.ofEpochMilli(range.firstDayMs).atZone(zone).toLocalDate()
     val last = Instant.ofEpochMilli(range.lastDayMs).atZone(zone).toLocalDate()
@@ -428,14 +429,14 @@ private fun rangeLabel(range: DashboardViewModel.UsageRange): String {
 }
 
 /**
- * Material date-range picker for the custom tab, in the same bottom sheet as Trip History's
- * filter (surfaceVariant, Cancel / Apply). Its colors are set here because the theme defines no
+ * Material date-range picker for the charts' custom tab and the Trip and Charging histories' date
+ * filter, in the same bottom sheet as Trip History's filter (surfaceVariant, Cancel / Apply). Its colors are set here because the theme defines no
  * surfaceContainer roles, so Material's defaults came out lavender-pink. The picker works in
  * UTC-midnight days; the range is handed back as local-midnight days. Future days can't be picked.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun UsageRangeSheet(
+internal fun DayRangeSheet(
     initial: DashboardViewModel.UsageRange?,
     onDismiss: () -> Unit,
     onPick: (DashboardViewModel.UsageRange) -> Unit

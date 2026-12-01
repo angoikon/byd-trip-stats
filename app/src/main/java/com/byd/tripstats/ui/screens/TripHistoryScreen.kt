@@ -30,6 +30,9 @@ import com.byd.tripstats.ui.viewmodel.DashboardViewModel
 import com.byd.tripstats.ui.viewmodel.DashboardViewModel.TripSortOrder
 import androidx.compose.ui.res.stringResource
 import com.byd.tripstats.R
+import com.byd.tripstats.ui.components.DateFilterBar
+import com.byd.tripstats.ui.components.DateFilterButton
+import com.byd.tripstats.ui.components.DayRangeSheet
 import com.byd.tripstats.ui.screens.triphistory.*
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,6 +46,8 @@ fun TripHistoryScreen(
     onNavigateToTags: () -> Unit = {}
 ) {
     val trips         by viewModel.sortedFilteredTrips.collectAsState()
+    val dateRange     by viewModel.tripDateRange.collectAsState()
+    var showDateSheet by remember { mutableStateOf(false) }
     val displayMetrics by viewModel.tripDisplayMetrics.collectAsState()
     val monthlyCosts   by viewModel.monthlyCosts.collectAsState()
     val currencySymbol by viewModel.currencySymbol.collectAsState()
@@ -200,6 +205,7 @@ fun TripHistoryScreen(
                                 )
                             }
                         }
+                        DateFilterButton(active = dateRange != null, onClick = { showDateSheet = true })
                         IconButton(onClick = onNavigateToTags) {
                             Icon(Icons.Filled.LocalOffer, stringResource(R.string.tags_label), modifier = Modifier.size(22.dp))
                         }
@@ -217,11 +223,15 @@ fun TripHistoryScreen(
             )
         }
     ) { paddingValues ->
+        Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+        // The date filter's range, also over an empty result, so it can always be cleared.
+        dateRange?.let { range ->
+            DateFilterBar(range, onEdit = { showDateSheet = true }, onClear = { viewModel.setTripDateRange(null) })
+        }
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
         if (trips.isEmpty()) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -232,10 +242,10 @@ fun TripHistoryScreen(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(16.dp))
-                    val filtersOrFav = activeFilters > 0 || filterState.favouritesOnly
+                    val filtersOrFav = activeFilters > 0 || filterState.favouritesOnly || dateRange != null
                     Text(
                         text = when {
-                            filterState.favouritesOnly && activeFilters == 0 -> stringResource(R.string.no_favourite_trips)
+                            filterState.favouritesOnly && activeFilters == 0 && dateRange == null -> stringResource(R.string.no_favourite_trips)
                             filtersOrFav -> stringResource(R.string.no_matching_trips)
                             else -> stringResource(R.string.no_trips_yet)
                         },
@@ -244,7 +254,7 @@ fun TripHistoryScreen(
                     )
                     Text(
                         text = when {
-                            filterState.favouritesOnly && activeFilters == 0 -> stringResource(R.string.mark_favourite_hint)
+                            filterState.favouritesOnly && activeFilters == 0 && dateRange == null -> stringResource(R.string.mark_favourite_hint)
                             filtersOrFav -> stringResource(R.string.adjust_filters_hint)
                             else -> stringResource(R.string.start_driving_hint)
                         },
@@ -258,7 +268,6 @@ fun TripHistoryScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
                     .padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(vertical = 16.dp)
@@ -313,7 +322,9 @@ fun TripHistoryScreen(
                 }
             }
         }
-    }
+            }
+        }
+}
 
     // ── Compare bottom sheet ─────────────────────────────────────────────────
     if (showCompareSheet) {
@@ -450,6 +461,14 @@ fun TripHistoryScreen(
     }
 
     // ── Filter bottom sheet ───────────────────────────────────────────────────
+    if (showDateSheet) {
+        DayRangeSheet(
+            initial = dateRange,
+            onDismiss = { showDateSheet = false },
+            onPick = { viewModel.setTripDateRange(it); showDateSheet = false }
+        )
+    }
+
     if (showFilterSheet) {
         ModalBottomSheet(
             onDismissRequest = { showFilterSheet = false },

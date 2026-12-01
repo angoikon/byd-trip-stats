@@ -140,6 +140,8 @@
     <string name="no_trips_yet">아직 주행 기록이 없습니다</string>
     <string name="no_favourite_trips">아직 즐겨찾기 주행이 없습니다</string>
     <string name="no_matching_trips">필터에 맞는 주행이 없습니다</string>
+    <string name="filter_by_date">날짜로 필터</string>
+    <string name="no_matching_sessions">이 기간에 충전 기록이 없습니다</string>
     <string name="start_driving_hint">첫 번째 주행을 기록하려면 운전을 시작하세요!</string>
     <string name="mark_favourite_hint">주행의 ☆를 눌러 즐겨찾기로 표시하세요</string>
     <string name="adjust_filters_hint">필터를 조정하거나 지워보세요</string>

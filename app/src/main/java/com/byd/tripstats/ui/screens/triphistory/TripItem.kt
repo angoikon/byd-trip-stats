@@ -27,6 +27,7 @@ import com.byd.tripstats.ui.components.RecordIdLabel
 import com.byd.tripstats.ui.components.TagChip
 import androidx.compose.ui.res.stringResource
 import com.byd.tripstats.R
+import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.ui.theme.*
 import kotlin.math.abs
 
@@ -74,9 +75,11 @@ fun TripItem(
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
         )
     ) {
+        // The ">" of a row that opens the trip; in selection mode a tap selects instead.
+        Row(verticalAlignment = Alignment.CenterVertically) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .weight(1f)
                 .padding(16.dp)
         ) {
             // Header row: checkbox + id (left) + date + "In Progress" badge + delete (right)
@@ -285,6 +288,8 @@ fun TripItem(
                     modifier = Modifier.weight(1f)
                 )
             }
+        }
+        if (!selectionMode) OpensChevron(Modifier.padding(end = 10.dp))
         }
     }
 

@@ -140,6 +140,8 @@
     <string name="no_trips_yet">Noch keine Fahrten</string>
     <string name="no_favourite_trips">Noch keine Lieblingsfahrten</string>
     <string name="no_matching_trips">Keine Fahrten entsprechen Ihren Filtern</string>
+    <string name="filter_by_date">Nach Datum filtern</string>
+    <string name="no_matching_sessions">Keine Ladevorgänge an diesen Tagen</string>
     <string name="start_driving_hint">Fahren Sie los, um Ihre erste Fahrt aufzuzeichnen!</string>
     <string name="mark_favourite_hint">Tippen Sie auf ☆ bei einer Fahrt, um sie als Favorit zu markieren</string>
     <string name="adjust_filters_hint">Versuchen Sie, die Filter anzupassen oder zu löschen</string>

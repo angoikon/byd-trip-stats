@@ -35,6 +35,7 @@ import com.byd.tripstats.data.preferences.SocSource
 import com.byd.tripstats.data.preferences.UnitSystem
 import com.byd.tripstats.data.preferences.convertDistance
 import com.byd.tripstats.sdk.VehicleTelemetrySnapshot
+import com.byd.tripstats.ui.components.AltitudeChart
 import com.byd.tripstats.ui.components.BrandNavigationBar
 import com.byd.tripstats.ui.components.CompactBattery
 import com.byd.tripstats.ui.components.RangeDataPoint
@@ -94,6 +95,7 @@ fun DashboardScreen(
     val useEssentialsLayout = shownLayout == DashboardLayout.ESSENTIALS
     // Only while Essentials is shown, so the other layouts don't run its queries.
     val essentialsData = if (useEssentialsLayout) rememberEssentialsData(viewModel) else null
+    var showElevationChart by remember { mutableStateOf(false) }
     val classicChartSide by prefs.classicChartSide.collectAsState(initial = prefs.getCachedClassicChartSide())
     val classicCardColumns by prefs.classicCardColumns.collectAsState(initial = prefs.getCachedClassicCardColumns())
     // Editing the CARDS grid is a full-screen action; in a narrow split-screen window the
@@ -106,6 +108,8 @@ fun DashboardScreen(
     }
     var cardsEditMode by remember { mutableStateOf(false) }
     LaunchedEffect(useCardsLayout, isSplitNarrow) { if (!useCardsLayout || isSplitNarrow) cardsEditMode = false }
+    // Essentials at full width: the car's picture names the car and opens its choice.
+    val carOnPicture = useEssentialsLayout && !isSplitNarrow
 
     val scope = rememberCoroutineScope()
     var showCarSelectionDialog by remember { mutableStateOf(false) }
@@ -143,7 +147,9 @@ fun DashboardScreen(
             TopAppBar(
                 modifier = Modifier.shadow(elevation = 8.dp),
                 title = {
-                    selectedCar?.let { car ->
+                    // Essentials at full width shows the car's picture, which opens the car choice
+                    // instead; in split screen it has no picture, so the name stays here.
+                    selectedCar?.takeIf { !carOnPicture }?.let { car ->
                         Text(
                             text = car.displayName.uppercase(),
                             color = MaterialTheme.colorScheme.secondary,
@@ -154,7 +160,7 @@ fun DashboardScreen(
                         )
                     }
                 },
-                navigationIcon = { BrandNavigationBar(showTrailingDivider = selectedCar != null) },
+                navigationIcon = { BrandNavigationBar(showTrailingDivider = selectedCar != null && !carOnPicture) },
                 actions = {
                     if (SHOW_MOCK_BUTTON) {
                         IconButton(onClick = { viewModel.startMockDrive() }) {
@@ -314,6 +320,8 @@ fun DashboardScreen(
                 classicCardColumns = classicCardColumns,
                 essentialsData = essentialsData,
                 onNavigateToHistory = onNavigateToHistory,
+                onShowElevation = { showElevationChart = true },
+                onPickCar = { showCarSelectionDialog = true },
                 modifier = Modifier.padding(paddingValues)
             )
             if (currentTelemetry.speedGetterWedged) {
@@ -368,6 +376,10 @@ fun DashboardScreen(
                 }
             }
         )
+    }
+
+    if (showElevationChart) {
+        ElevationChartDialog(viewModel, onDismiss = { showElevationChart = false })
     }
 
     if (showCarSelectionDialog) {
@@ -547,6 +559,8 @@ fun DashboardContent(
     classicCardColumns: ClassicCardColumns = ClassicCardColumns.TWO,
     /** Non-null while the Essentials layout is shown (see rememberEssentialsData). */
     essentialsData: EssentialsData? = null,
+    onShowElevation: () -> Unit = {},
+    onPickCar: () -> Unit = {},
     onNavigateToHistory: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -585,6 +599,8 @@ fun DashboardContent(
             tyreUnit = tyreUnit,
             onShowTyreDialog = onShowTyreDialog,
             onShowLifetimeEnergy = onShowLifetimeEnergy,
+            onShowElevation = onShowElevation,
+            onPickCar = onPickCar,
         )
         // Its Charts tile opens the consumption charts, as the CARDS top bar's chart icon does.
         if (consumptionExpanded) {
@@ -620,6 +636,7 @@ fun DashboardContent(
             onShowBattery12vHistory = onShowBattery12vHistory,
             onShowLifetimeEnergy = onShowLifetimeEnergy,
             onShowTyreDialog = onShowTyreDialog,
+            onShowElevation = onShowElevation,
             modifier = styledModifier
         )
         // The CARDS layout has no EnergyFlow to host the consumption charts, so open
@@ -670,6 +687,7 @@ fun DashboardContent(
                     activeRangeModel = activeRangeModel,
                     onNavigateToCharging = onNavigateToCharging,
                     onShowTyreDialog = onShowTyreDialog,
+                    onShowElevation = onShowElevation,
                     tyreUnit = tyreUnit,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -737,6 +755,7 @@ fun DashboardContent(
                         activeRangeModel = activeRangeModel,
                         onNavigateToCharging = onNavigateToCharging,
                         onShowTyreDialog = onShowTyreDialog,
+                        onShowElevation = onShowElevation,
                         tyreUnit = tyreUnit,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -808,6 +827,73 @@ fun DashboardContent(
                     CardsColumn(cardsModifier)
                     ChartColumn(chartModifier)
                 }
+            }
+        }
+    }
+}
+
+/**
+ * The elevation of the trip being recorded, from its start, or of the last trip while none is open:
+ * Essentials' Altitude & incline card opens it, and a long press on Speed on Classic and Cards. Its
+ * readings are read only while it's open, and follow the drive as they're recorded.
+ */
+@Composable
+private fun ElevationChartDialog(viewModel: DashboardViewModel, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val currentTripId by viewModel.currentTripId.collectAsState()
+    val lastTrip by viewModel.lastCompletedTrip.collectAsState()
+    val tripId = currentTripId ?: lastTrip?.id
+    // Null while loading, so a long trip's first read doesn't flash "no data".
+    val points by remember(tripId) {
+        tripId?.let { id -> viewModel.tripReadings(id) } ?: kotlinx.coroutines.flow.flowOf(emptyList())
+    }.collectAsState(initial = null)
+    val subtitle = when {
+        currentTripId != null -> stringResource(R.string.essentials_current_trip)
+        lastTrip != null -> stringResource(
+            R.string.essentials_last_trip,
+            android.text.format.DateUtils.formatDateTime(
+                context,
+                lastTrip!!.endTime ?: lastTrip!!.startTime,
+                android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_SHOW_TIME or
+                    android.text.format.DateUtils.FORMAT_ABBREV_MONTH
+            )
+        )
+        else -> null
+    }
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(0.92f).fillMaxHeight(0.82f),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        ) {
+            Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.chart_elevation_profile),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (subtitle != null) {
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    TextButton(onClick = onDismiss) {
+                        Text(stringResource(R.string.close))
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                points?.let { AltitudeChart(dataPoints = it, modifier = Modifier.fillMaxSize()) }
             }
         }
     }

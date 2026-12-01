@@ -156,6 +156,8 @@
     <string name="no_trips_yet">Поездок пока нет</string>
     <string name="no_favourite_trips">Избранных поездок пока нет</string>
     <string name="no_matching_trips">Нет поездок, соответствующих фильтрам</string>
+    <string name="filter_by_date">Фильтр по дате</string>
+    <string name="no_matching_sessions">В эти дни зарядок нет</string>
     <string name="start_driving_hint">Начните движение, чтобы записать первую поездку!</string>
     <string name="mark_favourite_hint">Нажмите ☆ на поездке, чтобы добавить её в избранное</string>
     <string name="adjust_filters_hint">Попробуйте изменить или сбросить фильтры</string>

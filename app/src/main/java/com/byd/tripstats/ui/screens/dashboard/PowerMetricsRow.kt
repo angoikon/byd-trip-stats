@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.byd.tripstats.R
+import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.data.model.VehicleTelemetry
 import com.byd.tripstats.data.preferences.PowerMetricId
 import com.byd.tripstats.data.preferences.PreferencesManager
@@ -89,6 +90,8 @@ fun PowerMetricsRow(
     editMode: Boolean = false,
     compact: Boolean = false,
     onRangeLongClick: () -> Unit,
+    /** Long press on Speed (in either view): the elevation chart of the trip. */
+    onSpeedLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -212,11 +215,12 @@ fun PowerMetricsRow(
             ),
             unit = unitSystem.altitudeUnit,
             subtitle = stringResource(R.string.altitude_subtitle_sea_level),
-            accent = BydEcoTealDim, onClick = toggleSpeedReadout
+            accent = BydEcoTealDim, onClick = toggleSpeedReadout, onLongClick = onSpeedLongClick
         ) else PowerTileData(
             label = stringResource(R.string.stat_speed),
             value = "${unitSystem.convertSpeed(displaySpeedKmh.toDouble()).toInt()}",
-            unit = speedUnit, subtitle = speedSubtitle, accent = BydEcoTealDim, onClick = toggleSpeedReadout
+            unit = speedUnit, subtitle = speedSubtitle, accent = BydEcoTealDim, onClick = toggleSpeedReadout,
+            onLongClick = onSpeedLongClick
         ),
         PowerMetricId.SOC to PowerTileData(
             label = batteryReadoutLabel(batteryMode),
@@ -229,7 +233,7 @@ fun PowerMetricsRow(
             value = "${unitSystem.convertDistance(rangeKm).toInt()}", unit = distanceUnit,
             subtitle = rangeSubtitle,
             accent = MaterialTheme.extendedColors.range, onClick = { showRangeWindowDialog = true },
-            onLongClick = onRangeLongClick
+            onLongClick = onRangeLongClick, opens = true
         ),
         PowerMetricId.DISTANCE to PowerTileData(
             label = stringResource(R.string.stat_distance),
@@ -269,7 +273,7 @@ fun PowerMetricsRow(
                     PowerMetricCard(
                         label = t.label, value = t.value, unit = t.unit, subtitle = t.subtitle,
                         accent = t.accent, onClick = t.onClick, onLongClick = t.onLongClick,
-                        compact = true, valueOnly = true,
+                        compact = true, valueOnly = true, opens = t.opens,
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     )
                 }
@@ -284,6 +288,7 @@ fun PowerMetricsRow(
                     PowerMetricCard(
                         label = t.label, value = t.value, unit = t.unit, subtitle = t.subtitle,
                         accent = t.accent, onClick = t.onClick, onLongClick = t.onLongClick,
+                        opens = t.opens,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -400,6 +405,8 @@ private data class PowerTileData(
     val accent: Color,
     val onClick: (() -> Unit)?,
     val onLongClick: (() -> Unit)? = null,
+    /** A tap opens a dialog (Range's window), not a switch in place: the tile shows a ">". */
+    val opens: Boolean = false,
 )
 
 /**
@@ -513,6 +520,8 @@ private fun PowerMetricCard(
     onLongClick: (() -> Unit)? = null,
     compact: Boolean = false,
     valueOnly: Boolean = false,
+    /** Shows the ">" of a tile that opens a dialog; not in split screen's value-only tiles, too small for it. */
+    opens: Boolean = false,
 ) {
     val neon = MaterialTheme.isNeon
     val glowStyle = if (neon) TextStyle(
@@ -604,6 +613,7 @@ private fun PowerMetricCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1
                         )
+                        if (opens) OpensChevron(Modifier.padding(start = 4.dp), size = 18.dp)
                     }
                 } else {
                     Column(
@@ -612,13 +622,17 @@ private fun PowerMetricCard(
                             .padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            text = label.uppercase(),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1
-                        )
+                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = label.uppercase(),
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                modifier = Modifier.weight(1f, fill = opens)
+                            )
+                            if (opens) OpensChevron(size = 22.dp)
+                        }
                         Row(verticalAlignment = Alignment.Bottom) {
                             Text(
                                 text = value,

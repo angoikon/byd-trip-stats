@@ -21,6 +21,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.byd.tripstats.R
+import com.byd.tripstats.ui.components.DateFilterBar
+import com.byd.tripstats.ui.components.DateFilterButton
+import com.byd.tripstats.ui.components.DayRangeSheet
 import com.byd.tripstats.ui.components.BrandNavigationBar
 import com.byd.tripstats.ui.theme.ChargingYellow
 import com.byd.tripstats.ui.viewmodel.DashboardViewModel
@@ -40,6 +43,14 @@ fun ChargingHistoryScreen(
     val currencySymbol by viewModel.currencySymbol.collectAsState()
     val electricityPrice by viewModel.electricityPricePerKwh.collectAsState()
     val unitSystem by viewModel.unitSystem.collectAsState()
+    val dateRange by viewModel.chargingDateRange.collectAsState()
+    var showDateSheet by remember { mutableStateOf(false) }
+    // The car's lifetime energy out, as the dashboard's Total Discharge card shows it: the live
+    // counter, else where the last trip ended while it isn't read (0 is "not read").
+    val telemetry by viewModel.displayTelemetry.collectAsState()
+    val lastTrip by viewModel.lastCompletedTrip.collectAsState()
+    val lifetimeDischargeKwh = telemetry?.totalDischarge?.takeIf { it > 0.0 }
+        ?: lastTrip?.endTotalDischarge?.takeIf { it > 0.0 }
     val completed = sessions.filter { !it.isActive }.sortedByDescending { it.startTime }
     val active = sessions.filter { it.isActive }.sortedByDescending { it.startTime }
 
@@ -120,12 +131,13 @@ fun ChargingHistoryScreen(
                                 imageVector = if (favouritesOnly)
                                     Icons.Filled.Star else Icons.Filled.StarBorder,
                                 contentDescription = if (favouritesOnly)
-                                    stringResource(R.string.show_all_sessions) else "Show favourites only",
+                                    stringResource(R.string.show_all_sessions) else stringResource(R.string.show_favourites_only),
                                 tint = if (favouritesOnly)
                                     ChargingYellow else LocalContentColor.current,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
+                        DateFilterButton(active = dateRange != null, onClick = { showDateSheet = true })
                     }
                 },
                 colors =
@@ -135,9 +147,15 @@ fun ChargingHistoryScreen(
             )
         }
     ) { paddingValues ->
+        Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+        // The date filter's range, also over an empty result, so it can always be cleared.
+        dateRange?.let { range ->
+            DateFilterBar(range, onEdit = { showDateSheet = true }, onClear = { viewModel.setChargingDateRange(null) })
+        }
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
         if (sessions.isEmpty()) {
             Box(
-                modifier = Modifier.fillMaxSize().padding(paddingValues),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -149,16 +167,21 @@ fun ChargingHistoryScreen(
                     )
                     Spacer(Modifier.height(16.dp))
                     Text(
-                        if (favouritesOnly) stringResource(R.string.no_favourite_sessions) else stringResource(R.string.no_charging_sessions),
+                        when {
+                            dateRange != null -> stringResource(R.string.no_matching_sessions)
+                            favouritesOnly -> stringResource(R.string.no_favourite_sessions)
+                            else -> stringResource(R.string.no_charging_sessions)
+                        },
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        if (favouritesOnly)
-                            stringResource(R.string.mark_session_favourite_hint)
-                        else
-                            stringResource(R.string.sessions_reconstructed_note),
+                        when {
+                            dateRange != null -> stringResource(R.string.adjust_filters_hint)
+                            favouritesOnly -> stringResource(R.string.mark_session_favourite_hint)
+                            else -> stringResource(R.string.sessions_reconstructed_note)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                         textAlign = TextAlign.Center
@@ -169,7 +192,6 @@ fun ChargingHistoryScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -206,7 +228,7 @@ fun ChargingHistoryScreen(
 
                 // Summary header
                 if (completed.isNotEmpty()) {
-                    item { ChargingStatsSummary(completed, socSource) }
+                    item { ChargingStatsSummary(completed, socSource, lifetimeDischargeKwh) }
                 }
 
                 items(completed, key = { it.id }) { session ->
@@ -246,6 +268,16 @@ fun ChargingHistoryScreen(
                 item { Spacer(Modifier.height(16.dp)) }
             }
         }
+            }
+        }
+}
+
+    if (showDateSheet) {
+        DayRangeSheet(
+            initial = dateRange,
+            onDismiss = { showDateSheet = false },
+            onPick = { viewModel.setChargingDateRange(it); showDateSheet = false }
+        )
     }
 
     if (showDeleteSelectedDialog) {

@@ -159,6 +159,8 @@
     <string name="no_trips_yet">Nenhuma viagem ainda</string>
     <string name="no_favourite_trips">Nenhuma viagem favorita ainda</string>
     <string name="no_matching_trips">Nenhuma viagem corresponde aos filtros</string>
+    <string name="filter_by_date">Filtrar por data</string>
+    <string name="no_matching_sessions">Nenhum carregamento nestes dias</string>
     <string name="start_driving_hint">Comece a conduzir para registar a sua primeira viagem!</string>
     <string name="mark_favourite_hint">Toque na ☆ de uma viagem para a marcar como favorita</string>
     <string name="adjust_filters_hint">Tente ajustar ou limpar os filtros</string>

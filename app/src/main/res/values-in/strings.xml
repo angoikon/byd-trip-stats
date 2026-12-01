@@ -156,6 +156,8 @@
     <string name="no_trips_yet">Belum ada perjalanan</string>
     <string name="no_favourite_trips">Belum ada perjalanan favorit</string>
     <string name="no_matching_trips">Tidak ada perjalanan yang cocok dengan filter</string>
+    <string name="filter_by_date">Filter menurut tanggal</string>
+    <string name="no_matching_sessions">Tidak ada sesi pengisian pada hari-hari ini</string>
     <string name="start_driving_hint">Mulai berkendara untuk merekam perjalanan pertama Anda!</string>
     <string name="mark_favourite_hint">Ketuk ☆ pada perjalanan untuk menandainya favorit</string>
     <string name="adjust_filters_hint">Coba sesuaikan atau bersihkan filter</string>
