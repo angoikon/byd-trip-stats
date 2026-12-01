@@ -986,6 +986,8 @@
     <string name="bg_deep_sleep_desc">深度休眠：車輛關閉 5 分鐘後服務自行停止，且不再觸發任何喚醒。允許車輛 ECU 進入完全深度休眠。Web 伴侶（PWA）無法存取，MQTT 在整個停車期間保持靜默；離線充電不會即時擷取 — 僅在車輛下次啟動時根據 SoC 差值重建。</string>
     <string name="bg_di5_note">在 DiLink-5 上，只要車機開著，應用程式就會一直執行——沒有可選的模式。熄火後車機何時休眠由車輛自己決定，應用程式既不能延後也不能提前，所以提早停止並不能節省什麼。而且 DiLink-5 不會在車輛重新啟動時通知應用程式，一個自行停止的應用程式會錯過你的下一次駕駛。</string>
     <string name="bg_wifi_keepalive_paused_note">此模式也會暫停下方的\"車輛熄火時保持 Wi-Fi 開啟\"，因此熄火幾分鐘後車機會中斷 Wi-Fi。</string>
+    <string name="open_on_switch_on_label">車輛啟動時開啟</string>
+    <string name="open_on_switch_on_desc">每次啟動車輛時將應用程式顯示在螢幕上。駕駛中或應用程式已開啟時不會顯示。</string>
     <string name="wifi_keepalive_label">車輛熄火時保持 Wi-Fi 開啟</string>
     <string name="wifi_keepalive_desc">在車輛熄火後重新開啟 Wi-Fi——車機會在幾分鐘後將其關閉——讓 Web 伴侶和其他本機（家庭網路）工具保持可存取。僅在車輛熄火時作用，並在 12V 電池或電量偏低時自動退讓。車輛熄火期間會消耗少量額外電量。\n\n如果你還使用 Electro、Overdrive 或任何其他保持 Wi-Fi 的應用，請只在其中一個中開啟此項，並在其他應用中關閉——兩個保活機制同時執行可能會互相衝突並浪費電量。</string>
     <string name="wifi_keepalive_needs_always_on">已暫停：僅在永遠開啟模式下運作，這是停車後唯一會繼續讀取 12V 電池和電量的模式，電量偏低時需要依靠這些讀數自動退讓。此處的選擇會保留，選擇永遠開啟後重新生效。</string>

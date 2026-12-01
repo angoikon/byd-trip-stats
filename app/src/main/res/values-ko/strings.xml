@@ -911,6 +911,8 @@
     <string name="bg_deep_sleep_desc">딥 슬립: 서비스가 꺼짐 5분 후 정지하고 이후 깨우지 않습니다. 차량 ECU가 완전한 딥 슬립에 도달할 수 있습니다. Web Companion(PWA)는 접속 불가이고 MQTT는 차량이 주차된 내내 침묵합니다. 오프 상태 충전은 실시간으로 캡처되지 않고 다음 차량 시동 시 SoC 델타에서 재구성됩니다.</string>
     <string name="bg_di5_note">DiLink-5에서는 헤드 유닛이 켜져 있는 동안 앱이 항상 계속 실행되며, 선택할 모드가 없습니다. 차량을 끈 뒤 헤드 유닛이 언제 절전 상태로 들어갈지는 차량이 직접 결정하고, 앱은 이를 늦추거나 앞당길 수 없으므로 일찍 멈춰도 아무것도 절약되지 않습니다. 또한 DiLink-5는 차량이 다시 켜질 때 앱에 알려 주지 않기 때문에, 스스로 멈춘 앱은 다음 주행을 놓치게 됩니다.</string>
     <string name="bg_wifi_keepalive_paused_note">이 모드는 아래의 \"차량이 꺼져 있을 때 Wi-Fi 유지\"도 일시 중지하므로, 차량을 끄고 몇 분 뒤 유닛이 Wi-Fi를 끊습니다.</string>
+    <string name="open_on_switch_on_label">차량 시동 시 열기</string>
+    <string name="open_on_switch_on_desc">차량 전원을 켤 때마다 앱을 화면에 띄웁니다. 운전 중이거나 이미 열려 있을 때는 띄우지 않습니다.</string>
     <string name="wifi_keepalive_label">차량이 꺼져 있을 때 Wi-Fi 유지</string>
     <string name="wifi_keepalive_desc">차량을 끈 후 Wi-Fi를 다시 켭니다 — 헤드 유닛은 몇 분 뒤에 이를 끕니다 — 그래서 웹 컴패니언 및 기타 로컬(홈 네트워크) 도구에 계속 접근할 수 있습니다. 차량이 꺼져 있을 때만 작동하며, 12V 배터리나 충전 상태가 낮아지면 물러납니다. 차량이 꺼져 있는 동안 약간의 추가 전력을 사용합니다.\n\nElectro, Overdrive 또는 Wi-Fi를 유지하는 다른 앱도 사용한다면, 그중 하나에서만 이 기능을 켜고 나머지에서는 끄세요 — 두 개의 유지 기능이 동시에 실행되면 서로 충돌하여 전력을 낭비할 수 있습니다.</string>
     <string name="wifi_keepalive_needs_always_on">일시 중지됨: 항상 켜짐에서만 작동합니다. 주차 후에도 12V 배터리와 충전 상태를 계속 읽는 유일한 모드이며, 이 값이 낮아질 때 물러나려면 필요합니다. 여기서 선택한 설정은 유지되며 항상 켜짐을 선택하면 다시 적용됩니다.</string>

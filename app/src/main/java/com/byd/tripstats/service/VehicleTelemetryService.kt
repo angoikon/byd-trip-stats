@@ -589,6 +589,11 @@ class VehicleTelemetryService : Service() {
                         // the toggle is on; throttled internally. Launched off-loop so the shell write
                         // never stalls the poll.
                         val keepaliveCarOn = snapshot.effectiveCarOn()
+                        // Bring the app to the screen at switch-on (Settings → Power & background).
+                        com.byd.tripstats.util.OpenOnSwitchOn.onTelemetry(
+                            applicationContext, serviceScope, keepaliveCarOn,
+                            telemetry.speed, telemetry.gear, tripRepository?.isUiVisible == true,
+                        )
                         serviceScope.launch {
                             com.byd.tripstats.util.WifiKeepalive.pushGuard(
                                 applicationContext,

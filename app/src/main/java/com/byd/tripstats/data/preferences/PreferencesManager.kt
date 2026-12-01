@@ -29,6 +29,7 @@ private val LAST_SEEN_VERSION_CODE       = intPreferencesKey("last_seen_version_
 private val DASHBOARD_ANIMATIONS_ENABLED = booleanPreferencesKey("dashboard_animations_enabled")
 private val KEEP_SERVICE_ALIVE_WHEN_OFF  = booleanPreferencesKey("keep_service_alive_when_off")
 private val WIFI_KEEPALIVE_WHEN_OFF      = booleanPreferencesKey("wifi_keepalive_when_off")
+private val OPEN_ON_SWITCH_ON           = booleanPreferencesKey("open_on_switch_on")
 private val OFF_STATE_MODE               = stringPreferencesKey("off_state_mode")
 private val ELECTRICITY_PRICE            = doublePreferencesKey("electricity_price_per_kwh")
 private val CURRENCY_SYMBOL              = stringPreferencesKey("currency_symbol")
@@ -291,6 +292,20 @@ class PreferencesManager(private val context: Context) {
     suspend fun saveWifiKeepaliveWhenOff(enabled: Boolean) {
         context.dataStore.edit { it[WIFI_KEEPALIVE_WHEN_OFF] = enabled }
         cache.edit().putBoolean("wifi_keepalive_when_off", enabled).apply()
+    }
+
+    // Bring the app to the screen when the car is switched on (OpenOnSwitchOn). On by default;
+    // DiLink-3 and DiLink 100 only.
+    val openOnSwitchOn: Flow<Boolean> = context.dataStore.data
+        .map { it[OPEN_ON_SWITCH_ON] ?: true }
+        .onEach { cache.edit().putBoolean("open_on_switch_on", it).apply() }
+
+    fun getCachedOpenOnSwitchOn(): Boolean =
+        cache.getBoolean("open_on_switch_on", true)
+
+    suspend fun saveOpenOnSwitchOn(enabled: Boolean) {
+        context.dataStore.edit { it[OPEN_ON_SWITCH_ON] = enabled }
+        cache.edit().putBoolean("open_on_switch_on", enabled).apply()
     }
 
     // ── Off-state mode ────────────────────────────────────────────────────────

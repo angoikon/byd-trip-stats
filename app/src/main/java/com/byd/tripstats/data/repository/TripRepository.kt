@@ -2644,6 +2644,9 @@ class TripRepository private constructor(context: Context) {
      * as before. If the UI disappears while a stop is pending (user walked away), a
      * watchdog tick is posted so the held trip is finalised promptly.
      */
+    /** Whether the dashboard is on screen ([setUiVisible]); OpenOnSwitchOn leaves it alone then. */
+    val isUiVisible: Boolean get() = uiVisible
+
     fun setUiVisible(visible: Boolean) {
         uiVisible = visible
         if (!visible && _pendingAutoStop.value && !keepCurrentOffWindow) {

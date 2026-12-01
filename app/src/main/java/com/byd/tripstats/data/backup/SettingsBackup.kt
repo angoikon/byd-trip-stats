@@ -137,6 +137,7 @@ object SettingsBackup {
                 put("currencySymbol",            pm.currencySymbol.first())
                 put("carOffTimeoutMinutes",      pm.carOffTimeoutMinutes.first())
                 put("confirmBeforeAutoStop",     pm.confirmBeforeAutoStop.first())
+                put("openOnSwitchOn",            pm.openOnSwitchOn.first())
                 put("minTripDistanceKm",         pm.minTripDistanceKm.first())
                 put("cellImbalanceAlertEnabled", pm.cellImbalanceAlertEnabled.first())
                 put("cellImbalanceThresholdV",   pm.cellImbalanceThresholdV.first())
@@ -414,6 +415,7 @@ object SettingsBackup {
         }
         if (p.has("carOffTimeoutMinutes")) pm.saveCarOffTimeoutMinutes(p.getInt("carOffTimeoutMinutes"))
         if (p.has("confirmBeforeAutoStop")) pm.saveConfirmBeforeAutoStop(p.getBoolean("confirmBeforeAutoStop"))
+        if (p.has("openOnSwitchOn")) pm.saveOpenOnSwitchOn(p.getBoolean("openOnSwitchOn"))
         if (p.has("minTripDistanceKm")) pm.saveMinTripDistanceKm(p.getDouble("minTripDistanceKm"))
         if (p.has("cellImbalanceAlertEnabled")) pm.saveCellImbalanceAlertEnabled(p.getBoolean("cellImbalanceAlertEnabled"))
         if (p.has("cellImbalanceThresholdV")) pm.saveCellImbalanceThresholdV(p.getDouble("cellImbalanceThresholdV"))

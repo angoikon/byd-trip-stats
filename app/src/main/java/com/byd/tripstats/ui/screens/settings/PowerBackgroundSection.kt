@@ -30,7 +30,8 @@ import kotlinx.coroutines.launch
 
 /**
  * "Power & background" settings: the off-state background-activity mode (Always On / Deep Sleep;
- * DiLink-5 always runs Always On and gets a note instead), the Wi-Fi keepalive that
+ * DiLink-5 always runs Always On and gets a note instead), opening the app at switch-on (not on
+ * DiLink-5), the Wi-Fi keepalive that
  * runs while the car is off, and — DiLink-5 only — the
  * vehicle-data access switch. These are system behaviours on the head unit rather than display
  * preferences, so they are a page of the App tab (beside backups, compatibility and diagnostics)
@@ -44,6 +45,9 @@ internal fun PowerBackgroundSection(context: Context, scope: CoroutineScope) {
     )
     val wifiKeepalive by preferencesManager.wifiKeepaliveWhenOff.collectAsState(
         initial = preferencesManager.getCachedWifiKeepaliveWhenOff()
+    )
+    val openOnSwitchOn by preferencesManager.openOnSwitchOn.collectAsState(
+        initial = preferencesManager.getCachedOpenOnSwitchOn()
     )
     // Several toggles on this page act through the one-time ADB setup — the Wi-Fi keepalive
     // (DiLink-3 only) and the DiLink-5 vehicle-data switch are dead switches without it, so
@@ -159,6 +163,44 @@ internal fun PowerBackgroundSection(context: Context, scope: CoroutineScope) {
                         else
                             MaterialTheme.colorScheme.onSurfaceVariant,
                         fontWeight = if (offStateMode == mode) FontWeight.Medium else FontWeight.Normal,
+                    )
+                }
+            }
+
+            // Open the app when the car is switched on (OpenOnSwitchOn). It starts itself through the
+            // ADB channel, or with "display over other apps" where it holds that; not on DiLink-5.
+            if (!DiLink5Platform.isDiLink5) {
+                val canOpen = adbSetupOk || android.provider.Settings.canDrawOverlays(context)
+                HorizontalDivider(color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.15f))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            stringResource(R.string.open_on_switch_on_label),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            stringResource(
+                                if (canOpen) R.string.open_on_switch_on_desc else R.string.requires_adb_setup_hint
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    BrandSwitch(
+                        checked = openOnSwitchOn,
+                        enabled = canOpen,
+                        onCheckedChange = { enabled ->
+                            scope.launch { preferencesManager.saveOpenOnSwitchOn(enabled) }
+                        },
                     )
                 }
             }
