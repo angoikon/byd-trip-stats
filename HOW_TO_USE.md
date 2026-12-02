@@ -395,8 +395,9 @@ screen.
 
 ## Battery history in the web companion
 
-The battery button beside the notification bell, which shows the battery level and odometer as of
-the last trip or charge, opens the same **48-hour HV / 12V chart** as the dashboard card: **12V** on the left axis, **SoC** on the right, charging periods shaded green, and
+The battery button beside the notification bell shows the car's battery level as last read (at most
+a minute old while the app runs, with a ⚡ while it charges; a page showing a backup shows where its
+newest trip or charge ended) and the odometer. It opens the same **48-hour HV / 12V chart** as the dashboard card: **12V** on the left axis, **SoC** on the right, charging periods shaded green, and
 Latest / Min / Max / Δ above it along with the current HV pack voltage.
 
 Gaps in the line are stretches where the app wasn't running, so nothing was sampled. On a DiLink-3

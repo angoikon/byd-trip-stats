@@ -1026,13 +1026,17 @@ function icon(name, cls = '') {
 document.querySelectorAll('[data-icon]').forEach(el => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)));
 
 /** The header's battery glyph, filled to the level it shows. */
-function battIcon(pct) {
+function battIcon(pct, charging = false) {
   const w = (Math.max(0, Math.min(100, pct)) / 100 * 17).toFixed(1);
   const fill = pct <= 20 ? 'var(--warn)' : 'var(--good)';
+  // While charging, a bolt across the body, outlined in the chip's colour so it reads over the level.
+  const bolt = charging
+    ? `<path d="M13.1 2.2 7.8 7.6h3.5l-1.5 4.2 5.4-5.8h-3.5z" style="fill:var(--text);stroke:var(--panel);stroke-width:1;stroke-linejoin:round"/>`
+    : '';
   return `<svg class="batt-ico" viewBox="0 0 26 14" aria-hidden="true">
     <rect x="0.75" y="0.75" width="21.5" height="12.5" rx="3" style="fill:none;stroke:currentColor;stroke-width:1.5"/>
     <rect x="23.4" y="4.5" width="2.1" height="5" rx="1" style="fill:currentColor"/>
-    <rect x="2.75" y="2.75" width="${w}" height="8.5" rx="1.5" style="fill:${fill}"/></svg>`;
+    <rect x="2.75" y="2.75" width="${w}" height="8.5" rx="1.5" style="fill:${fill}"/>${bolt}</svg>`;
 }
 
 const $ = id => document.getElementById(id);
@@ -1044,6 +1048,8 @@ const charts = {};
 let leafletMap = null;
 const schema = {};       // table -> Set<columnName>
 let liveMode = false;    // true when served by the car's embedded HTTP server
+let liveBatt = null;      // { t, soc, charging }: the car's latest battery reading (live mode)
+let liveBattTimer = null;
 let currentView = 'drop';
 
 // Detect which columns actually exist — handles DBs from any schema version.
@@ -1122,6 +1128,7 @@ function enterLiveMode() {
   setReachState('drop');
   setChrome();
   startNotifications();
+  startLiveBattery();
   // Both lists feed the header's battery chip, whichever tab opens first.
   fetchTrips().catch(() => {});
   fetchCharges().catch(() => {});
@@ -1143,7 +1150,7 @@ async function probeCar() {
     const tid  = setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS);
     const r    = await fetch('/api/status', { signal: ctrl.signal, cache: 'no-store' });
     clearTimeout(tid);
-    if (r.ok) enterLiveMode();
+    if (r.ok) { enterLiveMode(); noteStatus(await r.json().catch(() => null)); }
     else if (r.status === 401) goToLogin();
     else setReachState('drop');
   } catch (_) {
@@ -1167,6 +1174,7 @@ async function onResume() {
   try {
     const r = await fetch('/api/status', { cache: 'no-store' });
     if (r.status === 401) { goToLogin(); return; }
+    if (r.ok) noteStatus(await r.json().catch(() => null));
     if (currentView === 'trips')   refreshList('trip');
     if (currentView === 'charges') refreshList('charge');
   } catch (_) { /* out of reach for a moment — the next call says so */ }
@@ -1718,7 +1726,7 @@ async function loadFile(file) {
     if (!tables.includes('trips')) { db = prev; throw new Error('Not a BYD Trip Stats database.'); }
     if (prev) prev.close();
     loadSchema();
-    if (liveMode) { liveMode = false; stopNotifications(); }
+    if (liveMode) { liveMode = false; stopNotifications(); stopLiveBattery(); }
     setReachState('drop');
     setChrome();
     store.trips = null; store.charges = null;
@@ -1769,12 +1777,14 @@ function fmtLongDate(ms) {                                                      
   const d = new Date(+ms);
   return `${weekday(ms, 'long')}, ${d.getDate()} ${d.toLocaleDateString(LOCALE, { month: 'long' })} ${d.getFullYear()}`;
 }
-/** 55 min · 1 h 06 · 7 h 08 — minutes rounded down, as the app does. */
+/** 55 min · 1h 6m · 7h 42m — minutes rounded down, as the app does. */
 function fmtDur(ms) {
   if (!(ms > 0)) return '—';
   const m = Math.floor(ms / 60000);
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${pad2(m % 60)}`;
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h ${m % 60}m`;
 }
+/** Total time of [items] as their rows show it: whole minutes each, so the total adds up to the rows. */
+const shownDurMs = items => items.reduce((a, x) => a + (x.durMs > 0 ? Math.floor(x.durMs / 60000) * 60000 : 0), 0);
 function timeRange(x) {
   if (!x.end) return `${fmtTime(x.start)} – in progress`;
   const sameDay = dayKey(x.start) === dayKey(x.end);
@@ -2111,6 +2121,7 @@ function renderPeriodCard(kind, items, r) {
   fillBuckets(bks, items, isTrip ? t => t.dist : s => s.kwh);
   labelBuckets(bks, r, kind);
   const durMs = items.reduce((a, x) => a + x.durMs, 0);
+  const shownMs = shownDurMs(items);
   const unitOf = bks[0]?.unit || 'day';
   const per = { day: 'Daily', week: 'Weekly', month: 'Monthly' }[unitOf];
   let eyebrow, hero, unit, subD, subM, kpis, chartTitle, perDay;
@@ -2118,8 +2129,8 @@ function renderPeriodCard(kind, items, r) {
     const dist = items.reduce((a, t) => a + t.dist, 0);
     const energy = items.reduce((a, t) => a + t.energy, 0);
     eyebrow = 'Distance'; hero = nf(dist, 1); unit = 'km';
-    subD = items.length ? `${fmtDur(durMs)} behind the wheel` : 'No driving';
-    subM = items.length ? `${fmtDur(durMs)} driving` : '';
+    subD = items.length ? `${fmtDur(shownMs)} behind the wheel` : 'No driving';
+    subM = items.length ? `${fmtDur(shownMs)} driving` : '';
     const eff = weightedEff(items);
     kpis = [[nf(energy, 1), 'kWh used'], [eff > 0 ? nf(eff, 1) : '—', 'kWh/100km'], [items.length.toLocaleString(LOCALE), items.length === 1 ? 'trip' : 'trips']];
     chartTitle = unitOf === 'hour' ? 'Distance by hour' : `${per} distance`;
@@ -2129,8 +2140,8 @@ function renderPeriodCard(kind, items, r) {
     const hours = durMs / 3_600_000;
     const peak = items.reduce((a, s) => Math.max(a, s.peak), 0);
     eyebrow = 'Energy added'; hero = nf(kwh, 1); unit = 'kWh';
-    subD = items.length ? `${fmtDur(durMs)} plugged in` : 'No charging';
-    subM = items.length ? `${fmtDur(durMs)} plugged in` : '';
+    subD = items.length ? `${fmtDur(shownMs)} plugged in` : 'No charging';
+    subM = items.length ? `${fmtDur(shownMs)} plugged in` : '';
     kpis = [[items.length.toLocaleString(LOCALE), items.length === 1 ? 'session' : 'sessions'],
             [hours > 0 && kwh > 0 ? nf(kwh / hours, 1) : '—', 'kW average'],
             [peak > 0 ? nf(peak, 1) : '—', 'kW peak']];
@@ -2245,7 +2256,9 @@ function chargeRowHtml(s, flat) {
 function groupSum(kind, items) {
   if (kind === 'trip') {
     const dist = items.reduce((a, t) => a + t.dist, 0), kwh = items.reduce((a, t) => a + t.energy, 0);
-    return `${plural(items.length, 'trip', 'trips')} · ${nf(dist, 1)} km<span class="kwh"> · ${nf(kwh, 1)} kWh</span>`;
+    const dur = shownDurMs(items);
+    const time = dur > 0 ? ` · ${fmtDur(dur)}` : '';
+    return `${plural(items.length, 'trip', 'trips')} · ${nf(dist, 1)} km${time}<span class="kwh"> · ${nf(kwh, 1)} kWh</span>`;
   }
   return `${plural(items.length, 'session', 'sessions')} · +${nf(items.reduce((a, s) => a + s.kwh, 0), 1)} kWh`;
 }
@@ -2490,8 +2503,33 @@ function renderSide(kind, x) {
 }
 
 // ── Header battery chip ────────────────────────────────────────────────────────
-// The battery level at the end of the newest trip or charge, and the highest odometer reading.
-// That is the last thing recorded, not a live reading, and the tooltip says when it was.
+// The battery level as last known, and the highest odometer reading. From the car, that is its
+// latest reading (/api/status, at most a minute old while the app runs, so it follows a charge
+// under way); from a backup, the end of the newest trip or charge. Whichever is newer wins, and
+// the tooltip says what it is and when.
+
+/** Takes the battery reading that comes with /api/status (absent from a car without one yet). */
+function noteStatus(j) {
+  const b = j?.battery;
+  const soc = b ? (+b.socPanel > 0 ? +b.socPanel : +b.soc) : 0;   // the panel's figure first, as the lists
+  liveBatt = liveMode && b && soc > 0 && +b.t > 0 ? { t: +b.t, soc, charging: !!b.charging } : null;
+  updateBattChip();
+}
+function startLiveBattery() {
+  clearInterval(liveBattTimer);
+  liveBattTimer = setInterval(async () => {
+    if (!liveMode || document.hidden) return;   // resuming asks again (onResume)
+    try {
+      const r = await fetch('/api/status', { cache: 'no-store' });
+      if (r.ok) noteStatus(await r.json());
+    } catch (_) { /* out of reach for a moment — keep the last reading */ }
+  }, 60000);
+}
+function stopLiveBattery() {
+  clearInterval(liveBattTimer);
+  liveBatt = null;
+}
+
 function updateBattChip() {
   let best = null, odo = 0;
   for (const t of store.trips || []) {
@@ -2502,15 +2540,18 @@ function updateBattChip() {
     if (s.end && s.socEnd != null && (!best || s.end > best.t)) best = { t: s.end, soc: s.socEnd, what: 'charge' };
     if (s.odo > odo) odo = s.odo;
   }
+  if (liveMode && liveBatt && (!best || liveBatt.t >= best.t)) best = { ...liveBatt, what: 'live' };
   const chip = $('batt-chip');
   if (!best) { chip.hidden = true; return; }
   const soc = Math.round(best.soc);
-  $('batt-ico').innerHTML = battIcon(soc);
+  $('batt-ico').innerHTML = battIcon(soc, best.what === 'live' && best.charging);
   $('batt-soc').textContent = soc + '%';
   $('batt-odo').textContent = odo > 0 ? `${Math.round(odo).toLocaleString(LOCALE)} km` : '';
   chip.querySelector('.vsep').hidden = !(odo > 0);
   chip.disabled = !liveMode;
-  const what = `${soc}% at the end of the last ${best.what}, ${fmtDate(best.t)}` +
+  const what = (best.what === 'live'
+      ? `${soc}%${best.charging ? ', charging' : ''}, the car's latest reading, ${fmtDate(best.t)}`
+      : `${soc}% at the end of the last ${best.what}, ${fmtDate(best.t)}`) +
                (odo > 0 ? ` · odometer ${nf(odo, 1)} km` : '');
   chip.title = what + (liveMode ? '\nOpens the 48-hour HV / 12V battery chart' : '');
   chip.setAttribute('aria-label', liveMode ? `Battery history. ${what}` : what);

@@ -145,7 +145,7 @@ class LocalWebServer(
         val isPost = session.method == Method.POST
         return when {
             uri == "/" || uri == "/index.html"                -> serveAsset("pwa/index.html", "text/html; charset=utf-8")
-            uri == "/api/status"                              -> serveJson("""{"ready":true}""")
+            uri == "/api/status"                              -> serveStatus()
             isPost && uri.matches(Regex("/api/trips/\\d+/favourite"))   -> setTripFavourite(session, uri.favId("trips"))
             isPost && uri.matches(Regex("/api/charges/\\d+/favourite")) -> setChargeFavourite(session, uri.favId("charges"))
             uri == "/api/trips"                               -> serveTrips()
@@ -569,6 +569,27 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
      * SoC is resolved here against the user's Panel/BMS preference so the companion plots exactly
      * what the app plots, rather than picking a field of its own.
      */
+    /**
+     * The probe the page sends on opening and on coming back, and every minute while it is open:
+     * "ready", plus the car's latest battery reading for the header's battery button. That reading
+     * is the newest point of the 48-hour battery history, taken at least once a minute while the
+     * app runs, so it follows a charge as it happens; the trips and charges the button used alone
+     * show only where the last finished one ended.
+     */
+    private fun serveStatus(): Response {
+        val status = JSONObject().put("ready", true)
+        BatteryVoltageHistoryRepository.getInstance(context).history.value
+            .lastOrNull { it.soc > 0.0 || it.socPanel > 0 }
+            ?.let { p ->
+                status.put("battery", JSONObject()
+                    .put("t", p.timestamp)
+                    .put("soc", p.soc)
+                    .put("socPanel", p.socPanel)
+                    .put("charging", p.isChargingSample))
+            }
+        return serveJson(status.toString())
+    }
+
     private fun serveBatteryHistory(): Response {
         val socSource = PreferencesManager(context).getCachedSocSource()
         val points = BatteryVoltageHistoryRepository.getInstance(context).history.value
