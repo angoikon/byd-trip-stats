@@ -72,6 +72,7 @@ import com.byd.tripstats.data.preferences.speedUnit
 import com.byd.tripstats.data.preferences.DashboardCardId
 import com.byd.tripstats.sdk.VehicleTelemetrySnapshot
 import com.byd.tripstats.ui.components.BrandSwitch
+import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.ui.components.RangeDataPoint
 import com.byd.tripstats.ui.theme.BatteryBlue
 import com.byd.tripstats.ui.theme.BydEcoTealDim
@@ -591,7 +592,8 @@ private fun RangeBlock(
     BoxWithConstraints(modifier = modifier) {
         val bigSize = minOf(maxHeight.value * 0.34f, maxWidth.value * 0.22f).coerceIn(34f, 92f).sp
         Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
-            // The chart icon, as on the Cards layout's chart tile, says the label opens the chart.
+            // The chart icon, as on the Cards layout's chart tile, says what opens, and the ›, as on
+            // everything else that opens something, that it does.
             Row(
                 modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onOpenChart),
                 verticalAlignment = Alignment.CenterVertically
@@ -610,8 +612,11 @@ private fun RangeBlock(
                     fontWeight = FontWeight.SemiBold,
                     color = accent,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    // Shrinks before the › does, when the label runs long.
+                    modifier = Modifier.weight(1f, fill = false)
                 )
+                OpensChevron()
             }
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Row(
@@ -1453,7 +1458,7 @@ private fun CarHero(
                         color = MaterialTheme.colorScheme.secondary,
                         maxLines = 1
                     )
-                    com.byd.tripstats.ui.components.OpensChevron(size = 18.dp)
+                    OpensChevron(size = 18.dp)
                 }
             }
         }
