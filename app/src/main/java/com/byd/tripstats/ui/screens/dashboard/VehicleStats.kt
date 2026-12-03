@@ -375,15 +375,29 @@ internal enum class ReadingPart {
 /**
  * Splits a card's formatted reading so the figures lead and the rest recedes: "571 V / 13.70 V" is
  * 571, " V ", "/", " ", 13.70, " V". It reads the finished, translated string, so no translation
- * has to be cut into pieces: no label in any of them holds a digit. A reading with no figure at
+ * has to be cut into pieces: the one label that holds digits, "PM2.5", carries them on a Latin word,
+ * which keeps them out of the figures. A reading with no figure at
  * all ("Standard / Normal") keeps its words full size and only greys the slashes.
  */
 internal fun readingParts(value: String): List<Pair<String, ReadingPart>> {
     val hasFigure = value.any { it.isDigit() || it == '—' }
+    // Digits that carry on a Latin word are part of its name, not a figure: "PM2.5", "PM2,5".
+    val inWord = BooleanArray(value.length)
+    for (i in value.indices) {
+        val c = value[i]
+        val prevInWord = i > 0 && inWord[i - 1]
+        inWord[i] = when {
+            c in 'A'..'Z' || c in 'a'..'z' -> true
+            c.isDigit() -> prevInWord
+            c == '.' || c == ',' -> prevInWord && value[i - 1].isDigit() && value.getOrNull(i + 1)?.isDigit() == true
+            else -> false
+        }
+    }
     fun partAt(i: Int): ReadingPart {
         val c = value[i]
         val next = value.getOrNull(i + 1)
         return when {
+            hasFigure && inWord[i] -> ReadingPart.UNIT
             // A slash inside a unit ("µg/m³") is part of it, not the "/" between two figures.
             c == '/' && hasFigure && value.getOrNull(i - 1)?.isLetter() == true && next?.isLetter() == true ->
                 ReadingPart.UNIT

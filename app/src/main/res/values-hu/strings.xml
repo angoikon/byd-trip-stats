@@ -76,6 +76,7 @@
     <string name="change_drive_mode_hint">Váltson vezetési módot a kijelző inicializálásához</string>
     <string name="slope_value">Lejtés: %1$s°</string>
     <string name="ambient_temp_value">Környezet: %1$s °C</string>
+    <string name="pm25_value">PM2.5: %1$s / %2$s μg/m³</string>
     <string name="cells_awaiting">Cellák: adatokra várva…</string>
     <string name="cells_range">Cellák: %1$s – %2$s V</string>
     <string name="cells_min_only">Cellák: %1$s V</string>

@@ -333,11 +333,13 @@ internal fun batteryTemps(telemetry: VehicleTelemetry, vehicleSnapshot: VehicleT
 }
 
 /**
- * The particulates (PM2.5) inside / outside, in µg/m³, as the title of a pair reads elsewhere
- * (HV / 12V); "—" for a side not read yet. Null with neither: cars without the sensors never get one.
+ * The particulates (PM2.5) inside and outside, the figures of *PM2.5: 7 / 19 µg/m³*, in the order a
+ * pair reads elsewhere (HV / 12V); "—" for a side not read yet. Null with neither: cars without the
+ * sensors never get one.
  */
-internal fun pm25Reading(inside: Int?, outside: Int?): String? =
-    if (inside == null && outside == null) null else "${inside ?: "—"} / ${outside ?: "—"} µg/m³"
+internal fun pm25Figures(inside: Int?, outside: Int?): Pair<String, String>? =
+    if (inside == null && outside == null) null
+    else (inside?.toString() ?: "—") to (outside?.toString() ?: "—")
 
 /**
  * The Environment card's reading and the line under it, in every layout: the particulates, with the
@@ -353,7 +355,8 @@ internal fun environmentReading(
         R.string.ambient_temp_value,
         vehicleSnapshot?.instrumentOutCarTemperature ?: telemetry.instrumentOutCarTemperature ?: "—"
     )
-    val pm25 = pm25Reading(vehicleSnapshot?.pm25InCar, vehicleSnapshot?.pm25OutCar)
+    val pm25 = pm25Figures(vehicleSnapshot?.pm25InCar, vehicleSnapshot?.pm25OutCar)
+        ?.let { (inside, outside) -> stringResource(R.string.pm25_value, inside, outside) }
     return if (pm25 != null) pm25 to ambient else ambient to null
 }
 

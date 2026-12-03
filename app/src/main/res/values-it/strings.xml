@@ -79,6 +79,7 @@
     <string name="change_drive_mode_hint">Cambia la modalità di guida per inizializzare il display</string>
     <string name="slope_value">Pendenza: %1$s°</string>
     <string name="ambient_temp_value">Ambiente: %1$s °C</string>
+    <string name="pm25_value">PM2.5: %1$s / %2$s μg/m³</string>
     <string name="cells_awaiting">Celle: in attesa di dati…</string>
     <string name="cells_range">Celle: %1$s – %2$s V</string>
     <string name="cells_min_only">Celle: %1$s V</string>

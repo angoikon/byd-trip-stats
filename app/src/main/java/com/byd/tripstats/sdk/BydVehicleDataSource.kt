@@ -17,6 +17,7 @@ import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.os.Looper
 import android.os.SystemClock
+import java.util.concurrent.TimeUnit
 import android.hardware.bydauto.tyre.AbsBYDAutoTyreListener
 import android.hardware.bydauto.tyre.BYDAutoTyreDevice
 import android.util.Log
@@ -27,11 +28,13 @@ import com.byd.tripstats.data.model.VehicleTelemetry
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.runtimebridge.RuntimeExtensionBridge
 import com.byd.tripstats.util.DiagLog
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -101,6 +104,13 @@ private const val SPEED_STALE_GRACE_MS = 3_500L
 // How recently the Speed device's event stream must have fired for it to "own" the
 // displayed speed (so the poll getter, which can freeze at a stale 0, doesn't clobber it).
 private const val SPEED_EVENT_FRESHNESS_MS = 3_000L
+/**
+ * How long the vendor-log reader waits before it starts `logcat` again, by how many of its runs in a
+ * row ended within a minute: 5 s after a run that lasted, then 30 s, 2 min and 5 min.
+ */
+private val READ_LOGS_RESTART_DELAYS_MS = longArrayOf(5_000L, 30_000L, 120_000L, 300_000L)
+/** diag.log's PM2.5 line: the first reading of each reader run, then at most this often. */
+private const val PM25_DIAG_INTERVAL_MS = 30 * 60_000L
 /** How long a gear the car reported stands as its gear for [VehicleTelemetry.carReadsPark]. The gearbox is polled every ~5 s. */
 private const val GEAR_READ_FRESH_MS = 60_000L
 // Min spacing between committed typed-speed pushes (onSpeedChanged). The cluster can fire
@@ -1458,6 +1468,10 @@ class BydVehicleDataSource(context: Context) {
     private var pollingScope: CoroutineScope? = null
     private var pollingJob: Job? = null
     private var readLogsMonitorJob: Job? = null
+    // The vendor-log reader's logcat, so stop() can end it: cancelling the job doesn't end a blocked read.
+    @Volatile private var readLogsProcess: Process? = null
+    // When diag.log last got a PM2.5 line; 0 = not since the reader last started.
+    @Volatile private var lastPm25DiagElapsedMs = 0L
     private var lastChargingPowerRawElapsedMs = 0L
     // lazy: on DiLink-5 without a bundled jar, constructing this touches OEM types that may not be
     // resolvable yet (before consent+injection). Deferring to first access means any failure happens
@@ -2426,6 +2440,8 @@ class BydVehicleDataSource(context: Context) {
         pollingJob = null
         readLogsMonitorJob?.cancel()
         readLogsMonitorJob = null
+        readLogsProcess?.destroy()
+        readLogsProcess = null
         pollingScope?.cancel()
         pollingScope = null
         try { chargingDevice?.unregisterListener(chargingListener) } catch (_: Exception) {}
@@ -6845,6 +6861,14 @@ class BydVehicleDataSource(context: Context) {
         }
     }
 
+    /**
+     * Reads the car's own climate log lines through `logcat`: on DiLink-3 that is where the
+     * particulates (PM2.5) come from, a new figure every second. `logcat` can end on its own, and
+     * when it did nothing started it again: on the dev Seal (2026-12-03) the app process had lived
+     * 11 h, through a parked night, with no reader left, and the Environment card had lost its
+     * particulates while the car's log held them. So it starts again whenever it ends, sooner after a
+     * run that lasted, and diag.log says how it ended.
+     */
     private fun startReadLogsMonitor() {
         if (readLogsMonitorJob != null) return
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_LOGS) != PackageManager.PERMISSION_GRANTED) {
@@ -6858,13 +6882,41 @@ class BydVehicleDataSource(context: Context) {
         }
         val scope = pollingScope ?: CoroutineScope(Dispatchers.IO)
         readLogsMonitorJob = scope.launch {
+            var runs = 0
+            var shortRunsInARow = 0
             try {
-                seedVendorLogSignals(vendorFilters)
-                monitorVendorLogSignals(vendorFilters)
-            } catch (t: Throwable) {
-                Log.i(TAG, "ℹ️ readlogs monitor failed: ${t.javaClass.simpleName}: ${t.message}")
+                while (isActive) {
+                    val startedMs = SystemClock.elapsedRealtime()
+                    lastPm25DiagElapsedMs = 0L
+                    val ending = try {
+                        if (runs == 0) seedVendorLogSignals(vendorFilters)
+                        monitorVendorLogSignals(vendorFilters)
+                    } catch (c: CancellationException) {
+                        throw c
+                    } catch (t: Throwable) {
+                        "${t.javaClass.simpleName}: ${t.message}"
+                    }
+                    if (!isActive) break
+                    runs += 1
+                    val ranMs = SystemClock.elapsedRealtime() - startedMs
+                    shortRunsInARow = if (ranMs < 60_000L) shortRunsInARow + 1 else 0
+                    val waitMs = READ_LOGS_RESTART_DELAYS_MS[
+                        (shortRunsInARow - 1).coerceIn(0, READ_LOGS_RESTART_DELAYS_MS.lastIndex)
+                    ]
+                    // The first few, then every 20th: a reader that keeps ending mustn't bury the log.
+                    if (runs <= 5 || runs % 20 == 0) {
+                        runCatching {
+                            DiagLog.event(
+                                appContext, TAG,
+                                "🌫️ vendor log reader ended after ${ranMs / 1000}s ($ending) — " +
+                                    "starting it again in ${waitMs / 1000}s (#$runs)"
+                            )
+                        }
+                    }
+                    delay(waitMs)
+                }
             } finally {
-                readLogsMonitorJob = null
+                if (readLogsMonitorJob === coroutineContext[Job]) readLogsMonitorJob = null
             }
         }
     }
@@ -6889,23 +6941,39 @@ class BydVehicleDataSource(context: Context) {
         }
     }
 
-    private fun monitorVendorLogSignals(vendorFilters: List<String>) {
+    /**
+     * Streams the vendor log lines until `logcat` ends (it starts with what the buffer already holds).
+     * Returns how it ended, for diag.log: logcat's exit code and its last line, where it says why.
+     */
+    private fun monitorVendorLogSignals(vendorFilters: List<String>): String {
         val process = ProcessBuilder(
             "logcat", "-v", "brief",
             *vendorFilters.toTypedArray(),
             "*:S"
         ).redirectErrorStream(true).start()
+        readLogsProcess = process
 
         if (ENABLE_LAB_DIAGNOSTICS) {
             Log.i(TAG, "ℹ️ readlogs live monitor started filters=${vendorFilters.joinToString()}")
         }
 
-        process.inputStream.bufferedReader().useLines { lines ->
-            lines.forEach { rawLine ->
-                val line = rawLine.trim()
-                applyVendorLogSignal(line)
+        var lastLine = ""
+        try {
+            process.inputStream.bufferedReader().useLines { lines ->
+                lines.forEach { rawLine ->
+                    val line = rawLine.trim()
+                    if (line.isNotEmpty()) lastLine = line
+                    applyVendorLogSignal(line)
+                }
             }
+        } finally {
+            process.destroy()
+            if (readLogsProcess === process) readLogsProcess = null
         }
+        val exit = runCatching {
+            if (process.waitFor(2, TimeUnit.SECONDS)) process.exitValue().toString() else "?"
+        }.getOrDefault("?")
+        return "exit=$exit, last: '${lastLine.take(100)}'"
     }
 
     private fun applyVendorLogSignal(line: String): Boolean {
@@ -6975,6 +7043,15 @@ class BydVehicleDataSource(context: Context) {
             "pm25Snapshot",
             "🌫️ PM2.5 snapshot[$source]: in=${nextIn ?: "n/a"} out=${nextOut ?: "n/a"}"
         )
+        // diag.log (release builds strip the line above): the first reading after the reader starts,
+        // then one every 30 min. The car sends a new figure every second, so every change would bury it.
+        val nowMs = SystemClock.elapsedRealtime()
+        if (lastPm25DiagElapsedMs == 0L || nowMs - lastPm25DiagElapsedMs >= PM25_DIAG_INTERVAL_MS) {
+            lastPm25DiagElapsedMs = nowMs
+            runCatching {
+                DiagLog.event(appContext, TAG, "🌫️ PM2.5 in=${nextIn ?: "-"} out=${nextOut ?: "-"} ($source)")
+            }
+        }
     }
 
     private fun isVerboseEventLabel(label: String): Boolean = ENABLE_VERBOSE_RAW_EVENT_LOGS && label in setOf(

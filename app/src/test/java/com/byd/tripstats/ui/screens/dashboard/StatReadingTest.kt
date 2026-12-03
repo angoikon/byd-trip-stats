@@ -56,15 +56,33 @@ class StatReadingTest {
 
     @Test
     fun `the Environment card leads with particulates inside and outside`() {
-        assertEquals("7 / 19 µg/m³", pm25Reading(7, 19))
-        assertEquals("7 / — µg/m³", pm25Reading(7, null))
-        assertEquals("— / 19 µg/m³", pm25Reading(null, 19))
+        assertEquals("7" to "19", pm25Figures(7, 19))
+        assertEquals("7" to "—", pm25Figures(7, null))
+        assertEquals("—" to "19", pm25Figures(null, 19))
         // Cars without the sensors: the card leads with the outside temperature instead.
-        assertEquals(null, pm25Reading(null, null))
+        assertEquals(null, pm25Figures(null, null))
         assertEquals(
-            listOf("7" to FIGURE, " " to UNIT, "/" to SEPARATOR, " " to UNIT, "19" to FIGURE, " µg/m³" to UNIT),
-            parts("7 / 19 µg/m³")
+            listOf("7" to FIGURE, " " to UNIT, "/" to SEPARATOR, " " to UNIT, "19" to FIGURE, " μg/m³" to UNIT),
+            parts("7 / 19 μg/m³")
         )
+    }
+
+    @Test
+    fun `the digits of PM2,5 belong to its name, not to the figures`() {
+        assertEquals(
+            listOf("PM2.5: " to UNIT, "7" to FIGURE, " " to UNIT, "/" to SEPARATOR, " " to UNIT, "19" to FIGURE, " μg/m³" to UNIT),
+            parts("PM2.5: 7 / 19 μg/m³")
+        )
+        // German, French, Greek and Turkish write it with a comma; Japanese and Chinese with a full-width colon.
+        assertEquals("PM2,5: " to UNIT, parts("PM2,5: 7 / 19 μg/m³").first())
+        assertEquals("PM2.5：" to UNIT, parts("PM2.5：7 / 19 μg/m³").first())
+        // A side not read yet keeps its dash as the figure.
+        assertEquals(
+            listOf("PM2.5: " to UNIT, "—" to FIGURE, " " to UNIT, "/" to SEPARATOR, " " to UNIT, "19" to FIGURE, " мкг/м³" to UNIT),
+            parts("PM2.5: — / 19 мкг/м³")
+        )
+        // Hebrew's unit: the slash between its letters is part of it.
+        assertEquals(" מק\"ג/מ³" to UNIT, parts("PM2.5: 7 / 19 מק\"ג/מ³").last())
     }
 
     @Test
@@ -78,7 +96,7 @@ class StatReadingTest {
 
     @Test
     fun `the parts put back together are the reading`() {
-        listOf("571 V / 13.70 V", "SoH: 97.0% (stat)", "Standard / Normal", "", "— V / — V", "1015.1 kWh")
+        listOf("571 V / 13.70 V", "SoH: 97.0% (stat)", "Standard / Normal", "", "— V / — V", "1015.1 kWh", "PM2,5: 7 / — μg/m³")
             .forEach { value -> assertEquals(value, parts(value).joinToString("") { it.first }) }
     }
 }
