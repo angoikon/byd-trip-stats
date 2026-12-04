@@ -138,6 +138,8 @@ fun CardsDashboard(
     val appPx = with(d) { maxWidth.toPx() }
     val ratio = if (fullPx > 0f) appPx / fullPx else 1f
     val isNarrow = ratio < 0.72f
+    // Room for a spanning card's second line (LocalDashboardCardWide); the column is padded 12 dp a side.
+    val roomForWideCard = maxWidth - 24.dp >= WIDE_CARD_MIN_WIDTH
 
     if (isNarrow && !editMode) {
         // Split-screen reflow: a single height-filling column (no scroll). Power tiles and
@@ -183,18 +185,23 @@ fun CardsDashboard(
                         modifier = Modifier.fillMaxWidth().height(46.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        pair.forEach { id ->
-                            DashboardStatCard(
-                                id = id,
-                                telemetry = telemetry,
-                                vehicleSnapshot = vehicleSnapshot,
-                                tyreUnit = tyreUnit,
-                                onNavigateToBatteryDegradation = onNavigateToBatteryDegradation,
-                                onShowBattery12vHistory = onShowBattery12vHistory,
-                                onShowLifetimeEnergy = onShowLifetimeEnergy,
-                                onShowTyreDialog = onShowTyreDialog,
-                                modifier = Modifier.weight(1f).fillMaxHeight()
-                            )
+                        // The odd one out spans the row, with its second line beside the reading.
+                        CompositionLocalProvider(
+                            LocalDashboardCardWide provides (pair.size == 1 && roomForWideCard)
+                        ) {
+                            pair.forEach { id ->
+                                DashboardStatCard(
+                                    id = id,
+                                    telemetry = telemetry,
+                                    vehicleSnapshot = vehicleSnapshot,
+                                    tyreUnit = tyreUnit,
+                                    onNavigateToBatteryDegradation = onNavigateToBatteryDegradation,
+                                    onShowBattery12vHistory = onShowBattery12vHistory,
+                                    onShowLifetimeEnergy = onShowLifetimeEnergy,
+                                    onShowTyreDialog = onShowTyreDialog,
+                                    modifier = Modifier.weight(1f).fillMaxHeight()
+                                )
+                            }
                         }
                     }
                 }

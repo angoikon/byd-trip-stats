@@ -1304,6 +1304,7 @@
     <string name="essentials_tile_edit_sub">카드 재정렬</string>
     <string name="essentials_cards_title">대시보드 카드</string>
     <string name="essentials_cards_hint">최대 %1$d개, 이 순서로 표시.</string>
+    <string name="essentials_cards_split_only">분할 화면에서만</string>
     <string name="essentials_cards_default">기본값</string>
     <string name="essentials_move_up">위로 이동</string>
     <string name="essentials_move_down">아래로 이동</string>

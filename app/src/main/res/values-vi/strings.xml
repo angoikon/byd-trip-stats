@@ -1401,6 +1401,7 @@
     <string name="essentials_tile_edit_sub">Sắp xếp thẻ</string>
     <string name="essentials_cards_title">Thẻ bảng điều khiển</string>
     <string name="essentials_cards_hint">Tối đa %1$d, theo thứ tự này.</string>
+    <string name="essentials_cards_split_only">Chỉ khi chia đôi màn hình</string>
     <string name="essentials_cards_default">Mặc định</string>
     <string name="essentials_move_up">Lên</string>
     <string name="essentials_move_down">Xuống</string>

@@ -116,10 +116,10 @@ On DiLink 3, speed, gear, power and front-motor RPM update up to 10 times a seco
   - **Custom** — after the number of days you set with − and +, the start day included.
 
   Trip 1 and Trip 2 add up the trips the app records anyway; they record nothing of their own, so a trip you delete in History drops out of them too.
-- **The cards** — battery temperature on a cold-to-hot gauge, HV / 12 V, motor speeds, altitude and incline (tap it for the trip's elevation profile), and environment. A card with a › opens something. **Edit** chooses up to five and their order, including the Cards layout's tyres, driving modes, odometer and total discharge.
+- **The cards** — battery temperature on a cold-to-hot gauge, HV / 12 V, motor speeds, altitude and incline (tap it for the trip's elevation profile), and environment. A card with a › opens something. **Edit** chooses up to six and their order, including **Consumption**, the instant consumption that the other layouts show when you tap Power, and the Cards layout's tyres, driving modes, odometer and total discharge. The full-width row shows the first five; the sixth shows in split screen.
 - **Shortcuts** — Battery Health, Charges and Trips (this month's energy and distance), and Charts (consumption, distance and energy).
 
-In split screen everything stacks into one column, without the picture.
+In split screen everything stacks into one column, without the picture. The cards come in three pairs there, the sixth included; with an odd number chosen, the last one takes the whole row, with its second line beside the reading.
 
 ---
 

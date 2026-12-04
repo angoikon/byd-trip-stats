@@ -375,23 +375,22 @@ internal enum class ReadingPart {
 /**
  * Splits a card's formatted reading so the figures lead and the rest recedes: "571 V / 13.70 V" is
  * 571, " V ", "/", " ", 13.70, " V". It reads the finished, translated string, so no translation
- * has to be cut into pieces: the one label that holds digits, "PM2.5", carries them on a Latin word,
- * which keeps them out of the figures. A reading with no figure at
+ * has to be cut into pieces: the label and the unit that hold digits, "PM2.5:" and "kWh/100km", are
+ * words that start with a Latin letter, which keeps their digits out of the figures. A reading with no figure at
  * all ("Standard / Normal") keeps its words full size and only greys the slashes.
  */
 internal fun readingParts(value: String): List<Pair<String, ReadingPart>> {
     val hasFigure = value.any { it.isDigit() || it == '—' }
-    // Digits that carry on a Latin word are part of its name, not a figure: "PM2.5", "PM2,5".
+    // A word that starts with a Latin letter is a label or a unit, digits and all: "PM2.5", "PM2,5",
+    // "kWh/100km". It runs over letters, digits and . , / ² ³, so a colon ends it, the full-width one
+    // of "SoH：97.0%" too, where no space follows.
+    fun wordChar(c: Char) = c.isLetterOrDigit() || c == '.' || c == ',' || c == '/' || c == '²' || c == '³'
     val inWord = BooleanArray(value.length)
-    for (i in value.indices) {
-        val c = value[i]
-        val prevInWord = i > 0 && inWord[i - 1]
-        inWord[i] = when {
-            c in 'A'..'Z' || c in 'a'..'z' -> true
-            c.isDigit() -> prevInWord
-            c == '.' || c == ',' -> prevInWord && value[i - 1].isDigit() && value.getOrNull(i + 1)?.isDigit() == true
-            else -> false
-        }
+    var w = 0
+    while (w < value.length) {
+        val startsWord = (value[w] in 'A'..'Z' || value[w] in 'a'..'z') && (w == 0 || !wordChar(value[w - 1]))
+        if (!startsWord) { w++; continue }
+        while (w < value.length && wordChar(value[w])) inWord[w++] = true
     }
     fun partAt(i: Int): ReadingPart {
         val c = value[i]

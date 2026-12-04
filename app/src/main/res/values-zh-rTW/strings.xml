@@ -1405,6 +1405,7 @@
     <string name="essentials_tile_edit_sub">重新排列卡片</string>
     <string name="essentials_cards_title">儀表板卡片</string>
     <string name="essentials_cards_hint">最多 %1$d 張，依此順序顯示。</string>
+    <string name="essentials_cards_split_only">僅限分割畫面</string>
     <string name="essentials_cards_default">預設</string>
     <string name="essentials_move_up">上移</string>
     <string name="essentials_move_down">下移</string>

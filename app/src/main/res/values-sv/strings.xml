@@ -1405,6 +1405,7 @@
     <string name="essentials_tile_edit_sub">Ordna kort</string>
     <string name="essentials_cards_title">Instrumentpanelens kort</string>
     <string name="essentials_cards_hint">Upp till %1$d, i den här ordningen.</string>
+    <string name="essentials_cards_split_only">Bara på delad skärm</string>
     <string name="essentials_cards_default">Standard</string>
     <string name="essentials_move_up">Flytta upp</string>
     <string name="essentials_move_down">Flytta ned</string>

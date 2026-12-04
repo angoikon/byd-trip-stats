@@ -1405,6 +1405,7 @@
     <string name="essentials_tile_edit_sub">Kaarten ordenen</string>
     <string name="essentials_cards_title">Dashboardkaarten</string>
     <string name="essentials_cards_hint">Maximaal %1$d, in deze volgorde.</string>
+    <string name="essentials_cards_split_only">Alleen in gesplitst scherm</string>
     <string name="essentials_cards_default">Standaard</string>
     <string name="essentials_move_up">Omhoog</string>
     <string name="essentials_move_down">Omlaag</string>

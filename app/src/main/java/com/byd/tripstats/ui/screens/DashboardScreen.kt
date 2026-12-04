@@ -601,6 +601,7 @@ fun DashboardContent(
             onShowLifetimeEnergy = onShowLifetimeEnergy,
             onShowElevation = onShowElevation,
             onPickCar = onPickCar,
+            instantConsumptionKwhPer100km = instantConsumptionKwhPer100km,
         )
         // Its Charts tile opens the consumption charts, as the CARDS top bar's chart icon does.
         if (consumptionExpanded) {

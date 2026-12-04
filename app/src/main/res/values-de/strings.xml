@@ -1304,6 +1304,7 @@
     <string name="essentials_tile_edit_sub">Karten anordnen</string>
     <string name="essentials_cards_title">Dashboard-Karten</string>
     <string name="essentials_cards_hint">Bis zu %1$d, in dieser Reihenfolge.</string>
+    <string name="essentials_cards_split_only">Nur im geteilten Bildschirm</string>
     <string name="essentials_cards_default">Standard</string>
     <string name="essentials_move_up">Nach oben</string>
     <string name="essentials_move_down">Nach unten</string>

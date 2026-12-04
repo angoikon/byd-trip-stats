@@ -86,6 +86,16 @@ class StatReadingTest {
     }
 
     @Test
+    fun `a unit with a number in it is all unit`() {
+        // Essentials' Consumption card: the 100 of kWh/100km is not a second figure.
+        assertEquals(listOf("17" to FIGURE, " kWh/100km" to UNIT), parts("17 kWh/100km"))
+        assertEquals(listOf("-12" to FIGURE, " kWh/100mi" to UNIT), parts("-12 kWh/100mi"))
+        assertEquals(listOf("—" to FIGURE, " kWh/100km" to UNIT), parts("— kWh/100km"))
+        // A duration's units still recede after their figures.
+        assertEquals(listOf("1" to FIGURE, "h " to UNIT, "28" to FIGURE, "min" to UNIT), parts("1h 28min"))
+    }
+
+    @Test
     fun `a reading without figures keeps its words full size`() {
         assertEquals(
             listOf("Standard " to FIGURE, "/" to SEPARATOR, " Normal" to FIGURE),

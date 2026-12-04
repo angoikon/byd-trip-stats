@@ -1405,6 +1405,7 @@
     <string name="essentials_tile_edit_sub">Ordne kort</string>
     <string name="essentials_cards_title">Dashbordkort</string>
     <string name="essentials_cards_hint">Opptil %1$d, vist i denne rekkefølgen.</string>
+    <string name="essentials_cards_split_only">Bare på delt skjerm</string>
     <string name="essentials_cards_default">Standard</string>
     <string name="essentials_move_up">Flytt opp</string>
     <string name="essentials_move_down">Flytt ned</string>

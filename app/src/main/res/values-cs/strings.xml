@@ -1401,6 +1401,7 @@
     <string name="essentials_tile_edit_sub">Uspořádat karty</string>
     <string name="essentials_cards_title">Karty přehledu</string>
     <string name="essentials_cards_hint">Nejvýše %1$d, v tomto pořadí.</string>
+    <string name="essentials_cards_split_only">Jen na rozdělené obrazovce</string>
     <string name="essentials_cards_default">Výchozí</string>
     <string name="essentials_move_up">Posunout nahoru</string>
     <string name="essentials_move_down">Posunout dolů</string>

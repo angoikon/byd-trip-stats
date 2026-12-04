@@ -2,6 +2,7 @@ package com.byd.tripstats.data.preferences
 
 import com.byd.tripstats.data.preferences.EssentialsCardId.ALTITUDE_INCLINE
 import com.byd.tripstats.data.preferences.EssentialsCardId.BATTERY_TEMP
+import com.byd.tripstats.data.preferences.EssentialsCardId.CONSUMPTION
 import com.byd.tripstats.data.preferences.EssentialsCardId.DISCHARGE
 import com.byd.tripstats.data.preferences.EssentialsCardId.ENVIRONMENT
 import com.byd.tripstats.data.preferences.EssentialsCardId.HV_12V
@@ -14,20 +15,32 @@ import org.junit.Test
 /** The Essentials layout's saved card row ([EssentialsCardId.parseShown]). Pure JVM. */
 class EssentialsCardIdTest {
 
-    @Test fun `nothing saved shows the five it was designed with`() {
+    @Test fun `nothing saved shows the five it was designed with, and the consumption sixth for split screen`() {
         assertEquals(EssentialsCardId.DEFAULT_SHOWN, EssentialsCardId.parseShown(null))
-        assertEquals(listOf(BATTERY_TEMP, HV_12V, MOTORS, ALTITUDE_INCLINE, ENVIRONMENT), EssentialsCardId.DEFAULT_SHOWN)
+        assertEquals(
+            listOf(BATTERY_TEMP, HV_12V, MOTORS, ALTITUDE_INCLINE, ENVIRONMENT, CONSUMPTION),
+            EssentialsCardId.DEFAULT_SHOWN
+        )
+        // The full-width row holds the first five.
+        assertEquals(5, EssentialsCardId.MAX_IN_ROW)
     }
 
     @Test fun `the saved order is kept`() {
         assertEquals(listOf(TYRES, BATTERY_TEMP, ODOMETER), EssentialsCardId.parseShown("TYRES,BATTERY_TEMP,ODOMETER"))
     }
 
-    @Test fun `unknown and repeated names are dropped, and no more than five are shown`() {
+    @Test fun `unknown and repeated names are dropped, and no more than six are shown`() {
         assertEquals(listOf(MOTORS, TYRES), EssentialsCardId.parseShown("MOTORS, SPEEDO ,TYRES,MOTORS"))
         assertEquals(
-            listOf(BATTERY_TEMP, HV_12V, MOTORS, ALTITUDE_INCLINE, TYRES),
-            EssentialsCardId.parseShown("BATTERY_TEMP,HV_12V,MOTORS,ALTITUDE_INCLINE,TYRES,DISCHARGE"),
+            listOf(BATTERY_TEMP, HV_12V, MOTORS, ALTITUDE_INCLINE, TYRES, DISCHARGE),
+            EssentialsCardId.parseShown("BATTERY_TEMP,HV_12V,MOTORS,ALTITUDE_INCLINE,TYRES,DISCHARGE,ODOMETER"),
+        )
+    }
+
+    @Test fun `a five-card choice saved before the sixth existed stays five`() {
+        assertEquals(
+            listOf(BATTERY_TEMP, HV_12V, MOTORS, ALTITUDE_INCLINE, ENVIRONMENT),
+            EssentialsCardId.parseShown("BATTERY_TEMP,HV_12V,MOTORS,ALTITUDE_INCLINE,ENVIRONMENT"),
         )
     }
 

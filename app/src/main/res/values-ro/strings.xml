@@ -1401,6 +1401,7 @@
     <string name="essentials_tile_edit_sub">Rearanjează cardurile</string>
     <string name="essentials_cards_title">Cardurile bordului</string>
     <string name="essentials_cards_hint">Cel mult %1$d, în această ordine.</string>
+    <string name="essentials_cards_split_only">Doar pe ecranul împărțit</string>
     <string name="essentials_cards_default">Implicit</string>
     <string name="essentials_move_up">Mută în sus</string>
     <string name="essentials_move_down">Mută în jos</string>

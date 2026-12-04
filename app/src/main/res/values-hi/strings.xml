@@ -1304,6 +1304,7 @@
     <string name="essentials_tile_edit_sub">कार्ड का क्रम बदलें</string>
     <string name="essentials_cards_title">डैशबोर्ड कार्ड</string>
     <string name="essentials_cards_hint">अधिकतम %1$d, इसी क्रम में।</string>
+    <string name="essentials_cards_split_only">केवल स्प्लिट स्क्रीन में</string>
     <string name="essentials_cards_default">डिफ़ॉल्ट</string>
     <string name="essentials_move_up">ऊपर ले जाएं</string>
     <string name="essentials_move_down">नीचे ले जाएं</string>

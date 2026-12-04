@@ -1405,6 +1405,7 @@
     <string name="essentials_tile_edit_sub">Kartları düzenle</string>
     <string name="essentials_cards_title">Gösterge paneli kartları</string>
     <string name="essentials_cards_hint">En fazla %1$d, bu sırayla.</string>
+    <string name="essentials_cards_split_only">Yalnızca bölünmüş ekranda</string>
     <string name="essentials_cards_default">Varsayılan</string>
     <string name="essentials_move_up">Yukarı taşı</string>
     <string name="essentials_move_down">Aşağı taşı</string>

@@ -1401,6 +1401,7 @@
     <string name="essentials_tile_edit_sub">Zmień kolejność kart</string>
     <string name="essentials_cards_title">Karty pulpitu</string>
     <string name="essentials_cards_hint">Do %1$d, w tej kolejności.</string>
+    <string name="essentials_cards_split_only">Tylko na podzielonym ekranie</string>
     <string name="essentials_cards_default">Domyślne</string>
     <string name="essentials_move_up">Przesuń w górę</string>
     <string name="essentials_move_down">Przesuń w dół</string>

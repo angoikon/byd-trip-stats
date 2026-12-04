@@ -59,6 +59,17 @@ val LocalDashboardCardCompact = compositionLocalOf { false }
  */
 val LocalDashboardCardDense = compositionLocalOf { false }
 
+/**
+ * With [LocalDashboardCardDense]: a card alone on its row of the split-screen grid, the odd one out,
+ * which spans the row. With the room it gets back the line under its reading (*Ambient: 8 °C*,
+ * *Cells: …*), beside the reading, and its full title. Only where the row is at least
+ * [WIDE_CARD_MIN_WIDTH] wide: a phone held upright spans the card without them.
+ */
+val LocalDashboardCardWide = compositionLocalOf { false }
+
+/** The narrowest row where a spanning card ([LocalDashboardCardWide]) has room for its second line. */
+internal val WIDE_CARD_MIN_WIDTH = 480.dp
+
 /** Localised title for a card id — used by the edit sheet where no telemetry is drawn. */
 @Composable
 fun dashboardCardTitle(id: DashboardCardId): String = when (id) {
@@ -247,7 +258,7 @@ fun DashboardStatCard(
         DashboardCardId.DRIVING -> CardTile(
             // Split screen puts the title and the modes on one line, where the full name was cut.
             title = stringResource(
-                if (LocalDashboardCardDense.current) R.string.stat_driving_dynamics_short
+                if (LocalDashboardCardDense.current && !LocalDashboardCardWide.current) R.string.stat_driving_dynamics_short
                 else R.string.stat_driving_dynamics
             ),
             value = run {
@@ -436,6 +447,19 @@ internal fun CardTile(
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(Modifier.width(8.dp))
+                // The odd card out spans its row, and shows its second line before the reading, which
+                // stays at the end, under the readings of the cards above.
+                if (LocalDashboardCardWide.current && !subtitle.isNullOrBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = 200.dp)
+                    )
+                    Spacer(Modifier.width(16.dp))
+                }
                 // Figures 18 sp, units 13 sp.
                 ReadingText(value, LocalTextStyle.current, unitScale = 0.8f, figureScale = 1.15f, fontSize = 16.sp)
                 if (onClick != null) OpensChevron(Modifier.padding(start = 4.dp), size = 18.dp)

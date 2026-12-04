@@ -3,8 +3,10 @@ package com.byd.tripstats.data.preferences
 /**
  * The cards the Essentials layout can show in its row under the trip card. Persisted by [name] (see
  * `PreferencesManager.essentialsCards`), so a constant must never be renamed; a removed one is mapped
- * in [REPLACED]. The first five are the defaults, the rest the Cards layout's ([DashboardCardId]),
- * offered for those who want them back. The Edit dialog lists them in this order.
+ * in [REPLACED]. The first five are the defaults; then the instant consumption, the other layouts'
+ * Power tile in its second view (Essentials leaves out the power, which the car's cluster shows); the
+ * rest the Cards layout's ([DashboardCardId]), offered for those who want them back. The Edit dialog
+ * lists them in this order.
  */
 enum class EssentialsCardId {
     BATTERY_TEMP,
@@ -12,20 +14,29 @@ enum class EssentialsCardId {
     MOTORS,
     ALTITUDE_INCLINE,
     ENVIRONMENT,
+    CONSUMPTION,
     TYRES,
     DRIVING,
     ODOMETER,
     DISCHARGE;
 
     companion object {
-        /** The row holds this many at most: five across a full-width screen. */
-        const val MAX_SHOWN = 5
+        /**
+         * The driver chooses this many at most: split screen shows them in three pairs, and the
+         * full-width row the first [MAX_IN_ROW].
+         */
+        const val MAX_SHOWN = 6
+
+        /** The full-width row holds this many: five across. A sixth shows in split screen only. */
+        const val MAX_IN_ROW = 5
 
         /**
-         * Shown until the driver chooses: what the car's own cluster doesn't show. Tyres are left out
-         * as the cluster shows their pressures and temperatures.
+         * Shown until the driver chooses: what the car's own cluster doesn't show, and the instant
+         * consumption sixth, for split screen's three pairs. Tyres are left out as the cluster shows
+         * their pressures and temperatures.
          */
-        val DEFAULT_SHOWN: List<EssentialsCardId> = listOf(BATTERY_TEMP, HV_12V, MOTORS, ALTITUDE_INCLINE, ENVIRONMENT)
+        val DEFAULT_SHOWN: List<EssentialsCardId> =
+            listOf(BATTERY_TEMP, HV_12V, MOTORS, ALTITUDE_INCLINE, ENVIRONMENT, CONSUMPTION)
 
         /**
          * Saved names of removed cards, and the card that took their place. AIR_QUALITY (particulates

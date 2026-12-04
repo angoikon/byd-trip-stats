@@ -180,6 +180,8 @@ fun EssentialsDashboard(
     onShowElevation: () -> Unit = {},
     /** Tap on the car's picture: the car choice, which leaves the top bar while the picture shows. */
     onPickCar: () -> Unit = {},
+    /** The Consumption card's figure, as the other layouts' Power tile shows it in its second view. */
+    instantConsumptionKwhPer100km: Double? = null,
 ) {
     val context = LocalContext.current
     val prefs = remember { PreferencesManager(context.applicationContext) }
@@ -240,7 +242,8 @@ fun EssentialsDashboard(
     val cards: @Composable (EssentialsCardId, Modifier) -> Unit = { card, m ->
         EssentialsCard(
             card, telemetry, vehicleSnapshot, unitSystem, tyreUnit,
-            onShowBattery12vHistory, onShowTyreDialog, onShowLifetimeEnergy, onShowElevation, m
+            onShowBattery12vHistory, onShowTyreDialog, onShowLifetimeEnergy, onShowElevation, m,
+            instantConsumptionKwhPer100km
         )
     }
     val shortcuts: @Composable (Modifier, ShortcutArrangement) -> Unit = { m, arrangement ->
@@ -303,8 +306,12 @@ fun EssentialsDashboard(
                             modifier = Modifier.fillMaxWidth().height(NARROW_CARD_HEIGHT),
                             horizontalArrangement = Arrangement.spacedBy(NARROW_GAP)
                         ) {
-                            pair.forEach { card -> cards(card, Modifier.weight(1f).fillMaxHeight()) }
-                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            // An odd one out spans the row rather than leave a gap beside it.
+                            CompositionLocalProvider(
+                                LocalDashboardCardWide provides (pair.size == 1 && inner >= WIDE_CARD_MIN_WIDTH)
+                            ) {
+                                pair.forEach { card -> cards(card, Modifier.weight(1f).fillMaxHeight()) }
+                            }
                         }
                     }
                 }
@@ -313,8 +320,10 @@ fun EssentialsDashboard(
         } else {
             val cardsHeight = (maxHeight * 0.22f).coerceIn(110.dp, 160.dp)
             val tilesHeight = (maxHeight * 0.12f).coerceIn(60.dp, 84.dp)
-            // Up to five across: below ~200 dp each, their figures take the smaller size.
-            val across = shownCards.size.coerceAtLeast(1)
+            // Up to five across (a sixth shows in split screen only): below ~200 dp each, their
+            // figures take the smaller size.
+            val rowCards = shownCards.take(EssentialsCardId.MAX_IN_ROW)
+            val across = rowCards.size.coerceAtLeast(1)
             val compactCards = (maxWidth - 24.dp - 12.dp * (across - 1)) / across < 200.dp
             // The trip's side takes 58 % of the card (64 % under 1100 dp, where 58 % cut its longer
             // names short), but never so little that it would have to put the range above the
@@ -332,7 +341,7 @@ fun EssentialsDashboard(
                         modifier = Modifier.fillMaxWidth().height(cardsHeight),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        shownCards.forEach { card -> cards(card, Modifier.weight(1f).fillMaxHeight()) }
+                        rowCards.forEach { card -> cards(card, Modifier.weight(1f).fillMaxHeight()) }
                     }
                 }
                 shortcuts(Modifier.fillMaxWidth().height(tilesHeight), ShortcutArrangement.ROW)
@@ -1554,9 +1563,11 @@ private fun EssentialsCard(
     onShowLifetimeEnergy: () -> Unit,
     onShowElevation: () -> Unit,
     modifier: Modifier = Modifier,
+    instantConsumptionKwhPer100km: Double? = null,
 ) {
-    // Split screen's cards are one line without a subtitle, so a pair of readings shares the line.
-    val dense = LocalDashboardCardDense.current
+    // Split screen's cards are one line without a subtitle, so a pair of readings shares the line;
+    // the odd card out, spanning its row, has room for the subtitle beside the reading instead.
+    val dense = LocalDashboardCardDense.current && !LocalDashboardCardWide.current
     // The Cards layout's own, for the cards Essentials offers beside its five.
     val statCard: @Composable (DashboardCardId) -> Unit = { id ->
         DashboardStatCard(
@@ -1633,6 +1644,17 @@ private fun EssentialsCard(
                 modifier = modifier
             )
         }
+
+        // The other layouts' Power tile in its second view: the instant consumption, with the car's
+        // state under it. A dash below walking pace, where the figure heads to infinity.
+        EssentialsCardId.CONSUMPTION -> CardTile(
+            title = stringResource(R.string.stat_consumption),
+            value = "${formatInstantConsumption(instantConsumptionKwhPer100km, unitSystem)} ${unitSystem.consumptionUnit}",
+            subtitle = powerStateSubtitle(telemetry, vehicleSnapshot),
+            icon = Icons.Filled.Bolt,
+            color = AccelerationOrange,
+            modifier = modifier
+        )
 
         EssentialsCardId.TYRES -> statCard(DashboardCardId.TYRES)
         EssentialsCardId.ENVIRONMENT -> statCard(DashboardCardId.ENVIRONMENT)
@@ -1926,6 +1948,7 @@ private fun essentialsCardTitle(card: EssentialsCardId): String = when (card) {
     EssentialsCardId.ALTITUDE_INCLINE -> stringResource(R.string.essentials_altitude_incline)
     EssentialsCardId.TYRES -> dashboardCardTitle(DashboardCardId.TYRES)
     EssentialsCardId.ENVIRONMENT -> dashboardCardTitle(DashboardCardId.ENVIRONMENT)
+    EssentialsCardId.CONSUMPTION -> stringResource(R.string.stat_consumption)
     EssentialsCardId.DRIVING -> dashboardCardTitle(DashboardCardId.DRIVING)
     EssentialsCardId.ODOMETER -> dashboardCardTitle(DashboardCardId.ODOMETER)
     EssentialsCardId.DISCHARGE -> dashboardCardTitle(DashboardCardId.DISCHARGE)
@@ -1934,7 +1957,8 @@ private fun essentialsCardTitle(card: EssentialsCardId): String = when (card) {
 /**
  * Which cards the row shows, and in what order: up to [EssentialsCardId.MAX_SHOWN], ticked, moved
  * with ↑ and ↓ (no dragging on the car's screen while it moves). The shown ones come first, in
- * their order; the rest follow. *Default* puts back the five it started with.
+ * their order; the rest follow, and one past the full-width row's five says it shows in split
+ * screen only. *Default* puts back the six it started with.
  */
 @Composable
 private fun EssentialsCardsDialog(
@@ -1969,14 +1993,24 @@ private fun EssentialsCardsDialog(
                             enabled = isShown || !full,
                             onCheckedChange = { tick -> shown = if (tick) shown + card else shown - card }
                         )
-                        Text(
-                            text = essentialsCardTitle(card),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isShown || !full) 1f else 0.5f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f)
-                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = essentialsCardTitle(card),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isShown || !full) 1f else 0.5f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (index >= EssentialsCardId.MAX_IN_ROW) {
+                                Text(
+                                    text = stringResource(R.string.essentials_cards_split_only),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
                         if (isShown) {
                             IconButton(
                                 onClick = { shown = shown.toMutableList().apply { add(index - 1, removeAt(index)) } },
@@ -2065,8 +2099,7 @@ private fun EssentialsSurface(
                 width = if (neon) 1.5.dp else 1.dp,
                 color = if (neon) accent.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant,
                 shape = shape
-            )
-            .then(if (onClick != null) Modifier.clip(shape).clickable(onClick = onClick) else Modifier),
+            ),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2074,7 +2107,13 @@ private fun EssentialsSurface(
         elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
         shape = shape
     ) {
-        content()
+        // The tap goes on the content, which the card already clips to its corners: a clip on the
+        // card itself cut off its shadow, so the shortcuts looked flat beside the cards above them.
+        if (onClick != null) {
+            Box(modifier = Modifier.clickable(onClick = onClick)) { content() }
+        } else {
+            content()
+        }
     }
 }
 

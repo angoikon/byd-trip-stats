@@ -1401,6 +1401,7 @@
     <string name="essentials_tile_edit_sub">Kártyák átrendezése</string>
     <string name="essentials_cards_title">Műszerfal kártyái</string>
     <string name="essentials_cards_hint">Legfeljebb %1$d, ebben a sorrendben.</string>
+    <string name="essentials_cards_split_only">Csak osztott képernyőn</string>
     <string name="essentials_cards_default">Alapértelmezett</string>
     <string name="essentials_move_up">Fel</string>
     <string name="essentials_move_down">Le</string>

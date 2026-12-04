@@ -113,12 +113,7 @@ fun PowerMetricsRow(
 
     val powerDisplay = if (isCharging) String.format("%.1f", power) else power.roundToInt().toString()
     // The subtitle is the car's state, which holds for both of the tile's views.
-    val powerSubtitle = when {
-        isCharging || (power < 0.0 && parked) -> stringResource(R.string.power_state_charging)
-        power < 0.0 -> stringResource(R.string.power_state_decelerating)
-        power > 5.0 -> stringResource(R.string.power_state_accelerating)
-        else -> stringResource(R.string.power_state_idle)
-    }
+    val powerSubtitle = powerStateSubtitle(telemetry, vehicleSnapshot)
     val speedSubtitle = if (parked) stringResource(R.string.speed_state_parked)
     else stringResource(R.string.speed_state_driving)
 
@@ -327,6 +322,25 @@ internal fun displayRangeKm(projectedRangeKm: Double?, telemetry: VehicleTelemet
  * the estimator's minimum speed (as the kWh view does without data), in whole numbers — the motor
  * power comes in whole kW (2 kWh/100 km at 50 km/h), so a decimal only flickered.
  */
+/**
+ * The car's state, as the line under the Power tile's reading says it in both its views (power and
+ * instant consumption), and Essentials' Consumption card with it: charging, decelerating (regen),
+ * accelerating (over 5 kW) or idle.
+ */
+@Composable
+internal fun powerStateSubtitle(telemetry: VehicleTelemetry, vehicleSnapshot: VehicleTelemetrySnapshot?): String {
+    val isCharging = telemetry.isCharging
+    val power = if (isCharging && telemetry.chargingPower > 0.1) -telemetry.chargingPower
+    else (vehicleSnapshot?.enginePower ?: telemetry.enginePower).toDouble()
+    val parked = (vehicleSnapshot?.directSpeedKmh?.takeIf { it > 0.1 } ?: telemetry.speed) < 0.5
+    return when {
+        isCharging || (power < 0.0 && parked) -> stringResource(R.string.power_state_charging)
+        power < 0.0 -> stringResource(R.string.power_state_decelerating)
+        power > 5.0 -> stringResource(R.string.power_state_accelerating)
+        else -> stringResource(R.string.power_state_idle)
+    }
+}
+
 internal fun formatInstantConsumption(kwhPer100km: Double?, unitSystem: UnitSystem): String {
     val v = kwhPer100km?.let { unitSystem.convertEfficiency(it) } ?: return "—"
     return v.roundToInt().toString()

@@ -1431,6 +1431,7 @@
     <string name="essentials_tile_edit_sub">Rearrange cards</string>
     <string name="essentials_cards_title">Dashboard cards</string>
     <string name="essentials_cards_hint">Up to %1$d, shown in this order.</string>
+    <string name="essentials_cards_split_only">Split screen only</string>
     <string name="essentials_cards_default">Default</string>
     <string name="essentials_move_up">Move up</string>
     <string name="essentials_move_down">Move down</string>

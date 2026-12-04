@@ -1401,6 +1401,7 @@
     <string name="essentials_tile_edit_sub">Порядок карточек</string>
     <string name="essentials_cards_title">Карточки панели</string>
     <string name="essentials_cards_hint">До %1$d, в этом порядке.</string>
+    <string name="essentials_cards_split_only">Только на разделённом экране</string>
     <string name="essentials_cards_default">По умолчанию</string>
     <string name="essentials_move_up">Вверх</string>
     <string name="essentials_move_down">Вниз</string>

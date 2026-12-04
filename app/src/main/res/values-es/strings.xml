@@ -1405,6 +1405,7 @@
     <string name="essentials_tile_edit_sub">Reordenar tarjetas</string>
     <string name="essentials_cards_title">Tarjetas del panel</string>
     <string name="essentials_cards_hint">Hasta %1$d, en este orden.</string>
+    <string name="essentials_cards_split_only">Solo en pantalla dividida</string>
     <string name="essentials_cards_default">Predeterminado</string>
     <string name="essentials_move_up">Subir</string>
     <string name="essentials_move_down">Bajar</string>

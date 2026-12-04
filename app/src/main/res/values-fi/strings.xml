@@ -1405,6 +1405,7 @@
     <string name="essentials_tile_edit_sub">Järjestä kortit</string>
     <string name="essentials_cards_title">Kojelaudan kortit</string>
     <string name="essentials_cards_hint">Enintään %1$d, tässä järjestyksessä.</string>
+    <string name="essentials_cards_split_only">Vain jaetussa näytössä</string>
     <string name="essentials_cards_default">Oletus</string>
     <string name="essentials_move_up">Siirrä ylös</string>
     <string name="essentials_move_down">Siirrä alas</string>

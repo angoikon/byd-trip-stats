@@ -1304,6 +1304,7 @@
     <string name="essentials_tile_edit_sub">จัดเรียงการ์ด</string>
     <string name="essentials_cards_title">การ์ดบนแดชบอร์ด</string>
     <string name="essentials_cards_hint">สูงสุด %1$d ใบ ตามลำดับนี้</string>
+    <string name="essentials_cards_split_only">เฉพาะหน้าจอแยก</string>
     <string name="essentials_cards_default">ค่าเริ่มต้น</string>
     <string name="essentials_move_up">เลื่อนขึ้น</string>
     <string name="essentials_move_down">เลื่อนลง</string>
