@@ -1264,6 +1264,8 @@ class BydVehicleDataSource(context: Context) {
     // bare work=1. See computeChargingActive.
     @Volatile private var chargerSignalsUnreliable =
         runCatching { statCache.getBoolean(KEY_CHARGER_SIGNALS_UNRELIABLE, false) }.getOrDefault(false)
+    /** True once this car's charger gun/work flags have proved spurious (see [chargerSignalsUnreliable]). */
+    val chargerSignalsAreUnreliable: Boolean get() = chargerSignalsUnreliable
     // Latched (and persisted) the first time this car's BMS SoC reads with a fractional part — then it
     // is the BMS reading, never a copy of the panel. See acceptDirectBmsSoc.
     @Volatile private var bmsSocReadsDecimal =

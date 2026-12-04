@@ -46,6 +46,7 @@ import com.byd.tripstats.connections.AbrpConnectionManager
 import com.byd.tripstats.connections.MqttConnectionManager
 import com.byd.tripstats.receiver.ServiceRestartReceiver
 import com.byd.tripstats.sdk.BydVehicleDataSource
+import com.byd.tripstats.sdk.ChargerSignals
 import com.byd.tripstats.sdk.DiLink5Platform
 import com.byd.tripstats.sdk.VehicleCompatibilityProbe
 import com.byd.tripstats.sdk.VehicleTelemetrySnapshot
@@ -632,19 +633,29 @@ class VehicleTelemetryService : Service() {
                         // Not on DiLink-5: the keepalive wakes the MCU through the power device, which
                         // has never been exercised there, and DiLink-5 always reads car-off — so the
                         // charge detection added in 2.17.0 would otherwise fire it on every charge.
+                        //
+                        // A cable is gun 2..5, not "gun != 0": the Seal reads gun=1 (NONE) and work=1
+                        // at all times, so until 2.22.0 this woke its MCU every 10 min for the whole
+                        // time it was parked, cable or not — exactly the broadening the NOTE above
+                        // forbids. See ChargerSignals.
                         val snap = vehicleDataSource.vehicleSnapshot.value
-                        val chargingGunPresent = snap.chargingGunState != 0
-                        val chargerWorking = snap.chargerWorkState != 0
                         if (!DiLink5Platform.isDiLink5 && !telemetry.isCarOn &&
-                            (telemetry.isCharging || chargingGunPresent || chargerWorking)) {
+                            ChargerSignals.mcuKeepaliveWanted(
+                                isCharging = telemetry.isCharging,
+                                gunState = snap.chargingGunState,
+                                workState = snap.chargerWorkState,
+                                signalsUnreliable = vehicleDataSource.chargerSignalsAreUnreliable,
+                            )) {
                             val nowMs = SystemClock.elapsedRealtime()
                             if (nowMs - lastChargingKeepaliveMs >= 10 * 60 * 1000L) {
                                 lastChargingKeepaliveMs = nowMs
                                 try {
                                     McuWakeHelper.keepAlive(applicationContext)
-                                    Log.d(TAG, "MCU keepalive sent (gun=$chargingGunPresent work=$chargerWorking charging=${telemetry.isCharging})")
+                                    DiagLog.event(applicationContext, TAG,
+                                        "MCU keepalive sent (gun=${snap.chargingGunState} work=${snap.chargerWorkState} " +
+                                            "charging=${telemetry.isCharging})")
                                 } catch (e: Exception) {
-                                    Log.w(TAG, "MCU keepalive failed: ${e.message}")
+                                    DiagLog.event(applicationContext, TAG, "MCU keepalive failed: ${e.message}")
                                 }
                             }
                         }
