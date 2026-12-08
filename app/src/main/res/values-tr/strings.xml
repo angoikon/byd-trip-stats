@@ -1435,6 +1435,11 @@
     <string name="essentials_days_more">Daha fazla gün</string>
     <string name="essentials_stop_journey_title">%1$s durdurulsun mu?</string>
     <string name="essentials_stop_journey_text">Şimdiye kadarki sürüşler sayılmaya devam eder. Yeniden başlatmak yeni bir gezi başlatır.</string>
+    <string name="essentials_journey_export">Dışa aktar: %1$s</string>
+    <string name="essentials_journey_export_drives">Sürüşler: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">Devam eden sürüş bitince eklenir.</string>
+    <string name="essentials_journey_export_note">CSV\'de her sürüş için bir satır vardır. JSON ve HTML görüntüleyici her sürüşü okumalarıyla birlikte içerir; görüntüleyici hepsini tek bir haritada gösterir.</string>
+    <string name="essentials_journey_export_preparing">Hazırlanıyor…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s araç açık</string>

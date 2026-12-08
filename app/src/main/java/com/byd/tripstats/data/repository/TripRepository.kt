@@ -2767,6 +2767,10 @@ class TripRepository private constructor(context: Context) {
     fun getDataPointsForTrip(tripId: Long): Flow<List<TripDataPointEntity>> =
         dataPointDao.getDataPointsForTrip(tripId)
 
+    /** A trip's readings, oldest first, read once (Trip 1 / Trip 2's export, a drive at a time). */
+    suspend fun getDataPointsForTripOnce(tripId: Long): List<TripDataPointEntity> =
+        dataPointDao.getDataPointsForTripSync(tripId)
+
     suspend fun getOdometerDischargeForTrip(tripId: Long): List<OdometerDischarge> =
         dataPointDao.getOdometerDischargeForTrip(tripId)
 

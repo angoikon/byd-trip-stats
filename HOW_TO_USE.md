@@ -116,6 +116,8 @@ On DiLink 3, speed, gear, power and front-motor RPM update up to 10 times a seco
   - **Custom** — after the number of days you set with − and +, the start day included.
 
   Trip 1 and Trip 2 add up the trips the app records anyway; they record nothing of their own, so a trip you delete in History drops out of them too.
+
+  Once a Trip has a finished drive, the **share** button at the end of its row exports it, as a trip's **Export** does: **Copy Summary** (the dates, the totals and a line for each drive), and **Save to Downloads** or **Send to Telegram** as a **CSV** (a row per drive, for a spreadsheet), a **JSON**, or the **HTML viewer**, which shows every drive on one map, each in its own colour, with a table of the drives and charts along the distance driven. The files hold the finished drives; the one under way joins once it ends. Starting a Trip again begins a new one, so export it first if you want to keep it as a whole (its drives stay in History either way).
 - **The cards** — battery temperature on a cold-to-hot gauge, HV / 12 V, motor speeds, altitude and incline (tap it for the trip's elevation profile), and environment. A card with a › opens something. **Edit** chooses up to six and their order, including **Consumption**, the instant consumption that the other layouts show when you tap Power, and the Cards layout's tyres, driving modes, odometer and total discharge. The full-width row shows the first five; the sixth shows in split screen.
 - **Shortcuts** — Battery Health, Charges and Trips (this month's energy and distance), and Charts (consumption, distance and energy).
 

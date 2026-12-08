@@ -1435,6 +1435,11 @@
     <string name="essentials_days_more">Fler dagar</string>
     <string name="essentials_stop_journey_title">Stoppa %1$s?</string>
     <string name="essentials_stop_journey_text">Körningarna hittills räknas fortfarande. Startar du igen börjar en ny utflykt.</string>
+    <string name="essentials_journey_export">Exportera %1$s</string>
+    <string name="essentials_journey_export_drives">Körningar: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">Körningen som pågår läggs till när den är slut.</string>
+    <string name="essentials_journey_export_note">CSV-filen har en rad per körning. JSON och HTML-visaren innehåller varje körning med dess mätvärden; visaren visar alla på en karta.</string>
+    <string name="essentials_journey_export_preparing">Förbereder…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s med bilen på</string>

@@ -1434,6 +1434,11 @@
     <string name="essentials_days_more">日数を増やす</string>
     <string name="essentials_stop_journey_title">%1$s を停止しますか?</string>
     <string name="essentials_stop_journey_text">これまでの走行は記録に残ります。再び開始すると新しい旅行になります。</string>
+    <string name="essentials_journey_export">%1$sをエクスポート</string>
+    <string name="essentials_journey_export_drives">走行数：%1$d · %2$s</string>
+    <string name="essentials_journey_export_live">進行中の走行は終了後に追加されます。</string>
+    <string name="essentials_journey_export_note">CSV には走行ごとに 1 行あります。JSON と HTML ビューアーにはすべての走行とその記録が含まれ、ビューアーではすべてを 1 枚の地図に表示します。</string>
+    <string name="essentials_journey_export_preparing">準備中…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">電源オン %1$s</string>

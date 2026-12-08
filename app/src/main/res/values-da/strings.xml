@@ -1435,6 +1435,11 @@
     <string name="essentials_days_more">Flere dage</string>
     <string name="essentials_stop_journey_title">Stop %1$s?</string>
     <string name="essentials_stop_journey_text">Turene indtil nu tæller stadig med. Starter du igen, begynder en ny rejse.</string>
+    <string name="essentials_journey_export">Eksportér %1$s</string>
+    <string name="essentials_journey_export_drives">Ture: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">Den igangværende tur kommer med, når den slutter.</string>
+    <string name="essentials_journey_export_note">CSV-filen har en række for hver tur. JSON og HTML-fremviseren indeholder hver tur med dens målinger; fremviseren viser dem alle på ét kort.</string>
+    <string name="essentials_journey_export_preparing">Forbereder…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s med bilen tændt</string>

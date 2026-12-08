@@ -1333,6 +1333,11 @@
     <string name="essentials_days_more">일수 늘리기</string>
     <string name="essentials_stop_journey_title">%1$s을(를) 종료할까요?</string>
     <string name="essentials_stop_journey_text">지금까지의 주행은 그대로 집계됩니다. 다시 시작하면 새 여행이 시작됩니다.</string>
+    <string name="essentials_journey_export">%1$s 내보내기</string>
+    <string name="essentials_journey_export_drives">주행: %1$d회 · %2$s</string>
+    <string name="essentials_journey_export_live">진행 중인 주행은 끝나면 추가됩니다.</string>
+    <string name="essentials_journey_export_note">CSV에는 주행마다 한 줄이 있습니다. JSON과 HTML 뷰어에는 모든 주행과 측정값이 들어 있으며, 뷰어는 모두를 하나의 지도에 표시합니다.</string>
+    <string name="essentials_journey_export_preparing">준비 중…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">시동 켜짐 %1$s</string>

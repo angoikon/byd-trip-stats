@@ -1433,6 +1433,11 @@
     <string name="essentials_days_more">Więcej dni</string>
     <string name="essentials_stop_journey_title">Zakończyć „%1$s”?</string>
     <string name="essentials_stop_journey_text">Dotychczasowe jazdy zostają policzone. Ponowny start rozpoczyna nowy wyjazd.</string>
+    <string name="essentials_journey_export">Eksportuj: %1$s</string>
+    <string name="essentials_journey_export_drives">Jazdy: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">Trwająca jazda zostanie dodana, gdy się zakończy.</string>
+    <string name="essentials_journey_export_note">CSV ma jeden wiersz na każdą jazdę. JSON i przeglądarka HTML zawierają każdą jazdę z jej odczytami; przeglądarka pokazuje je wszystkie na jednej mapie.</string>
+    <string name="essentials_journey_export_preparing">Przygotowywanie…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s z włączonym autem</string>

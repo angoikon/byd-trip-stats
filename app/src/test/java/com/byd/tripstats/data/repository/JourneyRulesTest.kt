@@ -111,6 +111,20 @@ class JourneyRulesTest {
         isActive = active,
     )
 
+    @Test fun `the export's drives are the card's, oldest first`() {
+        val start = at(2026, 11, 27, 18)
+        val end = at(2026, 11, 29, 23)
+        val trips = listOf(
+            trip(at(2026, 11, 28, 10), at(2026, 11, 28, 11), km = 40.0, kwh = 7.0),
+            trip(at(2026, 11, 27, 17), at(2026, 11, 27, 19), km = 90.0, kwh = 15.0),  // under way at the start
+            trip(at(2026, 11, 26, 9), at(2026, 11, 26, 10), km = 10.0, kwh = 2.0),    // before it
+            trip(at(2026, 11, 29, 22), null, km = 0.0, kwh = 0.0, active = true),      // still open
+        )
+        val drives = JourneyRules.drives(trips, start, end)
+        assertEquals(listOf(at(2026, 11, 27, 17), at(2026, 11, 28, 10)), drives.map { it.startTime })
+        assertEquals(drives.size, JourneyRules.totals(trips, start, end).drives)
+    }
+
     @Test fun `a journey adds up every drive under way inside it`() {
         val start = at(2026, 11, 27, 18)
         val end = at(2026, 11, 30)

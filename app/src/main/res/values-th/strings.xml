@@ -1333,6 +1333,11 @@
     <string name="essentials_days_more">เพิ่มจำนวนวัน</string>
     <string name="essentials_stop_journey_title">หยุด %1$s หรือไม่?</string>
     <string name="essentials_stop_journey_text">การขับที่ผ่านมายังคงนับรวม การเริ่มใหม่จะเริ่มทริปใหม่</string>
+    <string name="essentials_journey_export">ส่งออก%1$s</string>
+    <string name="essentials_journey_export_drives">การขับ: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">การขับที่กำลังดำเนินอยู่จะถูกเพิ่มเมื่อสิ้นสุด</string>
+    <string name="essentials_journey_export_note">CSV มีหนึ่งแถวต่อการขับหนึ่งครั้ง JSON และตัวแสดง HTML มีทุกการขับพร้อมค่าที่อ่านได้ ตัวแสดงจะแสดงทั้งหมดบนแผนที่เดียว</string>
+    <string name="essentials_journey_export_preparing">กำลังเตรียม…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">รถเปิดอยู่ %1$s</string>

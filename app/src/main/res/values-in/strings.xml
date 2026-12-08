@@ -1430,6 +1430,11 @@
     <string name="essentials_days_more">Lebih banyak hari</string>
     <string name="essentials_stop_journey_title">Hentikan %1$s?</string>
     <string name="essentials_stop_journey_text">Perjalanan sejauh ini tetap dihitung. Memulai lagi berarti memulai yang baru.</string>
+    <string name="essentials_journey_export">Ekspor %1$s</string>
+    <string name="essentials_journey_export_drives">Perjalanan: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">Perjalanan yang sedang berlangsung ditambahkan setelah selesai.</string>
+    <string name="essentials_journey_export_note">CSV berisi satu baris per perjalanan. JSON dan penampil HTML memuat setiap perjalanan beserta datanya; penampil menampilkan semuanya di satu peta.</string>
+    <string name="essentials_journey_export_preparing">Menyiapkan…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s mobil menyala</string>

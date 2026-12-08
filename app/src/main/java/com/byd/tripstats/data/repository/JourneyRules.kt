@@ -90,13 +90,18 @@ object JourneyRules {
     data class Totals(val distanceKm: Double, val drivingMs: Long, val energyKwh: Double, val drives: Int)
 
     /**
-     * The finished [trips] that belong to a journey from [startMs] to [endMs]: every one that was
-     * under way at some point in between, so the drive it was started in counts in full.
+     * The finished [trips] that belong to a journey from [startMs] to [endMs], oldest first: every
+     * one that was under way at some point in between, so the drive it was started in counts in full.
+     * The card's totals and the export both take their drives from here, so they always agree.
      */
-    fun totals(trips: List<TripEntity>, startMs: Long, endMs: Long): Totals {
-        val inside = trips.filter { trip ->
+    fun drives(trips: List<TripEntity>, startMs: Long, endMs: Long): List<TripEntity> =
+        trips.filter { trip ->
             !trip.isActive && trip.startTime <= endMs && (trip.endTime ?: trip.startTime) >= startMs
-        }
+        }.sortedBy { it.startTime }
+
+    /** What the drives of a journey from [startMs] to [endMs] add up to ([drives]). */
+    fun totals(trips: List<TripEntity>, startMs: Long, endMs: Long): Totals {
+        val inside = drives(trips, startMs, endMs)
         return Totals(
             distanceKm = inside.sumOf { it.distance ?: 0.0 },
             drivingMs = inside.sumOf { it.duration ?: 0L },

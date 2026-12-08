@@ -1435,6 +1435,11 @@
     <string name="essentials_days_more">Meer dagen</string>
     <string name="essentials_stop_journey_title">%1$s stoppen?</string>
     <string name="essentials_stop_journey_text">De ritten tot nu toe blijven meetellen. Opnieuw starten begint een nieuwe reis.</string>
+    <string name="essentials_journey_export">%1$s exporteren</string>
+    <string name="essentials_journey_export_drives">Ritten: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">De rit die nu bezig is, komt erbij zodra hij eindigt.</string>
+    <string name="essentials_journey_export_note">De CSV heeft een regel per rit. De JSON en de HTML-viewer bevatten elke rit met zijn metingen; de viewer toont ze allemaal op één kaart.</string>
+    <string name="essentials_journey_export_preparing">Voorbereiden…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s auto aan</string>

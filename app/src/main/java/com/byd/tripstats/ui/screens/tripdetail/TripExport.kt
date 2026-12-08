@@ -109,7 +109,7 @@ internal fun TripDataPointEntity.exportValues(): List<Any> = listOf(
 
 // "altitude" stays the GPS reading, because replaying an export feeds it back in as one. New columns
 // go before rawJson, so no column that a spreadsheet already reads moves.
-private val tripExportColumns = listOf(
+internal val tripExportColumns = listOf(
     "timestamp", "latitude", "longitude", "altitude",
     "speed", "power", "soc",
     "odometer", "batteryTemp", "totalDischarge",

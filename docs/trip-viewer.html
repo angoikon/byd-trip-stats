@@ -139,6 +139,20 @@
     background: rgba(247, 37, 133, 0.2); overflow: hidden;
   }
   .report-bar > div { height: 100%; background: #06d6a0; }
+  .report-panel.full-wide { grid-column: 1 / -1; }
+  .drives-wrap { overflow-x: auto; }
+  table.drives { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.drives th {
+    text-align: right; font-weight: 600; color: var(--muted); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.5px; padding: 6px 10px; white-space: nowrap;
+  }
+  table.drives td {
+    text-align: right; padding: 7px 10px; border-top: 1px solid rgba(255,255,255,0.04); white-space: nowrap;
+  }
+  table.drives th:nth-child(-n+2), table.drives td:nth-child(-n+2) { text-align: left; }
+  table.drives .swatch {
+    display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: -1px;
+  }
 
   .charts {
     display: grid;
@@ -220,6 +234,24 @@ const errorEl = document.getElementById('error');
 
 let charts = [];
 
+// A single trip's charts run by time. Trip 1 / Trip 2 (several drives, see renderJourney) run by
+// distance instead: each point then carries _x, how far into the journey it is (km), and _d, its drive.
+let xMode = 'time';
+let currentDrives = null;
+const xOf = p => xMode === 'distance' ? p._x : p.timestamp;
+// The drives' colours on the map and in the drives table.
+const DRIVE_COLORS = ['#4cc9f0', '#b388ff', '#ffb84d', '#90e0a0', '#ff7f50', '#f72585'];
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/** A trip, or a Trip 1 / Trip 2 export, which carries `drives` instead of `dataPoints`. */
+function render(data) {
+  if (data && Array.isArray(data.drives)) renderJourney(data);
+  else renderTrip(data);
+}
+
 function showError(msg) {
   errorEl.textContent = msg;
   errorEl.classList.remove('hidden');
@@ -270,7 +302,7 @@ function loadFile(file) {
   reader.onload = e => {
     try {
       const data = JSON.parse(e.target.result);
-      renderTrip(data);
+      render(data);
     } catch (err) {
       showError('Failed to parse JSON: ' + err.message);
     }
@@ -322,12 +354,16 @@ function appendCanvas(wrap) {
 }
 
 function createLineChart(canvas, datasets, yLabel) {
+  const byDistance = xMode === 'distance';
+  // A journey can hold tens of thousands of readings: draw at most a couple of thousand per line.
+  const decimate = byDistance && datasets.some(d => d.data.length > 4000);
   return new Chart(canvas, {
     type: 'line',
     data: { datasets },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      ...(decimate ? { parsing: false } : {}),
       interaction: { mode: 'nearest', intersect: false },
       plugins: {
         legend: {
@@ -337,11 +373,21 @@ function createLineChart(canvas, datasets, yLabel) {
         tooltip: {
           backgroundColor: '#181b22',
           borderColor: '#262b36',
-          borderWidth: 1
-        }
+          borderWidth: 1,
+          callbacks: byDistance ? { title: items => items.length ? `${(+items[0].parsed.x).toFixed(1)} km` : '' } : {}
+        },
+        decimation: { enabled: decimate, algorithm: 'lttb', samples: 2000 }
       },
       scales: {
-        x: {
+        x: byDistance ? {
+          type: 'linear',
+          // From the start to the last reading, not on to the next round figure.
+          min: 0,
+          max: datasets.reduce((m, d) => d.data.length ? Math.max(m, d.data[d.data.length - 1].x) : m, 0) || undefined,
+          title: { display: true, text: 'km into the trip', color: '#9aa3b2' },
+          ticks: { color: '#9aa3b2', maxTicksLimit: 10 },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        } : {
           type: 'time',
           time: { tooltipFormat: 'HH:mm:ss', displayFormats: { second: 'HH:mm:ss', minute: 'HH:mm' } },
           ticks: { color: '#9aa3b2', maxTicksLimit: 8 },
@@ -506,6 +552,8 @@ function renderReport(rep) {
 }
 
 function renderTrip(trip) {
+  xMode = 'time';
+  currentDrives = null;
   destroyCharts();
   summaryEl.innerHTML = '';
 
@@ -538,7 +586,11 @@ function renderTrip(trip) {
   if (trip.startTime) summaryEl.appendChild(stat('Start', fmtDate(trip.startTime)));
 
   renderReport(trip.report);
+  renderCharts(points);
+}
 
+/** Every chart in CHART_SPECS, from the readings, by time or (a journey) by distance. */
+function renderCharts(points) {
   // Build only the series referenced by CHART_SPECS — single pass over points.
   const wantedFields = new Set();
   for (const spec of CHART_SPECS) {
@@ -551,7 +603,7 @@ function renderTrip(trip) {
   for (const f of wantedFields) { series[f] = []; nonZero[f] = false; }
 
   for (const p of points) {
-    const t = p.timestamp;
+    const t = xOf(p);
     for (const f of wantedFields) {
       const v = p[f];
       if (v == null) continue;
@@ -561,6 +613,98 @@ function renderTrip(trip) {
   }
 
   for (const spec of CHART_SPECS) renderSpec(spec, series, nonZero, points);
+}
+
+// ── Trip 1 / Trip 2: several drives in one file ─────────────────────────────
+//
+// The app's Essentials export writes { journey: {…}, drives: [{…, dataPoints: […]}, …] }. Its charts
+// run by distance: a journey spans days, and by time its drives would be slivers between the nights.
+// Nothing is added up across the gap between two drives.
+
+/** The drives' readings in one list, each with _x (km into the journey) and _d (its drive). A drive's
+ *  distance comes from its speed, scaled to the drive's recorded distance so the axis ends where the
+ *  figures say. */
+function journeyPoints(drives) {
+  const out = [];
+  let offset = 0;
+  drives.forEach((d, i) => {
+    const pts = (Array.isArray(d.dataPoints) ? d.dataPoints : []).filter(p => typeof p.timestamp === 'number');
+    const along = [0];
+    for (let k = 1; k < pts.length; k++) {
+      const dtH = Math.max(0, pts[k].timestamp - pts[k - 1].timestamp) / 3600000;
+      const v = Math.max(0, ((pts[k].speed ?? 0) + (pts[k - 1].speed ?? 0)) / 2);
+      along.push(along[k - 1] + v * dtH);
+    }
+    const integrated = along[along.length - 1] || 0;
+    const recorded = +d.distance > 0 ? +d.distance : integrated;
+    const scale = integrated > 0 ? recorded / integrated : 0;
+    pts.forEach((p, k) => out.push(Object.assign({}, p, { _x: offset + along[k] * scale, _d: i })));
+    offset += recorded;
+  });
+  return out;
+}
+
+function renderJourney(data) {
+  xMode = 'distance';
+  destroyCharts();
+  summaryEl.innerHTML = '';
+  reportEl.innerHTML = '';
+
+  const drives = data.drives.filter(d => d && typeof d === 'object');
+  if (drives.length === 0) {
+    showError('No drives found in this file.');
+    return;
+  }
+  currentDrives = drives;
+
+  dropzone.classList.add('hidden');
+  resetBtn.classList.remove('hidden');
+  content.classList.remove('hidden');
+
+  const j = data.journey || {};
+  if (j.name) summaryEl.appendChild(stat('Trip', esc(j.name)));
+  summaryEl.appendChild(stat('Drives', String(drives.length)));
+  if (j.distance != null) summaryEl.appendChild(stat('Distance', (+j.distance).toFixed(1), 'km'));
+  if (j.duration != null) summaryEl.appendChild(stat('Driving time', fmtDuration(+j.duration)));
+  if (j.energyConsumed != null) summaryEl.appendChild(stat('Energy', (+j.energyConsumed).toFixed(2), 'kWh'));
+  if (j.consumption != null) summaryEl.appendChild(stat('Consumption', (+j.consumption).toFixed(1), 'kWh/100km'));
+  if (j.avgSpeed != null) summaryEl.appendChild(stat('Avg speed', (+j.avgSpeed).toFixed(0), 'km/h'));
+  const maxSpeed = drives.reduce((m, d) => Math.max(m, +d.maxSpeed || 0), 0);
+  if (maxSpeed > 0) summaryEl.appendChild(stat('Max speed', maxSpeed.toFixed(0), 'km/h'));
+  if (j.startTime) summaryEl.appendChild(stat('From', fmtDate(+j.startTime)));
+  summaryEl.appendChild(stat('To', j.endTime ? fmtDate(+j.endTime) : 'Still running'));
+
+  renderDrives(drives);
+
+  const points = journeyPoints(drives);
+  if (points.length > 0) renderCharts(points);
+}
+
+/** A row per drive: when, how far, how long, how much energy, and the SoC it went from and to. */
+function renderDrives(drives) {
+  const num = (v, d) => (v == null || !isFinite(+v)) ? '—' : (+v).toFixed(d);
+  const rows = drives.map((d, i) => {
+    const hours = +d.duration > 10000 ? +d.duration / 3600000 : null;
+    const avg = hours ? (+d.distance || 0) / hours : null;
+    const panel = d.startSocPanel != null && +d.startSocPanel > 0;
+    const from = panel ? d.startSocPanel : d.startSoc;
+    const to = panel ? d.endSocPanel : d.endSoc;
+    const dp = panel ? 0 : 1;
+    const color = DRIVE_COLORS[i % DRIVE_COLORS.length];
+    return `<tr>
+      <td><span class="swatch" style="background:${color}"></span>${i + 1}</td>
+      <td>${d.startTime ? esc(fmtDate(+d.startTime)) : '—'}</td>
+      <td>${num(d.distance, 1)} km</td>
+      <td>${d.duration != null ? fmtDuration(+d.duration) : '—'}</td>
+      <td>${num(d.energyConsumed, 2)} kWh</td>
+      <td>${num(d.consumption, 1)} kWh/100km</td>
+      <td>${num(avg, 0)} km/h</td>
+      <td>${num(from, dp)} → ${num(to, dp)}%</td>
+    </tr>`;
+  }).join('');
+  reportEl.innerHTML = `<div class="report-panel full-wide"><h3>Drives</h3><div class="drives-wrap"><table class="drives">
+    <thead><tr><th>#</th><th>Start</th><th>Distance</th><th>Driving time</th><th>Energy</th><th>Consumption</th><th>Avg speed</th><th>SoC</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></div>`;
 }
 
 function renderSpec(spec, series, nonZero, points) {
@@ -624,9 +768,8 @@ const CAN_DRAW_BASEMAP = typeof L !== 'undefined' && typeof L.maplibreGL === 'fu
 })();
 
 function buildRouteMap(wrap, points) {
-  const coords = points
-    .filter(p => (p.latitude || p.longitude) && (p.latitude !== 0 || p.longitude !== 0))
-    .map(p => [p.latitude, p.longitude]);
+  const located = points.filter(p => (p.latitude || p.longitude) && (p.latitude !== 0 || p.longitude !== 0));
+  const coords = located.map(p => [p.latitude, p.longitude]);
   if (coords.length < 2) return null;
 
   // maxZoom is the map's own: with no tile layer Leaflet would zoom a short route without limit.
@@ -638,21 +781,43 @@ function buildRouteMap(wrap, points) {
   if (CAN_DRAW_BASEMAP) {
     L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/dark' }).addTo(map);
   }
-  const line = L.polyline(coords, { color: '#4cc9f0', weight: 4, opacity: 0.9 }).addTo(map);
+  const bounds = L.latLngBounds(coords);
+  if (currentDrives) {
+    // Trip 1 / Trip 2: each drive its own line, in the drives table's colours. The view is set
+    // first: Leaflet can't place a line added while the map is still getting its first view.
+    map.fitBounds(bounds, { padding: [20, 20] });
+    const byDrive = new Map();
+    for (const p of located) {
+      if (!byDrive.has(p._d)) byDrive.set(p._d, []);
+      byDrive.get(p._d).push([p.latitude, p.longitude]);
+    }
+    for (const [i, c] of byDrive) {
+      if (c.length < 2) continue;
+      const d = currentDrives[i] || {};
+      const label = `Drive ${i + 1}` + (d.startTime ? ` · ${fmtDate(+d.startTime)}` : '') +
+        (d.distance != null ? ` · ${(+d.distance).toFixed(1)} km` : '');
+      L.polyline(c, { color: DRIVE_COLORS[i % DRIVE_COLORS.length], weight: 4, opacity: 0.9 })
+        .bindTooltip(esc(label), { sticky: true })
+        .addTo(map);
+    }
+  } else {
+    L.polyline(coords, { color: '#4cc9f0', weight: 4, opacity: 0.9 }).addTo(map);
+  }
   L.circleMarker(coords[0], {
     radius: 6, color: '#90e0a0', fillColor: '#90e0a0', fillOpacity: 1
   }).bindTooltip('Start').addTo(map);
   L.circleMarker(coords[coords.length - 1], {
     radius: 6, color: '#f72585', fillColor: '#f72585', fillOpacity: 1
   }).bindTooltip('End').addTo(map);
-  map.fitBounds(line.getBounds(), { padding: [20, 20] });
+  if (!currentDrives) map.fitBounds(bounds, { padding: [20, 20] });
   // Leaflet needs a size-invalidation after the card animates into the grid.
   setTimeout(() => map.invalidateSize(), 50);
   return { destroy: () => map.remove() };
 }
 
 function buildCumulativeDistance(wrap, points) {
-  if (points.length < 2) return null;
+  // By distance (a journey), distance over distance says nothing.
+  if (xMode === 'distance' || points.length < 2) return null;
   const data = [];
   let dist = 0;
   for (let i = 1; i < points.length; i++) {
@@ -672,12 +837,15 @@ function buildCumulativeEnergy(wrap, points) {
   const used = [], regen = [];
   let eU = 0, eR = 0;
   for (let i = 1; i < points.length; i++) {
-    const dtH = (points[i].timestamp - points[i - 1].timestamp) / 1000 / 3600;
-    const avg = ((points[i].power ?? 0) + (points[i - 1].power ?? 0)) / 2;
-    if (avg > 0)      eU += avg * dtH;
-    else if (avg < 0) eR += -avg * dtH;
-    used.push({  x: points[i].timestamp, y: eU });
-    regen.push({ x: points[i].timestamp, y: eR });
+    // Nothing is added across the gap between two drives of a journey.
+    if (points[i]._d === points[i - 1]._d) {
+      const dtH = (points[i].timestamp - points[i - 1].timestamp) / 1000 / 3600;
+      const avg = ((points[i].power ?? 0) + (points[i - 1].power ?? 0)) / 2;
+      if (avg > 0)      eU += avg * dtH;
+      else if (avg < 0) eR += -avg * dtH;
+    }
+    used.push({  x: xOf(points[i]), y: eU });
+    regen.push({ x: xOf(points[i]), y: eR });
   }
   return createLineChart(appendCanvas(wrap), [
     { label: 'Consumed',    data: used,
@@ -716,8 +884,11 @@ function buildPowerHistogram(wrap, points) {
   const vals = points.map(p => p.power).filter(v => v != null);
   if (vals.length === 0) return null;
   const binSize = 10;
-  const lo = Math.floor(Math.min(...vals) / binSize) * binSize;
-  const hi = Math.ceil(Math.max(...vals) / binSize) * binSize;
+  // A loop, not Math.min(...vals): a journey's readings are too many to spread into a call.
+  let min = Infinity, max = -Infinity;
+  for (const v of vals) { if (v < min) min = v; if (v > max) max = v; }
+  const lo = Math.floor(min / binSize) * binSize;
+  const hi = Math.ceil(max / binSize) * binSize;
   const labels = [];
   const counts = [];
   for (let b = lo; b < hi; b += binSize) {
@@ -844,7 +1015,7 @@ const CHART_SPECS = [
 // user can just double-click the HTML and the trip opens with no prompt.
 if (typeof window.__embeddedTrip === 'object' && window.__embeddedTrip) {
   try {
-    renderTrip(window.__embeddedTrip);
+    render(window.__embeddedTrip);
     // Hide the reset button — there's no other file to fall back to.
     resetBtn.classList.add('hidden');
   } catch (err) {

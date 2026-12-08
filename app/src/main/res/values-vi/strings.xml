@@ -1430,6 +1430,11 @@
     <string name="essentials_days_more">Nhiều ngày hơn</string>
     <string name="essentials_stop_journey_title">Dừng %1$s?</string>
     <string name="essentials_stop_journey_text">Các lần lái đến nay vẫn được tính. Bắt đầu lại sẽ mở một hành trình mới.</string>
+    <string name="essentials_journey_export">Xuất %1$s</string>
+    <string name="essentials_journey_export_drives">Số lần lái: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">Lần lái đang diễn ra sẽ được thêm khi kết thúc.</string>
+    <string name="essentials_journey_export_note">Tệp CSV có một dòng cho mỗi lần lái. JSON và trình xem HTML chứa mọi lần lái cùng số liệu của nó; trình xem hiển thị tất cả trên một bản đồ.</string>
+    <string name="essentials_journey_export_preparing">Đang chuẩn bị…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s xe bật</string>

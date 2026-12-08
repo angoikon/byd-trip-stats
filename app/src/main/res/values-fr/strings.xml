@@ -1334,6 +1334,11 @@
     <string name="essentials_days_more">Plus de jours</string>
     <string name="essentials_stop_journey_title">Arrêter %1$s ?</string>
     <string name="essentials_stop_journey_text">Les trajets déjà faits restent comptés. Le redémarrer en commence un nouveau.</string>
+    <string name="essentials_journey_export">Exporter %1$s</string>
+    <string name="essentials_journey_export_drives">Trajets : %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">Le trajet en cours s\'ajoute une fois terminé.</string>
+    <string name="essentials_journey_export_note">Le CSV a une ligne par trajet. Le JSON et la visionneuse HTML contiennent chaque trajet avec ses relevés ; la visionneuse les montre tous sur une seule carte.</string>
+    <string name="essentials_journey_export_preparing">Préparation…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s véhicule allumé</string>

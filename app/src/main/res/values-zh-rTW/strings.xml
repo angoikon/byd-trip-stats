@@ -1434,6 +1434,11 @@
     <string name="essentials_days_more">增加天數</string>
     <string name="essentials_stop_journey_title">結束%1$s？</string>
     <string name="essentials_stop_journey_text">目前為止的駕駛仍會計入。重新開始將開啟新的旅程。</string>
+    <string name="essentials_journey_export">匯出%1$s</string>
+    <string name="essentials_journey_export_drives">駕駛次數：%1$d · %2$s</string>
+    <string name="essentials_journey_export_live">進行中的駕駛結束後會加入。</string>
+    <string name="essentials_journey_export_note">CSV 中每次駕駛一行。JSON 與 HTML 檢視器包含每次駕駛及其讀數；檢視器會在一張地圖上顯示全部。</string>
+    <string name="essentials_journey_export_preparing">正在準備…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">通電 %1$s</string>

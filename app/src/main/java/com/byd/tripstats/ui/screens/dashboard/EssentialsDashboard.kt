@@ -53,6 +53,7 @@ import com.byd.tripstats.data.config.CarConfig
 import com.byd.tripstats.data.local.entity.JourneyAutoStop
 import com.byd.tripstats.data.local.entity.JourneyEnd
 import com.byd.tripstats.data.local.entity.JourneyEntity
+import com.byd.tripstats.data.local.entity.TripDataPointEntity
 import com.byd.tripstats.data.local.entity.TripEntity
 import com.byd.tripstats.data.repository.JourneyRepository
 import com.byd.tripstats.data.repository.JourneyRules
@@ -74,6 +75,8 @@ import com.byd.tripstats.sdk.VehicleTelemetrySnapshot
 import com.byd.tripstats.ui.components.BrandSwitch
 import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.ui.components.RangeDataPoint
+import com.byd.tripstats.ui.screens.tripdetail.JourneyExportData
+import com.byd.tripstats.ui.screens.tripdetail.JourneyExportDialog
 import com.byd.tripstats.ui.theme.BatteryBlue
 import com.byd.tripstats.ui.theme.BydEcoTealDim
 import com.byd.tripstats.ui.theme.BydElectricAzure
@@ -113,6 +116,10 @@ class JourneyActions(
     val stop: (Int) -> Unit,
     val resume: (Int) -> Unit,
     val setChoice: (Int, JourneyRepository.Choice) -> Unit,
+    /** The slot's journey and its finished drives, for the export; null if it never ran. */
+    val loadExport: suspend (Int) -> JourneyExportData?,
+    /** A drive's readings, read once, as the export writes them. */
+    val loadReadings: suspend (Long) -> List<TripDataPointEntity>,
 )
 
 @Composable
@@ -130,6 +137,8 @@ fun rememberEssentialsData(viewModel: DashboardViewModel): EssentialsData {
             stop = viewModel::stopJourney,
             resume = viewModel::resumeJourney,
             setChoice = viewModel::setJourneyChoice,
+            loadExport = viewModel::journeyExport,
+            loadReadings = viewModel::tripReadingsOnce,
         )
     }
     return remember(rangeByWindow, lastTrip, charges, distanceThisMonth, journeys, shownSlot) {
@@ -563,6 +572,8 @@ private fun TripCard(
                         slot = shownSlot,
                         state = data.journeys[shownSlot],
                         actions = data.journeyActions,
+                        isInTrip = isInTrip,
+                        unitSystem = unitSystem,
                         modifier = Modifier.fillMaxWidth().height(44.dp)
                     )
                 }
@@ -1116,12 +1127,15 @@ internal fun journeyFigures(totals: JourneyRules.Totals?, live: TripFigures?): T
 /**
  * Trip 1 or Trip 2's controls: Start / Stop, how it stops by itself (changeable while it runs), and
  * where it stands. A round trip stopped on coming home can be resumed, in case that was an errand.
+ * Once it has a finished drive, a Share button at the end exports it ([JourneyExportDialog]).
  */
 @Composable
 private fun JourneyControls(
     slot: Int,
     state: DashboardViewModel.JourneyState?,
     actions: JourneyActions,
+    isInTrip: Boolean,
+    unitSystem: UnitSystem,
     modifier: Modifier = Modifier,
 ) {
     val journey = state?.journey
@@ -1134,7 +1148,29 @@ private fun JourneyControls(
     }
     var showStopDialog by remember { mutableStateOf(false) }
     var showChoiceDialog by remember { mutableStateOf(false) }
+    var showExportDialog by remember { mutableStateOf(false) }
     val name = stringResource(R.string.essentials_trip_slot, slot)
+    if (showExportDialog && journey != null) {
+        val period = if (journey.isRunning) {
+            stringResource(R.string.essentials_journey_since, rememberWhen(journey.startTime))
+        } else {
+            stringResource(
+                R.string.essentials_journey_span,
+                rememberWhen(journey.startTime),
+                rememberWhen(journey.endTime ?: journey.startTime),
+            )
+        }
+        JourneyExportDialog(
+            slot = slot,
+            name = name,
+            period = period,
+            driveUnderWay = running && isInTrip,
+            unitSystem = unitSystem,
+            loadExport = actions.loadExport,
+            loadPoints = actions.loadReadings,
+            onDismiss = { showExportDialog = false }
+        )
+    }
     if (showStopDialog) {
         StopJourneyDialog(
             name = name,
@@ -1206,6 +1242,25 @@ private fun JourneyControls(
                         color = accentTextColor(BydElectricBlue)
                     )
                 }
+            }
+        }
+        if ((state?.totals?.drives ?: 0) > 0) {
+            // A circle with the auto-stop chip's outline, so the row reads as one set of controls.
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .aspectRatio(1f)
+                    .clip(CircleShape)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                    .clickable { showExportDialog = true },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Filled.Share,
+                    contentDescription = stringResource(R.string.essentials_journey_export, name),
+                    tint = accentTextColor(BydElectricBlue),
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
     }

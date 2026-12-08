@@ -1334,6 +1334,11 @@
     <string name="essentials_days_more">ज़्यादा दिन</string>
     <string name="essentials_stop_journey_title">%1$s रोकें?</string>
     <string name="essentials_stop_journey_text">अब तक की ड्राइव गिनी जाती रहेंगी। फिर से शुरू करने पर नया सफ़र शुरू होगा।</string>
+    <string name="essentials_journey_export">%1$s निर्यात करें</string>
+    <string name="essentials_journey_export_drives">ड्राइव: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">चल रही ड्राइव खत्म होने पर जुड़ जाएगी।</string>
+    <string name="essentials_journey_export_note">CSV में हर ड्राइव की एक पंक्ति है। JSON और HTML व्यूअर में हर ड्राइव अपनी रीडिंग के साथ है; व्यूअर सभी को एक नक्शे पर दिखाता है।</string>
+    <string name="essentials_journey_export_preparing">तैयार किया जा रहा है…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s कार चालू</string>

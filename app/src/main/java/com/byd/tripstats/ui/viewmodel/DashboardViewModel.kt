@@ -419,6 +419,29 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch { journeyRepository.resume(slot) }
     }
 
+    /**
+     * Trip [slot] for its export: the slot's newest journey and its finished drives, read from the
+     * database when asked rather than from the card's flows, so it doesn't depend on what the screen
+     * is collecting. Null if the slot has never run.
+     */
+    suspend fun journeyExport(slot: Int): com.byd.tripstats.ui.screens.tripdetail.JourneyExportData? =
+        withContext(Dispatchers.Default) {
+            val journey = journeyRepository.latestPerSlot.first().firstOrNull { it.slot == slot }
+                ?: return@withContext null
+            val trips = tripRepository.getAllTrips().first()
+            com.byd.tripstats.ui.screens.tripdetail.JourneyExportData(
+                slot = slot,
+                journey = journey,
+                drives = com.byd.tripstats.data.repository.JourneyRules.drives(
+                    trips, journey.startTime, journey.endTime ?: Long.MAX_VALUE
+                ),
+            )
+        }
+
+    /** A trip's readings, read once: the journey export writes them a drive at a time. */
+    suspend fun tripReadingsOnce(tripId: Long): List<TripDataPointEntity> =
+        tripRepository.getDataPointsForTripOnce(tripId)
+
     fun setJourneyChoice(slot: Int, choice: com.byd.tripstats.data.repository.JourneyRepository.Choice) {
         viewModelScope.launch {
             journeyRepository.setChoice(slot, choice)

@@ -1435,6 +1435,11 @@
     <string name="essentials_days_more">Enemmän päiviä</string>
     <string name="essentials_stop_journey_title">Lopetetaanko %1$s?</string>
     <string name="essentials_stop_journey_text">Tähänastiset ajot pysyvät mukana. Uusi aloitus aloittaa uuden reissun.</string>
+    <string name="essentials_journey_export">Vie %1$s</string>
+    <string name="essentials_journey_export_drives">Ajot: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">Käynnissä oleva ajo lisätään, kun se päättyy.</string>
+    <string name="essentials_journey_export_note">CSV:ssä on rivi jokaista ajoa kohden. JSON ja HTML-katselin sisältävät jokaisen ajon lukemineen; katselin näyttää ne kaikki yhdellä kartalla.</string>
+    <string name="essentials_journey_export_preparing">Valmistellaan…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s auto päällä</string>

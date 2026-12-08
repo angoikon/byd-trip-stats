@@ -1433,6 +1433,11 @@
     <string name="essentials_days_more">Больше дней</string>
     <string name="essentials_stop_journey_title">Завершить «%1$s»?</string>
     <string name="essentials_stop_journey_text">Поездки до этого момента останутся учтёнными. Новый запуск начнёт новое путешествие.</string>
+    <string name="essentials_journey_export">Экспорт: %1$s</string>
+    <string name="essentials_journey_export_drives">Поездки: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">Текущая поездка добавится, когда закончится.</string>
+    <string name="essentials_journey_export_note">В CSV по строке на каждую поездку. JSON и HTML-просмотрщик содержат каждую поездку с её показаниями; просмотрщик показывает их все на одной карте.</string>
+    <string name="essentials_journey_export_preparing">Подготовка…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s с включённым авто</string>

@@ -1432,6 +1432,11 @@
     <string name="essentials_days_more">Mai multe zile</string>
     <string name="essentials_stop_journey_title">Opriți „%1$s”?</string>
     <string name="essentials_stop_journey_text">Drumurile de până acum rămân numărate. O nouă pornire începe o excursie nouă.</string>
+    <string name="essentials_journey_export">Exportă %1$s</string>
+    <string name="essentials_journey_export_drives">Drumuri: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">Drumul în desfășurare se adaugă când se termină.</string>
+    <string name="essentials_journey_export_note">CSV-ul are câte un rând pentru fiecare drum. JSON-ul și vizualizatorul HTML conțin fiecare drum cu citirile lui; vizualizatorul le arată pe toate pe o singură hartă.</string>
+    <string name="essentials_journey_export_preparing">Se pregătește…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s cu mașina pornită</string>

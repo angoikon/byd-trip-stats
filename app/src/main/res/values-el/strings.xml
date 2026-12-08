@@ -1334,6 +1334,11 @@
     <string name="essentials_days_more">Περισσότερες ημέρες</string>
     <string name="essentials_stop_journey_title">Διακοπή: %1$s;</string>
     <string name="essentials_stop_journey_text">Οι διαδρομές ως τώρα μετρούν κανονικά. Μια νέα έναρξη ξεκινά νέο ταξίδι.</string>
+    <string name="essentials_journey_export">Εξαγωγή: %1$s</string>
+    <string name="essentials_journey_export_drives">Διαδρομές: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">Η διαδρομή σε εξέλιξη προστίθεται μόλις τελειώσει.</string>
+    <string name="essentials_journey_export_note">Το CSV έχει μια γραμμή για κάθε διαδρομή. Το JSON και η προβολή HTML περιέχουν κάθε διαδρομή με τις μετρήσεις της· η προβολή τις δείχνει όλες σε έναν χάρτη.</string>
+    <string name="essentials_journey_export_preparing">Προετοιμασία…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s με το αυτοκίνητο ανοιχτό</string>

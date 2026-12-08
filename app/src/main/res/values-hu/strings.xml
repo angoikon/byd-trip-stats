@@ -1431,6 +1431,11 @@
     <string name="essentials_days_more">Több nap</string>
     <string name="essentials_stop_journey_title">Leállítja: %1$s?</string>
     <string name="essentials_stop_journey_text">Az eddigi utak beszámítanak. Újraindítva új utazás kezdődik.</string>
+    <string name="essentials_journey_export">%1$s exportálása</string>
+    <string name="essentials_journey_export_drives">Utak: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">A folyamatban lévő út a végén kerül bele.</string>
+    <string name="essentials_journey_export_note">A CSV-ben minden útnak egy sora van. A JSON és a HTML-megjelenítő minden utat a mért adataival együtt tartalmaz; a megjelenítő egy térképen mutatja mindet.</string>
+    <string name="essentials_journey_export_preparing">Előkészítés…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s bekapcsolt autóval</string>

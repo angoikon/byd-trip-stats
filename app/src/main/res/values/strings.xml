@@ -1462,6 +1462,11 @@
     <string name="essentials_days_more">More days</string>
     <string name="essentials_stop_journey_title">Stop %1$s?</string>
     <string name="essentials_stop_journey_text">Its drives so far stay counted. Starting it again begins a new one.</string>
+    <string name="essentials_journey_export">Export %1$s</string>
+    <string name="essentials_journey_export_drives">Drives: %1$d · %2$s</string>
+    <string name="essentials_journey_export_live">The drive under way is added once it ends.</string>
+    <string name="essentials_journey_export_note">The CSV has a row for each drive. The JSON and the HTML viewer hold every drive with its readings; the viewer shows them all on one map.</string>
+    <string name="essentials_journey_export_preparing">Preparing…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
     <string name="trip_car_on_duration">%1$s car on</string>
