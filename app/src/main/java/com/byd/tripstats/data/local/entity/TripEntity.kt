@@ -56,13 +56,27 @@ data class TripEntity(
      * so their full data-point density and rawJson diagnostics are preserved
      * indefinitely. Defaults to false.
      */
-    val isFavourite: Boolean = false
+    val isFavourite: Boolean = false,
+    /**
+     * Wallclock ms the trip spent charging with the car on — a DC stop taken without switching
+     * off keeps the trip open (it records until car-off or a manual stop) and the charge lands
+     * inside it. Subtracted from [duration] alongside [offStateDurationMs]; [carOnDuration] keeps
+     * it. Counted at close from the charging sessions inside the trip
+     * ([com.byd.tripstats.data.analysis.TripCharges.chargingDurationMs]); 0 for a trip without a
+     * charge and, until the one-shot backfill runs, for trips closed before v16 (2.22.0).
+     */
+    val chargingDurationMs: Long = 0
 ) {
-    /** Active driving time only — the wallclock span minus [offStateDurationMs]. */
+    /** Driving time: the wallclock span minus [offStateDurationMs] and [chargingDurationMs]. */
     val duration: Long?
+        get() = endTime?.let { (it - startTime - offStateDurationMs - chargingDurationMs).coerceAtLeast(0L) }
+
+    /** Time with the car on: the wallclock span minus [offStateDurationMs] only — [duration] plus
+     *  any time spent charging. */
+    val carOnDuration: Long?
         get() = endTime?.let { (it - startTime - offStateDurationMs).coerceAtLeast(0L) }
 
-    /** Wallclock span from start to end, including any off-state windows. */
+    /** Wallclock span from start to end, including any off-state and charging windows. */
     val wallclockDuration: Long?
         get() = endTime?.let { (it - startTime).coerceAtLeast(0L) }
 

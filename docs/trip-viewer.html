@@ -383,6 +383,36 @@ function rPanel(title, rows, note = '', extra = '') {
          (note ? `<div class="report-note">${note}</div>` : '') + extra + body + '</div>';
 }
 
+/** A trip that charged on the way (the report's chargeStops): the car-on and charging time
+ *  beside the driving duration, and the SoC by leg, used and charged beside the net change. */
+function reportTimeRows(o) {
+  if (!(+o.chargingDurationMs > 0)) return [];
+  return [rRow('Time with car on', fmtDuration(o.carOnDuration)), rRow('Charging during trip', fmtDuration(o.chargingDurationMs))];
+}
+function reportChargeRows(o, panelSoc, socDp) {
+  const stops = Array.isArray(o.chargeStops) ? o.chargeStops : [];
+  if (!stops.length) return [];
+  const pick = (panelV, bmsV) => panelSoc && panelV != null ? +panelV : +bmsV;
+  const f = v => (+v).toFixed(socDp);
+  let from = panelSoc ? o.startSocPanel : o.startSoc;
+  const end = panelSoc ? o.endSocPanel : o.endSoc;
+  const legs = [];
+  for (const st of stops) {
+    legs.push(`${f(from)} → ${f(pick(st.socStartPanel, st.socStart))}`);
+    from = pick(st.socEndPanel, st.socEnd);
+  }
+  legs.push(`${f(from)} → ${end != null ? f(end) : '—'}`);
+  const used = panelSoc ? o.socPanelUsed : o.socUsed, charged = panelSoc ? o.socPanelCharged : o.socCharged;
+  return [
+    rRow('SoC by leg', legs.join(' ⚡ ') + '%'),
+    rRow('SoC used driving', rNum(used, socDp, '%')),
+    rRow('SoC charged', charged != null ? '+' + (+charged).toFixed(socDp) + '%' : '—'),
+    ...stops.map(st => rRow(`⚡ ${new Date(+st.startTime).toTimeString().slice(0, 5)}`,
+      `${f(pick(st.socStartPanel, st.socStart))} → ${f(pick(st.socEndPanel, st.socEnd))}%` +
+      (st.kwhAdded != null ? ` · +${(+st.kwhAdded).toFixed(1)} kWh` : '') + ` · ${fmtDuration(st.durationMs)}`)),
+  ];
+}
+
 function renderReport(rep) {
   reportEl.innerHTML = '';
   if (!rep) return;
@@ -399,12 +429,14 @@ function renderReport(rep) {
     rRow('Start time', fmtDate(o.startTime)),
     rRow('End time',   o.endTime ? fmtDate(o.endTime) : 'In progress'),
     rRow('Duration',   o.duration != null ? fmtDuration(o.duration) : '—'),
+    ...reportTimeRows(o),
     rRow('Initial mileage', rNum(o.startOdometer, 1, 'km')),
     rRow('Final mileage',   rNum(o.endOdometer, 1, 'km')),
     rRow('Trip distance',   rNum(o.distance, 1, 'km')),
     rRow(`Start SoC (${socLabel})`,  rNum(socStart, socDp, '%')),
     rRow(`End SoC (${socLabel})`,    rNum(socEnd, socDp, '%')),
     rRow(`SoC change (${socLabel})`, rNum(socDelta, socDp, '%')),
+    ...reportChargeRows(o, panelSoc, socDp),
     rRow('Max speed', rNum(o.maxSpeed, 0, 'km/h')),
     rRow('Avg speed', rNum(o.avgSpeed, 0, 'km/h')),
     rRow('Max power', rNum(o.maxPower, 0, 'kW')),

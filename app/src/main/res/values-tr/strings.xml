@@ -1435,4 +1435,12 @@
     <string name="essentials_days_more">Daha fazla gün</string>
     <string name="essentials_stop_journey_title">%1$s durdurulsun mu?</string>
     <string name="essentials_stop_journey_text">Şimdiye kadarki sürüşler sayılmaya devam eder. Yeniden başlatmak yeni bir gezi başlatır.</string>
+
+    <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
+    <string name="trip_car_on_duration">%1$s araç açık</string>
+    <string name="trip_car_on_time_label">Araç açık geçen süre</string>
+    <string name="trip_charging_time_label">Yolculuk sırasında şarj</string>
+    <string name="trip_soc_by_leg_label">Etap bazında SoC</string>
+    <string name="trip_soc_used_label">Sürüşte kullanılan SoC</string>
+    <string name="trip_soc_charged_label">Şarj edilen SoC</string>
 </resources>

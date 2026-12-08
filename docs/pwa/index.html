@@ -442,6 +442,9 @@ main {
 .socbar .lvl { left: 0; background: #48515f; }
 .socbar .use { background: var(--accent); }
 .socbar .add { background: var(--good); }
+.socbar .chg, .bigbar .chg { width: 2px; background: var(--good); }
+.bigbar .chg { width: 3px; }
+.dur-on { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
 .star {
   width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
   border: none; background: none; color: var(--faint); border-radius: 8px;
@@ -1818,9 +1821,14 @@ function socPair(startPanel, endPanel, start, end) {
 
 function normTrip(t) {
   const [socStart, socEnd] = socPair(t.startSocPanel, t.endSocPanel, t.startSoc, t.endSoc);
+  // Car-on time leaves out the car-off windows; driving time (durMs) also leaves out time spent
+  // charging inside the trip — a DC stop with the car left on keeps the trip open.
+  const carOnMs = t.endTime ? Math.max(0, +t.endTime - +t.startTime - (+t.offStateDurationMs || 0)) : 0;
+  const chargeMs = +t.chargingDurationMs || 0;
   return {
     id: +t.id, start: +t.startTime, end: t.endTime ? +t.endTime : null,
-    durMs: t.endTime ? Math.max(0, +t.endTime - +t.startTime - (+t.offStateDurationMs || 0)) : 0,
+    durMs: Math.max(0, carOnMs - chargeMs), carOnMs, chargeMs,
+    panelSoc: +t.startSocPanel > 0,
     dist:   +t.dist || 0,
     avgSpd: +(t.avgSpd ?? t.avgSpeed) || 0,
     eff:    +(t.eff ?? t.avgEfficiency) || 0,
@@ -1839,6 +1847,10 @@ function normCharge(s) {
     durMs: s.endTime ? Math.max(0, +s.endTime - +s.startTime) : 0,
     kwh: +s.kwhAdded || 0, peak: +s.peakKw || 0, avg: +s.avgKw || 0,
     socStart, socEnd,
+    // Both sources, for the charges-inside-a-trip rule (tripStops), which follows the trip's.
+    bmsStart: +s.socStart, bmsEnd: s.socEnd != null ? +s.socEnd : null,
+    panelStart: +s.socStartPanel > 0 ? +s.socStartPanel : null,
+    panelEnd: s.socEndPanel != null && +s.socEndPanel > 0 ? +s.socEndPanel : null,
     tempStart: s.batteryTempStart ? +s.batteryTempStart : null,
     tempEnd:   s.batteryTempEnd   ? +s.batteryTempEnd   : null,
     odo: +s.startOdometer > 0 ? +s.startOdometer : null,
@@ -1847,9 +1859,66 @@ function normCharge(s) {
   };
 }
 
+// ── Charges taken inside a trip ─────────────────────────────────────────────────
+// A trip stays open until the car is switched off or stopped by hand, so a DC stop with the car
+// left on lands inside it. Same rule as the app's TripCharges: completed sessions wholly inside
+// the trip; sessions with no driving between them (a pause) are one stop; under 1 % is no charge.
+const STOP_MIN_PCT = 1, STOP_JOIN_MS = 15 * 60000, STOP_JOIN_KM = 0.5;
+let stopsCache = { trips: null, charges: null, map: new Map() };
+function tripStopsMap() {
+  if (stopsCache.trips === store.trips && stopsCache.charges === store.charges) return stopsCache.map;
+  const map = new Map();
+  const charges = (store.charges || []).filter(c => c.end && c.bmsEnd != null).sort((a, b) => a.start - b.start);
+  if (charges.length) for (const t of store.trips || []) {
+    if (!t.end) continue;
+    const inside = charges.filter(c => c.start >= t.start && c.end <= t.end);
+    if (!inside.length) continue;
+    const groups = [];
+    for (const c of inside) {
+      const g = groups[groups.length - 1], p = g && g[g.length - 1];
+      if (p && c.start - p.end <= STOP_JOIN_MS && (p.odo == null || c.odo == null || c.odo - p.odo < STOP_JOIN_KM)) g.push(c);
+      else groups.push([c]);
+    }
+    const stops = groups.map(g => {
+      const a = g[0], b = g[g.length - 1];
+      return { start: a.start, end: b.end, bmsStart: a.bmsStart, bmsEnd: b.bmsEnd,
+               panelStart: a.panelStart, panelEnd: b.panelEnd, kwh: g.reduce((x, c) => x + c.kwh, 0) };
+    }).filter(st => st.bmsEnd - st.bmsStart >= STOP_MIN_PCT);
+    if (stops.length) map.set(t.id, stops);
+  }
+  stopsCache = { trips: store.trips, charges: store.charges, map };
+  return map;
+}
+const tripStops = t => tripStopsMap().get(t.id) || null;
+
+/** The trip's SoC leg by leg, in the source its row shows (panel where recorded, else BMS). */
+function tripSocLegs(t, stops) {
+  if (!stops || t.socStart == null || t.socEnd == null) return null;
+  const legs = [];
+  let from = t.socStart, charged = 0;
+  for (const st of stops) {
+    const plugIn = t.panelSoc ? (st.panelStart ?? st.bmsStart) : st.bmsStart;
+    const unplug = t.panelSoc ? (st.panelEnd ?? st.bmsEnd) : st.bmsEnd;
+    legs.push([from, plugIn]);
+    charged += unplug - plugIn;
+    from = unplug;
+  }
+  legs.push([from, t.socEnd]);
+  return { legs, used: t.socStart - t.socEnd + charged, charged, stops: stops.length };
+}
+
+/** "33 → 15 · 76 → 8%" for one stop, "99 → 36% · ⚡2" for more — as on the app's list. */
+function socLegsLabel(L) {
+  const r = Math.round, first = L.legs[0], last = L.legs[L.legs.length - 1];
+  return L.stops === 1
+    ? `${r(first[0])} → ${r(first[1])} · ${r(last[0])} → ${r(last[1])}%`
+    : `${r(first[0])} → ${r(last[1])}% · ⚡${L.stops}`;
+}
+
 const TRIP_SQL = () => `
   SELECT t.id, t.startTime, t.endTime,
          ${col('trips', 'offStateDurationMs')},
+         ${col('trips', 'chargingDurationMs')},
          ${col('trips', 'startSocPanel')},
          ${col('trips', 'endSocPanel', 'NULL')},
          ${col('trips', 'isFavourite')},
@@ -1894,6 +1963,8 @@ function fetchCharges() {
     const list = liveMode ? await fetchJson('/api/charges') : rows(CHARGE_SQL());
     store.charges = list.map(normCharge);
     updateBattChip();
+    // Trip rows read the charges taken inside them (tripStops) from this list.
+    if (currentView === 'trips' && store.trips) renderList('trip');
     return store.charges;
   })().finally(() => { inflight.charge = null; });
   return inflight.charge;
@@ -2210,12 +2281,26 @@ function socHtml(a, b, mode) {
   return `<div class="batt"><span class="batt-txt">${A}<span class="pct1">%</span> → ${B}%</span><span class="socbar" aria-hidden="true"><i class="lvl" style="width:${lo}%"></i><i class="${mode}" style="left:${lo}%;width:${Math.max(hi - lo, 1.5)}%"></i></span></div>`;
 }
 
+/** A trip that charged on the way: its legs, and a green tick on the strip at each level a stop
+ *  charged to — the strip itself still runs from start to end. */
+function socLegsHtml(t, L, stops) {
+  const A = Math.round(t.socStart), B = Math.round(t.socEnd);
+  const lo = clamp(Math.min(A, B), 0, 100), hi = clamp(Math.max(A, B), 0, 100);
+  const ticks = stops.map(st => {
+    const lvl = clamp(Math.round(t.panelSoc ? (st.panelEnd ?? st.bmsEnd) : st.bmsEnd), 0, 99);
+    return `<i class="chg" style="left:${lvl}%"></i>`;
+  }).join('');
+  return `<div class="batt" title="Charged +${Math.round(L.charged)}% during the trip, ${Math.round(L.used)}% used driving"><span class="batt-txt">${socLegsLabel(L)}</span><span class="socbar" aria-hidden="true"><i class="lvl" style="width:${lo}%"></i><i class="use" style="left:${lo}%;width:${Math.max(hi - lo, 1.5)}%"></i>${ticks}</span></div>`;
+}
+
 function timeCell(x, flat, extra = '') {
   const main = flat
     ? `<span class="d-only">${fmtShortDay(x.start)}, ${fmtTime(x.start)}</span><span class="m-only">${fmtDayMonth(x.start)}</span>`
     : fmtTime(x.start);
   const sub = flat ? fmtTime(x.start) : fmtDur(x.durMs);
-  return `<div class="c c-time"><span class="t-main">${main}</span>${extra}<span class="t-sub">${sub}</span></div>`;
+  // Driving time leaves out a charge taken inside the trip; the car-on total goes under it.
+  const on = !flat && x.chargeMs > 0 ? `<span class="t-sub t-on">${fmtDur(x.carOnMs)} car on</span>` : '';
+  return `<div class="c c-time"><span class="t-main">${main}</span>${extra}<span class="t-sub">${sub}</span>${on}</div>`;
 }
 
 function rowOpen(kind, x, label) {
@@ -2227,11 +2312,14 @@ function tripRowHtml(t, avg, flat) {
   return rowOpen('trip', t, `${fmtShortDay(t.start)} ${fmtTime(t.start)}, ${nf(t.dist, 1)} km`) + `
     ${timeCell(t, flat, t.manual ? '<span class="tag">Manual</span>' : '')}
     <div class="c c-dist">${nu(nf(t.dist, 1), 'km')}</div>
-    <div class="c c-dur">${fmtDur(t.durMs)}</div>
+    <div class="c c-dur">${fmtDur(t.durMs)}${t.chargeMs > 0 ? `<span class="dur-on">${fmtDur(t.carOnMs)} car on</span>` : ''}</div>
     <div class="c c-spd">${t.avgSpd > 0 ? nu(Math.round(t.avgSpd), 'km/h') : DASH}</div>
     <div class="c c-eff">${effHtml(t.eff, avg)}</div>
     <div class="c c-energy">${t.energy > 0 ? nu(nf(t.energy, 2), 'kWh') : DASH}</div>
-    <div class="c c-batt">${socHtml(t.socStart, t.socEnd, 'use')}</div>
+    <div class="c c-batt">${(() => {
+      const stops = tripStops(t), L = tripSocLegs(t, stops);
+      return L ? socLegsHtml(t, L, stops) : socHtml(t.socStart, t.socEnd, 'use');
+    })()}</div>
     <div class="c c-star">${starHtml('trip', t)}</div>
   </div>`;
 }
@@ -2257,7 +2345,8 @@ function groupSum(kind, items) {
   if (kind === 'trip') {
     const dist = items.reduce((a, t) => a + t.dist, 0), kwh = items.reduce((a, t) => a + t.energy, 0);
     const dur = shownDurMs(items);
-    const time = dur > 0 ? ` · ${fmtDur(dur)}` : '';
+    const on = items.reduce((a, x) => a + (x.carOnMs > 0 ? Math.floor(x.carOnMs / 60000) * 60000 : 0), 0);
+    const time = dur > 0 ? ` · ${fmtDur(dur)}${on > dur ? ` (${fmtDur(on)} car on)` : ''}` : '';
     return `${plural(items.length, 'trip', 'trips')} · ${nf(dist, 1)} km${time}<span class="kwh"> · ${nf(kwh, 1)} kWh</span>`;
   }
   return `${plural(items.length, 'session', 'sessions')} · +${nf(items.reduce((a, s) => a + s.kwh, 0), 1)} kWh`;
@@ -2416,10 +2505,11 @@ function clearFilters(kind) {
 }
 
 // ── Detail panel (beside the list on a wide screen; the summary card on a detail page) ──
-function bigBar(a, b, mode) {
+function bigBar(a, b, mode, chargedTo = []) {
   const lo = clamp(Math.min(a, b), 0, 100), hi = clamp(Math.max(a, b), 0, 100);
+  const ticks = chargedTo.map(v => `<i class="chg" style="left:${clamp(Math.round(v), 0, 99)}%"></i>`).join('');
   return `<div class="bigbar" aria-hidden="true"><i class="lvl" style="width:${lo}%"></i>` +
-         `<i class="hatch${mode === 'add' ? ' add' : ''}" style="left:${lo}%;width:${Math.max(hi - lo, 0.8)}%"></i></div>`;
+         `<i class="hatch${mode === 'add' ? ' add' : ''}" style="left:${lo}%;width:${Math.max(hi - lo, 0.8)}%"></i>${ticks}</div>`;
 }
 const signedPct = d => `${d >= 0 ? '+' : '−'}${Math.abs(d)}%`;
 
@@ -2429,7 +2519,8 @@ function tripPanelHtml(t, avg, page = false) {
       <div class="eyebrow">Trip details</div>
       <div class="p-title">${fmtLongDate(t.start)}</div>
       <div class="p-time">${timeRange(t)}</div></div>${starHtml('trip', t)}</div>`;
-  const sub = [fmtDur(t.durMs), t.avgSpd > 0 ? `${Math.round(t.avgSpd)} km/h average` : ''].filter(Boolean).join(' · ');
+  const sub = [fmtDur(t.durMs), t.chargeMs > 0 ? `${fmtDur(t.carOnMs)} with the car on` : '',
+               t.avgSpd > 0 ? `${Math.round(t.avgSpd)} km/h average` : ''].filter(Boolean).join(' · ');
   const hero = `<div class="p-hero"${page ? ' style="margin-top:0"' : ''}><div class="hero hero-md"><span class="v">${nf(t.dist, 1)}</span><span class="u">km</span></div>
     <div class="hero-sub">${sub}${t.manual ? ' · manual trip' : ''}</div></div>`;
 
@@ -2450,7 +2541,24 @@ function tripPanelHtml(t, avg, page = false) {
   }
 
   let batt = '';
-  if (t.socStart != null) {
+  const stops = tripStops(t), L = tripSocLegs(t, stops);
+  if (L) {
+    // Charged on the way: each leg, what the driving used and what the stops put back.
+    const r = Math.round;
+    const legs = L.legs.map(([a, b]) => `${r(a)}% → ${r(b)}%`).join(' ⚡ ');
+    const note = [`−${r(L.used)}% used`, `+${r(L.charged)}% charged`,
+                  t.energy > 0 ? `${nf(t.energy, 2)} kWh used` : ''].filter(Boolean).join(' · ');
+    const stopLines = stops.map(st => {
+      const a = t.panelSoc ? (st.panelStart ?? st.bmsStart) : st.bmsStart;
+      const b = t.panelSoc ? (st.panelEnd ?? st.bmsEnd) : st.bmsEnd;
+      return `⚡ ${fmtTime(st.start)} · ${r(a)}% → ${r(b)}%` +
+             (st.kwh > 0 ? ` · +${nf(st.kwh, 1)} kWh` : '') + ` · ${fmtDur(st.end - st.start)}`;
+    }).join('<br>');
+    batt = `<div class="p-sec"><div class="p-row"><span class="l">Battery</span>
+      <span class="v">${legs}</span></div>
+      ${bigBar(r(t.socStart), r(t.socEnd), 'use', stops.map(st => t.panelSoc ? (st.panelEnd ?? st.bmsEnd) : st.bmsEnd))}
+      <div class="p-note">${note}</div><div class="p-note">${stopLines}</div></div>`;
+  } else if (t.socStart != null) {
     const A = Math.round(t.socStart), B = t.socEnd != null ? Math.round(t.socEnd) : null;
     const note = [B != null ? signedPct(B - A) : '', t.energy > 0 ? `${nf(t.energy, 2)} kWh used` : ''].filter(Boolean).join(' · ');
     batt = `<div class="p-sec"><div class="p-row"><span class="l">Battery</span>
@@ -2847,6 +2955,36 @@ function rPanel(title, rows, note = '', extra = '') {
          (note ? `<div class="report-note">${note}</div>` : '') + extra + body + '</div>';
 }
 
+/** A trip that charged on the way (the report's chargeStops): the car-on and charging time
+ *  beside the driving duration, and the SoC by leg, used and charged beside the net change. */
+function reportTimeRows(o) {
+  if (!(+o.chargingDurationMs > 0)) return [];
+  return [rRow('Time with car on', fmtDur(o.carOnDuration)), rRow('Charging during trip', fmtDur(o.chargingDurationMs))];
+}
+function reportChargeRows(o, panelSoc, socDp) {
+  const stops = Array.isArray(o.chargeStops) ? o.chargeStops : [];
+  if (!stops.length) return [];
+  const pick = (panelV, bmsV) => panelSoc && panelV != null ? +panelV : +bmsV;
+  const f = v => (+v).toFixed(socDp);
+  let from = panelSoc ? o.startSocPanel : o.startSoc;
+  const end = panelSoc ? o.endSocPanel : o.endSoc;
+  const legs = [];
+  for (const st of stops) {
+    legs.push(`${f(from)} → ${f(pick(st.socStartPanel, st.socStart))}`);
+    from = pick(st.socEndPanel, st.socEnd);
+  }
+  legs.push(`${f(from)} → ${end != null ? f(end) : '—'}`);
+  const used = panelSoc ? o.socPanelUsed : o.socUsed, charged = panelSoc ? o.socPanelCharged : o.socCharged;
+  return [
+    rRow('SoC by leg', legs.join(' ⚡ ') + '%'),
+    rRow('SoC used driving', rNum(used, socDp, '%')),
+    rRow('SoC charged', charged != null ? '+' + (+charged).toFixed(socDp) + '%' : '—'),
+    ...stops.map(st => rRow(`⚡ ${new Date(+st.startTime).toTimeString().slice(0, 5)}`,
+      `${f(pick(st.socStartPanel, st.socStart))} → ${f(pick(st.socEndPanel, st.socEnd))}%` +
+      (st.kwhAdded != null ? ` · +${(+st.kwhAdded).toFixed(1)} kWh` : '') + ` · ${fmtDur(st.durationMs)}`)),
+  ];
+}
+
 function renderTripReport(rep) {
   const el = $('trip-report');
   el.innerHTML = '';
@@ -2865,12 +3003,14 @@ function renderTripReport(rep) {
     rRow('Start time',  fmtDate(o.startTime)),
     rRow('End time',    o.endTime ? fmtDate(o.endTime) : 'In progress'),
     rRow('Duration',    fmtDur(o.duration)),
+    ...reportTimeRows(o),
     rRow('Initial mileage', rNum(o.startOdometer, 1, 'km')),
     rRow('Final mileage',   rNum(o.endOdometer, 1, 'km')),
     rRow('Trip distance',   rNum(o.distance, 1, 'km')),
     rRow(`Start SoC (${socLabel})`, rNum(socStart, socDp, '%')),
     rRow(`End SoC (${socLabel})`,   rNum(socEnd, socDp, '%')),
     rRow(`SoC change (${socLabel})`, rNum(socDelta, socDp, '%')),
+    ...reportChargeRows(o, panelSoc, socDp),
     rRow('Max speed', rNum(o.maxSpeed, 0, 'km/h')),
     rRow('Avg speed', rNum(o.avgSpeed, 0, 'km/h')),
     rRow('Max power', rNum(o.maxPower, 0, 'kW')),

@@ -1334,4 +1334,12 @@
     <string name="essentials_days_more">Περισσότερες ημέρες</string>
     <string name="essentials_stop_journey_title">Διακοπή: %1$s;</string>
     <string name="essentials_stop_journey_text">Οι διαδρομές ως τώρα μετρούν κανονικά. Μια νέα έναρξη ξεκινά νέο ταξίδι.</string>
+
+    <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
+    <string name="trip_car_on_duration">%1$s με το αυτοκίνητο ανοιχτό</string>
+    <string name="trip_car_on_time_label">Χρόνος με το αυτοκίνητο ανοιχτό</string>
+    <string name="trip_charging_time_label">Φόρτιση κατά τη διαδρομή</string>
+    <string name="trip_soc_by_leg_label">SoC ανά σκέλος</string>
+    <string name="trip_soc_used_label">SoC που καταναλώθηκε στην οδήγηση</string>
+    <string name="trip_soc_charged_label">SoC που φορτίστηκε</string>
 </resources>

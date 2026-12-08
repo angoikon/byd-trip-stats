@@ -82,7 +82,9 @@ fun TripMetricChip(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
-    iconTint: Color = MaterialTheme.colorScheme.primary
+    iconTint: Color = MaterialTheme.colorScheme.primary,
+    /** A smaller second line under [value] — e.g. a trip's car-on time under its driving time. */
+    subValue: String? = null
 ) {
     Box(
         modifier = modifier
@@ -101,6 +103,10 @@ fun TripMetricChip(
             Text(value, style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface)
+            if (subValue != null) {
+                Text(subValue, style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 }

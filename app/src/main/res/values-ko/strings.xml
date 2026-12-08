@@ -1333,4 +1333,12 @@
     <string name="essentials_days_more">일수 늘리기</string>
     <string name="essentials_stop_journey_title">%1$s을(를) 종료할까요?</string>
     <string name="essentials_stop_journey_text">지금까지의 주행은 그대로 집계됩니다. 다시 시작하면 새 여행이 시작됩니다.</string>
+
+    <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
+    <string name="trip_car_on_duration">시동 켜짐 %1$s</string>
+    <string name="trip_car_on_time_label">시동 켜진 시간</string>
+    <string name="trip_charging_time_label">주행 중 충전</string>
+    <string name="trip_soc_by_leg_label">구간별 SoC</string>
+    <string name="trip_soc_used_label">주행에 사용한 SoC</string>
+    <string name="trip_soc_charged_label">충전한 SoC</string>
 </resources>

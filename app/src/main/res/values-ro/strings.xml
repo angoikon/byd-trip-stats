@@ -1432,4 +1432,12 @@
     <string name="essentials_days_more">Mai multe zile</string>
     <string name="essentials_stop_journey_title">Opriți „%1$s”?</string>
     <string name="essentials_stop_journey_text">Drumurile de până acum rămân numărate. O nouă pornire începe o excursie nouă.</string>
+
+    <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
+    <string name="trip_car_on_duration">%1$s cu mașina pornită</string>
+    <string name="trip_car_on_time_label">Timp cu mașina pornită</string>
+    <string name="trip_charging_time_label">Încărcare în timpul călătoriei</string>
+    <string name="trip_soc_by_leg_label">SoC pe etape</string>
+    <string name="trip_soc_used_label">SoC consumat la condus</string>
+    <string name="trip_soc_charged_label">SoC încărcat</string>
 </resources>

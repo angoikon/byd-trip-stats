@@ -1435,4 +1435,12 @@
     <string name="essentials_days_more">Más días</string>
     <string name="essentials_stop_journey_title">¿Detener %1$s?</string>
     <string name="essentials_stop_journey_text">Los trayectos hasta ahora siguen contando. Al iniciarlo de nuevo, empieza uno nuevo.</string>
+
+    <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
+    <string name="trip_car_on_duration">%1$s con el coche encendido</string>
+    <string name="trip_car_on_time_label">Tiempo con el coche encendido</string>
+    <string name="trip_charging_time_label">Carga durante el viaje</string>
+    <string name="trip_soc_by_leg_label">SoC por tramo</string>
+    <string name="trip_soc_used_label">SoC usado conduciendo</string>
+    <string name="trip_soc_charged_label">SoC cargado</string>
 </resources>

@@ -8,6 +8,8 @@ import com.byd.tripstats.adb.AdbPermissionManager
 import com.byd.tripstats.data.local.BydStatsDatabase
 import com.byd.tripstats.data.local.dao.TripSohSummary
 import com.byd.tripstats.data.analysis.CostAttribution
+import com.byd.tripstats.data.analysis.TripChargeStop
+import com.byd.tripstats.data.analysis.TripCharges
 import com.byd.tripstats.data.analysis.InstantConsumptionEstimator
 import com.byd.tripstats.data.analysis.RouteGroup
 import com.byd.tripstats.data.analysis.RouteGrouping
@@ -457,6 +459,16 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     val tripBlendedRates: StateFlow<Map<Long, Double?>> =
         combine(allTrips, allChargingSessions, electricityPricePerKwh) { trips, sessions, tariff ->
             CostAttribution.blendedTripRates(trips, sessions, tariff)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /**
+     * The charges taken inside each completed trip — a DC stop with the car left on keeps the trip
+     * open, so the charge lands inside it ([TripCharges]). Keyed by trip id; trips without one are
+     * absent. Feeds the SoC legs ("33 → 15 · 76 → 8%") on the history list and the trip screen.
+     */
+    val tripChargeStops: StateFlow<Map<Long, List<TripChargeStop>>> =
+        combine(allTrips, allChargingSessions) { trips, sessions ->
+            TripCharges.forTrips(trips, sessions)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /**
@@ -2366,6 +2378,16 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                     // Coarse per-tick fallback, only for firmwares with no ICE counter.
                     val iceTick = isPhevCarTick && iceCounterKm == null &&
                         isIceActive(telemetry.instantFuelConsumption, telemetry.energyMode)
+                    // A charge taken with the car on (the trip stays open) isn't driving time:
+                    // left out of the live TIME and AVG as the trip leaves it out at close
+                    // (TripEntity.chargingDurationMs).
+                    // Standing still only: a charging flag while moving is a phantom reading.
+                    if (prevMs != null && telemetry.isCharging && effectiveSpeed < 1.0) {
+                        val dtMs = telemetryMs - prevMs
+                        if (dtMs in 1L..(MAX_DELTA_SECONDS * 1000).toLong()) {
+                            _liveOffStateMs.value = _liveOffStateMs.value + dtMs
+                        }
+                    }
                     if (prevMs != null) {
                         val deltaSeconds = (telemetryMs - prevMs) / 1000.0
                         if (deltaSeconds in 0.0..MAX_DELTA_SECONDS) {
@@ -2855,7 +2877,15 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                         val gap = telemetryMs - lastPt.timestamp
                         if (gap > offStateGapMs) gap else 0L
                     } ?: 0L
-                _liveOffStateMs.value = dbOffStateMs + currentOffMs
+                // Charges already taken inside this trip, counted the way the close will.
+                val chargingSoFarMs = TripCharges.chargingDurationMs(
+                    pointTimes = dataPoints.map { it.timestamp },
+                    stops = TripCharges.stopsWithin(
+                        trip.copy(endTime = telemetryMs), allChargingSessions.value
+                    ),
+                    gapThresholdMs = offStateGapMs
+                )
+                _liveOffStateMs.value = dbOffStateMs + currentOffMs + chargingSoFarMs
 
                 // Reconstruct accumulated energy by replaying per-pair BMS totalDischarge
                 // deltas across the stored data points — the same source the LIVE path

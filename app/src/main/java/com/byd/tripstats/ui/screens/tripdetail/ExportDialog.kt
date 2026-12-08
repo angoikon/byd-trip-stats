@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.byd.tripstats.R
+import com.byd.tripstats.data.analysis.TripChargeStop
 import com.byd.tripstats.data.analysis.TripReport
 import com.byd.tripstats.data.backup.TelegramManager
 import com.byd.tripstats.data.config.CarConfig
@@ -58,6 +59,8 @@ fun ExportDialog(
     carConfig: CarConfig? = null,
     blendedRate: Double? = null,
     currencySymbol: String = "€",
+    /** Charges taken inside the trip (see TripCharges). */
+    chargeStops: List<TripChargeStop> = emptyList(),
 ) {
     val context          = LocalContext.current
     val stableTrip       = remember { trip }
@@ -68,7 +71,7 @@ fun ExportDialog(
     // Overview figures + derived analyses, carried inside every JSON/HTML export so the
     // viewer shows what the app's Overview tab shows. Built once from the same captured
     // trip and points the export itself writes out.
-    val report = remember(stableTrip, stableDataPoints, stats, carConfig, blendedRate) {
+    val report = remember(stableTrip, stableDataPoints, stats, carConfig, blendedRate, chargeStops) {
         TripReport.build(
             trip = stableTrip,
             stats = stats,
@@ -76,6 +79,7 @@ fun ExportDialog(
             carConfig = carConfig,
             blendedRate = blendedRate,
             currencySymbol = currencySymbol,
+            chargeStops = chargeStops,
         )
     }
 
@@ -115,7 +119,7 @@ fun ExportDialog(
                 // ── Clipboard ─────────────────────────────────────────────────
                 OutlinedButton(
                     onClick = {
-                        copyTripSummaryToClipboard(context, stableTrip, unitSystem, socSource)
+                        copyTripSummaryToClipboard(context, stableTrip, unitSystem, socSource, chargeStops)
                         onDismiss()
                     },
                     modifier = Modifier.fillMaxWidth()

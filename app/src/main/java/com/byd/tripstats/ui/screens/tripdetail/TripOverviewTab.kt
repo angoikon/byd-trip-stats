@@ -14,6 +14,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.byd.tripstats.R
 import com.byd.tripstats.data.analysis.PhevTripAnalysis
+import com.byd.tripstats.data.analysis.TripChargeStop
+import com.byd.tripstats.data.analysis.TripCharges
 import com.byd.tripstats.data.analysis.TripReport
 import com.byd.tripstats.data.analysis.calculateTripEnergyBreakdown
 import com.byd.tripstats.data.config.CarConfig
@@ -27,6 +29,7 @@ import com.byd.tripstats.data.preferences.convertDistance
 import com.byd.tripstats.data.preferences.convertEfficiency
 import com.byd.tripstats.data.preferences.distanceUnit
 import com.byd.tripstats.data.preferences.speedUnit
+import com.byd.tripstats.ui.components.tripSocLegsFull
 import com.byd.tripstats.ui.screens.DetailRow
 import com.byd.tripstats.ui.theme.*
 import kotlin.math.abs
@@ -43,19 +46,32 @@ fun TripOverviewTab(
     socSource: SocSource = SocSource.PANEL,
     /** FIFO "battery cost-basis" rate for this trip (currency/kWh), from
      *  DashboardViewModel.tripBlendedRates. null when no rate is resolvable. */
-    blendedRate: Double? = null
+    blendedRate: Double? = null,
+    /** Charges taken inside this trip (car left on through a charge), from
+     *  DashboardViewModel.tripChargeStops; see TripCharges. */
+    chargeStops: List<TripChargeStop> = emptyList()
 ) {
-    val energyBreakdown = remember(dataPoints, selectedCarConfig, trip.energyConsumed) {
+    // A charge inside the trip records as the trip's own points (standing in P at tens of kW
+    // negative); integrated as driving it would read as regen. The breakdowns take the rest.
+    val drivePoints = remember(dataPoints, chargeStops) {
+        if (chargeStops.isEmpty()) dataPoints
+        else dataPoints.filterNot { p -> chargeStops.any { p.timestamp in it.startTime..it.endTime } }
+    }
+    val energyBreakdown = remember(drivePoints, selectedCarConfig, trip.energyConsumed) {
         calculateTripEnergyBreakdown(
-            dataPoints = dataPoints,
+            dataPoints = drivePoints,
             carConfig = selectedCarConfig,
             totalEnergyConsumedKwh = trip.energyConsumed
         )
     }
-    val phevBreakdown = remember(dataPoints, selectedCarConfig, trip.energyConsumed) {
+    val phevBreakdown = remember(drivePoints, selectedCarConfig, trip.energyConsumed) {
         if (selectedCarConfig?.isPhev == true) {
-            PhevTripAnalysis.analyze(dataPoints, trip.energyConsumed)
+            PhevTripAnalysis.analyze(drivePoints, trip.energyConsumed)
         } else null
+    }
+    val socLegs = remember(trip, chargeStops, socSource) {
+        chargeStops.takeIf { it.isNotEmpty() }
+            ?.let { TripCharges.socLegs(trip, it, panel = socSource == SocSource.PANEL) }
     }
     // Electricity rate for this trip: the FIFO "battery cost-basis" rate for the energy this
     // trip drew (computed once in the ViewModel and passed in), so the detail matches the
@@ -171,6 +187,12 @@ fun TripOverviewTab(
 
                 DetailRow(stringResource(R.string.start_time_label), formatTimestamp(trip.startTime))
                 DetailRow(stringResource(R.string.end_time_label), trip.endTime?.let { formatTimestamp(it) } ?: stringResource(R.string.in_progress_label))
+                // Duration above is driving time; with a charge inside the trip, the car-on total
+                // and the time spent charging are spelled out here.
+                if (trip.endTime != null && trip.chargingDurationMs > 0L) {
+                    DetailRow(stringResource(R.string.trip_car_on_time_label), formatDuration(trip.carOnDuration ?: 0))
+                    DetailRow(stringResource(R.string.trip_charging_time_label), formatDuration(trip.chargingDurationMs))
+                }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = (MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)))
 
                 DetailRow(stringResource(R.string.initial_mileage_label), "${String.format("%.1f", trip.startOdometer)} ${unitSystem.distanceUnit}")
@@ -186,6 +208,25 @@ fun TripOverviewTab(
                     DetailRow(stringResource(R.string.start_soc_bms), "${String.format("%.1f", trip.startSoc)}%")
                     DetailRow(stringResource(R.string.end_soc_bms), trip.endSoc?.let { "${String.format("%.1f", it)}%" } ?: "-")
                     DetailRow(stringResource(R.string.soc_change_bms), trip.socDelta?.let { "${String.format("%.1f", it)}%" } ?: "-")
+                }
+                // A trip that charged on the way: the change above is net, so the legs, what the
+                // driving used and what the charges added are shown too, then each stop.
+                socLegs?.let { legs ->
+                    val dp = if (socSource == SocSource.PANEL) 0 else 1
+                    DetailRow(stringResource(R.string.trip_soc_by_leg_label), tripSocLegsFull(legs, dp))
+                    DetailRow(stringResource(R.string.trip_soc_used_label), "${String.format("%.${dp}f", legs.used)}%")
+                    DetailRow(stringResource(R.string.trip_soc_charged_label), "+${String.format("%.${dp}f", legs.charged)}%")
+                    chargeStops.forEach { stop ->
+                        val panel = socSource == SocSource.PANEL
+                        val from = if (panel) stop.socStartPanel ?: stop.socStart else stop.socStart
+                        val to = if (panel) stop.socEndPanel ?: stop.socEnd else stop.socEnd
+                        DetailRow(
+                            "⚡ ${formatClock(stop.startTime)}",
+                            "${String.format("%.${dp}f", from)} → ${String.format("%.${dp}f", to)}%" +
+                                (if (stop.kwhAdded > 0.0) " · +${String.format("%.1f", stop.kwhAdded)} kWh" else "") +
+                                " · ${formatDuration(stop.durationMs)}"
+                        )
+                    }
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = (MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)))
 
@@ -458,6 +499,11 @@ private fun formatDuration(milliseconds: Long): String {
     return if (hours > 0) String.format("%dh %dmin", hours, minutes)
     else String.format("%dmin", minutes)
 }
+
+private fun formatClock(timestamp: Long): String =
+    java.time.format.DateTimeFormatter.ofPattern("HH:mm")
+        .withZone(java.time.ZoneId.systemDefault())
+        .format(java.time.Instant.ofEpochMilli(timestamp))
 
 private fun formatTimestamp(timestamp: Long): String {
     val instant = java.time.Instant.ofEpochMilli(timestamp)

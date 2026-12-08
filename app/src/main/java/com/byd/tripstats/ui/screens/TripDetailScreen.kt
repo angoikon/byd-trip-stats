@@ -44,6 +44,7 @@ fun TripDetailScreen(
     val tripMetrics by viewModel.tripDisplayMetrics.collectAsState()
     val regenEfficiencyPct = tripMetrics[tripId]?.regenEfficiencyPct
     val tripBlendedRates by viewModel.tripBlendedRates.collectAsState()
+    val tripChargeStops by viewModel.tripChargeStops.collectAsState()
     val currencySymbol   by viewModel.currencySymbol.collectAsState()
     val unitSystem       by viewModel.unitSystem.collectAsState()
     val socSource        by viewModel.socSource.collectAsState()
@@ -172,7 +173,8 @@ fun TripDetailScreen(
                             currencySymbol = currencySymbol,
                             unitSystem = unitSystem,
                             socSource = socSource,
-                            blendedRate = tripBlendedRates[tripId]
+                            blendedRate = tripBlendedRates[tripId],
+                            chargeStops = tripChargeStops[tripId].orEmpty()
                         )
                         1 -> TripChartsTab(
                             dataPoints = dataPoints,
@@ -206,7 +208,8 @@ fun TripDetailScreen(
             stats = stats,
             carConfig = selectedCarConfig,
             blendedRate = tripBlendedRates[tripId],
-            currencySymbol = currencySymbol
+            currencySymbol = currencySymbol,
+            chargeStops = tripChargeStops[tripId].orEmpty()
         )
     }
 

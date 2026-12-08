@@ -1430,4 +1430,12 @@
     <string name="essentials_days_more">Lebih banyak hari</string>
     <string name="essentials_stop_journey_title">Hentikan %1$s?</string>
     <string name="essentials_stop_journey_text">Perjalanan sejauh ini tetap dihitung. Memulai lagi berarti memulai yang baru.</string>
+
+    <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
+    <string name="trip_car_on_duration">%1$s mobil menyala</string>
+    <string name="trip_car_on_time_label">Waktu mobil menyala</string>
+    <string name="trip_charging_time_label">Pengisian selama perjalanan</string>
+    <string name="trip_soc_by_leg_label">SoC per segmen</string>
+    <string name="trip_soc_used_label">SoC terpakai saat berkendara</string>
+    <string name="trip_soc_charged_label">SoC terisi</string>
 </resources>

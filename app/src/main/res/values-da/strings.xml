@@ -1435,4 +1435,12 @@
     <string name="essentials_days_more">Flere dage</string>
     <string name="essentials_stop_journey_title">Stop %1$s?</string>
     <string name="essentials_stop_journey_text">Turene indtil nu tæller stadig med. Starter du igen, begynder en ny rejse.</string>
+
+    <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
+    <string name="trip_car_on_duration">%1$s med bilen tændt</string>
+    <string name="trip_car_on_time_label">Tid med bilen tændt</string>
+    <string name="trip_charging_time_label">Opladning under turen</string>
+    <string name="trip_soc_by_leg_label">SoC pr. etape</string>
+    <string name="trip_soc_used_label">SoC brugt på kørsel</string>
+    <string name="trip_soc_charged_label">SoC opladet</string>
 </resources>

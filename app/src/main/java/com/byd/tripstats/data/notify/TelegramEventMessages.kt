@@ -1,5 +1,6 @@
 package com.byd.tripstats.data.notify
 
+import com.byd.tripstats.data.analysis.TripSocLegs
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -65,6 +66,12 @@ object TelegramEventMessages {
         socFromBms: Boolean = false,
         closedAtMs: Long? = null,
         zone: ZoneId = ZoneId.systemDefault(),
+        /** The trip's SoC across the charges taken inside it, in the same source as [startSoc]
+         *  and [endSoc]; null (or no stops) for a trip that didn't charge. */
+        socLegs: TripSocLegs? = null,
+        /** Time with the car on, charging included — given when it differs from [durationMs]. */
+        carOnDurationMs: Long? = null,
+        chargingDurationMs: Long? = null,
     ): VehicleEvent {
         val distUnit = if (imperial) "mi" else "km"
         val consUnit = if (imperial) "kWh/100mi" else "kWh/100km"
@@ -78,6 +85,9 @@ object TelegramEventMessages {
         val distance = if (imperial) distanceKm * KM_TO_MI else distanceKm
         val firstLine = StringBuilder("${fmt(distance, 1)} $distUnit")
         durationMs?.takeIf { it > 0 }?.let { firstLine.append(" in ${duration(it)}") }
+        // Driving time above; a charge taken inside the trip adds to the time the car was on.
+        carOnDurationMs?.takeIf { durationMs != null && it > durationMs }
+            ?.let { firstLine.append(" (${duration(it)} car on)") }
         avgSpeedKmh?.takeIf { it > 0 }?.let {
             val speed = if (imperial) it * KM_TO_MI else it
             firstLine.append(" · avg ${fmt(speed, 0)} $speedUnit")
@@ -101,7 +111,16 @@ object TelegramEventMessages {
             }
         }
 
-        if (endSoc != null) {
+        val legs = socLegs?.takeIf { it.stops > 0 }
+        if (legs != null) {
+            // "SoC 33% → 15% ⚡ 76% → 8% (−86%, +61% charged)": start − end alone (−25%) hides
+            // what the drive used and what the charge put back.
+            val spans = legs.legs.joinToString(" ⚡ ") { (from, to) ->
+                "${socValue(from, socFromBms)}% → ${socValue(to, socFromBms)}%"
+            }
+            lines += "${socLabel(socFromBms)} $spans (−${socValue(legs.used, socFromBms)}%, " +
+                "+${socValue(legs.charged, socFromBms)}% charged)"
+        } else if (endSoc != null) {
             val used = startSoc - endSoc
             val usedText = if (used > 0) " (−${socValue(used, socFromBms)}%)" else ""
             lines += "${socLabel(socFromBms)} ${socValue(startSoc, socFromBms)}% → " +
@@ -150,6 +169,13 @@ object TelegramEventMessages {
                 "avg_speed_kmh" to avgSpeedKmh?.takeIf { it > 0.0 },
                 "soc_start_pct" to startSoc,
                 "soc_end_pct" to endSoc,
+                // With a charge inside the trip, start − end is net: these say what the driving
+                // used and what the charges added (same source as start/end).
+                "soc_used_pct" to (legs?.used ?: endSoc?.let { startSoc - it }),
+                "soc_charged_pct" to (legs?.charged ?: 0.0),
+                "charge_stops" to (legs?.stops ?: 0),
+                "car_on_duration_s" to (carOnDurationMs ?: durationMs)?.takeIf { it > 0 }?.div(1000),
+                "charging_duration_s" to (chargingDurationMs ?: 0L) / 1000,
                 "soc_source" to if (socFromBms) "bms" else "panel",
                 "trip_score" to tripScore,
                 "energy_rate_per_kwh" to energyRatePerKwh?.takeIf { it > 0.0 },

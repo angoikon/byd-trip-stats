@@ -3,6 +3,7 @@ package com.byd.tripstats.server
 import android.content.Context
 import android.util.Log
 import com.byd.tripstats.data.analysis.CostAttribution
+import com.byd.tripstats.data.analysis.TripCharges
 import com.byd.tripstats.data.analysis.TripReport
 import com.byd.tripstats.data.local.BydStatsDatabase
 import com.byd.tripstats.data.local.entity.TripEntity
@@ -386,6 +387,7 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
                     put("startTime",         trip.startTime)
                     put("endTime",           trip.endTime)
                     put("offStateDurationMs",trip.offStateDurationMs)
+                    put("chargingDurationMs",trip.chargingDurationMs)
                     put("startSoc",          trip.startSoc)
                     put("endSoc",            trip.endSoc)
                     put("startSocPanel",     trip.startSocPanel)
@@ -415,6 +417,7 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
                 put("startTime",         trip.startTime)
                 put("endTime",           trip.endTime)
                 put("offStateDurationMs",trip.offStateDurationMs)
+                put("chargingDurationMs",trip.chargingDurationMs)
                 put("startSoc",          trip.startSoc)
                 put("endSoc",            trip.endSoc)
                 put("startSocPanel",     trip.startSocPanel)
@@ -454,6 +457,11 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
             val sessions = db.chargingSessionDao().getAllCompletedSessions()
             CostAttribution.blendedTripRates(trips, sessions, prefs.getCachedElectricityPrice())[trip.id]
         }.getOrNull()
+        val chargeStops = trip.endTime?.let { end ->
+            runCatching {
+                TripCharges.stopsWithin(trip, db.chargingSessionDao().getCompletedSessionsWithin(trip.startTime, end))
+            }.getOrNull()
+        }.orEmpty()
         return TripReport.build(
             trip = trip,
             stats = stats,
@@ -461,6 +469,7 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
             carConfig = prefs.getCachedSelectedCarConfig(),
             blendedRate = blendedRate,
             currencySymbol = prefs.getCachedCurrencySymbol(),
+            chargeStops = chargeStops,
         )
     }
 

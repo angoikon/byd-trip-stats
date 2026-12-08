@@ -23,6 +23,9 @@ import com.byd.tripstats.data.preferences.convertDistance
 import com.byd.tripstats.data.preferences.convertEfficiency
 import com.byd.tripstats.data.preferences.distanceUnit
 import com.byd.tripstats.data.preferences.speedUnit
+import com.byd.tripstats.data.analysis.TripChargeStop
+import com.byd.tripstats.data.analysis.TripCharges
+import com.byd.tripstats.ui.components.tripSocLegsLabel
 import com.byd.tripstats.ui.viewmodel.DashboardViewModel
 
 @Composable
@@ -32,8 +35,14 @@ internal fun CompareSummaryTab(
     compareStats  : List<com.byd.tripstats.data.local.entity.TripStatsEntity>,
     visibleTrips  : Set<Int>,
     unitSystem    : UnitSystem = UnitSystem.METRIC,
-    socSource     : SocSource  = SocSource.PANEL
+    socSource     : SocSource  = SocSource.PANEL,
+    /** Charges taken inside each trip, by trip id (see TripCharges). */
+    chargeStops   : Map<Long, List<TripChargeStop>> = emptyMap()
 ) {
+    // A trip that charged on the way reads by leg, as on the history list.
+    fun socLegsOf(trip: TripEntity): String? = chargeStops[trip.id]
+        ?.let { TripCharges.socLegs(trip, it, panel = socSource == SocSource.PANEL) }
+        ?.let(::tripSocLegsLabel)
     val statsById = compareStats.associateBy { it.tripId }
 
     fun bestIndices(rawValues: List<Double?>, lowerIsBetter: Boolean): List<Boolean> {
@@ -70,9 +79,9 @@ internal fun CompareSummaryTab(
         MetricRow(
             if (socSource == SocSource.PANEL) stringResource(R.string.soc_start_end_panel) else stringResource(R.string.soc_start_end_bms),
             if (socSource == SocSource.PANEL)
-                trips.map { "${it.startSocPanel.toInt()}% → ${it.endSocPanel?.toInt() ?: "—"}%" }
+                trips.map { socLegsOf(it) ?: "${it.startSocPanel.toInt()}% → ${it.endSocPanel?.toInt() ?: "—"}%" }
             else
-                trips.map { "${it.startSoc.toInt()}% → ${it.endSoc?.toInt() ?: "—"}%" },
+                trips.map { socLegsOf(it) ?: "${it.startSoc.toInt()}% → ${it.endSoc?.toInt() ?: "—"}%" },
             trips.map { false }),
         MetricRow(stringResource(R.string.regen_recovered_label),
             trips.map { statsById[it.id]?.totalRegenEnergy?.let { v -> "%.2f kWh".format(v) } ?: "—" },

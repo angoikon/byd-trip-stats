@@ -1434,4 +1434,12 @@
     <string name="essentials_days_more">日数を増やす</string>
     <string name="essentials_stop_journey_title">%1$s を停止しますか?</string>
     <string name="essentials_stop_journey_text">これまでの走行は記録に残ります。再び開始すると新しい旅行になります。</string>
+
+    <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
+    <string name="trip_car_on_duration">電源オン %1$s</string>
+    <string name="trip_car_on_time_label">電源オンの時間</string>
+    <string name="trip_charging_time_label">走行中の充電</string>
+    <string name="trip_soc_by_leg_label">区間ごとのSoC</string>
+    <string name="trip_soc_used_label">走行で使ったSoC</string>
+    <string name="trip_soc_charged_label">充電したSoC</string>
 </resources>

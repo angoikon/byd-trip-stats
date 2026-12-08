@@ -40,8 +40,11 @@ object CostAttribution {
      *     appends a lot of its kWh at its own price ([ChargingSessionEntity.pricePerKwh]),
      *     or the global [tariff] when it has none — keyed at its `startTime`;
      *   • a **trip** draws its energy from the front of the queue (oldest first), summing
-     *     `kWh × lotPrice`, and is keyed at its **endTime** so a charge that happens *during* a
-     *     single long trip is already in the queue and fuels the rest of that trip.
+     *     `kWh × lotPrice`, keyed at its **endTime**. A trip with charges inside it (the car left
+     *     on through a DC stop, see [TripCharges]) draws leg by leg instead: each leg before a
+     *     charge is drawn just before that charge — so the charge's SOC reconciliation sees the
+     *     energy the trip already used and doesn't evict it as unrecorded — and the last leg at
+     *     endTime. The trip's energy is split across its legs by each leg's SoC drop.
      * Energy a trip needs beyond the recorded lots (e.g. the pack was already part-charged before
      * any recorded session) is priced at the global [tariff].
      *
@@ -77,9 +80,26 @@ object CostAttribution {
             else null
             events += Event(s.startTime, 0, s.kwhAdded!!, s.pricePerKwh ?: tariff, null, packKwhAtPlugIn)
         }
-        trips.filter { !it.isActive && (it.energyConsumed ?: 0.0) > 0.0 }.forEach {
-            // Keyed at endTime so a mid-trip charge is already queued when this trip draws down.
-            events += Event(it.endTime ?: it.startTime, 1, it.energyConsumed!!, 0.0, it.id)
+        val stopsByTrip = TripCharges.forTrips(trips, sessions)
+        trips.filter { !it.isActive && (it.energyConsumed ?: 0.0) > 0.0 }.forEach { trip ->
+            val energy = trip.energyConsumed!!
+            val end = trip.endTime ?: trip.startTime
+            val stops = stopsByTrip[trip.id]
+            val drops = stops?.let { TripCharges.socLegs(trip, it, panel = false) }
+                ?.legs?.map { (from, to) -> (from - to).coerceAtLeast(0.0) }
+            val dropSum = drops?.sum() ?: 0.0
+            if (stops == null || drops == null || dropSum <= 0.0) {
+                // Keyed at endTime so a charge in the same instant is already queued.
+                events += Event(end, 1, energy, 0.0, trip.id)
+            } else {
+                drops.forEachIndexed { i, drop ->
+                    val kwh = energy * drop / dropSum
+                    if (kwh <= 0.0) return@forEachIndexed
+                    // A leg before a charge is drawn just before it (order -1 < the charge's 0).
+                    if (i < stops.size) events += Event(stops[i].startTime, -1, kwh, 0.0, trip.id)
+                    else events += Event(end, 1, kwh, 0.0, trip.id)
+                }
+            }
         }
         events.sortWith(compareBy({ it.time }, { it.order }))
 
@@ -87,7 +107,10 @@ object CostAttribution {
         class Lot(var kwh: Double, val rate: Double)
         val queue = ArrayDeque<Lot>()
         var queueKwh = 0.0
-        val result = HashMap<Long, Double?>()
+        // Per trip, summed over its legs: cost, energy drawn, and the part that came from lots.
+        val tripCost = HashMap<Long, Double>()
+        val tripKwh = HashMap<Long, Double>()
+        val tripFromLots = HashMap<Long, Double>()
         for (e in events) {
             if (e.tripId == null) {
                 // SOC reconciliation: the queue cannot hold more energy than the pack
@@ -123,9 +146,15 @@ object CostAttribution {
                 }
                 // Energy beyond the recorded lots (pre-existing / under-recorded) → tariff.
                 cost += remaining * tariff
-                val resolvable = anyPriceInfo && (fromLots > 1e-9 || tariff > 0.0)
-                result[e.tripId] = if (resolvable) cost / e.kwh else null
+                tripCost[e.tripId] = (tripCost[e.tripId] ?: 0.0) + cost
+                tripKwh[e.tripId] = (tripKwh[e.tripId] ?: 0.0) + e.kwh
+                tripFromLots[e.tripId] = (tripFromLots[e.tripId] ?: 0.0) + fromLots
             }
+        }
+        val result = HashMap<Long, Double?>()
+        for ((tripId, kwh) in tripKwh) {
+            val resolvable = anyPriceInfo && ((tripFromLots[tripId] ?: 0.0) > 1e-9 || tariff > 0.0)
+            result[tripId] = if (resolvable && kwh > 0.0) (tripCost[tripId] ?: 0.0) / kwh else null
         }
         return result
     }

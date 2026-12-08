@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import androidx.room.withTransaction
 import com.byd.tripstats.data.analysis.CostAttribution
+import com.byd.tripstats.data.analysis.TripChargeStop
+import com.byd.tripstats.data.analysis.TripCharges
 import com.byd.tripstats.data.local.BydStatsDatabase
 import com.byd.tripstats.data.local.dao.OdometerDischarge
 import com.byd.tripstats.data.local.dao.TripSohSummary
@@ -708,6 +710,11 @@ class TripRepository private constructor(context: Context) {
                     repairDi5OffStateDurations()
                     prefs.edit().putBoolean(PREF_DI5_DURATION_REPAIR_DONE, true).apply()
                 }
+                // v16 (2.22.0): trips that already contain a charge.
+                if (!prefs.getBoolean(PREF_CHARGE_IN_TRIP_BACKFILL_DONE, false)) {
+                    backfillChargesInsideTrips()
+                    prefs.edit().putBoolean(PREF_CHARGE_IN_TRIP_BACKFILL_DONE, true).apply()
+                }
             } catch (e: Exception) {
                 Log.w(TAG, "offStateDuration backfill / repair failed: ${e.message}")
             }
@@ -992,6 +999,48 @@ class TripRepository private constructor(context: Context) {
      * Only ever lowers the stored off-state. The real driving time was never recorded, so this
      * is the same estimate a new trip gets, not a measurement.
      */
+    /**
+     * One-shot for trips closed before v16 that contain a charge (the car left on through a DC
+     * stop): stores their charging time, lifts an end SoC that the old whole-trip floor pinned to
+     * the pre-charge low (see [endSocFloor]), and recomputes their stats — avg speed over driving
+     * time, regen without the charge. A trip whose points are gone gets the stops' own spans and
+     * keeps its end SoC.
+     */
+    private suspend fun backfillChargesInsideTrips() {
+        val trips = tripDao.getAllTripsSync().filter { !it.isActive && it.endTime != null }
+        val stopsByTrip = TripCharges.forTrips(trips, database.chargingSessionDao().getAllCompletedSessions())
+        var lifted = 0
+        for (trip in trips) {
+            val stops = stopsByTrip[trip.id] ?: continue
+            val points = dataPointDao.getDataPointsForTripSync(trip.id)
+            val chargingMs = TripCharges.chargingDurationMs(
+                pointTimes = points.map { it.timestamp },
+                stops = stops,
+                gapThresholdMs = offStateGapThresholdMs(DiLink5Platform.isDiLink5)
+            )
+            // The close took min(end readings, floor); the end readings are the last point's.
+            val floor = endSocFloor(Double.MAX_VALUE, points, stops.last().endTime)
+            val lastSoc = points.lastOrNull { it.soc > 0.0 }?.soc
+            val endSoc = trip.endSoc
+            val repairedEnd = if (floor != null && lastSoc != null && endSoc != null)
+                minOf(floor, lastSoc).takeIf { it > endSoc + 0.5 } else null
+            if (repairedEnd != null) lifted++
+            tripDao.updateTrip(trip.copy(
+                chargingDurationMs = chargingMs,
+                endSoc = repairedEnd ?: trip.endSoc
+            ))
+            try {
+                calculateTripStats(trip.id)
+            } catch (e: Exception) {
+                Log.w(TAG, "stats recompute for trip ${trip.id} failed: ${e.message}")
+            }
+        }
+        DiagLog.event(
+            appContext, TAG,
+            "charges inside trips: ${stopsByTrip.size} trips updated, $lifted end SoC lifted"
+        )
+    }
+
     private suspend fun repairDi5OffStateDurations() {
         if (!DiLink5Platform.isDiLink5) return
         val threshold = offStateGapThresholdMs(isDiLink5 = true)
@@ -1206,7 +1255,9 @@ class TripRepository private constructor(context: Context) {
                     }
                     lastTripTotalDischarge = t.totalDischarge
                 }
-                if (t.soc.isFinite() && t.soc > 0.0 && t.soc < tripMinSoc) {
+                // While charging the floor follows the SoC up, so it means "lowest since the last
+                // charge" (see endSocFloor).
+                if (t.soc.isFinite() && t.soc > 0.0 && (t.soc < tripMinSoc || t.isCharging)) {
                     tripMinSoc = t.soc
                 }
                 // Power × dt integrated draw. Same gap-guard as distance to reject
@@ -1793,6 +1844,12 @@ class TripRepository private constructor(context: Context) {
 
         flushSegment(endTelemetry = endTelemetry)
 
+        // Charges taken inside this trip: the car left on through a charge keeps the trip open
+        // (it records until car-off or a manual stop). They move the end-SoC floor, the energy
+        // cap and the driving time below. Read once with the points, which those share.
+        val tripPoints = dataPointDao.getDataPointsForTripSync(tripId)
+        val chargeStops = chargeStopsOf(trip.copy(endTime = endTime))
+
         val finalAvgTemp = if (batteryTempSamples > 0)
             batteryTempSum / batteryTempSamples
         else
@@ -1854,8 +1911,11 @@ class TripRepository private constructor(context: Context) {
         // power-integrated estimate of energy actually consumed.
         val batteryKwh = resolveBatteryKwh()
         val reportedDeltaKwh = candidateEndDischarge - trip.startTotalDischarge
+        // Energy charged inside the trip could be driven away again, so it widens the bound: a
+        // 900 km day with two DC stops can use more than two packs' worth without being wrong.
+        val chargedInTripKwh = chargeStops.sumOf { it.kwhAdded }
         val resolvedEndDischarge = if (
-            reportedDeltaKwh > batteryKwh * MAX_PLAUSIBLE_TRIP_BATTERIES &&
+            reportedDeltaKwh > batteryKwh * MAX_PLAUSIBLE_TRIP_BATTERIES + chargedInTripKwh &&
             tripIntegratedDischargeKwh > 0.0
         ) {
             Log.w(
@@ -1874,10 +1934,17 @@ class TripRepository private constructor(context: Context) {
         // SoC: 0 is possible as a real reading when fully discharged, but in
         // practice a 0 here almost always means stale telemetry. Prefer the
         // lowest plausible reading (SoC only decreases while discharging).
+        // The floor is the lowest reading since the trip's last charge: across the whole trip
+        // it was the pre-charge low, so a trip that charged and ended above it stored the low
+        // (trip 545 on the dev Seal: 21.7 % stored, ended at 41.7 %).
         val socCandidates = listOfNotNull(
             endTelemetry?.soc?.takeIf { it > 0.0 },
             endPointFallback?.soc?.takeIf { it > 0.0 },
-            tripMinSoc.takeIf { it != Double.MAX_VALUE }
+            endSocFloor(
+                runningMin = tripMinSoc,
+                points = tripPoints,
+                lastChargeEnd = chargeStops.lastOrNull()?.endTime
+            )
         )
         val resolvedEndSoc = overrideSoc
             ?: socCandidates.minOrNull()
@@ -1910,8 +1977,15 @@ class TripRepository private constructor(context: Context) {
         // trip.duration so avg speed / displayed duration reflect actual driving
         // time rather than driving + parked-with-trip-still-open.
         val offStateMs = computeOffStateDurationMs(
-            points = dataPointDao.getDataPointsForTripSync(tripId),
+            points = tripPoints,
             tripEndMs = endTime,
+            gapThresholdMs = offStateGapThresholdMs(DiLink5Platform.isDiLink5)
+        )
+        // Time spent charging with the car on — subtracted from driving time like the off-state
+        // windows, while carOnDuration keeps it.
+        val chargingMs = TripCharges.chargingDurationMs(
+            pointTimes = tripPoints.map { it.timestamp },
+            stops = chargeStops,
             gapThresholdMs = offStateGapThresholdMs(DiLink5Platform.isDiLink5)
         )
 
@@ -1924,7 +1998,8 @@ class TripRepository private constructor(context: Context) {
                 endTotalDischarge   = resolvedEndDischarge,
                 isActive            = false,
                 avgBatteryTemp      = finalAvgTemp,
-                offStateDurationMs  = offStateMs
+                offStateDurationMs  = offStateMs,
+                chargingDurationMs  = chargingMs
             )
         )
 
@@ -1944,7 +2019,9 @@ class TripRepository private constructor(context: Context) {
                 "panel=${trip.startSocPanel.toInt()}→${resolvedEndSocPanel.toInt()}[$endSocPanelSource] " +
                 "odo=${"%.1f".format(trip.startOdometer)}→${"%.1f".format(resolvedEndOdometer)} " +
                 "kwh=${"%.2f".format(resolvedEndDischarge - trip.startTotalDischarge)} " +
-                "offState=${offStateMs / 1000}s"
+                "offState=${offStateMs / 1000}s" +
+                (if (chargeStops.isNotEmpty())
+                    " charges=${chargeStops.size} charging=${chargingMs / 1000}s" else "")
         )
 
         // Drop trips shorter than the user-configured minimum. Done before stats
@@ -1990,6 +2067,7 @@ class TripRepository private constructor(context: Context) {
                     // finalises a trip on the NEXT start — every DiLink-5 trip — and would
                     // otherwise announce yesterday's drive at today's ignition.
                     liveClose = reason != REASON_COLD_START_RECOVERY,
+                    chargeStops = chargeStops,
                 )
             }
         } catch (e: Exception) {
@@ -2353,7 +2431,8 @@ class TripRepository private constructor(context: Context) {
         val updated = trip.copy(
             maxSpeed           = nextMaxSpeed,
             maxPower           = maxOf(trip.maxPower, t.enginePower.toDouble()),
-            maxRegenPower      = if (t.isRegenerating)
+            // A charge reads as negative power too; it isn't regen.
+            maxRegenPower      = if (t.isRegenerating && !t.isCharging)
                                      minOf(trip.maxRegenPower, t.enginePower.toDouble())
                                  else trip.maxRegenPower,
             minSoc             = minOf(trip.minSoc, t.soc),
@@ -2404,6 +2483,19 @@ class TripRepository private constructor(context: Context) {
         else        -> "100+"
     }
 
+    /** The charges taken inside [trip] (see [TripCharges]); none for a trip still open. */
+    private suspend fun chargeStopsOf(trip: TripEntity): List<TripChargeStop> {
+        val end = trip.endTime ?: return emptyList()
+        return runCatching {
+            TripCharges.stopsWithin(
+                trip, database.chargingSessionDao().getCompletedSessionsWithin(trip.startTime, end)
+            )
+        }.getOrElse {
+            Log.w(TAG, "charge stops for trip ${trip.id} unavailable: ${it.message}")
+            emptyList()
+        }
+    }
+
     private suspend fun calculateTripStats(tripId: Long) {
         val dataPoints = dataPointDao.getDataPointsForTripSync(tripId)
 
@@ -2450,8 +2542,22 @@ class TripRepository private constructor(context: Context) {
         val totalDuration       = trip.duration       ?: 0L
         val totalEnergyConsumed = trip.energyConsumed ?: 0.0
 
-        val totalRegenEnergy = if (dataPoints.size < 2) 0.0 else {
-            dataPoints.zipWithNext { a, b ->
+        // A charge taken inside the trip (car left on through a DC stop) records as the trip's
+        // own points: standing in P at -30..-120 kW. Counted as driving, it read as regen — trip 43
+        // on the dev Seal "regenerated" 84.9 kWh, ~63 of them its two DC charges — and filled the
+        // strong-regen and 0-30 km/h bins. The driving figures below leave those points out; the
+        // route keeps them.
+        val chargeStops = chargeStopsOf(trip)
+        val drivePoints = if (chargeStops.isEmpty()) dataPoints
+            else dataPoints.filterNot { p -> chargeStops.any { p.timestamp in it.startTime..it.endTime } }
+        val maxRegenPower = if (chargeStops.isEmpty()) trip.maxRegenPower
+            else drivePoints.filter { it.isRegenerating }.minOfOrNull { it.power } ?: 0.0
+        if (maxRegenPower != trip.maxRegenPower) {
+            tripDao.updateTrip(trip.copy(maxRegenPower = maxRegenPower))
+        }
+
+        val totalRegenEnergy = if (drivePoints.size < 2) 0.0 else {
+            drivePoints.zipWithNext { a, b ->
                 val gap = b.timestamp - a.timestamp
                 // Skip pairs that straddle an off-state / inter-segment boundary (also
                 // the seam between two merged trips): the parked gap isn't regen time,
@@ -2465,7 +2571,7 @@ class TripRepository private constructor(context: Context) {
         val avgSpeed = if (totalDuration > 0L && totalDistance > 0.0) {
             totalDistance / (totalDuration / 3_600_000.0)
         } else {
-            dataPoints.filter { it.speed > 0 }
+            drivePoints.filter { it.speed > 0 }
                 .takeIf { it.isNotEmpty() }?.map { it.speed }?.average() ?: 0.0
         }
 
@@ -2474,9 +2580,9 @@ class TripRepository private constructor(context: Context) {
         var regenEnergy      = 0.0
         var mechanicalEnergy = 0.0
 
-        for (i in 1 until dataPoints.size) {
-            val a  = dataPoints[i - 1]
-            val b  = dataPoints[i]
+        for (i in 1 until drivePoints.size) {
+            val a  = drivePoints[i - 1]
+            val b  = drivePoints[i]
             // Skip pairs that straddle an off-state / inter-segment boundary (also the
             // seam between two merged trips). Across such a gap the discharge counter
             // may have reset (b.totalDischarge − a.totalDischarge goes wildly negative)
@@ -2525,7 +2631,7 @@ class TripRepository private constructor(context: Context) {
 
         // ── Speed × power heatmap ─────────────────────────────────────────────
         val matrixDistribution = mutableMapOf<String, Int>()
-        dataPoints.forEach { dp ->
+        drivePoints.forEach { dp ->
             val powerBin = when {
                 dp.power < -30 -> "regen-high"
                 dp.power <  -5 -> "regen"
@@ -2540,21 +2646,21 @@ class TripRepository private constructor(context: Context) {
 
         // ── Power distribution histogram ──────────────────────────────────────
         val powerRanges = mapOf(
-            "regen_strong"      to dataPoints.count { it.power <  -30.0 }.toDouble(),
-            "regen_medium"      to dataPoints.count { it.power >= -30.0 && it.power <  -10.0 }.toDouble(),
-            "regen_light"       to dataPoints.count { it.power >= -10.0 && it.power <    0.0 }.toDouble(),
-            "cruising"          to dataPoints.count { it.power >=   0.0 && it.power <   20.0 }.toDouble(),
-            "acceleration"      to dataPoints.count { it.power >=  20.0 && it.power <   50.0 }.toDouble(),
-            "hard_acceleration" to dataPoints.count { it.power >=  50.0 }.toDouble()
+            "regen_strong"      to drivePoints.count { it.power <  -30.0 }.toDouble(),
+            "regen_medium"      to drivePoints.count { it.power >= -30.0 && it.power <  -10.0 }.toDouble(),
+            "regen_light"       to drivePoints.count { it.power >= -10.0 && it.power <    0.0 }.toDouble(),
+            "cruising"          to drivePoints.count { it.power >=   0.0 && it.power <   20.0 }.toDouble(),
+            "acceleration"      to drivePoints.count { it.power >=  20.0 && it.power <   50.0 }.toDouble(),
+            "hard_acceleration" to drivePoints.count { it.power >=  50.0 }.toDouble()
         )
 
         // ── Speed distribution histogram ──────────────────────────────────────
         val speedRanges = mapOf(
-            "0-30"    to dataPoints.count { it.speed >=   0.0 && it.speed <  30.0 }.toDouble(),
-            "30-70"   to dataPoints.count { it.speed >=  30.0 && it.speed <  70.0 }.toDouble(),
-            "70-100"  to dataPoints.count { it.speed >=  70.0 && it.speed < 100.0 }.toDouble(),
-            "100-130" to dataPoints.count { it.speed >= 100.0 && it.speed < 130.0 }.toDouble(),
-            "130+"    to dataPoints.count { it.speed >= 130.0 }.toDouble()
+            "0-30"    to drivePoints.count { it.speed >=   0.0 && it.speed <  30.0 }.toDouble(),
+            "30-70"   to drivePoints.count { it.speed >=  30.0 && it.speed <  70.0 }.toDouble(),
+            "70-100"  to drivePoints.count { it.speed >=  70.0 && it.speed < 100.0 }.toDouble(),
+            "100-130" to drivePoints.count { it.speed >= 100.0 && it.speed < 130.0 }.toDouble(),
+            "130+"    to drivePoints.count { it.speed >= 130.0 }.toDouble()
         )
 
         statsDao.insertStats(
@@ -2568,7 +2674,7 @@ class TripRepository private constructor(context: Context) {
                 avgEfficiency            = trip.efficiency ?: 0.0,
                 maxSpeed                 = trip.maxSpeed,
                 maxPower                 = trip.maxPower,
-                maxRegenPower            = trip.maxRegenPower,
+                maxRegenPower            = maxRegenPower,
                 powerDistribution        = powerRanges,
                 speedDistribution        = speedRanges,
                 startLatitude            = startLat,
@@ -2834,9 +2940,12 @@ class TripRepository private constructor(context: Context) {
 
         val mergedEndTime   = second.endTime ?: first.endTime ?: first.startTime
         val mergedWallclock = (mergedEndTime - first.startTime).coerceAtLeast(0L)
-        val mergedActiveMs  = (dur1 + dur2).coerceAtLeast(0L)
-        // offState absorbs the inter-trip gap (and each trip's own off windows) so
-        // the duration getter = dur1 + dur2 rather than the full wallclock span.
+        // Car-on time, charging included: offState absorbs the inter-trip gap (and each trip's
+        // own off windows) and chargingDurationMs carries both trips' charging, so the duration
+        // getter = dur1 + dur2 and carOnDuration = both trips' car-on time. A charge in the gap
+        // itself is car-off time, already inside offState.
+        val mergedActiveMs  = ((first.carOnDuration ?: 0L) + (second.carOnDuration ?: 0L)).coerceAtLeast(0L)
+        val mergedChargingMs = first.chargingDurationMs + second.chargingDurationMs
         val mergedOffStateMs = (mergedWallclock - mergedActiveMs).coerceAtLeast(0L)
 
         // Synthesise end anchors so the getters return the summed cumulative values
@@ -2880,6 +2989,7 @@ class TripRepository private constructor(context: Context) {
             maxBatteryCellTemp = mergedMaxCellTemp,
             minBatteryCellTemp = mergedMinCellTemp,
             offStateDurationMs = mergedOffStateMs,
+            chargingDurationMs = mergedChargingMs,
             isFavourite        = first.isFavourite || second.isFavourite
         )
 
@@ -3020,6 +3130,7 @@ class TripRepository private constructor(context: Context) {
         private const val PREF_GHOST_TRIP_CLEANUP_DONE = "ghost_trip_cleanup_v2"
         private const val PREF_SENTINEL_DISCHARGE_REPAIR_DONE = "sentinel_discharge_repair_v2"
         private const val PREF_DI5_DURATION_REPAIR_DONE = "di5_offstate_duration_repair_v2"
+        private const val PREF_CHARGE_IN_TRIP_BACKFILL_DONE = "charge_in_trip_backfill_v1"
 
         /**
          * Re-arms the 2.17.0 one-shot repairs after a database restore. Their "done" flags live in
@@ -3169,6 +3280,23 @@ class TripRepository private constructor(context: Context) {
                     return MergeEligibility(false, "These trips aren't continuous on the odometer")
             }
             return MergeEligibility(true)
+        }
+
+        /**
+         * The lowest reading a trip's end SoC may fall back to (the close takes the minimum of the
+         * end readings and this). Without a charge in the trip it is the running minimum; after a
+         * charge, the lowest stored point since that charge ended, because the running minimum
+         * over the whole trip is the pre-charge low. Null when there is no usable reading.
+         */
+        internal fun endSocFloor(
+            runningMin: Double,
+            points: List<TripDataPointEntity>,
+            lastChargeEnd: Long?
+        ): Double? {
+            if (lastChargeEnd == null) return runningMin.takeIf { it != Double.MAX_VALUE }
+            return points.asSequence()
+                .filter { it.timestamp > lastChargeEnd && it.soc > 0.0 }
+                .minOfOrNull { it.soc }
         }
 
         /**

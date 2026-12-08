@@ -1435,4 +1435,12 @@
     <string name="essentials_days_more">Meer dagen</string>
     <string name="essentials_stop_journey_title">%1$s stoppen?</string>
     <string name="essentials_stop_journey_text">De ritten tot nu toe blijven meetellen. Opnieuw starten begint een nieuwe reis.</string>
+
+    <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
+    <string name="trip_car_on_duration">%1$s auto aan</string>
+    <string name="trip_car_on_time_label">Tijd met auto aan</string>
+    <string name="trip_charging_time_label">Laden tijdens de rit</string>
+    <string name="trip_soc_by_leg_label">SoC per etappe</string>
+    <string name="trip_soc_used_label">SoC verbruikt met rijden</string>
+    <string name="trip_soc_charged_label">SoC geladen</string>
 </resources>

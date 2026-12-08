@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.byd.tripstats.data.analysis.TripChargeStop
+import com.byd.tripstats.data.analysis.TripCharges
 import com.byd.tripstats.data.local.entity.TagEntity
 import com.byd.tripstats.data.local.entity.TripEntity
 import com.byd.tripstats.data.preferences.SocSource
@@ -25,6 +27,7 @@ import com.byd.tripstats.data.preferences.distanceUnit
 import com.byd.tripstats.data.preferences.speedUnit
 import com.byd.tripstats.ui.components.RecordIdLabel
 import com.byd.tripstats.ui.components.TagChip
+import com.byd.tripstats.ui.components.tripSocLegsLabel
 import androidx.compose.ui.res.stringResource
 import com.byd.tripstats.R
 import com.byd.tripstats.ui.components.OpensChevron
@@ -40,6 +43,8 @@ fun TripItem(
     tripScore: Int?,
     regenEfficiencyPct: Double?,
     tripCost: Double? = null,
+    /** Charges taken inside this trip (car left on through a charge); see TripCharges. */
+    chargeStops: List<TripChargeStop> = emptyList(),
     currencySymbol: String = "€",
     unitSystem: UnitSystem = UnitSystem.METRIC,
     socSource: SocSource = SocSource.PANEL,
@@ -203,6 +208,10 @@ fun TripItem(
                     label = stringResource(R.string.stat_duration),
                     value = if (trip.endTime == null) stringResource(R.string.ongoing_label)
                             else formatDuration(trip.duration ?: 0),
+                    // Driving time leaves out time spent charging; the car-on total stays in view.
+                    subValue = if (trip.endTime != null && trip.chargingDurationMs > 0L)
+                        stringResource(R.string.trip_car_on_duration, formatDuration(trip.carOnDuration ?: 0))
+                    else null,
                     modifier = Modifier.weight(1f)
                 )
                 TripMetricChip(
@@ -276,7 +285,10 @@ fun TripItem(
                     label = if (socSource == SocSource.PANEL) stringResource(R.string.stat_soc_panel) else stringResource(R.string.stat_soc_bms),
                     // As on the trip's own screen: the panel reading in whole percent, the BMS reading
                     // with its decimal. Rounding BMS as well made the two sources read identically here.
-                    value = if (socSource == SocSource.PANEL) {
+                    value = chargeStops.takeIf { it.isNotEmpty() }
+                        ?.let { TripCharges.socLegs(trip, it, panel = socSource == SocSource.PANEL) }
+                        ?.let(::tripSocLegsLabel)
+                        ?: if (socSource == SocSource.PANEL) {
                         if (trip.endSocPanel != null)
                             "${trip.startSocPanel.toInt()}% → ${trip.endSocPanel.toInt()}%"
                         else "—"

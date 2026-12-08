@@ -17,10 +17,23 @@ BYD Trip Stats publishes telemetry via MQTT using **Home Assistant MQTT Discover
 
 | Topic | Sent when | Notable fields |
 | --- | --- | --- |
-| `byd-trip-stats/<name>/trip` | A trip is finalised | `trip_id`, `distance_km`, `energy_kwh`, `efficiency_kwh_per_100km`, `fleet_avg_kwh_per_100km`, `avg_speed_kmh`, `soc_start_pct`, `soc_end_pct`, `trip_score`, `cost`, `currency`, `live_close`, `closed_at` |
+| `byd-trip-stats/<name>/trip` | A trip is finalised | `trip_id`, `distance_km`, `energy_kwh`, `efficiency_kwh_per_100km`, `fleet_avg_kwh_per_100km`, `avg_speed_kmh`, `soc_start_pct`, `soc_end_pct`, `soc_used_pct`, `soc_charged_pct`, `charge_stops`, `trip_score`, `cost`, `currency`, `live_close`, `closed_at` |
 | `byd-trip-stats/<name>/charge_session` | A charging session is finalised | `session_id`, `origin`, `energy_added_kwh`, `energy_received_kwh`, `avg_kw`, `peak_kw`, `rate_per_kwh`, `cost`, `currency`, `complete` |
 
-Both carry `started_at` / `ended_at` as ISO 8601 UTC and `started_at_ms` / `ended_at_ms` as epoch milliseconds, `closed_at` / `closed_at_ms` (when the app published the record — for a trip with `live_close: false`, usually hours after it ended), plus `soc_source` (`panel` or `bms`). A trip always carries `duration_s`; a charge carries it only when one was measured, which is explained below. `energy_added_kwh` is the energy that reached the pack, derived from the SoC delta, so it reads lower than what a charger bills.
+Both carry `started_at` / `ended_at` as ISO 8601 UTC and `started_at_ms` / `ended_at_ms` as epoch milliseconds, `closed_at` / `closed_at_ms` (when the app published the record — for a trip with `live_close: false`, usually hours after it ended), plus `soc_source` (`panel` or `bms`). A trip always carries `duration_s`; a charge carries it only when one was measured, which is explained below.
+
+A trip stays open until the car is switched off or you stop it, so a charge taken with the car left on, such as a DC stop on a long day, lands inside the trip. Its summary then says so:
+
+| Field | What it is |
+| --- | --- |
+| `duration_s` | Driving time: the time spent charging inside the trip is left out, as the time with the car off always was. |
+| `car_on_duration_s` | The time with the car on, charging included. The same as `duration_s` for a trip without a charge. |
+| `charging_duration_s` | The time spent charging inside the trip; 0 without a charge. |
+| `soc_used_pct` | What the driving used, leg by leg: `soc_start_pct` − `soc_end_pct` + `soc_charged_pct`. A 33 → 15 % leg, a DC charge to 76 % and a 76 → 8 % leg read 86. |
+| `soc_charged_pct` | What the charges inside the trip added; 0 without one. |
+| `charge_stops` | How many charges the trip took; a charge that paused and resumed counts once. |
+
+`soc_start_pct` and `soc_end_pct` stay what they were, so with a charge inside the trip their difference is the net change (25 in the example), not what the driving used. `energy_added_kwh` is the energy that reached the pack, derived from the SoC delta, so it reads lower than what a charger bills.
 
 #### The two energies on a charge
 

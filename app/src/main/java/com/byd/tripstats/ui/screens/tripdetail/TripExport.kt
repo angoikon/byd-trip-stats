@@ -1,6 +1,8 @@
 package com.byd.tripstats.ui.screens.tripdetail
 
 import android.util.Log
+import com.byd.tripstats.data.analysis.TripChargeStop
+import com.byd.tripstats.data.analysis.TripCharges
 import com.byd.tripstats.data.backup.TelegramManager
 import com.byd.tripstats.data.local.entity.TripDataPointEntity
 import com.byd.tripstats.data.local.entity.TripEntity
@@ -12,6 +14,7 @@ import com.byd.tripstats.data.preferences.convertEfficiency
 import com.byd.tripstats.data.preferences.convertSpeed
 import com.byd.tripstats.data.preferences.distanceUnit
 import com.byd.tripstats.data.preferences.speedUnit
+import com.byd.tripstats.ui.components.tripSocLegsFull
 import com.byd.tripstats.util.altitudeAboveSeaLevel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,17 +27,29 @@ fun copyTripSummaryToClipboard(
     context: android.content.Context,
     trip: TripEntity,
     unitSystem: UnitSystem = UnitSystem.METRIC,
-    socSource: SocSource = SocSource.PANEL
+    socSource: SocSource = SocSource.PANEL,
+    /** Charges taken inside the trip (see TripCharges). */
+    chargeStops: List<TripChargeStop> = emptyList()
 ) {
+    val legs = chargeStops.takeIf { it.isNotEmpty() }
+        ?.let { TripCharges.socLegs(trip, it, panel = socSource == SocSource.PANEL) }
     val summary = buildString {
         appendLine("🚗 BYD Trip Stats")
         appendLine("")
         appendLine("📅 Date: ${formatTimestampExport(trip.startTime)}")
         appendLine("🛣️ Distance: ${String.format("%.1f", unitSystem.convertDistance(trip.distance ?: 0.0))} ${unitSystem.distanceUnit}")
-        appendLine("⏱️ Duration: ${formatDurationExport(trip.duration ?: 0)}")
+        appendLine("⏱️ Duration: ${formatDurationExport(trip.duration ?: 0)}" +
+            if (trip.chargingDurationMs > 0L)
+                " (car on ${formatDurationExport(trip.carOnDuration ?: 0)}, charging ${formatDurationExport(trip.chargingDurationMs)})"
+            else "")
         appendLine("⚡ Energy: ${String.format("%.2f", trip.energyConsumed ?: 0.0)} kWh")
         appendLine("🌿 Consumption: ${String.format("%.1f", unitSystem.convertEfficiency(trip.efficiency ?: 0.0))} ${unitSystem.consumptionUnit}")
-        if (socSource == SocSource.PANEL) {
+        if (legs != null) {
+            val dp = if (socSource == SocSource.PANEL) 0 else 1
+            val label = if (socSource == SocSource.PANEL) "Panel" else "BMS"
+            appendLine("🔋 SoC ($label): ${tripSocLegsFull(legs, dp)} " +
+                "(${String.format("%.${dp}f", legs.used)}% used, +${String.format("%.${dp}f", legs.charged)}% charged)")
+        } else if (socSource == SocSource.PANEL) {
             appendLine("🔋 SoC (Panel): ${trip.startSocPanel.toInt()}% → ${trip.endSocPanel?.toInt() ?: 0}%")
         } else {
             appendLine("🔋 SoC (BMS): ${String.format("%.1f", trip.startSoc)}% → ${String.format("%.1f", trip.endSoc ?: 0.0)}%")

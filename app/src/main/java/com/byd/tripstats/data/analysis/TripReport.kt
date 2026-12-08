@@ -4,6 +4,7 @@ import com.byd.tripstats.data.config.CarConfig
 import com.byd.tripstats.data.local.entity.TripDataPointEntity
 import com.byd.tripstats.data.local.entity.TripEntity
 import com.byd.tripstats.data.local.entity.TripStatsEntity
+import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.abs
 
@@ -114,12 +115,17 @@ object TripReport {
         carConfig: CarConfig?,
         blendedRate: Double? = null,
         currencySymbol: String = "€",
+        /** Charges taken inside the trip ([TripCharges]); their points are left out of the
+         *  breakdowns, where a charge would read as regen. */
+        chargeStops: List<TripChargeStop> = emptyList(),
     ): JSONObject = JSONObject().apply {
-        put("overview", buildOverview(trip, stats, blendedRate, currencySymbol))
-        calculateTripEnergyBreakdown(dataPoints, carConfig, trip.energyConsumed)
+        put("overview", buildOverview(trip, stats, blendedRate, currencySymbol, chargeStops))
+        val drivePoints = if (chargeStops.isEmpty()) dataPoints
+            else dataPoints.filterNot { p -> chargeStops.any { p.timestamp in it.startTime..it.endTime } }
+        calculateTripEnergyBreakdown(drivePoints, carConfig, trip.energyConsumed)
             ?.let { put("energyBreakdown", buildEnergyBreakdown(it)) }
         if (carConfig?.isPhev == true) {
-            PhevTripAnalysis.analyze(dataPoints, trip.energyConsumed)
+            PhevTripAnalysis.analyze(drivePoints, trip.energyConsumed)
                 ?.let { put("phev", buildPhev(it)) }
         }
         carConfig?.let {
@@ -137,10 +143,14 @@ object TripReport {
         stats: TripStatsEntity?,
         blendedRate: Double?,
         currencySymbol: String,
+        chargeStops: List<TripChargeStop>,
     ) = JSONObject().apply {
         put("startTime",          trip.startTime)
         put("endTime",            trip.endTime)
+        // Driving time; carOnDuration adds back the time spent charging inside the trip.
         put("duration",           trip.duration)
+        put("carOnDuration",      trip.carOnDuration)
+        put("chargingDurationMs", trip.chargingDurationMs)
         put("wallclockDuration",  trip.wallclockDuration)
         put("offStateDurationMs", trip.offStateDurationMs)
         put("isManual",           trip.isManual)
@@ -156,6 +166,35 @@ object TripReport {
         putNum("endSocPanel",        trip.endSocPanel)
         putNum("socPanelDelta",      trip.socPanelDelta)
         putNum("minSoc",             trip.minSoc)
+
+        // A trip that charged on the way: start/end/delta above are net, so what the driving used
+        // and what the charges added are given per source, with each stop.
+        if (chargeStops.isNotEmpty()) {
+            TripCharges.socLegs(trip, chargeStops, panel = false)?.let {
+                putNum("socUsed",    it.used)
+                putNum("socCharged", it.charged)
+            }
+            if (trip.startSocPanel > 0.0) {
+                TripCharges.socLegs(trip, chargeStops, panel = true)?.let {
+                    putNum("socPanelUsed",    it.used)
+                    putNum("socPanelCharged", it.charged)
+                }
+            }
+            put("chargeStops", JSONArray().apply {
+                chargeStops.forEach { s ->
+                    put(JSONObject().apply {
+                        put("startTime",  s.startTime)
+                        put("endTime",    s.endTime)
+                        put("durationMs", s.durationMs)
+                        putNum("socStart",      s.socStart)
+                        putNum("socEnd",        s.socEnd)
+                        putNum("socStartPanel", s.socStartPanel)
+                        putNum("socEndPanel",   s.socEndPanel)
+                        putNum("kwhAdded",      s.kwhAdded.takeIf { it > 0.0 })
+                    })
+                }
+            })
+        }
 
         putNum("maxSpeed",           trip.maxSpeed)
         putNum("avgSpeed",           stats?.avgSpeed?.takeIf { it > 0.0 })

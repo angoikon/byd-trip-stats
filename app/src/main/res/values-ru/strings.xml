@@ -1433,4 +1433,12 @@
     <string name="essentials_days_more">Больше дней</string>
     <string name="essentials_stop_journey_title">Завершить «%1$s»?</string>
     <string name="essentials_stop_journey_text">Поездки до этого момента останутся учтёнными. Новый запуск начнёт новое путешествие.</string>
+
+    <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
+    <string name="trip_car_on_duration">%1$s с включённым авто</string>
+    <string name="trip_car_on_time_label">Время с включённым авто</string>
+    <string name="trip_charging_time_label">Зарядка во время поездки</string>
+    <string name="trip_soc_by_leg_label">SoC по участкам</string>
+    <string name="trip_soc_used_label">SoC, израсходованный на езду</string>
+    <string name="trip_soc_charged_label">SoC заряжено</string>
 </resources>

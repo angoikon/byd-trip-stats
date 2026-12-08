@@ -1333,4 +1333,12 @@
     <string name="essentials_days_more">เพิ่มจำนวนวัน</string>
     <string name="essentials_stop_journey_title">หยุด %1$s หรือไม่?</string>
     <string name="essentials_stop_journey_text">การขับที่ผ่านมายังคงนับรวม การเริ่มใหม่จะเริ่มทริปใหม่</string>
+
+    <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
+    <string name="trip_car_on_duration">รถเปิดอยู่ %1$s</string>
+    <string name="trip_car_on_time_label">เวลาที่รถเปิดอยู่</string>
+    <string name="trip_charging_time_label">ชาร์จระหว่างทริป</string>
+    <string name="trip_soc_by_leg_label">SoC แต่ละช่วง</string>
+    <string name="trip_soc_used_label">SoC ที่ใช้ขับขี่</string>
+    <string name="trip_soc_charged_label">SoC ที่ชาร์จ</string>
 </resources>

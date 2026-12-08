@@ -49,6 +49,7 @@ fun TripHistoryScreen(
     val dateRange     by viewModel.tripDateRange.collectAsState()
     var showDateSheet by remember { mutableStateOf(false) }
     val displayMetrics by viewModel.tripDisplayMetrics.collectAsState()
+    val chargeStops    by viewModel.tripChargeStops.collectAsState()
     val monthlyCosts   by viewModel.monthlyCosts.collectAsState()
     val currencySymbol by viewModel.currencySymbol.collectAsState()
     val unitSystem     by viewModel.unitSystem.collectAsState()
@@ -293,6 +294,7 @@ fun TripHistoryScreen(
                         tripScore = metrics?.tripScore,
                         regenEfficiencyPct = metrics?.regenEfficiencyPct,
                         tripCost = metrics?.tripCost,
+                        chargeStops = chargeStops[trip.id].orEmpty(),
                         currencySymbol = currencySymbol,
                         unitSystem = unitSystem,
                         socSource = socSource,

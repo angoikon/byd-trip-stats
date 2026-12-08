@@ -1434,4 +1434,12 @@
     <string name="essentials_days_more">增加天数</string>
     <string name="essentials_stop_journey_title">结束%1$s？</string>
     <string name="essentials_stop_journey_text">目前为止的驾驶仍会计入。重新开始将开启新的旅程。</string>
+
+    <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
+    <string name="trip_car_on_duration">通电 %1$s</string>
+    <string name="trip_car_on_time_label">车辆通电时间</string>
+    <string name="trip_charging_time_label">行程中充电</string>
+    <string name="trip_soc_by_leg_label">分段 SoC</string>
+    <string name="trip_soc_used_label">行驶消耗 SoC</string>
+    <string name="trip_soc_charged_label">充入 SoC</string>
 </resources>

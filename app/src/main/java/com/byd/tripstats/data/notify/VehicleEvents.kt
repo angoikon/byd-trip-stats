@@ -1,5 +1,7 @@
 package com.byd.tripstats.data.notify
 
+import com.byd.tripstats.data.analysis.TripChargeStop
+import com.byd.tripstats.data.analysis.TripCharges
 import android.content.Context
 import android.util.Log
 import com.byd.tripstats.connections.MqttConnectionManager
@@ -79,6 +81,8 @@ class VehicleEvents private constructor(private val context: Context) {
         fleetAvgEfficiency: Double?,
         energyRatePerKwh: Double?,
         liveClose: Boolean,
+        /** Charges taken inside the trip (see TripCharges). */
+        chargeStops: List<TripChargeStop> = emptyList(),
     ) {
         val distance = trip.distance ?: return
         if (distance < MIN_TRIP_DISTANCE_KM) return
@@ -101,6 +105,14 @@ class VehicleEvents private constructor(private val context: Context) {
                 endTimeMs = trip.endTime,
                 socFromBms = appPrefs.getCachedSocSource() == SocSource.BMS,
                 closedAtMs = System.currentTimeMillis(),
+                // The same source preferredSoc picked for start/end above.
+                socLegs = chargeStops.takeIf { it.isNotEmpty() }?.let {
+                    val panel = appPrefs.getCachedSocSource() == SocSource.PANEL &&
+                        trip.startSocPanel > 0.0 && (trip.endSocPanel ?: 0.0) > 0.0
+                    TripCharges.socLegs(trip, it, panel)
+                },
+                carOnDurationMs = trip.carOnDuration,
+                chargingDurationMs = trip.chargingDurationMs,
         )
 
         // The only place the channels disagree. The gate below is right for a push, which would

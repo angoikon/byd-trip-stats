@@ -34,6 +34,7 @@ fun TripCompareSheet(
     val sheetState     = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val compareData    by viewModel.compareDataPoints.collectAsState()
     val displayMetrics by viewModel.tripDisplayMetrics.collectAsState()
+    val chargeStops    by viewModel.tripChargeStops.collectAsState()
     val compareStats    = remember(trips) { viewModel.getCompareStats(trips.map { it.id }) }
     val unitSystem     by viewModel.unitSystem.collectAsState()
     val socSource      by viewModel.socSource.collectAsState()
@@ -144,7 +145,7 @@ fun TripCompareSheet(
             //                weight alone is not sufficient during that pass).
             Box(modifier = Modifier.weight(1f).clipToBounds()) {
                 when (selectedTab) {
-                    0 -> CompareSummaryTab(trips, displayMetrics, compareStats, visibleTrips, unitSystem, socSource)
+                    0 -> CompareSummaryTab(trips, displayMetrics, compareStats, visibleTrips, unitSystem, socSource, chargeStops)
                     1 -> CompareChartsTab(trips, compareData, visibleTrips, unitSystem, socSource)
                     2 -> CompareRoutesTab(trips, compareStats, visibleTrips, unitSystem)
                 }

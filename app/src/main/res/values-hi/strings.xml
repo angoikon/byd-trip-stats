@@ -1334,4 +1334,12 @@
     <string name="essentials_days_more">ज़्यादा दिन</string>
     <string name="essentials_stop_journey_title">%1$s रोकें?</string>
     <string name="essentials_stop_journey_text">अब तक की ड्राइव गिनी जाती रहेंगी। फिर से शुरू करने पर नया सफ़र शुरू होगा।</string>
+
+    <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
+    <string name="trip_car_on_duration">%1$s कार चालू</string>
+    <string name="trip_car_on_time_label">कार चालू रहने का समय</string>
+    <string name="trip_charging_time_label">यात्रा के दौरान चार्जिंग</string>
+    <string name="trip_soc_by_leg_label">चरण अनुसार SoC</string>
+    <string name="trip_soc_used_label">ड्राइविंग में उपयोग SoC</string>
+    <string name="trip_soc_charged_label">चार्ज हुआ SoC</string>
 </resources>
