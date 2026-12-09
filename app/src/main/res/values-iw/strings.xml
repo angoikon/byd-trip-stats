@@ -1407,7 +1407,7 @@
     <string name="essentials_trip_card_in_app">באפליקציה</string>
     <string name="essentials_trip_card_floating">גם צף: הכרטיס המלא</string>
     <string name="essentials_trip_card_floating_compact">גם צף: כרטיס קומפקטי</string>
-    <string name="essentials_trip_card_floating_hint">מעל אפליקציות אחרות כל עוד הרכב מונע והאפליקציה לא על המסך, גם ב-P. אף פעם לא ב-R, כדי שמצלמת הרוורס תישאר פנויה. כשהרכב עומד גוררים כדי להזיז, צובטים כדי לשנות גודל או מחליפים נסיעה; הקשה במקום אחר פותחת את האפליקציה.</string>
+    <string name="essentials_trip_card_floating_hint">מעל אפליקציות אחרות כל עוד הרכב מונע והאפליקציה לא על המסך, גם ב-P. אף פעם לא ב-R ולא מעל תמונת המצלמות. כשהרכב עומד גוררים כדי להזיז, צובטים כדי לשנות גודל או מחליפים נסיעה; הקשה במקום אחר פותחת את האפליקציה.</string>
     <string name="essentials_trip_card_floating_unavailable">לא זמין ברכב הזה: האפליקציה לא יודעת מתי הרכב ב-R, ושום דבר לא יכול לכסות את מצלמת הרוורס.</string>
     <string name="essentials_move_up">הזז למעלה</string>
     <string name="essentials_move_down">הזז למטה</string>

@@ -126,7 +126,9 @@ object FloatingTripCardPrefs {
 /**
  * Why the floating card is hidden right now, or null when it shows. Pure, for the tests: the card
  * shows while the car is on and the app's own screen isn't, in P as well as on the move, and never
- * in R or where R can't be told from D, so it can't cover the reversing camera.
+ * in R or where R can't be told from D, so it can't cover the reversing camera. Nor while one of the
+ * car's camera screens is in front ([cameraOnScreen], asked last as it reads Android's record): the
+ * cameras turned on by hand, and the reversing view that stays up for a moment after R.
  */
 internal fun floatingTripCardHiddenBecause(
     enabled: Boolean,
@@ -137,6 +139,7 @@ internal fun floatingTripCardHiddenBecause(
     gear: String?,
     carOn: Boolean,
     appOnScreen: Boolean,
+    cameraOnScreen: () -> Boolean,
 ): String? = when {
     !enabled -> "off"
     !buildSupports -> "not on this build"
@@ -146,18 +149,22 @@ internal fun floatingTripCardHiddenBecause(
     gear == "R" -> "in R"
     !carOn -> "car off"
     appOnScreen -> "app on screen"
+    cameraOnScreen() -> "camera on screen"
     else -> null
 }
 
 /**
  * The Essentials trip card in a window over other apps: the tabs, the range and the figures, the
  * same as on the dashboard (AppViewModels: one live engine for both), or the compact card. Shown
- * while the car is on and the app isn't on screen, in P too; gone at once in R. While the car moves
+ * while the car is on and the app isn't on screen, in P too; gone at once in R, and while the car's
+ * camera view is in front ([CameraScreenWatch]: Android can't put it under another app's screen,
+ * so it steps aside). While the car moves
  * it lets every touch through; standing still one finger drags it, two pinch it larger or smaller
  * (each card keeps its own size), its trips switch, and a tap elsewhere opens the app.
  *
  * Off unless the driver picked "Also floating" (Essentials → Edit). Needs "display over other
- * apps", which the app grants itself over the adb channel, as for the driving widget. Hosted by the
+ * apps", and usage access for the camera watch, which the app grants itself over the adb channel,
+ * as for the driving widget. Hosted by the
  * telemetry service, so it shows whether or not the app has been opened since start. Every window
  * operation is guarded: a refused permission hides the card, never the service.
  */
@@ -184,10 +191,13 @@ class FloatingTripCard(
     private var shownCompact = false
     private val scale = mutableFloatStateOf(1f)
 
+    private val cameraWatch = CameraScreenWatch(appContext)
+    private var lastScreenInFront: String? = null
+
     private var lastReason: String? = "start"
     private var failureLogged = false
-    private var grantAttempts = 0
-    private var lastGrantMs = 0L
+    private val overlayGrant = AdbGrant("display-over-apps permission", AdbPermissionManager::grantOverlayPermission)
+    private val usageGrant = AdbGrant("usage access (camera watch)", AdbPermissionManager::grantUsageAccess)
 
     fun start() {
         if (job != null) return
@@ -229,15 +239,17 @@ class FloatingTripCard(
             gear = telemetry.gear,
             carOn = telemetry.isCarOn,
             appOnScreen = tripRepository.isUiVisible,
+            cameraOnScreen = { cameraWatch.cameraOnScreen() },
         )
+        logScreenInFront()
         if (reason != lastReason) {
             // Once per change, so diag.log shows when it came and went, and why.
             DiagLog.event(appContext, TAG, "🪟 floating trip card ${reason?.let { "hidden: $it" } ?: "shown"}")
             lastReason = reason
         }
+        if (canDraw) usageGrant.request() else overlayGrant.request()
         if (reason != null) {
             hide()
-            if (!canDraw) maybeGrant()
             return
         }
         // The driver chose the other card: put that one up instead.
@@ -393,17 +405,40 @@ class FloatingTripCard(
 
     // ── Permission ────────────────────────────────────────────────────────────
 
-    /** Turned on, but no "display over other apps" yet: asks the adb channel, a few times at most per run. */
-    private fun maybeGrant() {
-        if (grantAttempts >= MAX_GRANT_ATTEMPTS) return
-        val now = android.os.SystemClock.elapsedRealtime()
-        if (lastGrantMs != 0L && now - lastGrantMs < GRANT_RETRY_MS) return
-        lastGrantMs = now
-        grantAttempts++
-        scope.launch(Dispatchers.IO) {
-            val outcome = runCatching { AdbPermissionManager.grantOverlayPermission(appContext) }
-                .getOrElse { "failed: ${it.javaClass.simpleName}: ${it.message}" }
-            DiagLog.event(appContext, TAG, "🪟 floating trip card: display-over-apps permission $outcome (attempt $grantAttempts)")
+    /**
+     * One permission the card asks the adb channel for while it is turned on: until it is there, a
+     * few times at most per run, minutes apart. [grant] checks first, so a granted one costs no adb.
+     */
+    private inner class AdbGrant(private val what: String, private val grant: suspend (Context) -> String) {
+        @Volatile private var granted = false
+        private var attempts = 0
+        private var lastMs = 0L
+
+        fun request() {
+            if (granted || attempts >= MAX_GRANT_ATTEMPTS) return
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (lastMs != 0L && now - lastMs < GRANT_RETRY_MS) return
+            lastMs = now
+            val attempt = ++attempts
+            scope.launch(Dispatchers.IO) {
+                val outcome = runCatching { grant(appContext) }
+                    .getOrElse { "failed: ${it.javaClass.simpleName}: ${it.message}" }
+                granted = outcome.startsWith("granted")
+                DiagLog.event(appContext, TAG, "🪟 floating trip card: $what $outcome (attempt $attempt)")
+            }
+        }
+    }
+
+    /**
+     * BYD's own screens as they come to the front, once each, so a tester's diag.log names the camera
+     * app of a car this hasn't seen yet. Other apps' names stay out of the log.
+     */
+    private fun logScreenInFront() {
+        val inFront = cameraWatch.screenInFront
+        if (inFront == lastScreenInFront) return
+        lastScreenInFront = inFront
+        if (inFront != null && inFront.startsWith("com.byd.") && inFront != appContext.packageName) {
+            DiagLog.event(appContext, TAG, "🪟 in front: $inFront")
         }
     }
 

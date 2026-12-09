@@ -16,8 +16,10 @@ class FloatingTripCardTest {
         gear: String? = "D",
         carOn: Boolean = true,
         appOnScreen: Boolean = false,
+        cameraOnScreen: Boolean = false,
     ) = floatingTripCardHiddenBecause(
         enabled, buildSupports, essentialsShown, canDrawOverlays, gearReported, gear, carOn, appOnScreen,
+        cameraOnScreen = { cameraOnScreen },
     )
 
     @Test fun `shows while driving with the app off screen`() {
@@ -39,6 +41,23 @@ class FloatingTripCardTest {
 
     @Test fun `not while the app is on screen, so it never shows twice`() {
         assertEquals("app on screen", hidden(appOnScreen = true))
+    }
+
+    @Test fun `not while the car's camera view is in front, R or not`() {
+        assertEquals("camera on screen", hidden(cameraOnScreen = true))
+        assertEquals("camera on screen", hidden(gear = "D", cameraOnScreen = true))
+        assertEquals("camera on screen", hidden(gear = "P", cameraOnScreen = true))
+    }
+
+    @Test fun `the camera is asked last, as it reads Android's record`() {
+        var asked = false
+        val reason = floatingTripCardHiddenBecause(
+            enabled = true, buildSupports = true, essentialsShown = true, canDrawOverlays = true,
+            gearReported = true, gear = "D", carOn = false, appOnScreen = false,
+            cameraOnScreen = { asked = true; true },
+        )
+        assertEquals("car off", reason)
+        assertEquals(false, asked)
     }
 
     @Test fun `not with the car off`() {

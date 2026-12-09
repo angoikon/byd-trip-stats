@@ -1411,7 +1411,7 @@
     <string name="essentials_trip_card_in_app">En la app</string>
     <string name="essentials_trip_card_floating">También flotante: la tarjeta completa</string>
     <string name="essentials_trip_card_floating_compact">También flotante: una tarjeta compacta</string>
-    <string name="essentials_trip_card_floating_hint">Sobre otras apps mientras el coche está encendido y esta app no está en pantalla, también en P. Nunca en R, para que la cámara de marcha atrás quede despejada. Con el coche parado, arrástrala para moverla, pellízcala para cambiar su tamaño o cambia de viaje; un toque en otro sitio abre la app.</string>
+    <string name="essentials_trip_card_floating_hint">Sobre otras apps mientras el coche está encendido y esta app no está en pantalla, también en P. Nunca en R ni sobre la imagen de las cámaras. Con el coche parado, arrástrala para moverla, pellízcala para cambiar su tamaño o cambia de viaje; un toque en otro sitio abre la app.</string>
     <string name="essentials_trip_card_floating_unavailable">No disponible en este coche: la app no sabe cuándo está en R, y nada debe tapar la cámara de marcha atrás.</string>
     <string name="essentials_move_up">Subir</string>
     <string name="essentials_move_down">Bajar</string>

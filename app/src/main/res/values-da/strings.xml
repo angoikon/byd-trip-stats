@@ -1411,7 +1411,7 @@
     <string name="essentials_trip_card_in_app">I appen</string>
     <string name="essentials_trip_card_floating">Også svævende: hele kortet</string>
     <string name="essentials_trip_card_floating_compact">Også svævende: et kompakt kort</string>
-    <string name="essentials_trip_card_floating_hint">Over andre apps, mens bilen er tændt og appen ikke er på skærmen, også i P. Aldrig i R, så bakkameraet er frit. Når bilen holder stille, kan du trække i det for at flytte det, knibe for at ændre størrelsen eller skifte tur; et tryk andre steder åbner appen.</string>
+    <string name="essentials_trip_card_floating_hint">Over andre apps, mens bilen er tændt og appen ikke er på skærmen, også i P. Aldrig i R og aldrig over kamerabilledet. Når bilen holder stille, kan du trække i det for at flytte det, knibe for at ændre størrelsen eller skifte tur; et tryk andre steder åbner appen.</string>
     <string name="essentials_trip_card_floating_unavailable">Ikke tilgængeligt på denne bil: appen kan ikke se, hvornår den er i R, og intet må dække bakkameraet.</string>
     <string name="essentials_move_up">Flyt op</string>
     <string name="essentials_move_down">Flyt ned</string>

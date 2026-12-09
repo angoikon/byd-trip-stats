@@ -1411,7 +1411,7 @@
     <string name="essentials_trip_card_in_app">In de app</string>
     <string name="essentials_trip_card_floating">Ook zwevend: de hele kaart</string>
     <string name="essentials_trip_card_floating_compact">Ook zwevend: een compacte kaart</string>
-    <string name="essentials_trip_card_floating_hint">Boven andere apps zolang de auto aan staat en deze app niet in beeld is, ook in P. Nooit in R, zodat de achteruitrijcamera vrij blijft. Als de auto stilstaat, sleep je hem om hem te verplaatsen, knijp je om het formaat te wijzigen of wissel je van rit; een tik ernaast opent de app.</string>
+    <string name="essentials_trip_card_floating_hint">Boven andere apps zolang de auto aan staat en deze app niet in beeld is, ook in P. Nooit in R en nooit over het camerabeeld. Als de auto stilstaat, sleep je hem om hem te verplaatsen, knijp je om het formaat te wijzigen of wissel je van rit; een tik ernaast opent de app.</string>
     <string name="essentials_trip_card_floating_unavailable">Niet beschikbaar op deze auto: de app kan niet zien wanneer hij in R staat, en niets mag de achteruitrijcamera bedekken.</string>
     <string name="essentials_move_up">Omhoog</string>
     <string name="essentials_move_down">Omlaag</string>

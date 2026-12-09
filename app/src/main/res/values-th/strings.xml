@@ -1310,7 +1310,7 @@
     <string name="essentials_trip_card_in_app">ในแอป</string>
     <string name="essentials_trip_card_floating">ลอยเหนือแอปอื่นด้วย: การ์ดเต็ม</string>
     <string name="essentials_trip_card_floating_compact">ลอยเหนือแอปอื่นด้วย: การ์ดขนาดเล็ก</string>
-    <string name="essentials_trip_card_floating_hint">แสดงเหนือแอปอื่นขณะรถติดเครื่องและแอปนี้ไม่ได้อยู่บนหน้าจอ รวมถึงในเกียร์ P ไม่แสดงในเกียร์ R เพื่อไม่ให้บังกล้องถอยหลัง ขณะรถจอดนิ่งลากเพื่อย้าย ใช้สองนิ้วเพื่อปรับขนาด หรือสลับการเดินทางได้ แตะที่อื่นเพื่อเปิดแอป</string>
+    <string name="essentials_trip_card_floating_hint">แสดงเหนือแอปอื่นขณะรถติดเครื่องและแอปนี้ไม่ได้อยู่บนหน้าจอ รวมถึงในเกียร์ P ไม่แสดงในเกียร์ R และไม่แสดงทับภาพจากกล้อง ขณะรถจอดนิ่งลากเพื่อย้าย ใช้สองนิ้วเพื่อปรับขนาด หรือสลับการเดินทางได้ แตะที่อื่นเพื่อเปิดแอป</string>
     <string name="essentials_trip_card_floating_unavailable">ใช้กับรถคันนี้ไม่ได้: แอปไม่รู้ว่ารถอยู่ในเกียร์ R เมื่อใด และห้ามมีสิ่งใดบังกล้องถอยหลัง</string>
     <string name="essentials_move_up">เลื่อนขึ้น</string>
     <string name="essentials_move_down">เลื่อนลง</string>

@@ -8,7 +8,8 @@
     Android Automotive, none of these permissions exist and the optional library is absent; both are
     ignored there, and the reader is never started (AaosPlatform.isCarPropertyCapable).
 -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Dangerous on DiLink 100: granted over the adb channel, to the driver's user. -->
     <uses-permission android:name="android.car.permission.CAR_ENERGY" />
@@ -21,6 +22,11 @@
     <!-- Driving widget (service/DrivingWidget): Android covers the app's screen out of P there, but
          not an overlay. Granted over the adb channel only after the user turns the widget on. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Floating trip card (service/CameraScreenWatch): which app's screen is in front, so the card
+         steps aside for the car's camera view. Granted over the adb channel while the card is on. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
 
     <application>
         <uses-library android:name="android.car" android:required="false" />

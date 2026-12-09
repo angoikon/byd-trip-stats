@@ -1407,7 +1407,7 @@
     <string name="essentials_trip_card_in_app">Trong ứng dụng</string>
     <string name="essentials_trip_card_floating">Nổi cả trên ứng dụng khác: thẻ đầy đủ</string>
     <string name="essentials_trip_card_floating_compact">Nổi cả trên ứng dụng khác: thẻ gọn</string>
-    <string name="essentials_trip_card_floating_hint">Trên các ứng dụng khác khi xe đang bật và ứng dụng không ở trên màn hình, kể cả ở P. Không bao giờ ở R, để camera lùi luôn thông thoáng. Khi xe đứng yên, kéo để di chuyển, chụm hai ngón để đổi kích thước hoặc đổi chuyến; chạm chỗ khác để mở ứng dụng.</string>
+    <string name="essentials_trip_card_floating_hint">Trên các ứng dụng khác khi xe đang bật và ứng dụng không ở trên màn hình, kể cả ở P. Không bao giờ ở R hay đè lên hình camera. Khi xe đứng yên, kéo để di chuyển, chụm hai ngón để đổi kích thước hoặc đổi chuyến; chạm chỗ khác để mở ứng dụng.</string>
     <string name="essentials_trip_card_floating_unavailable">Không dùng được trên xe này: ứng dụng không biết khi nào xe ở R, và không gì được che camera lùi.</string>
     <string name="essentials_move_up">Lên</string>
     <string name="essentials_move_down">Xuống</string>

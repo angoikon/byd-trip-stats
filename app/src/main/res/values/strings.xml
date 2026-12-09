@@ -1437,7 +1437,7 @@
     <string name="essentials_trip_card_in_app">In the app</string>
     <string name="essentials_trip_card_floating">Also floating: the full card</string>
     <string name="essentials_trip_card_floating_compact">Also floating: a compact card</string>
-    <string name="essentials_trip_card_floating_hint">Over other apps while the car is on and this app isn\'t on screen, in P too. Never in R, so the reversing camera stays clear. While the car stands still, drag it to move it, pinch it to resize it, or switch trips; a tap elsewhere opens the app.</string>
+    <string name="essentials_trip_card_floating_hint">Over other apps while the car is on and this app isn\'t on screen, in P too. Never in R, and never over the camera view. While the car stands still, drag it to move it, pinch it to resize it, or switch trips; a tap elsewhere opens the app.</string>
     <string name="essentials_trip_card_floating_unavailable">Not available on this car: the app can\'t tell when it is in R, and nothing may cover the reversing camera.</string>
     <string name="essentials_move_up">Move up</string>
     <string name="essentials_move_down">Move down</string>

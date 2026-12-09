@@ -10,6 +10,7 @@ import androidx.annotation.StringRes
 import com.byd.tripstats.R
 import com.byd.tripstats.runtimebridge.RuntimeExtensionBridge
 import com.byd.tripstats.sdk.AaosPlatform
+import com.byd.tripstats.service.CameraScreenWatch
 import com.byd.tripstats.util.DiagLog
 import dadb.AdbKeyPair
 import dadb.Dadb
@@ -566,6 +567,23 @@ object AdbPermissionManager {
         )
         if (results.isEmpty()) return@withContext "adb channel not available"
         if (Settings.canDrawOverlays(context)) "granted now"
+        else "still missing :: " + results.joinToString(" | ") { "${it.exitCode} ${it.output.take(80)}" }
+    }
+
+    /**
+     * Usage access, for the floating trip card's camera watch (service/CameraScreenWatch: which
+     * app's screen is in front). Granted as an app op over the adb channel, to the user the app runs
+     * as; only ever called while the card is turned on. Returns a short outcome for diag.log.
+     */
+    suspend fun grantUsageAccess(context: Context): String = withContext(Dispatchers.IO) {
+        if (CameraScreenWatch.hasUsageAccess(context)) return@withContext "granted"
+        if (!isSetupComplete(context)) return@withContext "no adb setup"
+        val results = runShellBatch(
+            context,
+            listOf("appops set --user ${AaosPlatform.myUserId} ${context.packageName} GET_USAGE_STATS allow"),
+        )
+        if (results.isEmpty()) return@withContext "adb channel not available"
+        if (CameraScreenWatch.hasUsageAccess(context)) "granted now"
         else "still missing :: " + results.joinToString(" | ") { "${it.exitCode} ${it.output.take(80)}" }
     }
 

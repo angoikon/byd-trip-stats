@@ -1411,7 +1411,7 @@
     <string name="essentials_trip_card_in_app">No app</string>
     <string name="essentials_trip_card_floating">Também flutuando: o cartão inteiro</string>
     <string name="essentials_trip_card_floating_compact">Também flutuando: um cartão compacto</string>
-    <string name="essentials_trip_card_floating_hint">Sobre outros apps enquanto o carro está ligado e este app não está na tela, também em P. Nunca em R, para a câmera de ré ficar livre. Com o carro parado, arraste para mover, faça pinça para mudar o tamanho ou troque de viagem; um toque em outro lugar abre o app.</string>
+    <string name="essentials_trip_card_floating_hint">Sobre outros apps enquanto o carro está ligado e este app não está na tela, também em P. Nunca em R nem sobre a imagem das câmeras. Com o carro parado, arraste para mover, faça pinça para mudar o tamanho ou troque de viagem; um toque em outro lugar abre o app.</string>
     <string name="essentials_trip_card_floating_unavailable">Indisponível neste carro: o app não sabe quando está em R, e nada pode cobrir a câmera de ré.</string>
     <string name="essentials_move_up">Mover para cima</string>
     <string name="essentials_move_down">Mover para baixo</string>
