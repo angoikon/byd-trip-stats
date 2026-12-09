@@ -146,7 +146,7 @@ internal fun MqttConnectionSection(context: Context, scope: CoroutineScope) {
                         value = brokerInput,
                         onValueChange = { brokerInput = it.trim() },
                         label = { Text(stringResource(R.string.broker_url_label)) },
-                        placeholder = { Text("example.hivemq.cloud") },
+                        placeholder = { Text("100.x.y.z or mqtt.example.com") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )

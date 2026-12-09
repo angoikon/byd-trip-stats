@@ -93,10 +93,12 @@ Both the car's head unit and Home Assistant must connect to the **same** MQTT br
 
 | Broker | Notes |
 |---|---|
-| **HiveMQ Cloud** (free tier) | Easiest if your car has internet. Port `8883` (TLS). |
-| **Mosquitto add-on** (local) | Best for LAN-only setups. Runs inside HA. Port `1883` or `8883`. |
-| Broker on your **tailnet** | With Tailscale on in the car, enter the broker's `100.x` address or its full `….ts.net` name (a short name isn't routed through Tailscale) — see [Remote access](HOW_TO_USE.md#remote-access-tailscale). |
+| **Broker on your tailnet** (recommended) | Mosquitto on the machine that runs Home Assistant, with [Tailscale](HOW_TO_USE.md#remote-access-tailscale) on that machine and in the car. The car reaches it over Wi-Fi or mobile data, wherever it is, with no port forwarding and no cloud account. Enter the broker's `100.x` address or its full `….ts.net` name (a short name isn't routed through Tailscale), port `1883`, TLS off: Tailscale already encrypts the link. See [Example: Mosquitto on your tailnet](#example-mosquitto-on-your-tailnet). |
+| **Mosquitto add-on** (home network only) | Runs inside HA. Port `1883` or `8883`. The car reaches it only while it is on your home Wi-Fi. |
+| **Hosted broker** (e.g. HiveMQ Cloud) | Reachable from anywhere with internet, with nothing to run at home. Port `8883` (TLS). Check the provider's current plans. |
 | Any other broker | Works as long as both sides can reach it. |
+
+The broker has to be up whenever the car publishes. Live state sent while it is unreachable is lost; trip and charge summaries are held and sent once it is back. So put it on a machine that stays on at home, not on a laptop.
 
 ### 2. Configure the app
 
@@ -105,8 +107,8 @@ Settings → Connections → MQTT:
 | Field | Value |
 |---|---|
 | Enable MQTT | On |
-| Broker URL | Your broker hostname (e.g. `abc123.s1.hivemq.cloud`) |
-| Port | `8883` (TLS) or `1883` |
+| Broker URL | Your broker's address: its tailnet address (e.g. `100.101.102.103`) or full `….ts.net` name, or a hostname |
+| Port | `1883`, or `8883` with **Use TLS** on |
 | Username / Password | Your broker credentials |
 | **Device friendly name** | A short name with no spaces (e.g. `seal`). This becomes the topic prefix: `byd-trip-stats/seal/state` |
 | Publish interval | 1–120 s (applies while driving; 30 s fixed while parked/off) |
@@ -117,12 +119,14 @@ Press **Test & Save** — this saves settings, connects, publishes the availabil
 
 Settings → Devices & Services → + Add Integration → MQTT:
 
-- Broker: same hostname as above
+- Broker: the address Home Assistant reaches the broker at. For a broker on the same machine that is `core-mosquitto` for the add-on, or `127.0.0.1` for a Docker container when Home Assistant runs with host networking; Home Assistant doesn't need Tailscale for that.
 - Port: same port
-- Username / Password: same credentials
+- Username / Password: a login on the broker (it can be the car's)
 - Leave **Discovery** enabled (it is by default; prefix is `homeassistant`)
 
 Once connected, HA will automatically pick up the retained discovery messages.
+
+**Moving from a TLS broker** (such as HiveMQ Cloud on `8883`) to a plain `1883` one: in MQTT → **Reconfigure**, set **Broker certificate validation** to **Off** and type the new password again. Left on *Auto*, Home Assistant still tries TLS and reports *Failed to connect*, and the password field keeps the old broker's password.
 
 ### 4. Verify
 
@@ -133,6 +137,55 @@ If entities show **unavailable**:
 2. In HA → Developer Tools → MQTT, subscribe to `byd-trip-stats/#` and confirm messages arrive.
 3. Subscribe to `homeassistant/#` and confirm retained discovery configs are present.
 4. If old/stale retained configs exist (from Electro or a previous setup), clear them by publishing an **empty payload** to each `homeassistant/sensor/.../config` topic (empty payload = delete retained message in MQTT).
+
+### Example: Mosquitto on your tailnet
+
+The maintainer's car publishes to this setup: Home Assistant in Docker on a Raspberry Pi, Mosquitto in a second container beside it, and Tailscale installed on the Pi. On Home Assistant OS, the Mosquitto and Tailscale add-ons take the place of the container and the install.
+
+1. **Tailscale on the broker's machine**, signed in to the same account as the car:
+   ```sh
+   curl -fsSL https://tailscale.com/install.sh | sh
+   sudo tailscale up
+   tailscale ip -4        # the 100.x address the car will use
+   ```
+   In the Tailscale admin console, **disable key expiry** for this machine and for the car. Otherwise both drop off the tailnet when their keys expire (after 180 days by default), and the car stops reaching the broker.
+
+2. **Mosquitto**, in a folder of its own (here `~/mosquitto`), with `config/mosquitto.conf`:
+   ```
+   listener 1883
+   allow_anonymous false
+   password_file /mosquitto/config/passwd
+   persistence true
+   persistence_location /mosquitto/data/
+   ```
+   and `compose.yaml`:
+   ```yaml
+   services:
+     mosquitto:
+       image: eclipse-mosquitto:2
+       container_name: mosquitto
+       restart: unless-stopped
+       ports:
+         - "1883:1883"
+       volumes:
+         - ./config:/mosquitto/config
+         - ./data:/mosquitto/data
+   ```
+   Without `listener 1883`, Mosquitto 2 accepts connections only from inside its own container. `persistence` keeps the retained discovery configs across a broker restart.
+
+3. **A login, then start it.** `mosquitto_passwd` asks for the password twice. Leave out `-c` when adding a second login, or it starts the file over:
+   ```sh
+   cd ~/mosquitto
+   docker compose run --rm mosquitto mosquitto_passwd -c /mosquitto/config/passwd bydcar
+   sudo chown 1883:1883 config/passwd && sudo chmod 0600 config/passwd
+   docker compose up -d
+   docker logs mosquitto      # should end with "mosquitto version 2.x running"
+   ```
+   The broker runs as user 1883 inside the container and refuses a password file it can't read, or one other users can read (*Unable to open pwfile*). `mosquitto_passwd` writes the file as root, so repeat the `chown`/`chmod` line, then `docker compose restart`, after every change to the logins.
+
+4. **Test it before involving the car.** From another device on your tailnet, connect an MQTT client such as MQTT Explorer to `<100.x address>:1883` with the car's login. If that works, the car's route works too.
+
+5. **In the app:** turn on Tailscale (*Settings → Connections*), then in MQTT enter the `100.x` address, port `1883`, with **Use TLS** and **Use WebSocket** off, and the login. Press **Test & Save**. `diag.log` then shows `MQTT: <address> is on the tailnet — connecting through Tailscale (127.0.0.1:28201)`.
 
 ---
 
@@ -230,4 +283,6 @@ If entities show **unavailable**:
 | Entities don't appear at all | Discovery messages not received by HA | Check broker connectivity; subscribe to `homeassistant/#` to verify |
 | Binary sensors always off | Old stale discovery config retained in broker | Publish empty payload to `homeassistant/binary_sensor/<name>/<id>/config` to clear it, then **Test & Save** |
 | Duplicate entities | Old Electro/HiveMQ entities still present | Remove old MQTT integration or clear retained messages for the old topics |
+| *MQTT test failed* in the app; `diag.log` shows `ProxyConnectException … status: FAILURE(1)` | Tailscale couldn't open a connection to the broker: nothing is listening on that address and port, or the address isn't a machine on your tailnet | Check the broker is running (`docker logs mosquitto`) and that `tailscale ip -4` on its machine gives the address you entered |
+| HA says *Failed to connect* after moving to a new broker | **Broker certificate validation** still *Auto* from a TLS broker, or the old broker's password still in the form | MQTT → **Reconfigure**: certificate validation **Off**, type the password again |
 | State stops updating | App disconnected or car off (30 s interval applies) | Normal behaviour — entities stay at last known value |
