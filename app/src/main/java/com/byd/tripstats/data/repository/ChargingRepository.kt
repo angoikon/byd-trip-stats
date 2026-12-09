@@ -65,6 +65,11 @@ class ChargingRepository private constructor(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("charging_shutdown_state", Context.MODE_PRIVATE)
 
+    /** Closed sessions not yet announced ([PendingChargeAnnouncements]); guarded by [announceLock]. */
+    private val announcePrefs: SharedPreferences =
+        context.getSharedPreferences("charging_announcements", Context.MODE_PRIVATE)
+    private val announceLock = Any()
+
     // ── Runtime state ─────────────────────────────────────────────────────────
 
     /** True only during a live car-on charging session. */
@@ -96,6 +101,16 @@ class ChargingRepository private constructor(context: Context) {
     private val reconstructionAttempted = AtomicBoolean(false)
     private val activeSessionRecoveryAttempted = AtomicBoolean(false)
     private var wasCarOn = false
+
+    init {
+        // There is one repository per process, so whatever is pending now was left by an earlier
+        // process that was stopped while it waited: this one has announced nothing yet. Read here,
+        // before anything can close a session, so a close of this process is never taken for one.
+        // This runs in the service's onCreate: nothing here may throw, or the app would not start.
+        val orphans = runCatching { synchronized(announceLock) { readPendingAnnouncements() } }
+            .getOrElse { emptyList() }
+        if (orphans.isNotEmpty()) scope.launch { announceOrphans(orphans) }
+    }
 
     internal data class ShutdownState(
         val soc: Double,
@@ -230,7 +245,7 @@ class ChargingRepository private constructor(context: Context) {
                 // also news, which announceRecoveredCloseIfNews pushes once a pause hold has shown
                 // the charge didn't carry on (ChargeOrigin.isNews).
                 closePersistedActiveSession(session, points, carConfig)?.let { closed ->
-                    notifyChargingFinished(closed.id, settleWaitMs = 0L, origin = ChargeOrigin.RECOVERED)
+                    notifyChargingFinished(closed, settleWaitMs = 0L, origin = ChargeOrigin.RECOVERED)
                     announceRecoveredCloseIfNews(closed)
                 }
             }
@@ -382,14 +397,21 @@ class ChargingRepository private constructor(context: Context) {
         // The settle runs from when current stopped, and a pause hold has already waited through
         // part of it: what the BMS settled meanwhile is caught by the first tick after this close.
         // Without the deduction a held session's message would go out after the service's
-        // 5-minute self-stop.
-        val sinceChargingMs = (SystemClock.elapsedRealtime() - lastChargingSeenElapsedMs).coerceAtLeast(0L)
-        val settleWindowMs = (SETTLE_GRACE_MS - sinceChargingMs).coerceAtLeast(SETTLE_MIN_WINDOW_MS)
+        // 5-minute self-stop, and on DiLink-5 after the standby that force-stops the app.
+        val sinceChargingMs = sinceChargeStoppedMs(
+            isDiLink5 = DiLink5Platform.isDiLink5,
+            sinceLastChargingPacketMs = SystemClock.elapsedRealtime() - lastChargingSeenElapsedMs,
+            sinceLastPointMs = dataPoints.lastOrNull()?.let { now - it.timestamp },
+        )
+        val windowMs = settleWindowMs(sinceChargingMs)
         val closedEndSoc = maxOf(dataPoints.lastOrNull()?.soc ?: 0.0, session.socEnd ?: 0.0)
         if (!telemetry.isCarOn && dataPoints.isNotEmpty() && closedEndSoc >= SETTLE_NEAR_FULL_PCT) {
             settleSessionId   = session.id
             settleBaselineSoc = closedEndSoc
-            settleUntilMs     = now + settleWindowMs
+            settleUntilMs     = now + windowMs
+            DiagLog.event(appContext, TAG,
+                "🔌 charge session ${session.id} ended near full (${"%.1f".format(closedEndSoc)}%) — " +
+                    "settle ${windowMs / 1000}s, current stopped ${sinceChargingMs / 1000}s ago")
         } else {
             settleSessionId = null
             settleUntilMs   = 0L
@@ -404,7 +426,7 @@ class ChargingRepository private constructor(context: Context) {
         // The live close: this one is news, so it reaches the push as well as the wire.
         // null means the row was dropped as a phantom or a charger-handshake flap.
         closed?.let {
-            notifyChargingFinished(it.id, settleWaitMs = if (settleSessionId == it.id) settleWindowMs else 0L,
+            notifyChargingFinished(it, settleWaitMs = if (settleSessionId == it.id) windowMs else 0L,
                 origin = ChargeOrigin.LIVE)
         }
     }
@@ -415,28 +437,119 @@ class ChargingRepository private constructor(context: Context) {
      * stops, and a message saying 98% about a session the app then stores (and shows) as 100%
      * is the kind of small disagreement that costs trust in every other number in it. The row
      * is re-read at the end of the wait so whatever settled is what gets sent.
+     *
+     * The wait lives in this process only, and a process stopped during it took the session's
+     * announcement with it: on DiLink-5 that was every near-full charge ending with the car off
+     * (issue #37). So the session is written down first ([PendingChargeAnnouncements]), and only
+     * crossed off once it has gone out; one still written down at the next start goes out then
+     * ([announceOrphans]).
      */
-    private fun notifyChargingFinished(sessionId: Long, settleWaitMs: Long, origin: ChargeOrigin) {
+    private fun notifyChargingFinished(closed: ChargingSessionEntity, settleWaitMs: Long, origin: ChargeOrigin) {
+        val sessionId = closed.id
+        rememberPending(PendingChargeAnnouncements.Entry(sessionId, closed.endTime, origin))
         scope.launch {
             // The scope carries no exception handler, so anything thrown here would reach the
             // thread's default handler and take the process down. This now runs at cold start on
             // every DiLink-5 ignition, where the cost of that would be the app itself.
             try {
                 if (settleWaitMs > 0L) delay(settleWaitMs + SETTLE_SEND_MARGIN_MS)
-                val row = sessionDao.getSessionById(sessionId) ?: return@launch
-                VehicleEvents.getInstance(appContext).onChargingSessionClosed(
-                    session = row,
-                    ratePerKwh = ratePerKwh(row),
-                    origin = origin,
-                )
+                val row = sessionDao.getSessionById(sessionId)
+                if (row != null) {
+                    VehicleEvents.getInstance(appContext).onChargingSessionClosed(
+                        session = row,
+                        ratePerKwh = ratePerKwh(row),
+                        origin = origin,
+                    )
+                }
+                // Crossed off only now. A session deleted meanwhile has nothing left to announce.
+                forgetPending(sessionId)
             } catch (e: CancellationException) {
                 // The settle wait is the long part of this coroutine, so a cancelled scope lands
                 // here before anything else does. Cancellation is not a failure to log, and a
-                // coroutine that swallows it reports itself as having completed normally.
+                // coroutine that swallows it reports itself as having completed normally. The
+                // session stays written down, for the next start.
                 throw e
             } catch (t: Throwable) {
+                // Left written down too: the next start tries once more.
                 Log.w(TAG, "Could not announce charging session $sessionId (${origin.wireName})", t)
             }
+        }
+    }
+
+    /**
+     * Announces the sessions an earlier process closed but was stopped before announcing, read
+     * at construction ([PendingChargeAnnouncements]). MQTT gets each one, with the origin it was
+     * closed with; the push and the companion's feed get a live close that is still news
+     * ([PendingChargeAnnouncements.stillNews]). The row is sent as stored, with whatever the
+     * settle had revised before the process stopped: the settle itself doesn't carry over.
+     *
+     * Each entry is crossed off whether it went out or not, so one that fails every time costs
+     * one attempt per start and no more. Written to diag.log, because a late announcement is
+     * otherwise indistinguishable from a punctual one.
+     */
+    private suspend fun announceOrphans(orphans: List<PendingChargeAnnouncements.Entry>) {
+        for (entry in orphans) {
+            try {
+                val row = sessionDao.getSessionById(entry.sessionId)
+                if (row == null || !PendingChargeAnnouncements.sameSession(entry, row)) {
+                    DiagLog.event(appContext, TAG,
+                        "🔌 charge session ${entry.sessionId} was not announced before the app stopped, " +
+                            "and the row is gone or changed — dropped")
+                } else {
+                    val now = System.currentTimeMillis()
+                    val news = PendingChargeAnnouncements.stillNews(entry, row.endTime, now)
+                    VehicleEvents.getInstance(appContext).onChargingSessionClosed(
+                        session = row,
+                        ratePerKwh = ratePerKwh(row),
+                        origin = entry.origin,
+                        stillNews = news,
+                    )
+                    val agoS = row.endTime?.let { (now - it) / 1000 }
+                    DiagLog.event(appContext, TAG,
+                        "🔌 charge session ${row.id} announced at start: the app stopped before it went out " +
+                            "(${entry.origin.wireName}, ended ${agoS ?: "?"}s ago" +
+                            (if (entry.origin == ChargeOrigin.LIVE && !news) ", MQTT only — no longer news" else "") + ")")
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (t: Throwable) {
+                Log.w(TAG, "Could not announce charging session ${entry.sessionId} at start", t)
+            }
+            forgetPending(entry.sessionId)
+        }
+    }
+
+    private fun readPendingAnnouncements(): MutableList<PendingChargeAnnouncements.Entry> =
+        PendingChargeAnnouncements.parse(announcePrefs.getString(KEY_PENDING_ANNOUNCEMENTS, null))
+
+    private fun writePendingAnnouncements(entries: List<PendingChargeAnnouncements.Entry>) {
+        val encoded = PendingChargeAnnouncements.encode(entries)
+        // commit, not apply: the point is to be on disk before a process stopped right after.
+        if (encoded == null) announcePrefs.edit().remove(KEY_PENDING_ANNOUNCEMENTS).commit()
+        else announcePrefs.edit().putString(KEY_PENDING_ANNOUNCEMENTS, encoded).commit()
+    }
+
+    private fun rememberPending(entry: PendingChargeAnnouncements.Entry) {
+        try {
+            synchronized(announceLock) {
+                val entries = readPendingAnnouncements()
+                PendingChargeAnnouncements.add(entries, entry)
+                writePendingAnnouncements(entries)
+            }
+        } catch (t: Throwable) {
+            // Never a reason not to announce: the wait below still runs, as it always did.
+            Log.w(TAG, "Could not write down charging session ${entry.sessionId}", t)
+        }
+    }
+
+    private fun forgetPending(sessionId: Long) {
+        try {
+            synchronized(announceLock) {
+                val entries = readPendingAnnouncements()
+                if (PendingChargeAnnouncements.remove(entries, sessionId)) writePendingAnnouncements(entries)
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "Could not cross off charging session $sessionId", t)
         }
     }
 
@@ -702,7 +815,7 @@ class ChargingRepository private constructor(context: Context) {
             "🔌 charge reconstructed: session $id BMS ${"%.1f".format(baseline.soc)} → ${"%.1f".format(telemetry.soc)}% " +
                 "panel ${baseline.socPanel} → ${telemetry.socPanel}% ${"%.2f".format(kwhAdded)} kWh over " +
                 "${elapsedSinceBaselineMs / 60_000} min${if (rebased) " (from the end of session ${recorded?.id})" else ""}")
-        notifyChargingFinished(id, settleWaitMs = 0L, origin = ChargeOrigin.SOC_ESTIMATE)
+        notifyChargingFinished(session.copy(id = id), settleWaitMs = 0L, origin = ChargeOrigin.SOC_ESTIMATE)
     }
 
     private fun persistShutdownState(telemetry: VehicleTelemetry) {
@@ -779,6 +892,7 @@ class ChargingRepository private constructor(context: Context) {
         private const val KEY_LAST_TEMP_AVG   = "last_temp_avg"
         private const val KEY_LAST_VOLTAGE    = "last_voltage"
         private const val KEY_LAST_SOC_PANEL  = "last_soc_panel"
+        private const val KEY_PENDING_ANNOUNCEMENTS = "pending"
 
         /**
          * The BMS reading drops further than the panel under load and creeps back up once the
@@ -857,6 +971,40 @@ class ChargingRepository private constructor(context: Context) {
             if (isDiLink5) com.byd.tripstats.sdk.DI5_CHARGING_PAUSE_HOLD_MS else CHARGE_PAUSE_HOLD_MS
 
         /**
+         * How long ago the current stopped, at the close of a live session: what the post-charge
+         * settle window is shortened by ([settleWindowMs]).
+         *
+         * DiLink-3 holds a pause here, and [sinceLastChargingPacketMs] is the time since the last
+         * charging packet, which is when the current stopped. DiLink-5 holds it in the data source
+         * ([com.byd.tripstats.sdk.DI5_CHARGING_PAUSE_HOLD_MS], 5 min with the cable left in), which
+         * keeps the charging packets coming at 0 kW all through the hold, so that figure reads
+         * about 0 at the close. No point is stored at 0 kW there, so the last point
+         * ([sinceLastPointMs], wall clock) is when the current stopped. Without this a near-full
+         * DiLink-5 charge waited the full 4 minutes on top of the hold, and the head unit's
+         * standby stopped the app first (issue #37).
+         *
+         * A wall clock that stepped forward can only shorten the window to its minimum; one that
+         * stepped back counts as nothing.
+         */
+        internal fun sinceChargeStoppedMs(
+            isDiLink5: Boolean,
+            sinceLastChargingPacketMs: Long,
+            sinceLastPointMs: Long?,
+        ): Long {
+            val sincePacket = sinceLastChargingPacketMs.coerceAtLeast(0L)
+            if (!isDiLink5 || sinceLastPointMs == null) return sincePacket
+            return maxOf(sincePacket, sinceLastPointMs.coerceAtLeast(0L))
+        }
+
+        /**
+         * The post-charge settle window left after a close, [sinceChargeStoppedMs] after the
+         * current stopped: what is left of [SETTLE_GRACE_MS], and never under
+         * [SETTLE_MIN_WINDOW_MS].
+         */
+        internal fun settleWindowMs(sinceChargeStoppedMs: Long): Long =
+            (SETTLE_GRACE_MS - sinceChargeStoppedMs.coerceAtLeast(0L)).coerceAtLeast(SETTLE_MIN_WINDOW_MS)
+
+        /**
          * The saved state a reconstruction measures from, moved to the end of [recorded] when that
          * session ran past it: from there on, the session counted the charge itself. [recorded] is
          * the latest closed session ending after the saved state (null when there is none).
@@ -909,9 +1057,9 @@ class ChargingRepository private constructor(context: Context) {
         // Post-charge settle: hold a near-full off-state session open this long after charge
         // current stops so the BMS's SoC recalibration to 100% is captured. Comfortably
         // within the service's 5-min car-off self-stop window.
-        private const val SETTLE_GRACE_MS = 4 * 60_000L
+        internal const val SETTLE_GRACE_MS = 4 * 60_000L
         /** The shortest settle window after a close, however long a pause hold ran before it. */
-        private const val SETTLE_MIN_WINDOW_MS = 60_000L
+        internal const val SETTLE_MIN_WINDOW_MS = 60_000L
         /** Small extra wait so the last settle tick is stored before the row is read back. */
         private const val SETTLE_SEND_MARGIN_MS = 15_000L
         private const val SETTLE_NEAR_FULL_PCT = 90.0

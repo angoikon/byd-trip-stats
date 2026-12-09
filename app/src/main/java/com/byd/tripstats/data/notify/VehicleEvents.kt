@@ -154,13 +154,26 @@ class VehicleEvents private constructor(private val context: Context) {
      *
      * Sessions that added almost nothing are dropped on every channel: the BMS can flap in and
      * out of charging on a handshake, and each flap closes a row.
+     *
+     * [stillNews] is false for a live close announced only at the next start, because the app
+     * was stopped before it went out (`ChargingRepository.announceOrphans`): MQTT still takes it,
+     * as it takes every close, but it is no longer news for the push.
      */
-    fun onChargingSessionClosed(session: ChargingSessionEntity, ratePerKwh: Double?, origin: ChargeOrigin) {
+    fun onChargingSessionClosed(
+        session: ChargingSessionEntity,
+        ratePerKwh: Double?,
+        origin: ChargeOrigin,
+        stillNews: Boolean = true,
+    ) {
         val event = chargingEvent(session, ratePerKwh, origin) ?: return
         MqttConnectionManager.queueEvent(context, "charge_session", event.facts)
 
         if (origin != ChargeOrigin.LIVE) {
             Log.i(TAG, "Charging session ${session.id} finalised as ${origin.wireName} — not announced")
+            return
+        }
+        if (!stillNews) {
+            Log.i(TAG, "Charging session ${session.id} closed live but announced late — not announced")
             return
         }
         publish(event, pushEnabled = telegram.chargingFinishedEnabled.value)
