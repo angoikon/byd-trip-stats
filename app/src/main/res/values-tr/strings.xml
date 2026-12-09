@@ -1407,6 +1407,12 @@
     <string name="essentials_cards_hint">En fazla %1$d, bu sırayla.</string>
     <string name="essentials_cards_split_only">Yalnızca bölünmüş ekranda</string>
     <string name="essentials_cards_default">Varsayılan</string>
+    <string name="essentials_trip_card_heading">Yolculuk kartı</string>
+    <string name="essentials_trip_card_in_app">Uygulamada</string>
+    <string name="essentials_trip_card_floating">Ayrıca kayan: kartın tamamı</string>
+    <string name="essentials_trip_card_floating_compact">Ayrıca kayan: küçük kart</string>
+    <string name="essentials_trip_card_floating_hint">Araç açıkken ve bu uygulama ekranda değilken diğer uygulamaların üzerinde, P\'de de. Geri vites kamerası açık kalsın diye R\'de asla. Araç dururken taşımak için sürükleyin, boyutunu değiştirmek için iki parmakla sıkıştırın ya da yolculuğu değiştirin; başka bir yere dokunmak uygulamayı açar.</string>
+    <string name="essentials_trip_card_floating_unavailable">Bu araçta kullanılamaz: uygulama R\'ye ne zaman geçildiğini bilemiyor ve geri vites kamerasının üstünü hiçbir şey kapatmamalı.</string>
     <string name="essentials_move_up">Yukarı taşı</string>
     <string name="essentials_move_down">Aşağı taşı</string>
     <string name="essentials_trip_slot">Gezi %1$d</string>

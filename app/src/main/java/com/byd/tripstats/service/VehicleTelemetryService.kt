@@ -187,6 +187,8 @@ class VehicleTelemetryService : Service() {
     private var cellImbalanceMonitor: CellImbalanceMonitor? = null
     // Android Automotive head units only (DrivingWidgetPrefs.isAvailable); null everywhere else.
     private var drivingWidget: DrivingWidget? = null
+    // The Essentials trip card over other apps, once the driver picks it (FloatingTripCard); never on DiLink 5.
+    private var floatingTripCard: FloatingTripCard? = null
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
     private var intentionalStop = false
@@ -352,6 +354,14 @@ class VehicleTelemetryService : Service() {
                 applicationContext, serviceScope, vehicleDataSource.vehicleSnapshot,
             ) { carConfig }.also { it.start() }
         }
+        // Does nothing until the driver picks "Also floating" (Essentials → Edit).
+        if (floatingTripCard == null && FloatingTripCardPrefs.buildSupports) {
+            floatingTripCard = FloatingTripCard(
+                applicationContext, serviceScope, vehicleDataSource.vehicleSnapshot,
+                carConfig = { carConfig },
+                gearIsReported = { vehicleDataSource.gearIsReported },
+            ).also { it.start() }
+        }
 
         // Also watch DataStore for car selection changes (user switches car model).
         // When it emits a different value, restart the loop with updated config.
@@ -406,6 +416,8 @@ class VehicleTelemetryService : Service() {
         telemetryLoopStarting = false
         drivingWidget?.stop()
         drivingWidget = null
+        floatingTripCard?.stop()
+        floatingTripCard = null
         releaseLocationSubscription()
         wakeLock?.release()
         wifiLock?.release()

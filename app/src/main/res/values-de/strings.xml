@@ -1306,6 +1306,12 @@
     <string name="essentials_cards_hint">Bis zu %1$d, in dieser Reihenfolge.</string>
     <string name="essentials_cards_split_only">Nur im geteilten Bildschirm</string>
     <string name="essentials_cards_default">Standard</string>
+    <string name="essentials_trip_card_heading">Fahrtenkarte</string>
+    <string name="essentials_trip_card_in_app">In der App</string>
+    <string name="essentials_trip_card_floating">Auch schwebend: die ganze Karte</string>
+    <string name="essentials_trip_card_floating_compact">Auch schwebend: eine kompakte Karte</string>
+    <string name="essentials_trip_card_floating_hint">Über anderen Apps, solange das Auto an ist und diese App nicht im Vordergrund ist, auch in P. Nie in R, damit die Rückfahrkamera frei bleibt. Im Stand lässt sie sich ziehen, mit zwei Fingern größer oder kleiner machen und die Fahrt wechseln; ein Tippen daneben öffnet die App.</string>
+    <string name="essentials_trip_card_floating_unavailable">Bei diesem Auto nicht verfügbar: Die App erkennt nicht, wann R eingelegt ist, und nichts darf die Rückfahrkamera verdecken.</string>
     <string name="essentials_move_up">Nach oben</string>
     <string name="essentials_move_down">Nach unten</string>
     <string name="essentials_trip_slot">Reise %1$d</string>

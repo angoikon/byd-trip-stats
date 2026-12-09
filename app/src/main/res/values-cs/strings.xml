@@ -1403,6 +1403,12 @@
     <string name="essentials_cards_hint">Nejvýše %1$d, v tomto pořadí.</string>
     <string name="essentials_cards_split_only">Jen na rozdělené obrazovce</string>
     <string name="essentials_cards_default">Výchozí</string>
+    <string name="essentials_trip_card_heading">Karta jízdy</string>
+    <string name="essentials_trip_card_in_app">V aplikaci</string>
+    <string name="essentials_trip_card_floating">Také plovoucí: celá karta</string>
+    <string name="essentials_trip_card_floating_compact">Také plovoucí: kompaktní karta</string>
+    <string name="essentials_trip_card_floating_hint">Nad ostatními aplikacemi, když je auto zapnuté a tato aplikace není na obrazovce, i v P. Nikdy v R, aby kamera pro couvání zůstala volná. Když auto stojí, tažením ji přesunete, dvěma prsty změníte velikost a můžete přepínat jízdy; klepnutím jinam se otevře aplikace.</string>
+    <string name="essentials_trip_card_floating_unavailable">Na tomto autě není k dispozici: aplikace nepozná, kdy je zařazena R, a kameru pro couvání nesmí nic zakrývat.</string>
     <string name="essentials_move_up">Posunout nahoru</string>
     <string name="essentials_move_down">Posunout dolů</string>
     <string name="essentials_trip_slot">Cesta %1$d</string>

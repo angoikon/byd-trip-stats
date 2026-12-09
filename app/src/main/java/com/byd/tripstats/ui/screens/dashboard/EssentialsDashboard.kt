@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.byd.tripstats.R
@@ -86,6 +88,11 @@ import com.byd.tripstats.ui.theme.RegenGreen
 import com.byd.tripstats.ui.theme.extendedColors
 import com.byd.tripstats.ui.theme.isNeon
 import com.byd.tripstats.ui.viewmodel.DashboardViewModel
+import com.byd.tripstats.service.FloatingTripCardPrefs
+import com.byd.tripstats.ui.theme.BydTripStatsTheme
+import com.byd.tripstats.data.preferences.ThemeMode
+import com.byd.tripstats.data.entitlement.EntitlementManager
+import androidx.compose.foundation.isSystemInDarkTheme
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -202,8 +209,13 @@ fun EssentialsDashboard(
     if (showCardsDialog) {
         EssentialsCardsDialog(
             current = shownCards,
-            onSave = { cards ->
+            floating = remember { FloatingTripCardPrefs.isEnabled(context) },
+            compact = remember { FloatingTripCardPrefs.isCompact(context) },
+            floatingAvailable = remember { FloatingTripCardPrefs.isAvailable },
+            onSave = { cards, floating, compact ->
                 showCardsDialog = false
+                // The telemetry service picks it up on its next tick, and asks for the permission.
+                FloatingTripCardPrefs.setChoice(context, floating, compact)
                 scope.launch { prefs.saveEssentialsCards(cards) }
             },
             onDismiss = { showCardsDialog = false }
@@ -484,12 +496,18 @@ private fun TripCard(
     onOpenRangeChart: () -> Unit,
     onPickCar: () -> Unit,
     modifier: Modifier = Modifier,
+    /**
+     * Over other apps ([FloatingTripCardWindow]): no controls and nothing that opens a dialog; the
+     * tabs still switch, and a tap anywhere else is [onOpenApp].
+     */
+    floating: Boolean = false,
+    onOpenApp: () -> Unit = {},
 ) {
     val shownSlot = data.shownSlot
     // The open drive's figures: the current trip's, and the live part of a running Trip 1 / Trip 2.
     val elapsedMs = rememberTripElapsedMs(liveSessionStartMs, liveOffStateMs)
     val live = liveTripFigures(tripDistanceKm, liveOdometerDistanceKm, liveAccumulatedKwh, elapsedMs)
-    EssentialsSurface(modifier = modifier) {
+    EssentialsSurface(modifier = modifier, onClick = if (floating) onOpenApp else null) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (figuresWidth != null) {
                 CarHero(
@@ -522,6 +540,7 @@ private fun TripCard(
                             unitSystem = unitSystem,
                             selectedCar = selectedCar,
                             onOpenChart = onOpenRangeChart,
+                            interactive = !floating,
                             modifier = m
                         )
                     }
@@ -552,11 +571,13 @@ private fun TripCard(
                         }
                     }
                 }
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant
-                )
-                if (shownSlot == 0) {
+                if (floating) {
+                    // No controls over other apps: nothing there may start or stop a trip.
+                } else if (shownSlot == 0) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
                     CurrentTripControls(
                         telemetry = telemetry,
                         liveGear = vehicleSnapshot?.gear,
@@ -568,6 +589,10 @@ private fun TripCard(
                         modifier = Modifier.fillMaxWidth().height(44.dp)
                     )
                 } else {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant
+                    )
                     JourneyControls(
                         slot = shownSlot,
                         state = data.journeys[shownSlot],
@@ -578,6 +603,290 @@ private fun TripCard(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * What the floating trip card's window holds (service/FloatingTripCard): the trip card in the app's
+ * theme, full or [compact], drawn [scale] times its size (the driver pinches it), so the window,
+ * which wraps it, grows and shrinks with it. The full card is the dashboard's without the car, the
+ * controls or anything that opens a dialog, at the size where the range still sits beside the
+ * figures; the compact one is [CompactTripCard]. It reads the process's one dashboard ViewModel, so
+ * its figures are the dashboard's own. The margin keeps the card's shadow inside the window.
+ */
+@Composable
+internal fun FloatingTripCardWindow(
+    viewModel: DashboardViewModel,
+    compact: Boolean,
+    scale: State<Float>,
+    onOpenApp: () -> Unit,
+) {
+    val context = LocalContext.current
+    val prefs = remember { PreferencesManager(context.applicationContext) }
+    val themeMode by prefs.themeMode.collectAsState(initial = prefs.getCachedThemeMode())
+    val isPro by EntitlementManager.isPro.collectAsState()
+    val neon = themeMode == ThemeMode.NEON && isPro
+    val darkTheme = when (themeMode) {
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK, ThemeMode.NEON -> true
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    }
+    val base = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(base.density * scale.value, base.fontScale)) {
+        BydTripStatsTheme(darkTheme = darkTheme, neon = neon) {
+            val telemetry by viewModel.displayTelemetry.collectAsState()
+            val isInTrip by viewModel.isInTrip.collectAsState()
+            val tripDataPoints by viewModel.tripDataPoints.collectAsState()
+            val liveDistanceKm by viewModel.liveDistanceKm.collectAsState()
+            val liveOdometerDistanceKm by viewModel.liveOdometerDistanceKm.collectAsState()
+            val distanceSinceChargeKm by viewModel.distanceSinceLastChargeKm.collectAsState()
+            val liveSessionStartMs by viewModel.liveSessionStartMs.collectAsState()
+            val liveOffStateMs by viewModel.liveOffStateMs.collectAsState()
+            val liveAccumulatedKwh by viewModel.liveAccumulatedKwh.collectAsState()
+            val unitSystem by prefs.unitSystem.collectAsState(initial = prefs.getCachedUnitSystem())
+            val selectedCar by prefs.selectedCarConfig.collectAsState(initial = prefs.getCachedSelectedCarConfig())
+            val data = rememberEssentialsData(viewModel)
+            val shown = telemetry
+            if (shown != null && compact) {
+                val elapsedMs = rememberTripElapsedMs(liveSessionStartMs, liveOffStateMs)
+                CompactTripCard(
+                    telemetry = shown,
+                    data = data,
+                    tripDataPoints = tripDataPoints,
+                    isInTrip = isInTrip,
+                    live = liveTripFigures(liveDistanceKm, liveOdometerDistanceKm, liveAccumulatedKwh, elapsedMs),
+                    unitSystem = unitSystem,
+                    onOpenApp = onOpenApp,
+                    modifier = Modifier
+                        .padding(FLOATING_CARD_MARGIN)
+                        .size(COMPACT_CARD_WIDTH, COMPACT_CARD_HEIGHT),
+                )
+            } else if (shown != null) {
+                TripCard(
+                    telemetry = shown,
+                    vehicleSnapshot = null,
+                    data = data,
+                    tripDataPoints = tripDataPoints,
+                    isInTrip = isInTrip,
+                    autoTripDetection = false,
+                    onStartTrip = {},
+                    onEndTrip = {},
+                    onToggleAutoDetection = {},
+                    tripDistanceKm = liveDistanceKm,
+                    distanceSinceChargeKm = distanceSinceChargeKm,
+                    liveSessionStartMs = liveSessionStartMs,
+                    liveOffStateMs = liveOffStateMs,
+                    liveOdometerDistanceKm = liveOdometerDistanceKm,
+                    liveAccumulatedKwh = liveAccumulatedKwh,
+                    unitSystem = unitSystem,
+                    selectedCar = selectedCar,
+                    figuresWidth = null,
+                    onOpenRangeChart = {},
+                    onPickCar = {},
+                    modifier = Modifier
+                        .padding(FLOATING_CARD_MARGIN)
+                        .size(FLOATING_CARD_WIDTH, FLOATING_CARD_HEIGHT),
+                    floating = true,
+                    onOpenApp = onOpenApp,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The floating window's size at scale 1, the card and its margin: the window is sized exactly to it
+ * (times the scale). A window left to wrap its content is measured first at Android's preferred
+ * dialog width and doesn't grow past it for a Compose view, which squeezed a card pinched larger.
+ */
+internal fun floatingTripCardWindowSize(compact: Boolean): DpSize =
+    if (compact) DpSize(COMPACT_CARD_WIDTH + FLOATING_CARD_MARGIN * 2, COMPACT_CARD_HEIGHT + FLOATING_CARD_MARGIN * 2)
+    else DpSize(FLOATING_CARD_WIDTH + FLOATING_CARD_MARGIN * 2, FLOATING_CARD_HEIGHT + FLOATING_CARD_MARGIN * 2)
+
+/** The floating card: wide enough that the range stays beside the figures (see STACK_BELOW). */
+private val FLOATING_CARD_WIDTH: Dp = 560.dp
+private val FLOATING_CARD_HEIGHT: Dp = 250.dp
+private val FLOATING_CARD_MARGIN: Dp = 8.dp
+
+/** The compact floating card: the range on the left, five figures in two rows on the right. */
+private val COMPACT_CARD_WIDTH: Dp = 470.dp
+private val COMPACT_CARD_HEIGHT: Dp = 108.dp
+private val COMPACT_RANGE_WIDTH: Dp = 130.dp
+
+/**
+ * The compact floating card: which trip it shows (a tap on its name moves on to the next: Current
+ * Trip, Trip 1, Trip 2; the three dots say which), the range over the chosen window, and the trip's
+ * distance, driving time and average speed above its consumption and energy used, by icon and unit
+ * alone. The same figures as the full card ([shownTripFigures]), dimmed as there; a tap anywhere
+ * else opens the app.
+ */
+@Composable
+private fun CompactTripCard(
+    telemetry: VehicleTelemetry,
+    data: EssentialsData,
+    tripDataPoints: List<RangeDataPoint>,
+    isInTrip: Boolean,
+    live: TripFigures,
+    unitSystem: UnitSystem,
+    onOpenApp: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val prefs = remember { PreferencesManager(context.applicationContext) }
+    val rangeWindow by prefs.rangeWindow.collectAsState(initial = prefs.getCachedRangeWindow())
+    val shownSlot = data.shownSlot
+    val journeyState = data.journeys[shownSlot]
+    val (figures, dimmed) = shownTripFigures(shownSlot, isInTrip, live, data.lastTrip, journeyState)
+    val recording = if (shownSlot == 0) isInTrip else journeyState?.journey?.isRunning == true
+    val rangeKm = displayRangeKm(latestProjectedRangeKm(tripDataPoints), telemetry)
+    val slots = listOf(0) + JourneyRepository.SLOTS
+    val next = slots[(slots.indexOf(shownSlot) + 1).mod(slots.size)]
+    val dash = "—"
+    EssentialsSurface(modifier = modifier, onClick = onOpenApp) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                modifier = Modifier.width(COMPACT_RANGE_WIDTH).fillMaxHeight(),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { data.journeyActions.show(next) }
+                        .padding(vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val content = MaterialTheme.colorScheme.onSurface
+                    // Green while the trip shown records, as on the full card's tabs.
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .background(if (recording) RegenGreen else content.copy(alpha = 0.35f), CircleShape)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    FitText(
+                        text = if (shownSlot == 0) stringResource(R.string.essentials_current_trip)
+                        else stringResource(R.string.essentials_trip_slot, shownSlot),
+                        style = MaterialTheme.typography.titleSmall,
+                        smaller = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = content,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    // Which of the three it is: a tap on the name moves on to the next.
+                    slots.forEach { slot ->
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 1.5.dp)
+                                .size(5.dp)
+                                .background(
+                                    if (slot == shownSlot) BydElectricAzure else content.copy(alpha = 0.3f),
+                                    CircleShape
+                                )
+                        )
+                    }
+                }
+                Row {
+                    Text(
+                        text = unitSystem.convertDistance(rangeKm).roundToInt().toString(),
+                        fontSize = 30.sp,
+                        lineHeight = 30.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        modifier = Modifier.alignByBaseline()
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = unitSystem.distanceUnit,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        modifier = Modifier.alignByBaseline()
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.range_subtitle_window, rangeWindow.displayLabel(unitSystem)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = accentTextColor(MaterialTheme.extendedColors.range),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            VerticalDivider(
+                modifier = Modifier.padding(horizontal = 12.dp).fillMaxHeight(),
+                color = MaterialTheme.colorScheme.outlineVariant
+            )
+            Column(
+                modifier = Modifier.weight(1f).fillMaxHeight().alpha(if (dimmed) 0.6f else 1f),
+                verticalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    CompactStat(
+                        Icons.Filled.Place,
+                        figures?.let { formatTripDistance(unitSystem.convertDistance(it.distanceKm)) } ?: dash,
+                        unitSystem.distanceUnit,
+                        Modifier.weight(1f)
+                    )
+                    CompactStat(
+                        Icons.Filled.Schedule,
+                        figures?.let { formatDrivingTime(it.drivingMs) } ?: dash,
+                        null,
+                        Modifier.weight(1f)
+                    )
+                    CompactStat(
+                        Icons.Filled.Speed,
+                        figures?.avgSpeedKmh?.let { "%.0f".format(unitSystem.convertSpeed(it)) } ?: dash,
+                        unitSystem.speedUnit,
+                        Modifier.weight(1f)
+                    )
+                }
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    CompactStat(
+                        Icons.Filled.Bolt,
+                        figures?.consumptionKwhPer100km?.let { "%.1f".format(unitSystem.convertEfficiency(it)) } ?: dash,
+                        unitSystem.consumptionUnit,
+                        Modifier.weight(2f)
+                    )
+                    CompactStat(
+                        Icons.Filled.BatteryChargingFull,
+                        figures?.let { "%.1f".format(it.energyKwh) } ?: dash,
+                        "kWh",
+                        Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** One of the compact card's figures: the full card's icon for it, the figure, its unit smaller. */
+@Composable
+private fun CompactStat(icon: ImageVector, value: String, unit: String?, modifier: Modifier = Modifier) {
+    Row(modifier = modifier.padding(end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, tint = accentTextColor(BydElectricBlue), modifier = Modifier.size(15.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1
+        )
+        if (unit != null) {
+            Spacer(Modifier.width(3.dp))
+            Text(
+                text = unit,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
@@ -597,6 +906,8 @@ private fun RangeBlock(
     selectedCar: CarConfig?,
     onOpenChart: () -> Unit,
     modifier: Modifier = Modifier,
+    /** False on the floating card: nothing opens, and the › that says so goes. */
+    interactive: Boolean = true,
 ) {
     val context = LocalContext.current
     val prefs = remember { PreferencesManager(context.applicationContext) }
@@ -615,7 +926,9 @@ private fun RangeBlock(
             // The chart icon, as on the Cards layout's chart tile, says what opens, and the ›, as on
             // everything else that opens something, that it does.
             Row(
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onOpenChart),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .then(if (interactive) Modifier.clickable(onClick = onOpenChart) else Modifier),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -636,14 +949,14 @@ private fun RangeBlock(
                     // Shrinks before the › does, when the label runs long.
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                OpensChevron()
+                if (interactive) OpensChevron()
             }
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable(onClick = onOpenChart)
+                        .then(if (interactive) Modifier.clickable(onClick = onOpenChart) else Modifier)
                 ) {
                     Text(
                         text = unitSystem.convertDistance(rangeKm).roundToInt().toString(),
@@ -678,7 +991,7 @@ private fun RangeBlock(
                 RangeWindowChip(
                     label = stringResource(R.string.range_subtitle_window, rangeWindow.displayLabel(unitSystem)),
                     accent = accent,
-                    onClick = { showWindowDialog = true }
+                    onClick = if (interactive) ({ showWindowDialog = true }) else null
                 )
                 // PHEV: the petrol and combined range under the EV projection, as the Range tile's subtitle.
                 if (fuelRangeKm != null) {
@@ -731,14 +1044,14 @@ private fun OtherWindowRange(window: RangeWindow, rangeKm: Int?, unitSystem: Uni
 }
 
 @Composable
-private fun RangeWindowChip(label: String, accent: Color, onClick: () -> Unit) {
+private fun RangeWindowChip(label: String, accent: Color, onClick: (() -> Unit)?) {
     val shape = RoundedCornerShape(50)
     Row(
         modifier = Modifier
             .clip(shape)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .clickable(onClick = onClick)
-            .padding(start = 12.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(start = 12.dp, end = if (onClick != null) 6.dp else 12.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Filled.BarChart, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
@@ -749,12 +1062,14 @@ private fun RangeWindowChip(label: String, accent: Color, onClick: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1
         )
-        Icon(
-            Icons.Filled.ArrowDropDown,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(22.dp)
-        )
+        if (onClick != null) {
+            Icon(
+                Icons.Filled.ArrowDropDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp)
+            )
+        }
     }
 }
 
@@ -771,17 +1086,13 @@ private fun CurrentTripStats(
     unitSystem: UnitSystem,
     modifier: Modifier = Modifier,
 ) {
-    val figures: TripFigures? = when {
-        isInTrip -> live
-        lastTrip != null -> tripFiguresOf(lastTrip)
-        else -> null
-    }
+    val (figures, dimmed) = shownTripFigures(0, isInTrip, live, lastTrip, null)
     val caption: String? = when {
         isInTrip -> null
         lastTrip != null -> stringResource(R.string.essentials_last_trip, rememberWhen(lastTrip.endTime ?: lastTrip.startTime))
         else -> stringResource(R.string.essentials_no_trips_yet)
     }
-    TripStatsGrid(figures, dimmed = !isInTrip, caption, distanceSinceChargeKm, unitSystem, modifier)
+    TripStatsGrid(figures, dimmed, caption, distanceSinceChargeKm, unitSystem, modifier)
 }
 
 /**
@@ -798,9 +1109,7 @@ private fun JourneyStats(
     modifier: Modifier = Modifier,
 ) {
     val journey = state?.journey
-    val figures = journey?.let {
-        journeyFigures(state.totals, live.takeIf { journey.isRunning && isInTrip })
-    }
+    val (figures, dimmed) = shownTripFigures(state?.slot ?: 1, isInTrip, live, null, state)
     val caption = when {
         state == null -> null // still loading
         journey == null -> stringResource(R.string.essentials_journey_never)
@@ -811,7 +1120,31 @@ private fun JourneyStats(
             rememberWhen(journey.endTime ?: journey.startTime),
         )
     }
-    TripStatsGrid(figures, dimmed = journey?.isRunning != true, caption, distanceSinceChargeKm, unitSystem, modifier)
+    TripStatsGrid(figures, dimmed, caption, distanceSinceChargeKm, unitSystem, modifier)
+}
+
+/**
+ * The figures the card shows for [shownSlot], and whether they are dimmed, for the full card and the
+ * compact one alike. The current trip (slot 0): the open trip's, else the last finished trip's,
+ * dimmed. Trip 1 / Trip 2: its finished drives and, while it runs, the drive under way; dimmed once
+ * it has ended; none before it has ever run.
+ */
+internal fun shownTripFigures(
+    shownSlot: Int,
+    isInTrip: Boolean,
+    live: TripFigures,
+    lastTrip: TripEntity?,
+    journeyState: DashboardViewModel.JourneyState?,
+): Pair<TripFigures?, Boolean> {
+    if (shownSlot == 0) {
+        return when {
+            isInTrip -> live to false
+            lastTrip != null -> tripFiguresOf(lastTrip) to true
+            else -> null to true
+        }
+    }
+    val journey = journeyState?.journey ?: return null to true
+    return journeyFigures(journeyState.totals, live.takeIf { journey.isRunning && isInTrip }) to !journey.isRunning
 }
 
 /** "15:27" today, "Nov 28, 15:27" on another day: when a trip started or ended. */
@@ -2013,15 +2346,22 @@ private fun essentialsCardTitle(card: EssentialsCardId): String = when (card) {
  * Which cards the row shows, and in what order: up to [EssentialsCardId.MAX_SHOWN], ticked, moved
  * with ↑ and ↓ (no dragging on the car's screen while it moves). The shown ones come first, in
  * their order; the rest follow, and one past the full-width row's five says it shows in split
- * screen only. *Default* puts back the six it started with.
+ * screen only. *Default* puts back the six it started with. Under them, where the trip card shows:
+ * in the app only, or also floating over other apps (service/FloatingTripCard), full or compact,
+ * greyed where the car can't say when it is in reverse.
  */
 @Composable
 private fun EssentialsCardsDialog(
     current: List<EssentialsCardId>,
-    onSave: (List<EssentialsCardId>) -> Unit,
+    floating: Boolean,
+    compact: Boolean,
+    floatingAvailable: Boolean,
+    onSave: (List<EssentialsCardId>, Boolean, Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var shown by remember { mutableStateOf(current) }
+    var floatingChoice by remember { mutableStateOf(floating && floatingAvailable) }
+    var compactChoice by remember { mutableStateOf(compact) }
     val rest = EssentialsCardId.entries.filter { it !in shown }
     val full = shown.size >= EssentialsCardId.MAX_SHOWN
     AlertDialog(
@@ -2082,10 +2422,52 @@ private fun EssentialsCardsDialog(
                         }
                     }
                 }
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant
+                )
+                Text(
+                    text = stringResource(R.string.essentials_trip_card_heading),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+                FloatingChoice(
+                    selected = !floatingChoice,
+                    enabled = true,
+                    title = stringResource(R.string.essentials_trip_card_in_app),
+                    description = null,
+                    onSelect = { floatingChoice = false }
+                )
+                FloatingChoice(
+                    selected = floatingChoice && !compactChoice,
+                    enabled = floatingAvailable,
+                    title = stringResource(R.string.essentials_trip_card_floating),
+                    description = null,
+                    onSelect = { floatingChoice = true; compactChoice = false }
+                )
+                FloatingChoice(
+                    selected = floatingChoice && compactChoice,
+                    enabled = floatingAvailable,
+                    title = stringResource(R.string.essentials_trip_card_floating_compact),
+                    description = null,
+                    onSelect = { floatingChoice = true; compactChoice = true }
+                )
+                Text(
+                    text = stringResource(
+                        if (floatingAvailable) R.string.essentials_trip_card_floating_hint
+                        else R.string.essentials_trip_card_floating_unavailable
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 12.dp, top = 2.dp)
+                )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(shown) }, enabled = shown.isNotEmpty()) { Text(stringResource(R.string.done)) }
+            TextButton(onClick = { onSave(shown, floatingChoice, compactChoice) }, enabled = shown.isNotEmpty()) {
+                Text(stringResource(R.string.done))
+            }
         },
         dismissButton = {
             Row {
@@ -2096,6 +2478,42 @@ private fun EssentialsCardsDialog(
             }
         }
     )
+}
+
+/** One of the trip card's two places in [EssentialsCardsDialog]: a radio button, its name, a line under it. */
+@Composable
+private fun FloatingChoice(
+    selected: Boolean,
+    enabled: Boolean,
+    title: String,
+    description: String?,
+    onSelect: () -> Unit,
+) {
+    val alpha = if (enabled) 1f else 0.5f
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .then(if (enabled) Modifier.clickable(onClick = onSelect) else Modifier),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = onSelect, enabled = enabled)
+        Column(modifier = Modifier.weight(1f).padding(vertical = 4.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
+            )
+            if (description != null) {
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
 }
 
 /**

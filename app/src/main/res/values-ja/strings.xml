@@ -1407,6 +1407,12 @@
     <string name="essentials_cards_hint">最大 %1$d 枚、この順に表示。</string>
     <string name="essentials_cards_split_only">分割画面のみ</string>
     <string name="essentials_cards_default">デフォルト</string>
+    <string name="essentials_trip_card_heading">走行カード</string>
+    <string name="essentials_trip_card_in_app">アプリ内</string>
+    <string name="essentials_trip_card_floating">他のアプリの上にも表示：フルカード</string>
+    <string name="essentials_trip_card_floating_compact">他のアプリの上にも表示：コンパクト</string>
+    <string name="essentials_trip_card_floating_hint">車の電源が入っていて、このアプリが画面に出ていないとき（P でも）、他のアプリの上に表示します。R では表示しないので、バックカメラを妨げません。停車中はドラッグで移動、ピンチでサイズ変更、走行の切り替えができ、それ以外の場所をタップするとアプリが開きます。</string>
+    <string name="essentials_trip_card_floating_unavailable">この車では使えません：アプリが R に入ったことを判別できず、バックカメラを覆うことは許されないためです。</string>
     <string name="essentials_move_up">上へ移動</string>
     <string name="essentials_move_down">下へ移動</string>
     <string name="essentials_trip_slot">旅行 %1$d</string>

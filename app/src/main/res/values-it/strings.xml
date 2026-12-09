@@ -1407,6 +1407,12 @@
     <string name="essentials_cards_hint">Fino a %1$d, in quest\'ordine.</string>
     <string name="essentials_cards_split_only">Solo a schermo diviso</string>
     <string name="essentials_cards_default">Predefinite</string>
+    <string name="essentials_trip_card_heading">Scheda del viaggio</string>
+    <string name="essentials_trip_card_in_app">Nell\'app</string>
+    <string name="essentials_trip_card_floating">Anche fluttuante: la scheda intera</string>
+    <string name="essentials_trip_card_floating_compact">Anche fluttuante: una scheda compatta</string>
+    <string name="essentials_trip_card_floating_hint">Sopra le altre app finché l\'auto è accesa e l\'app non è sullo schermo, anche in P. Mai in R, così la retrocamera resta libera. Ad auto ferma trascinala per spostarla, pizzicala per ridimensionarla o cambia viaggio; un tocco altrove apre l\'app.</string>
+    <string name="essentials_trip_card_floating_unavailable">Non disponibile su quest\'auto: l\'app non sa quando è inserita la R, e niente deve coprire la retrocamera.</string>
     <string name="essentials_move_up">Sposta su</string>
     <string name="essentials_move_down">Sposta giù</string>
     <string name="essentials_trip_slot">Gita %1$d</string>

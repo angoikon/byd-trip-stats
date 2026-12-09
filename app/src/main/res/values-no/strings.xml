@@ -1407,6 +1407,12 @@
     <string name="essentials_cards_hint">Opptil %1$d, vist i denne rekkefølgen.</string>
     <string name="essentials_cards_split_only">Bare på delt skjerm</string>
     <string name="essentials_cards_default">Standard</string>
+    <string name="essentials_trip_card_heading">Turkort</string>
+    <string name="essentials_trip_card_in_app">I appen</string>
+    <string name="essentials_trip_card_floating">Også flytende: hele kortet</string>
+    <string name="essentials_trip_card_floating_compact">Også flytende: et kompakt kort</string>
+    <string name="essentials_trip_card_floating_hint">Over andre apper mens bilen er på og appen ikke er på skjermen, også i P. Aldri i R, så ryggekameraet er fritt. Når bilen står stille, kan du dra det for å flytte det, knipe for å endre størrelsen eller bytte tur; et trykk et annet sted åpner appen.</string>
+    <string name="essentials_trip_card_floating_unavailable">Ikke tilgjengelig på denne bilen: appen kan ikke se når den er i R, og ingenting får dekke ryggekameraet.</string>
     <string name="essentials_move_up">Flytt opp</string>
     <string name="essentials_move_down">Flytt ned</string>
     <string name="essentials_trip_slot">Reise %1$d</string>

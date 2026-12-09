@@ -1403,6 +1403,12 @@
     <string name="essentials_cards_hint">Hingga %1$d, dalam urutan ini.</string>
     <string name="essentials_cards_split_only">Hanya di layar terpisah</string>
     <string name="essentials_cards_default">Bawaan</string>
+    <string name="essentials_trip_card_heading">Kartu perjalanan</string>
+    <string name="essentials_trip_card_in_app">Di aplikasi</string>
+    <string name="essentials_trip_card_floating">Juga mengambang: kartu penuh</string>
+    <string name="essentials_trip_card_floating_compact">Juga mengambang: kartu ringkas</string>
+    <string name="essentials_trip_card_floating_hint">Di atas aplikasi lain selama mobil menyala dan aplikasi ini tidak di layar, juga saat P. Tidak pernah saat R, agar kamera mundur tetap terlihat. Saat mobil berhenti, seret untuk memindahkan, cubit untuk mengubah ukuran, atau ganti perjalanan; ketukan di tempat lain membuka aplikasi.</string>
+    <string name="essentials_trip_card_floating_unavailable">Tidak tersedia di mobil ini: aplikasi tidak tahu kapan mobil di R, dan tidak boleh ada yang menutupi kamera mundur.</string>
     <string name="essentials_move_up">Pindah ke atas</string>
     <string name="essentials_move_down">Pindah ke bawah</string>
     <string name="essentials_trip_slot">Liburan %1$d</string>

@@ -1435,6 +1435,15 @@ class BydVehicleDataSource(context: Context) {
     @Volatile private var daemonGearKnown: Boolean = false
     // Same, for the GEAR_SELECTION vehicle property on Android Automotive head units (DiLink 100).
     @Volatile private var aaosGearKnown: Boolean = false
+
+    /**
+     * Whether the gear comes from the car (the daemon, the vehicle property, the gearbox device or the
+     * instrument) rather than being guessed from speed, where R reads as D. The floating trip card
+     * needs it: nothing of ours may cover the reversing camera.
+     */
+    val gearIsReported: Boolean
+        get() = daemonGearKnown || aaosGearKnown || gearboxDevice != null || instrumentGearKnown
+
     // The last gear the car itself reported (an event, a getter, the daemon or the vehicle
     // property; never inferred from speed), and when. See toTelemetry's carReadsPark.
     @Volatile private var lastReadGear: String? = null

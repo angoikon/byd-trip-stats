@@ -165,7 +165,8 @@ fun BydTripStatsTheme(
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val window = (view.context as Activity).window
+            // No Activity in a window over other apps (the floating trip card): no status bar to colour.
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
             // Status bar matches the deepest background layer for a seamless look
             window.statusBarColor = when {
                 neon      -> Color(0xFF000000).toArgb()

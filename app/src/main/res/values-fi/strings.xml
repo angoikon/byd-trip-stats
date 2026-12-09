@@ -1407,6 +1407,12 @@
     <string name="essentials_cards_hint">Enintään %1$d, tässä järjestyksessä.</string>
     <string name="essentials_cards_split_only">Vain jaetussa näytössä</string>
     <string name="essentials_cards_default">Oletus</string>
+    <string name="essentials_trip_card_heading">Matkakortti</string>
+    <string name="essentials_trip_card_in_app">Sovelluksessa</string>
+    <string name="essentials_trip_card_floating">Myös kelluvana: koko kortti</string>
+    <string name="essentials_trip_card_floating_compact">Myös kelluvana: pieni kortti</string>
+    <string name="essentials_trip_card_floating_hint">Muiden sovellusten päällä, kun auto on päällä eikä tämä sovellus ole näytöllä, myös P:ssä. Ei koskaan R:ssä, joten peruutuskamera pysyy näkyvissä. Auton seistessä sitä voi siirtää vetämällä, sen kokoa muuttaa nipistämällä ja matkaa vaihtaa; napautus muualle avaa sovelluksen.</string>
+    <string name="essentials_trip_card_floating_unavailable">Ei käytettävissä tässä autossa: sovellus ei tiedä, milloin R on päällä, eikä mikään saa peittää peruutuskameraa.</string>
     <string name="essentials_move_up">Siirrä ylös</string>
     <string name="essentials_move_down">Siirrä alas</string>
     <string name="essentials_trip_slot">Reissu %1$d</string>

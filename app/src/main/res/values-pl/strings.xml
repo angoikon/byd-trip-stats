@@ -1403,6 +1403,12 @@
     <string name="essentials_cards_hint">Do %1$d, w tej kolejności.</string>
     <string name="essentials_cards_split_only">Tylko na podzielonym ekranie</string>
     <string name="essentials_cards_default">Domyślne</string>
+    <string name="essentials_trip_card_heading">Karta jazdy</string>
+    <string name="essentials_trip_card_in_app">W aplikacji</string>
+    <string name="essentials_trip_card_floating">Także pływająca: cała karta</string>
+    <string name="essentials_trip_card_floating_compact">Także pływająca: karta kompaktowa</string>
+    <string name="essentials_trip_card_floating_hint">Nad innymi aplikacjami, gdy auto jest włączone, a aplikacji nie ma na ekranie, także w P. Nigdy w R, żeby kamera cofania była odsłonięta. Gdy auto stoi, przeciągnij, by ją przesunąć, uszczypnij, by zmienić rozmiar, albo przełącz podróż; dotknięcie w innym miejscu otwiera aplikację.</string>
+    <string name="essentials_trip_card_floating_unavailable">Niedostępne w tym aucie: aplikacja nie wie, kiedy włączony jest bieg R, a nic nie może zasłaniać kamery cofania.</string>
     <string name="essentials_move_up">Przesuń w górę</string>
     <string name="essentials_move_down">Przesuń w dół</string>
     <string name="essentials_trip_slot">Wyjazd %1$d</string>

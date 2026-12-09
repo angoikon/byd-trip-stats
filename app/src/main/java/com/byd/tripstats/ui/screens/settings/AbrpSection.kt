@@ -41,7 +41,8 @@ import kotlinx.coroutines.launch
  */
 @Composable
 internal fun AbrpConnectionSection(context: Context, scope: CoroutineScope) {
-    val viewModel = androidx.lifecycle.viewmodel.compose.viewModel<DashboardViewModel>()
+    // The process's one dashboard ViewModel (AppViewModels), not a second copy of its live engine.
+    val viewModel = remember { com.byd.tripstats.ui.viewmodel.AppViewModels.dashboard(context.applicationContext as android.app.Application) }
     val selectedCarConfig by viewModel.selectedCarConfig.collectAsState()
     val liveSnapshot by viewModel.vehicleSnapshot.collectAsState()
     val currentTelemetry by viewModel.currentTelemetry.collectAsState()

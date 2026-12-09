@@ -1,6 +1,11 @@
 package com.byd.tripstats.ui.screens.dashboard
 
 import com.byd.tripstats.data.local.entity.TripEntity
+import com.byd.tripstats.data.local.entity.JourneyAutoStop
+import com.byd.tripstats.data.local.entity.JourneyEntity
+import com.byd.tripstats.data.repository.JourneyRepository
+import com.byd.tripstats.data.repository.JourneyRules
+import com.byd.tripstats.ui.viewmodel.DashboardViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -87,5 +92,43 @@ class EssentialsFiguresTest {
         assertEquals(0f, batteryGaugeFraction(-30.0), 1e-6f)
         assertEquals(1f, batteryGaugeFraction(95.0), 1e-6f)
     }
-}
+    // ── shownTripFigures: what the full and the compact card show for a tab ──
 
+    private val live = liveTripFigures(distanceKm = 12.0, odometerDistanceKm = 12.0, energyKwh = 2.0, elapsedMs = 900_000L)
+
+    private fun journey(running: Boolean, km: Double = 100.0) = DashboardViewModel.JourneyState(
+        slot = 1,
+        journey = JourneyEntity(slot = 1, startTime = 0L, endTime = if (running) null else 1L, autoStop = "ROUND_TRIP"),
+        choice = JourneyRepository.Choice(JourneyAutoStop.ROUND_TRIP, 0),
+        totals = JourneyRules.Totals(distanceKm = km, drivingMs = 3_600_000L, energyKwh = 15.0, drives = 2),
+    )
+
+    @Test fun `the current trip shows the open trip, bright`() {
+        val (f, dimmed) = shownTripFigures(0, isInTrip = true, live = live, lastTrip = null, journeyState = null)
+        assertEquals(12.0, f!!.distanceKm, 1e-9)
+        assertEquals(false, dimmed)
+    }
+
+    @Test fun `between trips the current tab shows the last trip, dimmed`() {
+        val (f, dimmed) = shownTripFigures(0, isInTrip = false, live = live, lastTrip = trip(60.0, 45, 9.0), journeyState = null)
+        assertEquals(60.0, f!!.distanceKm, 1e-9)
+        assertTrue(dimmed)
+    }
+
+    @Test fun `a running Trip 1 adds the drive under way`() {
+        val (f, dimmed) = shownTripFigures(1, isInTrip = true, live = live, lastTrip = null, journeyState = journey(running = true))
+        assertEquals(112.0, f!!.distanceKm, 1e-9)
+        assertEquals(false, dimmed)
+    }
+
+    @Test fun `an ended Trip 1 leaves the drive under way out, dimmed`() {
+        val (f, dimmed) = shownTripFigures(1, isInTrip = true, live = live, lastTrip = null, journeyState = journey(running = false))
+        assertEquals(100.0, f!!.distanceKm, 1e-9)
+        assertTrue(dimmed)
+    }
+
+    @Test fun `a Trip that never ran shows dashes`() {
+        val never = journey(running = true).copy(journey = null, totals = null)
+        assertNull(shownTripFigures(2, isInTrip = true, live = live, lastTrip = null, journeyState = never).first)
+    }
+}

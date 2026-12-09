@@ -1407,6 +1407,12 @@
     <string name="essentials_cards_hint">最多 %1$d 张，按此顺序显示。</string>
     <string name="essentials_cards_split_only">仅限分屏</string>
     <string name="essentials_cards_default">默认</string>
+    <string name="essentials_trip_card_heading">行程卡片</string>
+    <string name="essentials_trip_card_in_app">在应用中</string>
+    <string name="essentials_trip_card_floating">也悬浮显示：完整卡片</string>
+    <string name="essentials_trip_card_floating_compact">也悬浮显示：紧凑卡片</string>
+    <string name="essentials_trip_card_floating_hint">车辆开启且本应用不在屏幕上时，悬浮在其他应用上方，P 挡也显示。R 挡从不显示，以免遮挡倒车影像。停车时可拖动移动、双指缩放大小或切换行程；点按其他位置即可打开应用。</string>
+    <string name="essentials_trip_card_floating_unavailable">此车不可用：应用无法判断何时挂入 R 挡，而倒车影像不能被任何东西遮挡。</string>
     <string name="essentials_move_up">上移</string>
     <string name="essentials_move_down">下移</string>
     <string name="essentials_trip_slot">旅程 %1$d</string>

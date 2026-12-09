@@ -14,7 +14,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,6 +58,7 @@ import com.byd.tripstats.ui.components.ScreenshotFlashOverlay
 import com.byd.tripstats.ui.navigation.AppNavigation
 import com.byd.tripstats.ui.screens.InitializationScreen
 import com.byd.tripstats.ui.theme.BydTripStatsTheme
+import com.byd.tripstats.ui.viewmodel.AppViewModels
 import com.byd.tripstats.ui.viewmodel.DashboardViewModel
 import kotlinx.coroutines.launch
 
@@ -66,7 +66,8 @@ class MainActivity : ComponentActivity() {
 
     private val TAG = "MainActivity"
 
-    private val viewModel: DashboardViewModel by viewModels()
+    // One for the process, shared with the floating trip card (AppViewModels).
+    private val viewModel: DashboardViewModel by lazy { AppViewModels.dashboard(application) }
     private var telemetryService: VehicleTelemetryService? = null
     private var bound = false
 

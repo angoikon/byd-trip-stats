@@ -1407,6 +1407,12 @@
     <string name="essentials_cards_hint">Até %1$d, por esta ordem.</string>
     <string name="essentials_cards_split_only">Só no ecrã dividido</string>
     <string name="essentials_cards_default">Predefinição</string>
+    <string name="essentials_trip_card_heading">Cartão da viagem</string>
+    <string name="essentials_trip_card_in_app">Na app</string>
+    <string name="essentials_trip_card_floating">Também a flutuar: o cartão inteiro</string>
+    <string name="essentials_trip_card_floating_compact">Também a flutuar: um cartão compacto</string>
+    <string name="essentials_trip_card_floating_hint">Sobre outras apps enquanto o carro está ligado e esta app não está no ecrã, também em P. Nunca em R, para a câmara de marcha-atrás ficar livre. Com o carro parado, arraste para o mover, faça pinça para mudar o tamanho ou troque de viagem; um toque noutro sítio abre a app.</string>
+    <string name="essentials_trip_card_floating_unavailable">Indisponível neste carro: a app não sabe quando está em R, e nada pode tapar a câmara de marcha-atrás.</string>
     <string name="essentials_move_up">Mover para cima</string>
     <string name="essentials_move_down">Mover para baixo</string>
     <string name="essentials_trip_slot">Passeio %1$d</string>

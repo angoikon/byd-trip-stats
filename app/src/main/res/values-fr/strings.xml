@@ -1306,6 +1306,12 @@
     <string name="essentials_cards_hint">Jusqu\'à %1$d, dans cet ordre.</string>
     <string name="essentials_cards_split_only">En écran partagé uniquement</string>
     <string name="essentials_cards_default">Par défaut</string>
+    <string name="essentials_trip_card_heading">Carte du trajet</string>
+    <string name="essentials_trip_card_in_app">Dans l\'appli</string>
+    <string name="essentials_trip_card_floating">Aussi flottante : la carte entière</string>
+    <string name="essentials_trip_card_floating_compact">Aussi flottante : une carte compacte</string>
+    <string name="essentials_trip_card_floating_hint">Par-dessus les autres applis tant que la voiture est allumée et que l\'appli n\'est pas à l\'écran, en P aussi. Jamais en R, pour laisser la caméra de recul dégagée. À l\'arrêt, faites-la glisser pour la déplacer, pincez-la pour la redimensionner ou changez de trajet ; un appui ailleurs ouvre l\'appli.</string>
+    <string name="essentials_trip_card_floating_unavailable">Indisponible sur cette voiture : l\'appli ne sait pas quand la R est engagée, et rien ne doit couvrir la caméra de recul.</string>
     <string name="essentials_move_up">Monter</string>
     <string name="essentials_move_down">Descendre</string>
     <string name="essentials_trip_slot">Voyage %1$d</string>

@@ -1407,6 +1407,12 @@
     <string name="essentials_cards_hint">Até %1$d, nesta ordem.</string>
     <string name="essentials_cards_split_only">Só na tela dividida</string>
     <string name="essentials_cards_default">Padrão</string>
+    <string name="essentials_trip_card_heading">Cartão da viagem</string>
+    <string name="essentials_trip_card_in_app">No app</string>
+    <string name="essentials_trip_card_floating">Também flutuando: o cartão inteiro</string>
+    <string name="essentials_trip_card_floating_compact">Também flutuando: um cartão compacto</string>
+    <string name="essentials_trip_card_floating_hint">Sobre outros apps enquanto o carro está ligado e este app não está na tela, também em P. Nunca em R, para a câmera de ré ficar livre. Com o carro parado, arraste para mover, faça pinça para mudar o tamanho ou troque de viagem; um toque em outro lugar abre o app.</string>
+    <string name="essentials_trip_card_floating_unavailable">Indisponível neste carro: o app não sabe quando está em R, e nada pode cobrir a câmera de ré.</string>
     <string name="essentials_move_up">Mover para cima</string>
     <string name="essentials_move_down">Mover para baixo</string>
     <string name="essentials_trip_slot">Passeio %1$d</string>
