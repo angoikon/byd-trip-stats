@@ -14,7 +14,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DataObject
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -51,8 +53,8 @@ import java.io.Writer
 
 /**
  * Trip 1 or Trip 2's export: its summary to the clipboard, and its drives saved to Download or sent
- * to Telegram as a CSV (a row per drive), a JSON, or the HTML trip viewer with every drive on one
- * map. Laid out as a single trip's [ExportDialog].
+ * to Telegram as a CSV (a row per drive), a JSON, the HTML trip viewer with every drive on one
+ * map, or every drive's route as GPX or KML (RouteExport.kt). Laid out as a single trip's [ExportDialog].
  *
  * The drives are read when the dialog opens; their readings only when a file that carries them is
  * written, a drive at a time. A file is written on [JourneyExportScope], so closing the dialog
@@ -126,6 +128,8 @@ fun JourneyExportDialog(
         }
         writeJourneyHtml(writer, template, name, d, loadPoints)
     }
+    val writeGpx: suspend (Writer, JourneyExportData) -> Unit = { writer, d -> writeJourneyGpx(writer, name, d, unitSystem, loadPoints) }
+    val writeKml: suspend (Writer, JourneyExportData) -> Unit = { writer, d -> writeJourneyKml(writer, name, d, unitSystem, loadPoints) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -203,6 +207,12 @@ fun JourneyExportDialog(
                     ExportButton(Icons.Filled.Public, stringResource(R.string.export_save_html), enabled = ready) {
                         save("html", "text/html", writeHtml)
                     }
+                    ExportButton(Icons.Filled.Route, stringResource(R.string.export_save_gpx), enabled = ready) {
+                        save("gpx", GPX_MIME_TYPE, writeGpx)
+                    }
+                    ExportButton(Icons.Filled.Map, stringResource(R.string.export_save_kml), enabled = ready) {
+                        save("kml", KML_MIME_TYPE, writeKml)
+                    }
                 }
 
                 HorizontalDivider()
@@ -234,6 +244,12 @@ fun JourneyExportDialog(
                     }
                     ExportButton(Icons.AutoMirrored.Filled.Send, stringResource(R.string.export_send_html), enabled = canSend) {
                         send("html", writeHtml)
+                    }
+                    ExportButton(Icons.AutoMirrored.Filled.Send, stringResource(R.string.export_send_gpx), enabled = canSend) {
+                        send("gpx", writeGpx)
+                    }
+                    ExportButton(Icons.AutoMirrored.Filled.Send, stringResource(R.string.export_send_kml), enabled = canSend) {
+                        send("kml", writeKml)
                     }
                 }
             }

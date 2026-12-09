@@ -273,12 +273,16 @@
     <string name="export_save_json">Simpan sebagai JSON</string>
     <string name="export_loading_points">Memuat data perjalanan…</string>
     <string name="export_save_html">Simpan sebagai penampil HTML (klik ganda untuk membuka)</string>
+    <string name="export_save_gpx">Simpan sebagai GPX (untuk aplikasi peta dan rute)</string>
+    <string name="export_save_kml">Simpan sebagai KML (Google Earth, Google My Maps)</string>
     <string name="export_send_telegram">Kirim ke bot Telegram</string>
     <string name="export_telegram_not_configured">Kirim ke bot Telegram (belum dikonfigurasi)</string>
     <string name="export_telegram_setup_hint">Tautkan bot Telegram Anda di Pengaturan → Koneksi → Telegram.</string>
     <string name="export_send_csv">Kirim CSV ke Telegram</string>
     <string name="export_send_json">Kirim JSON ke Telegram</string>
     <string name="export_send_html">Kirim penampil HTML ke Telegram</string>
+    <string name="export_send_gpx">Kirim GPX ke Telegram</string>
+    <string name="export_send_kml">Kirim KML ke Telegram</string>
     <string name="export_share_link">Bagikan sebagai tautan (kode QR)</string>
     <string name="export_uploading">Mengunggah…</string>
     <string name="export_upload_failed">Unggahan gagal: %1$s</string>
@@ -1441,7 +1445,7 @@
     <string name="essentials_journey_export">Ekspor %1$s</string>
     <string name="essentials_journey_export_drives">Perjalanan: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Perjalanan yang sedang berlangsung ditambahkan setelah selesai.</string>
-    <string name="essentials_journey_export_note">CSV berisi satu baris per perjalanan. JSON dan penampil HTML memuat setiap perjalanan beserta datanya; penampil menampilkan semuanya di satu peta.</string>
+    <string name="essentials_journey_export_note">CSV berisi satu baris per perjalanan. JSON dan penampil HTML memuat setiap perjalanan beserta datanya; penampil menampilkan semuanya di satu peta. GPX dan KML memuat rute setiap perjalanan, untuk aplikasi peta lain.</string>
     <string name="essentials_journey_export_preparing">Menyiapkan…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

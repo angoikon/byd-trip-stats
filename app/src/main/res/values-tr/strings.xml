@@ -276,12 +276,16 @@
     <string name="export_save_json">JSON olarak kaydet</string>
     <string name="export_loading_points">Seyahat verileri yükleniyor…</string>
     <string name="export_save_html">HTML görüntüleyici olarak kaydet (açmak için çift tıklayın)</string>
+    <string name="export_save_gpx">GPX olarak kaydet (harita ve rota uygulamaları için)</string>
+    <string name="export_save_kml">KML olarak kaydet (Google Earth, Google Haritalarım)</string>
     <string name="export_send_telegram">Telegram botuna gönder</string>
     <string name="export_telegram_not_configured">Telegram botuna gönder (yapılandırılmadı)</string>
     <string name="export_telegram_setup_hint">Telegram botunuzu Ayarlar → Bağlantılar → Telegram bölümünde bağlayın.</string>
     <string name="export_send_csv">CSV\'yi Telegram\'a gönder</string>
     <string name="export_send_json">JSON\'u Telegram\'a gönder</string>
     <string name="export_send_html">HTML görüntüleyiciyi Telegram\'a gönder</string>
+    <string name="export_send_gpx">GPX\'i Telegram\'a gönder</string>
+    <string name="export_send_kml">KML\'yi Telegram\'a gönder</string>
     <string name="export_share_link">Bağlantı olarak paylaş (QR kodu)</string>
     <string name="export_uploading">Yükleniyor…</string>
     <string name="export_upload_failed">Yükleme başarısız: %1$s</string>
@@ -1446,7 +1450,7 @@
     <string name="essentials_journey_export">Dışa aktar: %1$s</string>
     <string name="essentials_journey_export_drives">Sürüşler: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Devam eden sürüş bitince eklenir.</string>
-    <string name="essentials_journey_export_note">CSV\'de her sürüş için bir satır vardır. JSON ve HTML görüntüleyici her sürüşü okumalarıyla birlikte içerir; görüntüleyici hepsini tek bir haritada gösterir.</string>
+    <string name="essentials_journey_export_note">CSV\'de her sürüş için bir satır vardır. JSON ve HTML görüntüleyici her sürüşü okumalarıyla birlikte içerir; görüntüleyici hepsini tek bir haritada gösterir. GPX ve KML, diğer harita uygulamaları için her sürüşün rotasını içerir.</string>
     <string name="essentials_journey_export_preparing">Hazırlanıyor…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

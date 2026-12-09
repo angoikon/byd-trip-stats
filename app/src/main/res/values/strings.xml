@@ -278,12 +278,16 @@
     <string name="export_save_json">Save as JSON</string>
     <string name="export_loading_points">Loading the trip\'s readings…</string>
     <string name="export_save_html">Save as HTML viewer (double-click to open)</string>
+    <string name="export_save_gpx">Save as GPX (for map and route apps)</string>
+    <string name="export_save_kml">Save as KML (Google Earth, Google My Maps)</string>
     <string name="export_send_telegram">Send to Telegram bot</string>
     <string name="export_telegram_not_configured">Send to Telegram bot (not configured)</string>
     <string name="export_telegram_setup_hint">Link your Telegram bot in Settings → Connections → Telegram.</string>
     <string name="export_send_csv">Send CSV to Telegram</string>
     <string name="export_send_json">Send JSON to Telegram</string>
     <string name="export_send_html">Send HTML viewer to Telegram</string>
+    <string name="export_send_gpx">Send GPX to Telegram</string>
+    <string name="export_send_kml">Send KML to Telegram</string>
     <!-- Share as link (QR) -->
     <string name="export_share_link">Share as link (QR code)</string>
     <string name="export_uploading">Uploading…</string>
@@ -1473,7 +1477,7 @@
     <string name="essentials_journey_export">Export %1$s</string>
     <string name="essentials_journey_export_drives">Drives: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">The drive under way is added once it ends.</string>
-    <string name="essentials_journey_export_note">The CSV has a row for each drive. The JSON and the HTML viewer hold every drive with its readings; the viewer shows them all on one map.</string>
+    <string name="essentials_journey_export_note">The CSV has a row for each drive. The JSON and the HTML viewer hold every drive with its readings; the viewer shows them all on one map. GPX and KML hold every drive\'s route, for other map apps.</string>
     <string name="essentials_journey_export_preparing">Preparing…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

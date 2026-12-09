@@ -276,12 +276,16 @@
     <string name="export_save_json">Lagre som JSON</string>
     <string name="export_loading_points">Laster turens målinger…</string>
     <string name="export_save_html">Lagre som HTML-visning (dobbeltklikk for å åpne)</string>
+    <string name="export_save_gpx">Lagre som GPX (for kart- og ruteapper)</string>
+    <string name="export_save_kml">Lagre som KML (Google Earth, Google Mine kart)</string>
     <string name="export_send_telegram">Send til Telegram-bot</string>
     <string name="export_telegram_not_configured">Send til Telegram-bot (ikke konfigurert)</string>
     <string name="export_telegram_setup_hint">Koble til Telegram-boten din i Innstillinger → Tilkoblinger → Telegram.</string>
     <string name="export_send_csv">Send CSV til Telegram</string>
     <string name="export_send_json">Send JSON til Telegram</string>
     <string name="export_send_html">Send HTML-visning til Telegram</string>
+    <string name="export_send_gpx">Send GPX til Telegram</string>
+    <string name="export_send_kml">Send KML til Telegram</string>
     <string name="export_share_link">Del som lenke (QR-kode)</string>
     <string name="export_uploading">Laster opp…</string>
     <string name="export_upload_failed">Opplasting mislyktes: %1$s</string>
@@ -1446,7 +1450,7 @@
     <string name="essentials_journey_export">Eksporter %1$s</string>
     <string name="essentials_journey_export_drives">Turer: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Turen som pågår, kommer med når den er ferdig.</string>
-    <string name="essentials_journey_export_note">CSV-filen har en rad for hver tur. JSON og HTML-visningen inneholder hver tur med målingene; visningen viser alle på ett kart.</string>
+    <string name="essentials_journey_export_note">CSV-filen har en rad for hver tur. JSON og HTML-visningen inneholder hver tur med målingene; visningen viser alle på ett kart. GPX og KML inneholder ruten for hver tur, for andre kartapper.</string>
     <string name="essentials_journey_export_preparing">Forbereder…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

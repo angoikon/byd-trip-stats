@@ -14,8 +14,10 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DataObject
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.QrCode2
+import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -229,6 +231,32 @@ fun ExportDialog(
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.export_save_html))
                     }
+
+                    OutlinedButton(
+                        onClick = {
+                            saveTripRoute(context, stableTrip, "gpx", GPX_MIME_TYPE, buildTripGpx(stableTrip, stableDataPoints, unitSystem))
+                            onDismiss()
+                        },
+                        enabled = dataPointsLoaded,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Filled.Route, null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.export_save_gpx))
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            saveTripRoute(context, stableTrip, "kml", KML_MIME_TYPE, buildTripKml(stableTrip, stableDataPoints, unitSystem))
+                            onDismiss()
+                        },
+                        enabled = dataPointsLoaded,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Filled.Map, null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.export_save_kml))
+                    }
                 }
 
                 HorizontalDivider()
@@ -300,6 +328,40 @@ fun ExportDialog(
                         Icon(Icons.AutoMirrored.Filled.Send, null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.export_send_html))
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            sendTripExportToTelegram(
+                                context, telegram, scope, stableTrip,
+                                format = "gpx",
+                                content = buildTripGpx(stableTrip, stableDataPoints, unitSystem)
+                            )
+                            onDismiss()
+                        },
+                        enabled = telegramConfig != null && !telegramSending && dataPointsLoaded,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.Send, null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.export_send_gpx))
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            sendTripExportToTelegram(
+                                context, telegram, scope, stableTrip,
+                                format = "kml",
+                                content = buildTripKml(stableTrip, stableDataPoints, unitSystem)
+                            )
+                            onDismiss()
+                        },
+                        enabled = telegramConfig != null && !telegramSending && dataPointsLoaded,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.Send, null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.export_send_kml))
                     }
                 }
             }

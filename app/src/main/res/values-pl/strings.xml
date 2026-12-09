@@ -273,12 +273,16 @@
     <string name="export_save_json">Zapisz jako JSON</string>
     <string name="export_loading_points">Wczytywanie odczytów podróży…</string>
     <string name="export_save_html">Zapisz jako przeglądarkę HTML (kliknij dwukrotnie, aby otworzyć)</string>
+    <string name="export_save_gpx">Zapisz jako GPX (dla aplikacji map i tras)</string>
+    <string name="export_save_kml">Zapisz jako KML (Google Earth, Moje Mapy Google)</string>
     <string name="export_send_telegram">Wyślij do bota Telegram</string>
     <string name="export_telegram_not_configured">Wyślij do bota Telegram (nieskonfigurowany)</string>
     <string name="export_telegram_setup_hint">Połącz swojego bota Telegram w Ustawienia → Połączenia → Telegram.</string>
     <string name="export_send_csv">Wyślij CSV do Telegrama</string>
     <string name="export_send_json">Wyślij JSON do Telegrama</string>
     <string name="export_send_html">Wyślij przeglądarkę HTML do Telegrama</string>
+    <string name="export_send_gpx">Wyślij GPX do Telegrama</string>
+    <string name="export_send_kml">Wyślij KML do Telegrama</string>
     <string name="export_share_link">Udostępnij jako link (kod QR)</string>
     <string name="export_uploading">Przesyłanie…</string>
     <string name="export_upload_failed">Przesyłanie nie powiodło się: %1$s</string>
@@ -1444,7 +1448,7 @@
     <string name="essentials_journey_export">Eksportuj: %1$s</string>
     <string name="essentials_journey_export_drives">Jazdy: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Trwająca jazda zostanie dodana, gdy się zakończy.</string>
-    <string name="essentials_journey_export_note">CSV ma jeden wiersz na każdą jazdę. JSON i przeglądarka HTML zawierają każdą jazdę z jej odczytami; przeglądarka pokazuje je wszystkie na jednej mapie.</string>
+    <string name="essentials_journey_export_note">CSV ma jeden wiersz na każdą jazdę. JSON i przeglądarka HTML zawierają każdą jazdę z jej odczytami; przeglądarka pokazuje je wszystkie na jednej mapie. GPX i KML zawierają trasę każdej jazdy, do innych aplikacji z mapami.</string>
     <string name="essentials_journey_export_preparing">Przygotowywanie…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

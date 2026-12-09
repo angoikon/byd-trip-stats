@@ -284,6 +284,23 @@ fun saveTripAsHtml(
     }
 }
 
+/** The trip's route as GPX or KML ([extension]), saved to Download (RouteExport.kt). */
+fun saveTripRoute(
+    context: android.content.Context,
+    trip: TripEntity,
+    extension: String,
+    mimeType: String,
+    content: String,
+) {
+    try {
+        val fileName = "trip_${trip.id}_${System.currentTimeMillis()}.$extension"
+        saveToDownloads(context, fileName, mimeType, content)
+    } catch (e: Exception) {
+        Log.e("TripDetailScreen", "Save ${extension.uppercase()} failed", e)
+        android.widget.Toast.makeText(context, "Save failed: ${e.message}", android.widget.Toast.LENGTH_LONG).show()
+    }
+}
+
 @Suppress("UNUSED_PARAMETER")
 fun sendTripExportToTelegram(
     context: android.content.Context,

@@ -276,12 +276,16 @@
     <string name="export_save_json">Tallenna JSON:na</string>
     <string name="export_loading_points">Ladataan matkan mittauksia…</string>
     <string name="export_save_html">Tallenna HTML-katselimena (avaa kaksoisnapsauttamalla)</string>
+    <string name="export_save_gpx">Tallenna GPX:nä (kartta- ja reittisovelluksiin)</string>
+    <string name="export_save_kml">Tallenna KML:nä (Google Earth, Google My Maps)</string>
     <string name="export_send_telegram">Lähetä Telegram-botille</string>
     <string name="export_telegram_not_configured">Lähetä Telegram-botille (ei konfiguroitu)</string>
     <string name="export_telegram_setup_hint">Linkitä Telegram-bottisi kohdassa Asetukset → Yhteydet → Telegram.</string>
     <string name="export_send_csv">Lähetä CSV Telegramiin</string>
     <string name="export_send_json">Lähetä JSON Telegramiin</string>
     <string name="export_send_html">Lähetä HTML-katselin Telegramiin</string>
+    <string name="export_send_gpx">Lähetä GPX Telegramiin</string>
+    <string name="export_send_kml">Lähetä KML Telegramiin</string>
     <string name="export_share_link">Jaa linkkinä (QR-koodi)</string>
     <string name="export_uploading">Ladataan…</string>
     <string name="export_upload_failed">Lataus epäonnistui: %1$s</string>
@@ -1446,7 +1450,7 @@
     <string name="essentials_journey_export">Vie %1$s</string>
     <string name="essentials_journey_export_drives">Ajot: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Käynnissä oleva ajo lisätään, kun se päättyy.</string>
-    <string name="essentials_journey_export_note">CSV:ssä on rivi jokaista ajoa kohden. JSON ja HTML-katselin sisältävät jokaisen ajon lukemineen; katselin näyttää ne kaikki yhdellä kartalla.</string>
+    <string name="essentials_journey_export_note">CSV:ssä on rivi jokaista ajoa kohden. JSON ja HTML-katselin sisältävät jokaisen ajon lukemineen; katselin näyttää ne kaikki yhdellä kartalla. GPX ja KML sisältävät jokaisen ajon reitin muita karttasovelluksia varten.</string>
     <string name="essentials_journey_export_preparing">Valmistellaan…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

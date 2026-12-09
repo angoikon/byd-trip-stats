@@ -276,12 +276,16 @@
     <string name="export_save_json">保存为 JSON</string>
     <string name="export_loading_points">正在加载行程数据…</string>
     <string name="export_save_html">保存为 HTML 查看器（双击打开）</string>
+    <string name="export_save_gpx">保存为 GPX（用于地图和路线应用）</string>
+    <string name="export_save_kml">保存为 KML（Google 地球、Google 我的地图）</string>
     <string name="export_send_telegram">发送到 Telegram 机器人</string>
     <string name="export_telegram_not_configured">发送到 Telegram 机器人（未配置）</string>
     <string name="export_telegram_setup_hint">在 设置 → 连接 → Telegram 中关联你的 Telegram 机器人。</string>
     <string name="export_send_csv">通过 Telegram 发送 CSV</string>
     <string name="export_send_json">通过 Telegram 发送 JSON</string>
     <string name="export_send_html">通过 Telegram 发送 HTML 查看器</string>
+    <string name="export_send_gpx">通过 Telegram 发送 GPX</string>
+    <string name="export_send_kml">通过 Telegram 发送 KML</string>
     <string name="export_share_link">以链接分享（二维码）</string>
     <string name="export_uploading">上传中…</string>
     <string name="export_upload_failed">上传失败：%1$s</string>
@@ -1445,7 +1449,7 @@
     <string name="essentials_journey_export">导出%1$s</string>
     <string name="essentials_journey_export_drives">驾驶次数：%1$d · %2$s</string>
     <string name="essentials_journey_export_live">进行中的驾驶结束后会加入。</string>
-    <string name="essentials_journey_export_note">CSV 中每次驾驶一行。JSON 和 HTML 查看器包含每次驾驶及其读数；查看器会在一张地图上显示全部。</string>
+    <string name="essentials_journey_export_note">CSV 中每次驾驶一行。JSON 和 HTML 查看器包含每次驾驶及其读数；查看器会在一张地图上显示全部。GPX 和 KML 包含每次驾驶的路线，可用于其他地图应用。</string>
     <string name="essentials_journey_export_preparing">正在准备…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

@@ -249,12 +249,16 @@
     <string name="export_save_json">JSON के रूप में सहेजें</string>
     <string name="export_loading_points">यात्रा के रीडिंग लोड हो रहे हैं…</string>
     <string name="export_save_html">HTML Viewer के रूप में सहेजें (खोलने के लिए डबल-क्लिक करें)</string>
+    <string name="export_save_gpx">GPX के रूप में सहेजें (मैप और रूट ऐप्स के लिए)</string>
+    <string name="export_save_kml">KML के रूप में सहेजें (Google Earth, Google My Maps)</string>
     <string name="export_send_telegram">Telegram बॉट को भेजें</string>
     <string name="export_telegram_not_configured">Telegram बॉट को भेजें (अभी तक कॉन्फ़िगर नहीं)</string>
     <string name="export_telegram_setup_hint">अपने Telegram बॉट को सेटिंग → कनेक्शन → Telegram में लिंक करें।</string>
     <string name="export_send_csv">Telegram के माध्यम से CSV भेजें</string>
     <string name="export_send_json">Telegram के माध्यम से JSON भेजें</string>
     <string name="export_send_html">Telegram के माध्यम से HTML Viewer भेजें</string>
+    <string name="export_send_gpx">Telegram के माध्यम से GPX भेजें</string>
+    <string name="export_send_kml">Telegram के माध्यम से KML भेजें</string>
     <string name="export_share_link">लिंक के रूप में साझा करें (QR कोड)</string>
     <string name="export_uploading">अपलोड हो रहा है…</string>
     <string name="export_upload_failed">अपलोड विफल: %1$s</string>
@@ -1345,7 +1349,7 @@
     <string name="essentials_journey_export">%1$s निर्यात करें</string>
     <string name="essentials_journey_export_drives">ड्राइव: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">चल रही ड्राइव खत्म होने पर जुड़ जाएगी।</string>
-    <string name="essentials_journey_export_note">CSV में हर ड्राइव की एक पंक्ति है। JSON और HTML व्यूअर में हर ड्राइव अपनी रीडिंग के साथ है; व्यूअर सभी को एक नक्शे पर दिखाता है।</string>
+    <string name="essentials_journey_export_note">CSV में हर ड्राइव की एक पंक्ति है। JSON और HTML व्यूअर में हर ड्राइव अपनी रीडिंग के साथ है; व्यूअर सभी को एक नक्शे पर दिखाता है। GPX और KML में हर ड्राइव का रूट है, दूसरे मैप ऐप्स के लिए।</string>
     <string name="essentials_journey_export_preparing">तैयार किया जा रहा है…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

@@ -273,12 +273,16 @@
     <string name="export_save_json">Сохранить как JSON</string>
     <string name="export_loading_points">Загрузка данных поездки…</string>
     <string name="export_save_html">Сохранить как HTML-просмотрщик (открывается двойным щелчком)</string>
+    <string name="export_save_gpx">Сохранить как GPX (для карт и навигаторов)</string>
+    <string name="export_save_kml">Сохранить как KML (Google Earth, Google Мои карты)</string>
     <string name="export_send_telegram">Отправить Telegram-боту</string>
     <string name="export_telegram_not_configured">Отправить Telegram-боту (не настроен)</string>
     <string name="export_telegram_setup_hint">Подключите своего Telegram-бота в Настройки → Подключения → Telegram.</string>
     <string name="export_send_csv">Отправить CSV в Telegram</string>
     <string name="export_send_json">Отправить JSON в Telegram</string>
     <string name="export_send_html">Отправить HTML-просмотрщик в Telegram</string>
+    <string name="export_send_gpx">Отправить GPX в Telegram</string>
+    <string name="export_send_kml">Отправить KML в Telegram</string>
     <string name="export_share_link">Поделиться ссылкой (QR-код)</string>
     <string name="export_uploading">Загрузка…</string>
     <string name="export_upload_failed">Не удалось загрузить: %1$s</string>
@@ -1444,7 +1448,7 @@
     <string name="essentials_journey_export">Экспорт: %1$s</string>
     <string name="essentials_journey_export_drives">Поездки: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Текущая поездка добавится, когда закончится.</string>
-    <string name="essentials_journey_export_note">В CSV по строке на каждую поездку. JSON и HTML-просмотрщик содержат каждую поездку с её показаниями; просмотрщик показывает их все на одной карте.</string>
+    <string name="essentials_journey_export_note">В CSV по строке на каждую поездку. JSON и HTML-просмотрщик содержат каждую поездку с её показаниями; просмотрщик показывает их все на одной карте. GPX и KML содержат маршрут каждой поездки для других картографических приложений.</string>
     <string name="essentials_journey_export_preparing">Подготовка…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

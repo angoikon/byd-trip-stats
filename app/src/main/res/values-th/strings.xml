@@ -249,12 +249,16 @@
     <string name="export_save_json">บันทึกเป็น JSON</string>
     <string name="export_loading_points">กำลังโหลดข้อมูลการเดินทาง…</string>
     <string name="export_save_html">บันทึกเป็น HTML Viewer (ดับเบิลคลิกเพื่อเปิด)</string>
+    <string name="export_save_gpx">บันทึกเป็น GPX (สำหรับแอปแผนที่และเส้นทาง)</string>
+    <string name="export_save_kml">บันทึกเป็น KML (Google Earth, Google My Maps)</string>
     <string name="export_send_telegram">ส่งไปยังบอท Telegram</string>
     <string name="export_telegram_not_configured">ส่งไปยังบอท Telegram (ยังไม่ได้ตั้งค่า)</string>
     <string name="export_telegram_setup_hint">เชื่อมต่อบอท Telegram ของคุณใน การตั้งค่า → การเชื่อมต่อ → Telegram</string>
     <string name="export_send_csv">ส่ง CSV ผ่าน Telegram</string>
     <string name="export_send_json">ส่ง JSON ผ่าน Telegram</string>
     <string name="export_send_html">ส่ง HTML Viewer ผ่าน Telegram</string>
+    <string name="export_send_gpx">ส่ง GPX ผ่าน Telegram</string>
+    <string name="export_send_kml">ส่ง KML ผ่าน Telegram</string>
     <string name="export_share_link">แชร์เป็นลิงก์ (คิวอาร์โค้ด)</string>
     <string name="export_uploading">กำลังอัปโหลด…</string>
     <string name="export_upload_failed">อัปโหลดไม่สำเร็จ: %1$s</string>
@@ -1344,7 +1348,7 @@
     <string name="essentials_journey_export">ส่งออก%1$s</string>
     <string name="essentials_journey_export_drives">การขับ: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">การขับที่กำลังดำเนินอยู่จะถูกเพิ่มเมื่อสิ้นสุด</string>
-    <string name="essentials_journey_export_note">CSV มีหนึ่งแถวต่อการขับหนึ่งครั้ง JSON และตัวแสดง HTML มีทุกการขับพร้อมค่าที่อ่านได้ ตัวแสดงจะแสดงทั้งหมดบนแผนที่เดียว</string>
+    <string name="essentials_journey_export_note">CSV มีหนึ่งแถวต่อการขับหนึ่งครั้ง JSON และตัวแสดง HTML มีทุกการขับพร้อมค่าที่อ่านได้ ตัวแสดงจะแสดงทั้งหมดบนแผนที่เดียว GPX และ KML มีเส้นทางของทุกการขับ สำหรับแอปแผนที่อื่น</string>
     <string name="essentials_journey_export_preparing">กำลังเตรียม…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

@@ -273,12 +273,16 @@
     <string name="export_save_json">Salvează ca JSON</string>
     <string name="export_loading_points">Se încarcă datele călătoriei…</string>
     <string name="export_save_html">Salvează ca vizualizator HTML (dublu clic pentru a deschide)</string>
+    <string name="export_save_gpx">Salvează ca GPX (pentru aplicații de hărți și trasee)</string>
+    <string name="export_save_kml">Salvează ca KML (Google Earth, Google My Maps)</string>
     <string name="export_send_telegram">Trimite botului Telegram</string>
     <string name="export_telegram_not_configured">Trimite botului Telegram (neconfigurat)</string>
     <string name="export_telegram_setup_hint">Conectează botul tău de Telegram în Setări → Conexiuni → Telegram.</string>
     <string name="export_send_csv">Trimite CSV pe Telegram</string>
     <string name="export_send_json">Trimite JSON pe Telegram</string>
     <string name="export_send_html">Trimite vizualizatorul HTML pe Telegram</string>
+    <string name="export_send_gpx">Trimite GPX pe Telegram</string>
+    <string name="export_send_kml">Trimite KML pe Telegram</string>
     <string name="export_share_link">Partajează ca link (cod QR)</string>
     <string name="export_uploading">Se încarcă…</string>
     <string name="export_upload_failed">Încărcarea a eșuat: %1$s</string>
@@ -1443,7 +1447,7 @@
     <string name="essentials_journey_export">Exportă %1$s</string>
     <string name="essentials_journey_export_drives">Drumuri: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Drumul în desfășurare se adaugă când se termină.</string>
-    <string name="essentials_journey_export_note">CSV-ul are câte un rând pentru fiecare drum. JSON-ul și vizualizatorul HTML conțin fiecare drum cu citirile lui; vizualizatorul le arată pe toate pe o singură hartă.</string>
+    <string name="essentials_journey_export_note">CSV-ul are câte un rând pentru fiecare drum. JSON-ul și vizualizatorul HTML conțin fiecare drum cu citirile lui; vizualizatorul le arată pe toate pe o singură hartă. GPX-ul și KML-ul conțin traseul fiecărui drum, pentru alte aplicații de hărți.</string>
     <string name="essentials_journey_export_preparing">Se pregătește…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

@@ -273,12 +273,16 @@
     <string name="export_save_json">שמור כ-JSON</string>
     <string name="export_loading_points">טוען את נתוני הנסיעה…</string>
     <string name="export_save_html">שמור כמציג HTML (לחיצה כפולה לפתיחה)</string>
+    <string name="export_save_gpx">שמור כ-GPX (לאפליקציות מפות ומסלולים)</string>
+    <string name="export_save_kml">שמור כ-KML (Google Earth, Google My Maps)</string>
     <string name="export_send_telegram">שלח לבוט Telegram</string>
     <string name="export_telegram_not_configured">שלח לבוט Telegram (לא מוגדר)</string>
     <string name="export_telegram_setup_hint">קשר את בוט ה-Telegram שלך בהגדרות ← חיבורים ← Telegram.</string>
     <string name="export_send_csv">שלח CSV ל-Telegram</string>
     <string name="export_send_json">שלח JSON ל-Telegram</string>
     <string name="export_send_html">שלח מציג HTML ל-Telegram</string>
+    <string name="export_send_gpx">שלח GPX ל-Telegram</string>
+    <string name="export_send_kml">שלח KML ל-Telegram</string>
     <string name="export_share_link">שיתוף כקישור (קוד QR)</string>
     <string name="export_uploading">מעלה…</string>
     <string name="export_upload_failed">ההעלאה נכשלה: %1$s</string>
@@ -1444,7 +1448,7 @@
     <string name="essentials_journey_export">ייצוא %1$s</string>
     <string name="essentials_journey_export_drives">נסיעות: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">הנסיעה הנוכחית תתווסף כשתסתיים.</string>
-    <string name="essentials_journey_export_note">בקובץ ה-CSV יש שורה לכל נסיעה. ה-JSON ומציג ה-HTML מכילים כל נסיעה עם הקריאות שלה; המציג מראה את כולן על מפה אחת.</string>
+    <string name="essentials_journey_export_note">בקובץ ה-CSV יש שורה לכל נסיעה. ה-JSON ומציג ה-HTML מכילים כל נסיעה עם הקריאות שלה; המציג מראה את כולן על מפה אחת. קובצי GPX ו-KML מכילים את המסלול של כל נסיעה, לאפליקציות מפות אחרות.</string>
     <string name="essentials_journey_export_preparing">בהכנה…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

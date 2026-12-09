@@ -273,12 +273,16 @@
     <string name="export_save_json">Uložit jako JSON</string>
     <string name="export_loading_points">Načítání záznamů jízdy…</string>
     <string name="export_save_html">Uložit jako HTML prohlížeč (otevřete dvojklikem)</string>
+    <string name="export_save_gpx">Uložit jako GPX (pro mapové a navigační aplikace)</string>
+    <string name="export_save_kml">Uložit jako KML (Google Earth, Google Moje mapy)</string>
     <string name="export_send_telegram">Odeslat Telegram botovi</string>
     <string name="export_telegram_not_configured">Odeslat Telegram botovi (nenastaveno)</string>
     <string name="export_telegram_setup_hint">Propojte svého Telegram bota v Nastavení → Připojení → Telegram.</string>
     <string name="export_send_csv">Odeslat CSV na Telegram</string>
     <string name="export_send_json">Odeslat JSON na Telegram</string>
     <string name="export_send_html">Odeslat HTML prohlížeč na Telegram</string>
+    <string name="export_send_gpx">Odeslat GPX na Telegram</string>
+    <string name="export_send_kml">Odeslat KML na Telegram</string>
     <string name="export_share_link">Sdílet jako odkaz (QR kód)</string>
     <string name="export_uploading">Nahrávání…</string>
     <string name="export_upload_failed">Nahrávání se nezdařilo: %1$s</string>
@@ -1444,7 +1448,7 @@
     <string name="essentials_journey_export">Exportovat %1$s</string>
     <string name="essentials_journey_export_drives">Jízdy: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Probíhající jízda se přidá, až skončí.</string>
-    <string name="essentials_journey_export_note">CSV má řádek pro každou jízdu. JSON a HTML prohlížeč obsahují každou jízdu s jejími údaji; prohlížeč je ukáže všechny na jedné mapě.</string>
+    <string name="essentials_journey_export_note">CSV má řádek pro každou jízdu. JSON a HTML prohlížeč obsahují každou jízdu s jejími údaji; prohlížeč je ukáže všechny na jedné mapě. GPX a KML obsahují trasu každé jízdy pro jiné mapové aplikace.</string>
     <string name="essentials_journey_export_preparing">Připravuji…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

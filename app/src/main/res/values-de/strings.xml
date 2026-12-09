@@ -249,12 +249,16 @@
     <string name="export_save_json">Als JSON speichern</string>
     <string name="export_loading_points">Messwerte der Fahrt werden geladen…</string>
     <string name="export_save_html">Als HTML-Viewer speichern (zum Öffnen doppelklicken)</string>
+    <string name="export_save_gpx">Als GPX speichern (für Karten- und Routen-Apps)</string>
+    <string name="export_save_kml">Als KML speichern (Google Earth, Google My Maps)</string>
     <string name="export_send_telegram">An Telegram-Bot senden</string>
     <string name="export_telegram_not_configured">An Telegram-Bot senden (nicht konfiguriert)</string>
     <string name="export_telegram_setup_hint">Verknüpfe deinen Telegram-Bot in Einstellungen → Verbindungen → Telegram.</string>
     <string name="export_send_csv">CSV an Telegram senden</string>
     <string name="export_send_json">JSON an Telegram senden</string>
     <string name="export_send_html">HTML-Viewer an Telegram senden</string>
+    <string name="export_send_gpx">GPX an Telegram senden</string>
+    <string name="export_send_kml">KML an Telegram senden</string>
     <string name="export_share_link">Als Link teilen (QR-Code)</string>
     <string name="export_uploading">Wird hochgeladen…</string>
     <string name="export_upload_failed">Upload fehlgeschlagen: %1$s</string>
@@ -1345,7 +1349,7 @@
     <string name="essentials_journey_export">%1$s exportieren</string>
     <string name="essentials_journey_export_drives">Fahrten: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Die laufende Fahrt kommt hinzu, sobald sie endet.</string>
-    <string name="essentials_journey_export_note">Die CSV hat eine Zeile pro Fahrt. JSON und HTML-Viewer enthalten jede Fahrt mit ihren Messwerten; der Viewer zeigt alle auf einer Karte.</string>
+    <string name="essentials_journey_export_note">Die CSV hat eine Zeile pro Fahrt. JSON und HTML-Viewer enthalten jede Fahrt mit ihren Messwerten; der Viewer zeigt alle auf einer Karte. GPX und KML enthalten die Route jeder Fahrt für andere Karten-Apps.</string>
     <string name="essentials_journey_export_preparing">Wird vorbereitet…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

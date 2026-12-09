@@ -276,12 +276,16 @@
     <string name="export_save_json">Gem som JSON</string>
     <string name="export_loading_points">Indlæser turens målinger…</string>
     <string name="export_save_html">Gem som HTML-visning (dobbeltklik for at åbne)</string>
+    <string name="export_save_gpx">Gem som GPX (til kort- og ruteapps)</string>
+    <string name="export_save_kml">Gem som KML (Google Earth, Google Mine kort)</string>
     <string name="export_send_telegram">Send til Telegram-bot</string>
     <string name="export_telegram_not_configured">Send til Telegram-bot (ikke konfigureret)</string>
     <string name="export_telegram_setup_hint">Tilknyt din Telegram-bot i Indstillinger → Forbindelser → Telegram.</string>
     <string name="export_send_csv">Send CSV til Telegram</string>
     <string name="export_send_json">Send JSON til Telegram</string>
     <string name="export_send_html">Send HTML-visning til Telegram</string>
+    <string name="export_send_gpx">Send GPX til Telegram</string>
+    <string name="export_send_kml">Send KML til Telegram</string>
     <string name="export_share_link">Del som link (QR-kode)</string>
     <string name="export_uploading">Uploader…</string>
     <string name="export_upload_failed">Upload mislykkedes: %1$s</string>
@@ -1446,7 +1450,7 @@
     <string name="essentials_journey_export">Eksportér %1$s</string>
     <string name="essentials_journey_export_drives">Ture: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Den igangværende tur kommer med, når den slutter.</string>
-    <string name="essentials_journey_export_note">CSV-filen har en række for hver tur. JSON og HTML-fremviseren indeholder hver tur med dens målinger; fremviseren viser dem alle på ét kort.</string>
+    <string name="essentials_journey_export_note">CSV-filen har en række for hver tur. JSON og HTML-fremviseren indeholder hver tur med dens målinger; fremviseren viser dem alle på ét kort. GPX og KML indeholder hver turs rute til andre kortapps.</string>
     <string name="essentials_journey_export_preparing">Forbereder…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

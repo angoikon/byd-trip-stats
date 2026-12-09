@@ -276,12 +276,16 @@
     <string name="export_save_json">Spara som JSON</string>
     <string name="export_loading_points">Läser in resans mätvärden…</string>
     <string name="export_save_html">Spara som HTML-visare (dubbelklicka för att öppna)</string>
+    <string name="export_save_gpx">Spara som GPX (för kart- och ruttappar)</string>
+    <string name="export_save_kml">Spara som KML (Google Earth, Google My Maps)</string>
     <string name="export_send_telegram">Skicka till Telegram-bot</string>
     <string name="export_telegram_not_configured">Skicka till Telegram-bot (ej konfigurerad)</string>
     <string name="export_telegram_setup_hint">Länka din Telegram-bot i Inställningar → Anslutningar → Telegram.</string>
     <string name="export_send_csv">Skicka CSV till Telegram</string>
     <string name="export_send_json">Skicka JSON till Telegram</string>
     <string name="export_send_html">Skicka HTML-visare till Telegram</string>
+    <string name="export_send_gpx">Skicka GPX till Telegram</string>
+    <string name="export_send_kml">Skicka KML till Telegram</string>
     <string name="export_share_link">Dela som länk (QR-kod)</string>
     <string name="export_uploading">Laddar upp…</string>
     <string name="export_upload_failed">Uppladdningen misslyckades: %1$s</string>
@@ -1446,7 +1450,7 @@
     <string name="essentials_journey_export">Exportera %1$s</string>
     <string name="essentials_journey_export_drives">Körningar: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Körningen som pågår läggs till när den är slut.</string>
-    <string name="essentials_journey_export_note">CSV-filen har en rad per körning. JSON och HTML-visaren innehåller varje körning med dess mätvärden; visaren visar alla på en karta.</string>
+    <string name="essentials_journey_export_note">CSV-filen har en rad per körning. JSON och HTML-visaren innehåller varje körning med dess mätvärden; visaren visar alla på en karta. GPX och KML innehåller varje körnings rutt, för andra kartappar.</string>
     <string name="essentials_journey_export_preparing">Förbereder…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

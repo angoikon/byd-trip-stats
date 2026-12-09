@@ -249,12 +249,16 @@
     <string name="export_save_json">Αποθήκευση ως JSON</string>
     <string name="export_loading_points">Φόρτωση μετρήσεων της διαδρομής…</string>
     <string name="export_save_html">Αποθήκευση ως HTML viewer (διπλό κλικ για άνοιγμα)</string>
+    <string name="export_save_gpx">Αποθήκευση ως GPX (για εφαρμογές χαρτών και διαδρομών)</string>
+    <string name="export_save_kml">Αποθήκευση ως KML (Google Earth, Google Οι χάρτες μου)</string>
     <string name="export_send_telegram">Αποστολή σε Telegram bot</string>
     <string name="export_telegram_not_configured">Αποστολή σε Telegram bot (μη ρυθμισμένο)</string>
     <string name="export_telegram_setup_hint">Συνδέστε το bot του Telegram στις Ρυθμίσεις → Συνδέσεις → Telegram.</string>
     <string name="export_send_csv">Αποστολή CSV μέσω Telegram</string>
     <string name="export_send_json">Αποστολή JSON μέσω Telegram</string>
     <string name="export_send_html">Αποστολή HTML viewer μέσω Telegram</string>
+    <string name="export_send_gpx">Αποστολή GPX μέσω Telegram</string>
+    <string name="export_send_kml">Αποστολή KML μέσω Telegram</string>
     <string name="export_share_link">Κοινοποίηση ως σύνδεσμος (κωδικός QR)</string>
     <string name="export_uploading">Μεταφόρτωση…</string>
     <string name="export_upload_failed">Η μεταφόρτωση απέτυχε: %1$s</string>
@@ -1345,7 +1349,7 @@
     <string name="essentials_journey_export">Εξαγωγή: %1$s</string>
     <string name="essentials_journey_export_drives">Διαδρομές: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Η διαδρομή σε εξέλιξη προστίθεται μόλις τελειώσει.</string>
-    <string name="essentials_journey_export_note">Το CSV έχει μια γραμμή για κάθε διαδρομή. Το JSON και η προβολή HTML περιέχουν κάθε διαδρομή με τις μετρήσεις της· η προβολή τις δείχνει όλες σε έναν χάρτη.</string>
+    <string name="essentials_journey_export_note">Το CSV έχει μια γραμμή για κάθε διαδρομή. Το JSON και η προβολή HTML περιέχουν κάθε διαδρομή με τις μετρήσεις της· η προβολή τις δείχνει όλες σε έναν χάρτη. Τα GPX και KML περιέχουν τη χάραξη κάθε διαδρομής, για άλλες εφαρμογές χαρτών.</string>
     <string name="essentials_journey_export_preparing">Προετοιμασία…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

@@ -276,12 +276,16 @@
     <string name="export_save_json">Salva come JSON</string>
     <string name="export_loading_points">Caricamento delle letture del viaggio…</string>
     <string name="export_save_html">Salva come visualizzatore HTML (doppio clic per aprire)</string>
+    <string name="export_save_gpx">Salva come GPX (per app di mappe e percorsi)</string>
+    <string name="export_save_kml">Salva come KML (Google Earth, Google My Maps)</string>
     <string name="export_send_telegram">Invia al bot Telegram</string>
     <string name="export_telegram_not_configured">Invia al bot Telegram (non configurato)</string>
     <string name="export_telegram_setup_hint">Collega il tuo bot Telegram in Impostazioni → Connessioni → Telegram.</string>
     <string name="export_send_csv">Invia CSV a Telegram</string>
     <string name="export_send_json">Invia JSON a Telegram</string>
     <string name="export_send_html">Invia visualizzatore HTML a Telegram</string>
+    <string name="export_send_gpx">Invia GPX a Telegram</string>
+    <string name="export_send_kml">Invia KML a Telegram</string>
     <string name="export_share_link">Condividi come link (codice QR)</string>
     <string name="export_uploading">Caricamento…</string>
     <string name="export_upload_failed">Caricamento non riuscito: %1$s</string>
@@ -1446,7 +1450,7 @@
     <string name="essentials_journey_export">Esporta %1$s</string>
     <string name="essentials_journey_export_drives">Tragitti: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Il tragitto in corso si aggiunge quando finisce.</string>
-    <string name="essentials_journey_export_note">Il CSV ha una riga per tragitto. Il JSON e il visualizzatore HTML contengono ogni tragitto con le sue letture; il visualizzatore li mostra tutti su un\'unica mappa.</string>
+    <string name="essentials_journey_export_note">Il CSV ha una riga per tragitto. Il JSON e il visualizzatore HTML contengono ogni tragitto con le sue letture; il visualizzatore li mostra tutti su un\'unica mappa. Il GPX e il KML contengono il percorso di ogni tragitto, per altre app di mappe.</string>
     <string name="essentials_journey_export_preparing">Preparazione…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

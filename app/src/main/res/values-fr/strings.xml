@@ -249,12 +249,16 @@
     <string name="export_save_json">Enregistrer en JSON</string>
     <string name="export_loading_points">Chargement des relevés du trajet…</string>
     <string name="export_save_html">Enregistrer en visionneuse HTML (double-cliquer pour ouvrir)</string>
+    <string name="export_save_gpx">Enregistrer en GPX (pour les applis de cartes et d\'itinéraires)</string>
+    <string name="export_save_kml">Enregistrer en KML (Google Earth, Google My Maps)</string>
     <string name="export_send_telegram">Envoyer au bot Telegram</string>
     <string name="export_telegram_not_configured">Envoyer au bot Telegram (non configuré)</string>
     <string name="export_telegram_setup_hint">Reliez votre bot Telegram dans Paramètres → Connexions → Telegram.</string>
     <string name="export_send_csv">Envoyer CSV via Telegram</string>
     <string name="export_send_json">Envoyer JSON via Telegram</string>
     <string name="export_send_html">Envoyer visionneuse HTML via Telegram</string>
+    <string name="export_send_gpx">Envoyer GPX via Telegram</string>
+    <string name="export_send_kml">Envoyer KML via Telegram</string>
     <string name="export_share_link">Partager par lien (code QR)</string>
     <string name="export_uploading">Envoi en cours…</string>
     <string name="export_upload_failed">Échec de l\'envoi : %1$s</string>
@@ -1345,7 +1349,7 @@
     <string name="essentials_journey_export">Exporter %1$s</string>
     <string name="essentials_journey_export_drives">Trajets : %1$d · %2$s</string>
     <string name="essentials_journey_export_live">Le trajet en cours s\'ajoute une fois terminé.</string>
-    <string name="essentials_journey_export_note">Le CSV a une ligne par trajet. Le JSON et la visionneuse HTML contiennent chaque trajet avec ses relevés ; la visionneuse les montre tous sur une seule carte.</string>
+    <string name="essentials_journey_export_note">Le CSV a une ligne par trajet. Le JSON et la visionneuse HTML contiennent chaque trajet avec ses relevés ; la visionneuse les montre tous sur une seule carte. Le GPX et le KML contiennent l\'itinéraire de chaque trajet, pour d\'autres applis de cartes.</string>
     <string name="essentials_journey_export_preparing">Préparation…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

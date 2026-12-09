@@ -276,12 +276,16 @@
     <string name="export_save_json">Opslaan als JSON</string>
     <string name="export_loading_points">Metingen van de rit laden…</string>
     <string name="export_save_html">Opslaan als HTML-viewer (dubbelklik om te openen)</string>
+    <string name="export_save_gpx">Opslaan als GPX (voor kaart- en route-apps)</string>
+    <string name="export_save_kml">Opslaan als KML (Google Earth, Google My Maps)</string>
     <string name="export_send_telegram">Sturen naar Telegram-bot</string>
     <string name="export_telegram_not_configured">Sturen naar Telegram-bot (niet geconfigureerd)</string>
     <string name="export_telegram_setup_hint">Koppel je Telegram-bot in Instellingen → Verbindingen → Telegram.</string>
     <string name="export_send_csv">CSV naar Telegram sturen</string>
     <string name="export_send_json">JSON naar Telegram sturen</string>
     <string name="export_send_html">HTML-viewer naar Telegram sturen</string>
+    <string name="export_send_gpx">GPX naar Telegram sturen</string>
+    <string name="export_send_kml">KML naar Telegram sturen</string>
     <string name="export_share_link">Delen als link (QR-code)</string>
     <string name="export_uploading">Uploaden…</string>
     <string name="export_upload_failed">Uploaden mislukt: %1$s</string>
@@ -1446,7 +1450,7 @@
     <string name="essentials_journey_export">%1$s exporteren</string>
     <string name="essentials_journey_export_drives">Ritten: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">De rit die nu bezig is, komt erbij zodra hij eindigt.</string>
-    <string name="essentials_journey_export_note">De CSV heeft een regel per rit. De JSON en de HTML-viewer bevatten elke rit met zijn metingen; de viewer toont ze allemaal op één kaart.</string>
+    <string name="essentials_journey_export_note">De CSV heeft een regel per rit. De JSON en de HTML-viewer bevatten elke rit met zijn metingen; de viewer toont ze allemaal op één kaart. GPX en KML bevatten de route van elke rit, voor andere kaart-apps.</string>
     <string name="essentials_journey_export_preparing">Voorbereiden…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->

@@ -276,12 +276,16 @@
     <string name="export_save_json">Salvar como JSON</string>
     <string name="export_loading_points">Carregando as leituras da viagem…</string>
     <string name="export_save_html">Salvar como visualizador HTML (duplo clique para abrir)</string>
+    <string name="export_save_gpx">Salvar como GPX (para apps de mapas e rotas)</string>
+    <string name="export_save_kml">Salvar como KML (Google Earth, Google Meus Mapas)</string>
     <string name="export_send_telegram">Enviar para bot do Telegram</string>
     <string name="export_telegram_not_configured">Enviar para bot do Telegram (não configurado)</string>
     <string name="export_telegram_setup_hint">Vincule seu bot do Telegram em Configurações → Conexões → Telegram.</string>
     <string name="export_send_csv">Enviar CSV para o Telegram</string>
     <string name="export_send_json">Enviar JSON para o Telegram</string>
     <string name="export_send_html">Enviar visualizador HTML para o Telegram</string>
+    <string name="export_send_gpx">Enviar GPX para o Telegram</string>
+    <string name="export_send_kml">Enviar KML para o Telegram</string>
     <string name="export_share_link">Compartilhar como link (código QR)</string>
     <string name="export_uploading">Enviando…</string>
     <string name="export_upload_failed">Falha no envio: %1$s</string>
@@ -1446,7 +1450,7 @@
     <string name="essentials_journey_export">Exportar %1$s</string>
     <string name="essentials_journey_export_drives">Trajetos: %1$d · %2$s</string>
     <string name="essentials_journey_export_live">O trajeto em andamento é incluído quando terminar.</string>
-    <string name="essentials_journey_export_note">O CSV tem uma linha por trajeto. O JSON e o visualizador HTML contêm cada trajeto com suas leituras; o visualizador mostra todos em um só mapa.</string>
+    <string name="essentials_journey_export_note">O CSV tem uma linha por trajeto. O JSON e o visualizador HTML contêm cada trajeto com suas leituras; o visualizador mostra todos em um só mapa. O GPX e o KML contêm a rota de cada trajeto, para outros apps de mapas.</string>
     <string name="essentials_journey_export_preparing">Preparando…</string>
 
     <!-- Charges inside a trip (2.22.0): driving vs car-on time, SoC by leg -->
