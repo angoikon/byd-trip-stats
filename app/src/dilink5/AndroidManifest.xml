@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    dilink5 flavor only — merged into the main manifest. The floating trip card's two permissions
+    (the dilink3 build declares the same, src/dilink3). Both are app ops, off until the card is
+    turned on and the app grants them over the adb channel; declaring them changes nothing at start.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Floating trip card (service/FloatingTripCard): a window over other apps. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Floating trip card (service/CameraScreenWatch): which app's screen is in front, so the card
+         steps aside for the car's camera view. DiLink 5 reports no gear, so this is also what keeps
+         it off the reversing camera. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+</manifest>

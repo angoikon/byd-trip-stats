@@ -1310,8 +1310,10 @@
     <string name="essentials_trip_card_in_app">ऐप में</string>
     <string name="essentials_trip_card_floating">दूसरे ऐप्स के ऊपर भी: पूरा कार्ड</string>
     <string name="essentials_trip_card_floating_compact">दूसरे ऐप्स के ऊपर भी: छोटा कार्ड</string>
-    <string name="essentials_trip_card_floating_hint">जब कार चालू हो और यह ऐप स्क्रीन पर न हो, तब दूसरे ऐप्स के ऊपर, P में भी। R में और कैमरा व्यू के ऊपर कभी नहीं। कार रुकी हो तो इसे खींचकर खिसकाएँ, दो उँगलियों से छोटा-बड़ा करें या यात्रा बदलें; कहीं और टैप करने पर ऐप खुलता है।</string>
-    <string name="essentials_trip_card_floating_unavailable">इस कार पर उपलब्ध नहीं: ऐप नहीं जान सकता कि कार कब R में है, और रिवर्स कैमरे को कुछ भी नहीं ढकना चाहिए।</string>
+    <string name="essentials_trip_card_floating_hint">जब कार चालू हो और यह ऐप स्क्रीन पर न हो, तब दूसरे ऐप्स के ऊपर, P में भी। R में और कैमरा व्यू के ऊपर कभी नहीं। कार रुकी हो तो इसे खींचकर खिसकाएँ, कोने का तीर खींचकर छोटा-बड़ा करें या यात्रा बदलें; − इसे बबल बना देता है, × इसे कार के अगली बार बंद होने या ऐप खोलने तक बंद कर देता है, और कहीं और टैप करने पर ऐप खुलता है।</string>
+    <string name="essentials_trip_card_minimise">छोटा करें</string>
+    <string name="essentials_trip_card_restore">ट्रिप कार्ड दिखाएँ</string>
+    <string name="essentials_trip_card_floating_crashed">बंद कर दिया गया: फ़्लोटिंग कार्ड दिखते समय ऐप अचानक रुक गया। इसे वापस लाने के लिए फिर से चुनें।</string>
     <string name="essentials_move_up">ऊपर ले जाएं</string>
     <string name="essentials_move_down">नीचे ले जाएं</string>
     <string name="essentials_trip_slot">सफ़र %1$d</string>

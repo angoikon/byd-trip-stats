@@ -1,21 +1,26 @@
 package com.byd.tripstats.service
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
 import android.os.Build
-import android.provider.Settings
+import android.os.Handler
+import android.os.Looper
+import android.os.Process
+import android.os.SystemClock
 import android.view.Display
 import android.view.Gravity
 import android.view.MotionEvent
-import android.view.ScaleGestureDetector
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.FrameLayout
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
@@ -24,7 +29,6 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.byd.tripstats.BuildConfig
 import com.byd.tripstats.adb.AdbPermissionManager
 import com.byd.tripstats.data.config.CarConfig
 import com.byd.tripstats.data.entitlement.EntitlementManager
@@ -33,10 +37,15 @@ import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.repository.TripRepository
 import com.byd.tripstats.sdk.DiLink5Platform
 import com.byd.tripstats.sdk.VehicleTelemetrySnapshot
+import com.byd.tripstats.sdk.carOnFromBodyworkPowerLevel
+import com.byd.tripstats.ui.screens.dashboard.FloatingTripBubble
 import com.byd.tripstats.ui.screens.dashboard.FloatingTripCardWindow
+import com.byd.tripstats.ui.screens.dashboard.floatingTripBubbleWindowSize
 import com.byd.tripstats.ui.screens.dashboard.floatingTripCardWindowSize
 import com.byd.tripstats.ui.viewmodel.AppViewModels
 import com.byd.tripstats.util.DiagLog
+import com.byd.tripstats.util.OverlayPermission
+import com.byd.tripstats.util.exitReasonName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -49,8 +58,8 @@ import kotlin.math.roundToInt
 
 /**
  * The floating trip card's settings: off unless the driver picks "Also floating" (Essentials → Edit),
- * full or compact, where it sits, and how large each is drawn. Its own preferences file, read on
- * every tick of [FloatingTripCard].
+ * full or compact, where it and its bubble sit, and how large each card is drawn. Its own
+ * preferences file, read on every tick of [FloatingTripCard].
  */
 object FloatingTripCardPrefs {
     private const val PREFS = "floating_trip_card"
@@ -58,32 +67,20 @@ object FloatingTripCardPrefs {
     private const val KEY_COMPACT = "compact"
     private const val KEY_POS_X = "pos_x"
     private const val KEY_POS_Y = "pos_y"
+    private const val KEY_BUBBLE_X = "bubble_x"
+    private const val KEY_BUBBLE_Y = "bubble_y"
     private const val KEY_SCALE_FULL = "scale_full"
     private const val KEY_SCALE_COMPACT = "scale_compact"
+    private const val KEY_UP_PID = "up_pid"
+    private const val KEY_TURNED_OFF_AFTER_CRASH = "turned_off_after_crash"
 
     /**
-     * How far a pinch can shrink or grow the card. Below about three quarters the full card's names
-     * ("Last 10 km") get too small to read at a glance; the compact card is the smaller choice.
+     * How far the corner arrow can shrink or grow the card. Below about three quarters the full
+     * card's names ("Last 10 km") get too small to read at a glance; the compact card is the
+     * smaller choice.
      */
     const val MIN_SCALE = 0.75f
     const val MAX_SCALE = 1.4f
-
-    /**
-     * Not on DiLink 5: it has no gear reading, so reversing reads as D there and the card would sit
-     * on the reversing camera.
-     */
-    val buildSupports: Boolean
-        get() = BuildConfig.FLAVOR != "dilink5" && !DiLink5Platform.isDiLink5
-
-    /**
-     * Whether this car reports its gear (BydVehicleDataSource.gearIsReported), as the service last
-     * saw it; null before the service has looked. Where it doesn't, the choice is offered greyed.
-     */
-    @Volatile var gearReported: Boolean? = null
-        internal set
-
-    /** Whether the choice can be made on this car (the card itself also checks on every tick). */
-    val isAvailable: Boolean get() = buildSupports && gearReported != false
 
     fun isEnabled(context: Context): Boolean =
         runCatching { prefs(context).getBoolean(KEY_ENABLED, false) }.getOrDefault(false)
@@ -93,7 +90,42 @@ object FloatingTripCardPrefs {
 
     /** In the app only ([floating] false), or also floating, full or [compact]. */
     fun setChoice(context: Context, floating: Boolean, compact: Boolean) {
-        runCatching { prefs(context).edit().putBoolean(KEY_ENABLED, floating).putBoolean(KEY_COMPACT, compact).apply() }
+        runCatching {
+            prefs(context).edit()
+                .putBoolean(KEY_ENABLED, floating)
+                .putBoolean(KEY_COMPACT, compact)
+                // Chosen again: the crash note has been read.
+                .remove(KEY_TURNED_OFF_AFTER_CRASH)
+                .apply()
+        }
+    }
+
+    /**
+     * Whether the card turned itself off because the app ended in a crash while it was up
+     * ([FloatingTripCard]'s crash guard). Essentials → Edit says so until it is chosen again.
+     */
+    fun turnedOffAfterCrash(context: Context): Boolean =
+        runCatching { prefs(context).getBoolean(KEY_TURNED_OFF_AFTER_CRASH, false) }.getOrDefault(false)
+
+    internal fun turnOffAfterCrash(context: Context) {
+        runCatching {
+            prefs(context).edit().putBoolean(KEY_ENABLED, false).putBoolean(KEY_TURNED_OFF_AFTER_CRASH, true).commit()
+        }
+    }
+
+    /**
+     * The process the card is up in, for the crash guard; 0 while it isn't. Set before the window
+     * goes up and written at once ([upPid]): a crash in its first frame must still find it.
+     */
+    internal fun upPid(context: Context): Int =
+        runCatching { prefs(context).getInt(KEY_UP_PID, 0) }.getOrDefault(0)
+
+    internal fun markUp(context: Context, pid: Int) {
+        runCatching { prefs(context).edit().putInt(KEY_UP_PID, pid).commit() }
+    }
+
+    internal fun clearUp(context: Context) {
+        runCatching { prefs(context).edit().remove(KEY_UP_PID).apply() }
     }
 
     /** How large the full or the [compact] card is drawn: 1 is its own size. Each keeps its own. */
@@ -109,14 +141,16 @@ object FloatingTripCardPrefs {
 
     fun clampScale(scale: Float): Float = if (scale.isFinite()) scale.coerceIn(MIN_SCALE, MAX_SCALE) else 1f
 
-    /** Saved top-left corner, in pixels; null until the driver has moved it. */
-    fun position(context: Context): Pair<Int, Int>? = runCatching {
+    /** Saved top-left corner of the card ([bubble] false) or of its bubble, in pixels; null until moved. */
+    fun position(context: Context, bubble: Boolean = false): Pair<Int, Int>? = runCatching {
         val p = prefs(context)
-        if (!p.contains(KEY_POS_X)) null else p.getInt(KEY_POS_X, 0) to p.getInt(KEY_POS_Y, 0)
+        val (keyX, keyY) = if (bubble) KEY_BUBBLE_X to KEY_BUBBLE_Y else KEY_POS_X to KEY_POS_Y
+        if (!p.contains(keyX)) null else p.getInt(keyX, 0) to p.getInt(keyY, 0)
     }.getOrNull()
 
-    fun savePosition(context: Context, x: Int, y: Int) {
-        runCatching { prefs(context).edit().putInt(KEY_POS_X, x).putInt(KEY_POS_Y, y).apply() }
+    fun savePosition(context: Context, x: Int, y: Int, bubble: Boolean = false) {
+        val (keyX, keyY) = if (bubble) KEY_BUBBLE_X to KEY_BUBBLE_Y else KEY_POS_X to KEY_POS_Y
+        runCatching { prefs(context).edit().putInt(keyX, x).putInt(keyY, y).apply() }
     }
 
     private fun prefs(context: Context) =
@@ -126,31 +160,103 @@ object FloatingTripCardPrefs {
 /**
  * Why the floating card is hidden right now, or null when it shows. Pure, for the tests: the card
  * shows while the car is on and the app's own screen isn't, in P as well as on the move, and never
- * in R or where R can't be told from D, so it can't cover the reversing camera. Nor while one of the
- * car's camera screens is in front ([cameraOnScreen], asked last as it reads Android's record): the
- * cameras turned on by hand, and the reversing view that stays up for a moment after R.
+ * in R, so it can't cover the reversing camera; nor once the driver has closed it ([closed]). Nor
+ * while one of the car's camera screens is in front ([camera], asked last as it reads Android's
+ * record): the cameras turned on by hand, and the reversing view that stays up for a moment after
+ * R. Where the car doesn't report its gear (DiLink 5, some DiLink-3 cars), R can't be told from D,
+ * so the camera watch is all that keeps the card off the reversing camera: there the card waits
+ * until the watch can see.
  */
 internal fun floatingTripCardHiddenBecause(
     enabled: Boolean,
-    buildSupports: Boolean,
     essentialsShown: Boolean,
     canDrawOverlays: Boolean,
     gearReported: Boolean,
     gear: String?,
     carOn: Boolean,
     appOnScreen: Boolean,
-    cameraOnScreen: () -> Boolean,
+    closed: Boolean,
+    camera: () -> CameraLook,
 ): String? = when {
     !enabled -> "off"
-    !buildSupports -> "not on this build"
     !essentialsShown -> "Essentials isn't the layout"
     !canDrawOverlays -> "no display-over-apps permission"
-    !gearReported -> "gear not reported"
     gear == "R" -> "in R"
     !carOn -> "car off"
     appOnScreen -> "app on screen"
-    cameraOnScreen() -> "camera on screen"
-    else -> null
+    closed -> "closed by the driver"
+    else -> when (camera()) {
+        CameraLook.CAMERA -> "camera on screen"
+        CameraLook.BLIND -> if (gearReported) null else "no gear reading, and the camera watch can't see yet"
+        CameraLook.OTHER -> null
+    }
+}
+
+/**
+ * Car-on for the card. DiLink 5 reports no on/off state, so its [isCarOn] is only speed and power
+ * and a red light would read as switched off; there the bodywork power level ([powerLevel], 2 with
+ * the car on and 0 once it is switched off, on a Sealion 7 and a Shark 6) and the trip's own
+ * standstill rule ([standstillHeld], TripRepository.di5StandstillHeld) keep it up. A switch-off
+ * takes the card down anyway: BYD force-stops the app within seconds of it.
+ */
+internal fun floatingTripCardCarOn(isCarOn: Boolean, isDiLink5: Boolean, powerLevel: Int?, standstillHeld: Boolean): Boolean =
+    isCarOn || standstillHeld || (isDiLink5 && carOnFromBodyworkPowerLevel(powerLevel) == 2)
+
+/**
+ * The card's scale after the corner arrow has been dragged [dx], [dy] pixels from where it was
+ * picked up, on a window then [startWidth] × [startHeight] at [startScale]. The top-left corner
+ * stays put and the card keeps its shape, so the drag counts along the window's diagonal: the
+ * corner follows the finger.
+ */
+internal fun resizedScale(startScale: Float, startWidth: Int, startHeight: Int, dx: Float, dy: Float): Float {
+    val diagonal2 = startWidth.toFloat() * startWidth + startHeight.toFloat() * startHeight
+    if (diagonal2 <= 0f) return FloatingTripCardPrefs.clampScale(startScale)
+    return FloatingTripCardPrefs.clampScale(startScale * (1f + (dx * startWidth + dy * startHeight) / diagonal2))
+}
+
+/**
+ * Whether the app's last process ended in a way the card may have caused ([reason]:
+ * ApplicationExitInfo.REASON_*): a crash, a native crash or an ANR. A force-stop at switch-off,
+ * low memory or an update don't count.
+ */
+internal fun floatingCardCrashExit(reason: Int): Boolean = reason == 4 || reason == 5 || reason == 6
+
+/**
+ * The driver's × and − on the card, for this drive. × hides it until the app is opened or the car
+ * has read off for [offMs] (switched off: a red light doesn't bring it back); − shows the bubble
+ * instead until the bubble is tapped, or the same switch-off. Kept in memory: a new process starts
+ * with neither.
+ */
+internal class CardDismissal(private val offMs: Long) {
+    var closed = false
+        private set
+    var minimised = false
+        private set
+    private var offSinceMs = 0L
+
+    fun close() { closed = true }
+    fun minimise() { minimised = true }
+    fun restore() { minimised = false }
+
+    /** Returns what it forgot, for diag.log, or null. */
+    fun update(carOn: Boolean, appOnScreen: Boolean, nowMs: Long): String? {
+        var forgot: String? = null
+        if (appOnScreen && closed) {
+            closed = false
+            forgot = "× (app opened)"
+        }
+        if (carOn) {
+            offSinceMs = 0L
+            return forgot
+        }
+        if (offSinceMs == 0L) offSinceMs = nowMs
+        if (nowMs - offSinceMs >= offMs && (closed || minimised)) {
+            forgot = listOfNotNull("×".takeIf { closed }, "−".takeIf { minimised }).joinToString(" and ") + " (car off)"
+            closed = false
+            minimised = false
+        }
+        return forgot
+    }
 }
 
 /**
@@ -158,15 +264,21 @@ internal fun floatingTripCardHiddenBecause(
  * same as on the dashboard (AppViewModels: one live engine for both), or the compact card. Shown
  * while the car is on and the app isn't on screen, in P too; gone at once in R, and while the car's
  * camera view is in front ([CameraScreenWatch]: Android can't put it under another app's screen,
- * so it steps aside). While the car moves
- * it lets every touch through; standing still one finger drags it, two pinch it larger or smaller
- * (each card keeps its own size), its trips switch, and a tap elsewhere opens the app.
+ * so it steps aside). While the car moves it lets every touch through. Standing still, one finger
+ * drags it, the arrow in its bottom-right corner resizes it (each card keeps its own size), its
+ * trips switch, − turns it into a bubble in the bottom-right corner (a tap on it brings the card
+ * back), × closes it until the car is next switched off or the app is opened, and a tap elsewhere
+ * opens the app.
  *
  * Off unless the driver picked "Also floating" (Essentials → Edit). Needs "display over other
  * apps", and usage access for the camera watch, which the app grants itself over the adb channel,
- * as for the driving widget. Hosted by the
- * telemetry service, so it shows whether or not the app has been opened since start. Every window
- * operation is guarded: a refused permission hides the card, never the service.
+ * as for the driving widget. Hosted by the telemetry service, so it shows whether or not the app
+ * has been opened since start. Every window operation is guarded: a refused permission hides the
+ * card, never the service.
+ *
+ * Crash guard (Android 11 and later, so DiLink 5 and DiLink 100): the card notes the process it is
+ * up in. Should that process end in a crash or an ANR while it is up, the next start turns the card
+ * off and Essentials → Edit says why, so a fault in it can't bring the app down on every start.
  */
 class FloatingTripCard(
     context: Context,
@@ -175,9 +287,12 @@ class FloatingTripCard(
     private val carConfig: () -> CarConfig?,
     private val gearIsReported: () -> Boolean,
 ) {
+    private enum class Mode { FULL, COMPACT, BUBBLE }
+
     private val appContext = context.applicationContext
     private val prefs = PreferencesManager(appContext)
     private val tripRepository = TripRepository.getInstance(appContext)
+    private val main = Handler(Looper.getMainLooper())
 
     private var job: Job? = null
     private var windowManager: WindowManager? = null
@@ -187,12 +302,18 @@ class FloatingTripCard(
     private var touchable = false
     private var dragStartX = 0
     private var dragStartY = 0
-    /** Which card is up, and how large it is drawn (the card's composition reads it). */
-    private var shownCompact = false
+    private var resizeStartScale = 1f
+    private var resizeStartWidth = 0
+    private var resizeStartHeight = 0
+    /** What is up, and how large the card is drawn (the card's composition reads it). */
+    private var shown: Mode? = null
     private val scale = mutableFloatStateOf(1f)
+    /** Whether the card's −, × and corner arrow show: only while it takes touches (standing still). */
+    private val controlsShown = mutableStateOf(false)
 
     private val cameraWatch = CameraScreenWatch(appContext)
     private var lastScreenInFront: String? = null
+    private val dismissal = CardDismissal(offMs = FORGET_AFTER_OFF_MS)
 
     private var lastReason: String? = "start"
     private var failureLogged = false
@@ -201,6 +322,7 @@ class FloatingTripCard(
 
     fun start() {
         if (job != null) return
+        runCatching { checkLastExit() }.onFailure { logFailureOnce("crash guard", it) }
         job = scope.launch(Dispatchers.Main) {
             while (isActive) {
                 runCatching { tick() }.onFailure { logFailureOnce("tick", it) }
@@ -217,8 +339,6 @@ class FloatingTripCard(
     }
 
     private fun tick() {
-        val gearKnown = gearIsReported()
-        FloatingTripCardPrefs.gearReported = gearKnown
         val enabled = FloatingTripCardPrefs.isEnabled(appContext)
         if (!enabled) {
             // Most drivers never choose it: nothing more to look at, every half second, for them.
@@ -227,19 +347,30 @@ class FloatingTripCard(
             hide()
             return
         }
-        val canDraw = Settings.canDrawOverlays(appContext)
-        val telemetry = snapshot.value.toTelemetry(carConfig())
+        val canDraw = OverlayPermission.granted(appContext)
+        val vehicle = snapshot.value
+        val telemetry = vehicle.toTelemetry(carConfig())
+        val carOn = floatingTripCardCarOn(
+            isCarOn = telemetry.isCarOn,
+            isDiLink5 = DiLink5Platform.isDiLink5,
+            powerLevel = vehicle.bodyworkPowerLevel,
+            standstillHeld = tripRepository.di5StandstillHeld.value,
+        )
+        val appOnScreen = tripRepository.isUiVisible
+        dismissal.update(carOn, appOnScreen, SystemClock.elapsedRealtime())?.let {
+            DiagLog.event(appContext, TAG, "🪟 floating trip card: forgot the driver's $it")
+        }
         val reason = floatingTripCardHiddenBecause(
             enabled = enabled,
-            buildSupports = FloatingTripCardPrefs.buildSupports,
             essentialsShown = prefs.getCachedDashboardLayout().shownWith(EntitlementManager.isPro.value) ==
                 DashboardLayout.ESSENTIALS,
             canDrawOverlays = canDraw,
-            gearReported = gearKnown,
+            gearReported = gearIsReported(),
             gear = telemetry.gear,
-            carOn = telemetry.isCarOn,
-            appOnScreen = tripRepository.isUiVisible,
-            cameraOnScreen = { cameraWatch.cameraOnScreen() },
+            carOn = carOn,
+            appOnScreen = appOnScreen,
+            closed = dismissal.closed,
+            camera = { cameraWatch.look() },
         )
         logScreenInFront()
         if (reason != lastReason) {
@@ -252,35 +383,83 @@ class FloatingTripCard(
             hide()
             return
         }
-        // The driver chose the other card: put that one up instead.
-        if (root != null && FloatingTripCardPrefs.isCompact(appContext) != shownCompact) hide()
-        show()
-        // Movable only while it can't distract: the car standing still.
-        setTouchable(telemetry.speed < STATIONARY_KMH)
+        val mode = when {
+            dismissal.minimised -> Mode.BUBBLE
+            FloatingTripCardPrefs.isCompact(appContext) -> Mode.COMPACT
+            else -> Mode.FULL
+        }
+        // The driver chose the other card, or the bubble: put that one up instead.
+        if (root != null && shown != mode) hide()
+        show(mode)
+        // The card is movable only while it can't distract: the car standing still. The bubble
+        // always takes a tap: it is there to bring the card back.
+        setTouchable(mode == Mode.BUBBLE || telemetry.speed < STATIONARY_KMH)
+    }
+
+    // ── The driver's −, × and the bubble ──────────────────────────────────────
+    // Posted: they come from a tap on the window they take down, which must finish first.
+
+    private fun minimise() = post("− (bubble)") { dismissal.minimise() }
+
+    private fun close() = post("× (closed until the car is switched off or the app opened)") { dismissal.close() }
+
+    private fun restore() = post("bubble tapped (card back)") { dismissal.restore() }
+
+    private fun post(what: String, change: () -> Unit) {
+        main.post {
+            change()
+            DiagLog.event(appContext, TAG, "🪟 floating trip card: $what")
+            hide()
+            runCatching { tick() }.onFailure { logFailureOnce("tick", it) }
+        }
     }
 
     // ── Window ────────────────────────────────────────────────────────────────
 
-    private fun show() {
+    private fun show(mode: Mode) {
         if (root != null) return
         try {
             val ctx = createWindowContext()
             val wm = windowManager ?: ctx.getSystemService(WindowManager::class.java)?.also { windowManager = it } ?: return
-            val viewModel = AppViewModels.dashboard(appContext as Application)
-            val compact = FloatingTripCardPrefs.isCompact(appContext)
-            scale.floatValue = FloatingTripCardPrefs.scale(appContext, compact)
+            val bubble = mode == Mode.BUBBLE
+            val compact = mode == Mode.COMPACT
+            val density = ctx.resources.displayMetrics.density
             val overlayOwner = OverlayOwner()
-            val frame = DragFrame(ctx, ::onDragStart, ::onDragBy, ::onDragEnd, ::onPinch, ::onPinchEnd)
+            val frame = DragFrame(
+                ctx,
+                handlePx = { if (bubble) 0 else (HANDLE_TOUCH_DP * density * scale.floatValue).roundToInt() },
+                onStart = ::onDragStart, onMove = ::onDragBy, onEnd = ::onDragEnd,
+                onResizeStart = ::onResizeStart, onResize = ::onResizeBy, onResizeEnd = ::onResizeEnd,
+            )
             frame.setViewTreeLifecycleOwner(overlayOwner)
             frame.setViewTreeSavedStateRegistryOwner(overlayOwner)
+            val (width, height) = if (bubble) {
+                val size = floatingTripBubbleWindowSize()
+                (size.width.value * density).roundToInt() to (size.height.value * density).roundToInt()
+            } else {
+                scale.floatValue = FloatingTripCardPrefs.scale(appContext, compact)
+                windowSizePx(ctx, compact, scale.floatValue)
+            }
             frame.addView(ComposeView(ctx).apply {
-                setContent {
-                    FloatingTripCardWindow(viewModel = viewModel, compact = compact, scale = scale, onOpenApp = ::openApp)
+                if (bubble) {
+                    setContent { FloatingTripBubble(onRestore = ::restore) }
+                } else {
+                    val viewModel = AppViewModels.dashboard(appContext as Application)
+                    setContent {
+                        FloatingTripCardWindow(
+                            viewModel = viewModel,
+                            compact = compact,
+                            scale = scale,
+                            controlsShown = controlsShown,
+                            onOpenApp = ::openApp,
+                            onMinimise = ::minimise,
+                            onClose = ::close,
+                        )
+                    }
                 }
             })
-            val saved = FloatingTripCardPrefs.position(appContext)
-            val density = ctx.resources.displayMetrics.density
-            val (width, height) = windowSizePx(ctx, compact, scale.floatValue)
+            val metrics = ctx.resources.displayMetrics
+            val saved = FloatingTripCardPrefs.position(appContext, bubble)
             val lp = WindowManager.LayoutParams(
                 width,
                 height,
@@ -289,26 +468,34 @@ class FloatingTripCard(
                 PixelFormat.TRANSLUCENT,
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
-                // First time: the top left, below the status bar.
-                x = saved?.first ?: (DEFAULT_LEFT_DP * density).roundToInt()
-                y = saved?.second ?: (DEFAULT_TOP_DP * density).roundToInt()
-                title = "BYD Trip Stats trip card"
+                // First time: the card at the top left, below the status bar; the bubble at the
+                // bottom right, just above the car's own bar.
+                x = saved?.first ?: if (bubble) metrics.widthPixels - width - (BUBBLE_EDGE_DP * density).roundToInt()
+                    else (DEFAULT_LEFT_DP * density).roundToInt()
+                y = saved?.second ?: if (bubble) metrics.heightPixels - height - (BUBBLE_EDGE_DP * density).roundToInt()
+                    else (DEFAULT_TOP_DP * density).roundToInt()
+                title = if (bubble) "BYD Trip Stats trip card bubble" else "BYD Trip Stats trip card"
             }
             // Put up larger than where it was left, or on a smaller screen: still all on screen.
             clampOnScreen(ctx, lp)
+            // Crash guard: noted before the window goes up, so a crash in its first frame finds it.
+            if (Build.VERSION.SDK_INT >= 30) FloatingTripCardPrefs.markUp(appContext, Process.myPid())
             overlayOwner.start()
             wm.addView(frame, lp)
             root = frame
             owner = overlayOwner
             params = lp
             touchable = false
-            shownCompact = compact
+            controlsShown.value = false
+            shown = mode
         } catch (t: Throwable) {
             logFailureOnce("show", t)
             owner?.destroy()
             root = null
             owner = null
             params = null
+            shown = null
+            if (Build.VERSION.SDK_INT >= 30) FloatingTripCardPrefs.clearUp(appContext)
         }
     }
 
@@ -319,9 +506,13 @@ class FloatingTripCard(
         root = null
         owner = null
         params = null
+        shown = null
+        controlsShown.value = false
+        if (Build.VERSION.SDK_INT >= 30) FloatingTripCardPrefs.clearUp(appContext)
     }
 
     private fun setTouchable(on: Boolean) {
+        controlsShown.value = on && shown != Mode.BUBBLE
         val lp = params ?: return
         if (on == touchable) return
         lp.flags = if (on) BASE_FLAGS else BASE_FLAGS or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
@@ -335,22 +526,45 @@ class FloatingTripCard(
         dragStartY = lp.y
     }
 
-    /** Two fingers: [factor] larger (or smaller) since the last step, within the limits. */
-    private fun onPinch(factor: Float) {
-        val next = FloatingTripCardPrefs.clampScale(scale.floatValue * factor)
+    /** [dx], [dy]: how far the finger has moved since the drag began, in screen pixels. */
+    private fun onDragBy(dx: Float, dy: Float) {
+        val lp = params ?: return
+        val frame = root ?: return
+        // Held on screen, so it can't be dragged out of reach.
+        lp.x = dragStartX + dx.roundToInt()
+        lp.y = dragStartY + dy.roundToInt()
+        clampOnScreen(frame.context, lp)
+        runCatching { windowManager?.updateViewLayout(frame, lp) }
+    }
+
+    private fun onDragEnd() {
+        val lp = params ?: return
+        FloatingTripCardPrefs.savePosition(appContext, lp.x, lp.y, bubble = shown == Mode.BUBBLE)
+    }
+
+    private fun onResizeStart() {
+        val lp = params ?: return
+        resizeStartScale = scale.floatValue
+        resizeStartWidth = lp.width
+        resizeStartHeight = lp.height
+    }
+
+    /** The corner arrow, [dx], [dy] pixels from where it was picked up. */
+    private fun onResizeBy(dx: Float, dy: Float) {
+        val next = resizedScale(resizeStartScale, resizeStartWidth, resizeStartHeight, dx, dy)
         if (next == scale.floatValue) return
         scale.floatValue = next
         val lp = params ?: return
         val frame = root ?: return
-        val (width, height) = windowSizePx(frame.context, shownCompact, next)
+        val (width, height) = windowSizePx(frame.context, shown == Mode.COMPACT, next)
         lp.width = width
         lp.height = height
         clampOnScreen(frame.context, lp)
         runCatching { windowManager?.updateViewLayout(frame, lp) }
     }
 
-    private fun onPinchEnd() {
-        FloatingTripCardPrefs.saveScale(appContext, shownCompact, scale.floatValue)
+    private fun onResizeEnd() {
+        FloatingTripCardPrefs.saveScale(appContext, shown == Mode.COMPACT, scale.floatValue)
         // Growing near an edge may have moved it back onto the screen.
         params?.let { FloatingTripCardPrefs.savePosition(appContext, it.x, it.y) }
     }
@@ -367,22 +581,6 @@ class FloatingTripCard(
         val metrics = ctx.resources.displayMetrics
         lp.x = lp.x.coerceIn(0, (metrics.widthPixels - lp.width).coerceAtLeast(0))
         lp.y = lp.y.coerceIn(0, (metrics.heightPixels - lp.height).coerceAtLeast(0))
-    }
-
-    /** [dx], [dy]: how far the finger has moved since the drag began, in screen pixels. */
-    private fun onDragBy(dx: Float, dy: Float) {
-        val lp = params ?: return
-        val frame = root ?: return
-        // Held on screen, so it can't be dragged out of reach.
-        lp.x = dragStartX + dx.roundToInt()
-        lp.y = dragStartY + dy.roundToInt()
-        clampOnScreen(frame.context, lp)
-        runCatching { windowManager?.updateViewLayout(frame, lp) }
-    }
-
-    private fun onDragEnd() {
-        val lp = params ?: return
-        FloatingTripCardPrefs.savePosition(appContext, lp.x, lp.y)
     }
 
     /** A tap on the card: the app, which hides the card as it comes up. */
@@ -403,6 +601,39 @@ class FloatingTripCard(
             .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
     }
 
+    // ── Crash guard ───────────────────────────────────────────────────────────
+
+    /**
+     * At start: if the card was up when the last process ended, how it ended (Android 11+ keeps a
+     * record). A crash or an ANR turns the card off, once, before it can go up again.
+     */
+    private fun checkLastExit() {
+        val pid = FloatingTripCardPrefs.upPid(appContext)
+        if (pid == 0) return
+        FloatingTripCardPrefs.clearUp(appContext)
+        if (pid == Process.myPid() || Build.VERSION.SDK_INT < 30) return
+        val reason = lastExitReason(pid)
+        if (reason == null) {
+            DiagLog.event(appContext, TAG, "🪟 floating trip card was up when pid $pid ended: no exit record")
+            return
+        }
+        if (floatingCardCrashExit(reason)) {
+            FloatingTripCardPrefs.turnOffAfterCrash(appContext)
+            DiagLog.event(
+                appContext, TAG,
+                "🪟 floating trip card turned off: pid $pid ended (${exitReasonName(reason)}) while it was up",
+            )
+        } else {
+            DiagLog.event(appContext, TAG, "🪟 floating trip card was up when pid $pid ended (${exitReasonName(reason)})")
+        }
+    }
+
+    @RequiresApi(30)
+    private fun lastExitReason(pid: Int): Int? {
+        val am = appContext.getSystemService(ActivityManager::class.java) ?: return null
+        return am.getHistoricalProcessExitReasons(appContext.packageName, pid, 1).firstOrNull()?.reason
+    }
+
     // ── Permission ────────────────────────────────────────────────────────────
 
     /**
@@ -416,7 +647,7 @@ class FloatingTripCard(
 
         fun request() {
             if (granted || attempts >= MAX_GRANT_ATTEMPTS) return
-            val now = android.os.SystemClock.elapsedRealtime()
+            val now = SystemClock.elapsedRealtime()
             if (lastMs != 0L && now - lastMs < GRANT_RETRY_MS) return
             lastMs = now
             val attempt = ++attempts
@@ -449,61 +680,49 @@ class FloatingTripCard(
     }
 
     /**
-     * The card's root: hands taps to the card (its trips, or the tap that opens the app) and takes
-     * over once the finger moves, so the card follows it, or as soon as a second finger comes down,
-     * for a pinch. Screen coordinates for the drag: the window moves under the finger, so positions
-     * inside it would chase themselves. After a pinch the card stays put until every finger is up,
-     * so lifting one finger doesn't jerk it across the screen.
+     * The window's root: hands taps to the card (its trips, −, ×, the tap that opens the app, or the
+     * bubble's) and takes over once the finger moves, so the window follows it. A finger that comes
+     * down on the corner arrow ([handlePx] square in the bottom-right corner; 0: none) resizes the
+     * card instead. Screen coordinates: the window moves and grows under the finger, so positions
+     * inside it would chase themselves.
      */
     @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
     private class DragFrame(
         context: Context,
+        private val handlePx: () -> Int,
         private val onStart: () -> Unit,
         private val onMove: (Float, Float) -> Unit,
         private val onEnd: () -> Unit,
-        private val onPinch: (Float) -> Unit,
-        private val onPinchEnd: () -> Unit,
+        private val onResizeStart: () -> Unit,
+        private val onResize: (Float, Float) -> Unit,
+        private val onResizeEnd: () -> Unit,
     ) : FrameLayout(context) {
         private val slop = ViewConfiguration.get(context).scaledTouchSlop
         private var downX = 0f
         private var downY = 0f
         private var dragging = false
-        private var pinching = false
-        private val pinch = ScaleGestureDetector(context, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
-            override fun onScale(detector: ScaleGestureDetector): Boolean {
-                onPinch(detector.scaleFactor)
-                return true
-            }
-
-            override fun onScaleEnd(detector: ScaleGestureDetector) = onPinchEnd()
-        }).apply {
-            // Double-tap-and-slide would resize instead of moving the card.
-            isQuickScaleEnabled = false
-        }
+        private var resizing = false
 
         private fun pastSlop(ev: MotionEvent) = abs(ev.rawX - downX) > slop || abs(ev.rawY - downY) > slop
 
-        // Every event passes here once, whoever handles it, so the pinch detector sees them all.
+        private fun onHandle(ev: MotionEvent): Boolean {
+            val handle = handlePx()
+            return handle > 0 && ev.x >= width - handle && ev.y >= height - handle
+        }
+
         override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-            pinch.onTouchEvent(ev)
-            when (ev.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    downX = ev.rawX
-                    downY = ev.rawY
-                    dragging = false
-                    pinching = false
-                }
-                MotionEvent.ACTION_POINTER_DOWN -> {
-                    if (dragging) onEnd()
-                    dragging = false
-                    pinching = true
-                }
+            if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+                downX = ev.rawX
+                downY = ev.rawY
+                dragging = false
+                resizing = onHandle(ev)
+                if (resizing) onResizeStart()
             }
             return super.dispatchTouchEvent(ev)
         }
 
         override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
-            if (pinching) return true
+            if (resizing) return true
             if (ev.actionMasked == MotionEvent.ACTION_MOVE && !dragging && pastSlop(ev)) {
                 dragging = true
                 onStart()
@@ -513,17 +732,21 @@ class FloatingTripCard(
 
         override fun onTouchEvent(ev: MotionEvent): Boolean {
             when (ev.actionMasked) {
-                MotionEvent.ACTION_MOVE -> if (!pinching) {
-                    if (!dragging && pastSlop(ev)) {
-                        dragging = true
-                        onStart()
+                MotionEvent.ACTION_MOVE -> when {
+                    resizing -> onResize(ev.rawX - downX, ev.rawY - downY)
+                    else -> {
+                        if (!dragging && pastSlop(ev)) {
+                            dragging = true
+                            onStart()
+                        }
+                        if (dragging) onMove(ev.rawX - downX, ev.rawY - downY)
                     }
-                    if (dragging) onMove(ev.rawX - downX, ev.rawY - downY)
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (resizing) onResizeEnd()
                     if (dragging) onEnd()
                     dragging = false
-                    pinching = false
+                    resizing = false
                 }
             }
             return true
@@ -555,10 +778,16 @@ class FloatingTripCard(
         const val STATIONARY_KMH = 1.0
         const val GRANT_RETRY_MS = 10 * 60_000L
         const val MAX_GRANT_ATTEMPTS = 3
+        /** The driver's × and − last until the car has read off this long: switched off, not a red light. */
+        const val FORGET_AFTER_OFF_MS = 30_000L
 
         const val BASE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
         const val DEFAULT_LEFT_DP = 24
         const val DEFAULT_TOP_DP = 72
+        /** The bubble's distance from the screen's right and bottom edges (the window has its own margin too). */
+        const val BUBBLE_EDGE_DP = 8
+        /** The corner arrow's touch area, a square in the card's bottom-right corner (times the card's scale). */
+        const val HANDLE_TOUCH_DP = 44
     }
 }

@@ -11,6 +11,7 @@ import com.byd.tripstats.R
 import com.byd.tripstats.runtimebridge.RuntimeExtensionBridge
 import com.byd.tripstats.sdk.AaosPlatform
 import com.byd.tripstats.service.CameraScreenWatch
+import com.byd.tripstats.util.OverlayPermission
 import com.byd.tripstats.util.DiagLog
 import dadb.AdbKeyPair
 import dadb.Dadb
@@ -559,14 +560,14 @@ object AdbPermissionManager {
      * the user turned the widget on. Returns a short outcome for diag.log.
      */
     suspend fun grantOverlayPermission(context: Context): String = withContext(Dispatchers.IO) {
-        if (Settings.canDrawOverlays(context)) return@withContext "granted"
+        if (OverlayPermission.granted(context)) return@withContext "granted"
         if (!isSetupComplete(context)) return@withContext "no adb setup"
         val results = runShellBatch(
             context,
             listOf("appops set --user ${AaosPlatform.myUserId} ${context.packageName} SYSTEM_ALERT_WINDOW allow"),
         )
         if (results.isEmpty()) return@withContext "adb channel not available"
-        if (Settings.canDrawOverlays(context)) "granted now"
+        if (OverlayPermission.granted(context)) "granted now"
         else "still missing :: " + results.joinToString(" | ") { "${it.exitCode} ${it.output.take(80)}" }
     }
 

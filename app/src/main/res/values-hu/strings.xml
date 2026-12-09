@@ -1407,8 +1407,10 @@
     <string name="essentials_trip_card_in_app">Az alkalmazásban</string>
     <string name="essentials_trip_card_floating">Lebegve is: a teljes kártya</string>
     <string name="essentials_trip_card_floating_compact">Lebegve is: kompakt kártya</string>
-    <string name="essentials_trip_card_floating_hint">Más alkalmazások fölött, amíg az autó be van kapcsolva és az alkalmazás nincs a képernyőn, P-ben is. R-ben és a kamerakép fölött soha. Álló autónál húzással áthelyezhető, két ujjal átméretezhető, és válthatók az utak; máshová koppintva megnyílik az alkalmazás.</string>
-    <string name="essentials_trip_card_floating_unavailable">Ennél az autónál nem érhető el: az alkalmazás nem tudja, mikor van R-ben, és semmi sem takarhatja a tolatókamerát.</string>
+    <string name="essentials_trip_card_floating_hint">Más alkalmazások fölött, amíg az autó be van kapcsolva és az alkalmazás nincs a képernyőn, P-ben is. R-ben és a kamerakép fölött soha. Álló autónál húzással áthelyezhető, a sarokban lévő nyíl húzásával átméretezhető, és válthatók az utak; a − buborékká teszi, az × bezárja az autó következő kikapcsolásáig vagy az alkalmazás megnyitásáig, máshová koppintva pedig megnyílik az alkalmazás.</string>
+    <string name="essentials_trip_card_minimise">Kicsinyítés</string>
+    <string name="essentials_trip_card_restore">Útkártya megjelenítése</string>
+    <string name="essentials_trip_card_floating_crashed">Kikapcsolva: az alkalmazás váratlanul leállt, miközben a lebegő kártya látható volt. Válaszd ki újra, hogy visszakapd.</string>
     <string name="essentials_move_up">Fel</string>
     <string name="essentials_move_down">Le</string>
     <string name="essentials_trip_slot">Utazás %1$d</string>

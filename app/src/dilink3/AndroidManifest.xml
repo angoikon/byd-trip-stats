@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    dilink3 flavor only — merged into the main manifest. The dilink5 build stays exactly as it was.
+    dilink3 flavor only — merged into the main manifest. The dilink5 build has its own (src/dilink5).
 
     Android Automotive head units (DiLink 100 / Atto 3 EVO, Android 14) run this build. BYD's own
     service refuses the bydauto getters to a third-party app there, so the car's readings come from
@@ -20,7 +20,8 @@
     <uses-permission android:name="android.car.permission.CAR_EXTERIOR_ENVIRONMENT" />
     <uses-permission android:name="android.car.permission.CAR_ENERGY_PORTS" />
     <!-- Driving widget (service/DrivingWidget): Android covers the app's screen out of P there, but
-         not an overlay. Granted over the adb channel only after the user turns the widget on. -->
+         not an overlay. Granted over the adb channel only after the user turns the widget on. Also
+         the floating trip card's (service/FloatingTripCard). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- Floating trip card (service/CameraScreenWatch): which app's screen is in front, so the card
          steps aside for the car's camera view. Granted over the adb channel while the card is on. -->

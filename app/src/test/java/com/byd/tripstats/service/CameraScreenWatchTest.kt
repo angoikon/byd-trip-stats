@@ -99,9 +99,25 @@ class CameraScreenWatchTest {
     }
 
     @Test fun `only BYD's camera screens count`() {
-        assertTrue("com.byd.avc" in CameraScreenWatch.CAMERA_PACKAGES)
-        assertTrue("com.byd.avm" in CameraScreenWatch.CAMERA_PACKAGES)
-        assertFalse(launcher in CameraScreenWatch.CAMERA_PACKAGES)
-        assertFalse(nav in CameraScreenWatch.CAMERA_PACKAGES)
+        assertTrue(isCameraScreen("com.byd.avc"))
+        assertTrue(isCameraScreen("com.byd.avm"))
+        assertFalse(isCameraScreen(launcher))
+        assertFalse(isCameraScreen(nav))
+        assertFalse(isCameraScreen(null))
+    }
+
+    @Test fun `a BYD camera app of a model not seen yet is known by its name`() {
+        assertTrue(isCameraScreen("com.byd.apa"))
+        assertTrue(isCameraScreen("com.byd.panorama"))
+        assertTrue(isCameraScreen("com.byd.cameramanager"))
+        assertTrue(isCameraScreen("com.ts.avm"))
+    }
+
+    @Test fun `names that only contain those letters don't count, nor other makers' cameras`() {
+        // "apa" inside a word, and "camera" outside BYD's own apps.
+        assertFalse(isCameraScreen("com.byd.capacity"))
+        assertFalse(isCameraScreen("com.byd.tripstats"))
+        assertFalse(isCameraScreen("com.android.camera2"))
+        assertFalse(isCameraScreen("com.byd"))
     }
 }

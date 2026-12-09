@@ -14,23 +14,35 @@ import android.os.Process
  *
  * Read from Android's record of which app's screen comes up and goes ([UsageStatsManager]), which
  * needs usage access: the app grants it itself over the adb channel, with the card's other
- * permission. Without it the record reads empty and the cameras never count as up; the card is
- * still never shown in R (the gear rule).
+ * permission. Without it the watch is [CameraLook.BLIND]: where the car reports its gear the card
+ * still never shows in R (the gear rule); where it doesn't (DiLink 5), the card waits for the watch.
  */
 internal class CameraScreenWatch(context: Context) {
+    private val appContext = context.applicationContext
     private val usage: UsageStatsManager? =
-        runCatching { context.applicationContext.getSystemService(UsageStatsManager::class.java) }.getOrNull()
+        runCatching { appContext.getSystemService(UsageStatsManager::class.java) }.getOrNull()
     private val inFront = ScreenInFront(lookbackMs = LOOKBACK_MS, settleMs = SETTLE_MS)
+    /** Whether any screen change has been read yet: proof the record reaches this app. */
+    private var sawAnyScreen = false
 
-    /** The app whose screen is in front, as of the last [cameraOnScreen]; null when unknown. */
+    /** The app whose screen is in front, as of the last [look]; null when unknown. */
     val screenInFront: String? get() = inFront.top
 
-    fun cameraOnScreen(nowMs: Long = System.currentTimeMillis()): Boolean {
-        val manager = usage ?: return false
+    fun look(nowMs: Long = System.currentTimeMillis()): CameraLook {
+        val manager = usage ?: return CameraLook.BLIND
+        if (!hasUsageAccess(appContext)) return CameraLook.BLIND
         val from = inFront.readFrom(nowMs)
         // A failed read keeps the last answer: the next look, half a second on, reads from the same place.
-        read(manager, from, nowMs)?.let { inFront.update(nowMs, it) }
-        return inFront.top in CAMERA_PACKAGES
+        read(manager, from, nowMs)?.let { changes ->
+            if (changes.isNotEmpty()) sawAnyScreen = true
+            inFront.update(nowMs, changes)
+        }
+        return when {
+            // Usage access granted but nothing read yet: the record may be off on this head unit.
+            !sawAnyScreen -> CameraLook.BLIND
+            isCameraScreen(inFront.top) -> CameraLook.CAMERA
+            else -> CameraLook.OTHER
+        }
     }
 
     private fun read(manager: UsageStatsManager, fromMs: Long, toMs: Long): List<ScreenChange>? = runCatching {
@@ -53,7 +65,9 @@ internal class CameraScreenWatch(context: Context) {
          * - `com.byd.avc` (AutoVideoActivity): the Seal's 360° and reversing view, DiLink 3. Seen
          *   in Android's record for R and for the cameras turned on by hand (2026-12-09).
          * - `com.byd.avm`: the reversing view on a Sealion 7, DiLink 5 (seen in front through a
-         *   reverse, 2026-09-30). The card isn't offered on DiLink 5 yet.
+         *   reverse, 2026-09-30).
+         * Other models' are matched by name ([isCameraScreen]); diag.log's `🪟 in front:` lines
+         * name BYD's screens as they come up, to add a car whose camera app this doesn't know.
          */
         val CAMERA_PACKAGES = setOf("com.byd.avc", "com.byd.avm")
 
@@ -70,6 +84,32 @@ internal class CameraScreenWatch(context: Context) {
         }.getOrDefault(false)
     }
 }
+
+/** What [CameraScreenWatch.look] found. */
+internal enum class CameraLook {
+    /** A camera screen is in front. */
+    CAMERA,
+    /** Another screen is in front (or none known since the last one left). */
+    OTHER,
+    /** Can't tell: no usage access, or nothing read from Android's record yet. */
+    BLIND,
+}
+
+/**
+ * Whether [packageName] is one of the car's camera screens: a known one ([CameraScreenWatch.CAMERA_PACKAGES]),
+ * or a BYD app named like one (a part `avc`, `avm`, `apa`, `pano…` or `…camera…`), for models not
+ * seen yet. Taking another BYD screen for a camera only hides the card while it is up.
+ */
+internal fun isCameraScreen(packageName: String?): Boolean {
+    if (packageName == null) return false
+    if (packageName in CameraScreenWatch.CAMERA_PACKAGES) return true
+    if (!packageName.startsWith("com.byd.") && !packageName.startsWith("com.ts.")) return false
+    return packageName.split('.').drop(2).any { part ->
+        part in CAMERA_NAME_PARTS || part.startsWith("pano") || part.contains("camera")
+    }
+}
+
+private val CAMERA_NAME_PARTS = setOf("avc", "avm", "apa")
 
 /** An app's screen coming to the front ([cameUp]) or leaving it, at [atMs] (wall clock). */
 internal data class ScreenChange(val atMs: Long, val packageName: String, val cameUp: Boolean)

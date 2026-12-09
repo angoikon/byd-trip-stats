@@ -1407,8 +1407,10 @@
     <string name="essentials_trip_card_in_app">В приложении</string>
     <string name="essentials_trip_card_floating">Ещё и поверх: вся карточка</string>
     <string name="essentials_trip_card_floating_compact">Ещё и поверх: компактная карточка</string>
-    <string name="essentials_trip_card_floating_hint">Поверх других приложений, пока машина включена, а приложение не на экране, в том числе в P. Никогда в R и никогда поверх изображения с камер. На стоянке её можно перетащить, изменить размер двумя пальцами или переключить поездку; нажатие в другом месте открывает приложение.</string>
-    <string name="essentials_trip_card_floating_unavailable">Недоступно на этой машине: приложение не знает, когда включена R, а камеру заднего вида ничто не должно закрывать.</string>
+    <string name="essentials_trip_card_floating_hint">Поверх других приложений, пока машина включена, а приложение не на экране, в том числе в P. Никогда в R и никогда поверх изображения с камер. На стоянке её можно перетащить, изменить размер, потянув за стрелку в углу, или переключить поездку; − превращает её в пузырёк, × закрывает её до следующего выключения машины или до открытия приложения, а нажатие в другом месте открывает приложение.</string>
+    <string name="essentials_trip_card_minimise">Свернуть</string>
+    <string name="essentials_trip_card_restore">Показать карточку поездки</string>
+    <string name="essentials_trip_card_floating_crashed">Отключено: приложение неожиданно остановилось, пока плавающая карточка была на экране. Выберите её снова, чтобы вернуть.</string>
     <string name="essentials_move_up">Вверх</string>
     <string name="essentials_move_down">Вниз</string>
     <string name="essentials_trip_slot">Путешествие %1$d</string>

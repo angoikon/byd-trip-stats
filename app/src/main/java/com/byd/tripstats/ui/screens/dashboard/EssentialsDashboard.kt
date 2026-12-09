@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -211,7 +212,7 @@ fun EssentialsDashboard(
             current = shownCards,
             floating = remember { FloatingTripCardPrefs.isEnabled(context) },
             compact = remember { FloatingTripCardPrefs.isCompact(context) },
-            floatingAvailable = remember { FloatingTripCardPrefs.isAvailable },
+            turnedOffAfterCrash = remember { FloatingTripCardPrefs.turnedOffAfterCrash(context) },
             onSave = { cards, floating, compact ->
                 showCardsDialog = false
                 // The telemetry service picks it up on its next tick, and asks for the permission.
@@ -498,10 +499,12 @@ private fun TripCard(
     modifier: Modifier = Modifier,
     /**
      * Over other apps ([FloatingTripCardWindow]): no controls and nothing that opens a dialog; the
-     * tabs still switch, and a tap anywhere else is [onOpenApp].
+     * tabs still switch, and a tap anywhere else is [onOpenApp]. [windowButtons]: the window's own
+     * − and ×, at the end of the tabs.
      */
     floating: Boolean = false,
     onOpenApp: () -> Unit = {},
+    windowButtons: (@Composable () -> Unit)? = null,
 ) {
     val shownSlot = data.shownSlot
     // The open drive's figures: the current trip's, and the live part of a running Trip 1 / Trip 2.
@@ -523,13 +526,22 @@ private fun TripCard(
                     .then(if (figuresWidth != null) Modifier.width(figuresWidth) else Modifier.fillMaxWidth())
                     .padding(horizontal = TRIP_CARD_PADDING, vertical = 12.dp)
             ) {
-                TripTabs(
-                    shownSlot = shownSlot,
-                    currentRecording = isInTrip,
-                    journeys = data.journeys,
-                    onShow = data.journeyActions.show,
-                    modifier = Modifier.fillMaxWidth().height(TAB_HEIGHT)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(TAB_HEIGHT),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TripTabs(
+                        shownSlot = shownSlot,
+                        currentRecording = isInTrip,
+                        journeys = data.journeys,
+                        onShow = data.journeyActions.show,
+                        modifier = Modifier.weight(1f).fillMaxHeight()
+                    )
+                    if (windowButtons != null) {
+                        Spacer(Modifier.width(10.dp))
+                        windowButtons()
+                    }
+                }
                 Spacer(Modifier.height(10.dp))
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f)) {
                     val range: @Composable (Modifier) -> Unit = { m ->
@@ -609,19 +621,190 @@ private fun TripCard(
 
 /**
  * What the floating trip card's window holds (service/FloatingTripCard): the trip card in the app's
- * theme, full or [compact], drawn [scale] times its size (the driver pinches it), so the window,
- * which wraps it, grows and shrinks with it. The full card is the dashboard's without the car, the
- * controls or anything that opens a dialog, at the size where the range still sits beside the
- * figures; the compact one is [CompactTripCard]. It reads the process's one dashboard ViewModel, so
- * its figures are the dashboard's own. The margin keeps the card's shadow inside the window.
+ * theme, full or [compact], drawn [scale] times its size (the driver resizes it from its corner
+ * arrow), so the window, which is sized to it, grows and shrinks with it. The full card is the
+ * dashboard's without the car, the controls or anything that opens a dialog, at the size where the
+ * range still sits beside the figures; the compact one is [CompactTripCard]. It reads the process's
+ * one dashboard ViewModel, so its figures are the dashboard's own. The margin keeps the card's
+ * shadow inside the window.
+ *
+ * While the window takes touches ([controlsShown]: the car standing still) it also shows its −
+ * ([onMinimise]: the bubble), × ([onClose]) and the arrow in its bottom-right corner, which the
+ * window itself handles (a drag there resizes). Their room is kept while they're hidden, so nothing
+ * moves when the car stops or sets off.
  */
 @Composable
 internal fun FloatingTripCardWindow(
     viewModel: DashboardViewModel,
     compact: Boolean,
     scale: State<Float>,
+    controlsShown: State<Boolean>,
     onOpenApp: () -> Unit,
+    onMinimise: () -> Unit,
+    onClose: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val prefs = remember { PreferencesManager(context.applicationContext) }
+    FloatingWindowTheme(scale = scale.value) {
+        val telemetry by viewModel.displayTelemetry.collectAsState()
+        val isInTrip by viewModel.isInTrip.collectAsState()
+        val tripDataPoints by viewModel.tripDataPoints.collectAsState()
+        val liveDistanceKm by viewModel.liveDistanceKm.collectAsState()
+        val liveOdometerDistanceKm by viewModel.liveOdometerDistanceKm.collectAsState()
+        val distanceSinceChargeKm by viewModel.distanceSinceLastChargeKm.collectAsState()
+        val liveSessionStartMs by viewModel.liveSessionStartMs.collectAsState()
+        val liveOffStateMs by viewModel.liveOffStateMs.collectAsState()
+        val liveAccumulatedKwh by viewModel.liveAccumulatedKwh.collectAsState()
+        val unitSystem by prefs.unitSystem.collectAsState(initial = prefs.getCachedUnitSystem())
+        val selectedCar by prefs.selectedCarConfig.collectAsState(initial = prefs.getCachedSelectedCarConfig())
+        val data = rememberEssentialsData(viewModel)
+        val shown = telemetry
+        val buttonsShown = controlsShown.value
+        if (shown != null) {
+            Box(modifier = Modifier.padding(FLOATING_CARD_MARGIN)) {
+                if (compact) {
+                    val elapsedMs = rememberTripElapsedMs(liveSessionStartMs, liveOffStateMs)
+                    CompactTripCard(
+                        telemetry = shown,
+                        data = data,
+                        tripDataPoints = tripDataPoints,
+                        isInTrip = isInTrip,
+                        live = liveTripFigures(liveDistanceKm, liveOdometerDistanceKm, liveAccumulatedKwh, elapsedMs),
+                        unitSystem = unitSystem,
+                        onOpenApp = onOpenApp,
+                        modifier = Modifier.size(COMPACT_CARD_WIDTH, COMPACT_CARD_HEIGHT),
+                        windowButtons = {
+                            FloatingWindowButtons(
+                                shown = buttonsShown,
+                                vertical = true,
+                                size = COMPACT_BUTTON_SIZE,
+                                onMinimise = onMinimise,
+                                onClose = onClose,
+                            )
+                        },
+                    )
+                } else {
+                    TripCard(
+                        telemetry = shown,
+                        vehicleSnapshot = null,
+                        data = data,
+                        tripDataPoints = tripDataPoints,
+                        isInTrip = isInTrip,
+                        autoTripDetection = false,
+                        onStartTrip = {},
+                        onEndTrip = {},
+                        onToggleAutoDetection = {},
+                        tripDistanceKm = liveDistanceKm,
+                        distanceSinceChargeKm = distanceSinceChargeKm,
+                        liveSessionStartMs = liveSessionStartMs,
+                        liveOffStateMs = liveOffStateMs,
+                        liveOdometerDistanceKm = liveOdometerDistanceKm,
+                        liveAccumulatedKwh = liveAccumulatedKwh,
+                        unitSystem = unitSystem,
+                        selectedCar = selectedCar,
+                        figuresWidth = null,
+                        onOpenRangeChart = {},
+                        onPickCar = {},
+                        modifier = Modifier.size(FLOATING_CARD_WIDTH, FLOATING_CARD_HEIGHT),
+                        floating = true,
+                        onOpenApp = onOpenApp,
+                        windowButtons = {
+                            FloatingWindowButtons(
+                                shown = buttonsShown,
+                                vertical = false,
+                                size = TAB_HEIGHT,
+                                onMinimise = onMinimise,
+                                onClose = onClose,
+                            )
+                        },
+                    )
+                }
+                if (buttonsShown) {
+                    // Drawn only: the window takes a drag that starts on it (FloatingTripCard.DragFrame).
+                    Icon(
+                        imageVector = Icons.Filled.SouthEast,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(5.dp)
+                            .size(RESIZE_ARROW_SIZE)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The floating card's − and ×, styled as its unselected tabs. Their room is kept while they're
+ * hidden ([shown] false: the car moving, the window letting touches through).
+ */
+@Composable
+private fun FloatingWindowButtons(
+    shown: Boolean,
+    vertical: Boolean,
+    size: Dp,
+    onMinimise: () -> Unit,
+    onClose: () -> Unit,
+) {
+    val buttons: @Composable () -> Unit = {
+        FloatingWindowButton(Icons.Filled.Remove, stringResource(R.string.essentials_trip_card_minimise), shown, size, onMinimise)
+        FloatingWindowButton(Icons.Filled.Close, stringResource(R.string.close), shown, size, onClose)
+    }
+    if (vertical) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { buttons() }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { buttons() }
+    }
+}
+
+@Composable
+private fun FloatingWindowButton(icon: ImageVector, label: String, shown: Boolean, size: Dp, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .alpha(if (shown) 1f else 0f)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            .clickable(enabled = shown, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(size * 0.55f))
+    }
+}
+
+/**
+ * The floating card minimised (its −): the app's icon in a bubble, at the bottom right until the
+ * driver drags it elsewhere. A tap brings the card back ([onRestore]).
+ */
+@Composable
+internal fun FloatingTripBubble(onRestore: () -> Unit) {
+    FloatingWindowTheme(scale = 1f) {
+        Box(
+            modifier = Modifier
+                .padding(FLOATING_CARD_MARGIN)
+                .size(BUBBLE_SIZE)
+                .shadow(6.dp, CircleShape)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                .clickable(onClick = onRestore),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(R.mipmap.ic_launcher_round),
+                contentDescription = stringResource(R.string.essentials_trip_card_restore),
+                modifier = Modifier.size(BUBBLE_SIZE - 6.dp).clip(CircleShape)
+            )
+        }
+    }
+}
+
+/** The floating windows' theme: the app's own (light, dark or Neon), drawn [scale] times its size. */
+@Composable
+private fun FloatingWindowTheme(scale: Float, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { PreferencesManager(context.applicationContext) }
     val themeMode by prefs.themeMode.collectAsState(initial = prefs.getCachedThemeMode())
@@ -633,81 +816,31 @@ internal fun FloatingTripCardWindow(
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
     val base = LocalDensity.current
-    CompositionLocalProvider(LocalDensity provides Density(base.density * scale.value, base.fontScale)) {
-        BydTripStatsTheme(darkTheme = darkTheme, neon = neon) {
-            val telemetry by viewModel.displayTelemetry.collectAsState()
-            val isInTrip by viewModel.isInTrip.collectAsState()
-            val tripDataPoints by viewModel.tripDataPoints.collectAsState()
-            val liveDistanceKm by viewModel.liveDistanceKm.collectAsState()
-            val liveOdometerDistanceKm by viewModel.liveOdometerDistanceKm.collectAsState()
-            val distanceSinceChargeKm by viewModel.distanceSinceLastChargeKm.collectAsState()
-            val liveSessionStartMs by viewModel.liveSessionStartMs.collectAsState()
-            val liveOffStateMs by viewModel.liveOffStateMs.collectAsState()
-            val liveAccumulatedKwh by viewModel.liveAccumulatedKwh.collectAsState()
-            val unitSystem by prefs.unitSystem.collectAsState(initial = prefs.getCachedUnitSystem())
-            val selectedCar by prefs.selectedCarConfig.collectAsState(initial = prefs.getCachedSelectedCarConfig())
-            val data = rememberEssentialsData(viewModel)
-            val shown = telemetry
-            if (shown != null && compact) {
-                val elapsedMs = rememberTripElapsedMs(liveSessionStartMs, liveOffStateMs)
-                CompactTripCard(
-                    telemetry = shown,
-                    data = data,
-                    tripDataPoints = tripDataPoints,
-                    isInTrip = isInTrip,
-                    live = liveTripFigures(liveDistanceKm, liveOdometerDistanceKm, liveAccumulatedKwh, elapsedMs),
-                    unitSystem = unitSystem,
-                    onOpenApp = onOpenApp,
-                    modifier = Modifier
-                        .padding(FLOATING_CARD_MARGIN)
-                        .size(COMPACT_CARD_WIDTH, COMPACT_CARD_HEIGHT),
-                )
-            } else if (shown != null) {
-                TripCard(
-                    telemetry = shown,
-                    vehicleSnapshot = null,
-                    data = data,
-                    tripDataPoints = tripDataPoints,
-                    isInTrip = isInTrip,
-                    autoTripDetection = false,
-                    onStartTrip = {},
-                    onEndTrip = {},
-                    onToggleAutoDetection = {},
-                    tripDistanceKm = liveDistanceKm,
-                    distanceSinceChargeKm = distanceSinceChargeKm,
-                    liveSessionStartMs = liveSessionStartMs,
-                    liveOffStateMs = liveOffStateMs,
-                    liveOdometerDistanceKm = liveOdometerDistanceKm,
-                    liveAccumulatedKwh = liveAccumulatedKwh,
-                    unitSystem = unitSystem,
-                    selectedCar = selectedCar,
-                    figuresWidth = null,
-                    onOpenRangeChart = {},
-                    onPickCar = {},
-                    modifier = Modifier
-                        .padding(FLOATING_CARD_MARGIN)
-                        .size(FLOATING_CARD_WIDTH, FLOATING_CARD_HEIGHT),
-                    floating = true,
-                    onOpenApp = onOpenApp,
-                )
-            }
-        }
+    CompositionLocalProvider(LocalDensity provides Density(base.density * scale, base.fontScale)) {
+        BydTripStatsTheme(darkTheme = darkTheme, neon = neon, content = content)
     }
 }
 
 /**
  * The floating window's size at scale 1, the card and its margin: the window is sized exactly to it
  * (times the scale). A window left to wrap its content is measured first at Android's preferred
- * dialog width and doesn't grow past it for a Compose view, which squeezed a card pinched larger.
+ * dialog width and doesn't grow past it for a Compose view, which squeezed a card drawn larger.
  */
 internal fun floatingTripCardWindowSize(compact: Boolean): DpSize =
     if (compact) DpSize(COMPACT_CARD_WIDTH + FLOATING_CARD_MARGIN * 2, COMPACT_CARD_HEIGHT + FLOATING_CARD_MARGIN * 2)
     else DpSize(FLOATING_CARD_WIDTH + FLOATING_CARD_MARGIN * 2, FLOATING_CARD_HEIGHT + FLOATING_CARD_MARGIN * 2)
 
+/** The bubble's window: the bubble and the same margin, for its shadow. */
+internal fun floatingTripBubbleWindowSize(): DpSize =
+    DpSize(BUBBLE_SIZE + FLOATING_CARD_MARGIN * 2, BUBBLE_SIZE + FLOATING_CARD_MARGIN * 2)
+
 /** The floating card: wide enough that the range stays beside the figures (see STACK_BELOW). */
 private val FLOATING_CARD_WIDTH: Dp = 560.dp
 private val FLOATING_CARD_HEIGHT: Dp = 250.dp
 private val FLOATING_CARD_MARGIN: Dp = 8.dp
+private val BUBBLE_SIZE: Dp = 56.dp
+private val RESIZE_ARROW_SIZE: Dp = 18.dp
+private val COMPACT_BUTTON_SIZE: Dp = 26.dp
 
 /** The compact floating card: the range on the left, five figures in two rows on the right. */
 private val COMPACT_CARD_WIDTH: Dp = 470.dp
@@ -731,6 +864,8 @@ private fun CompactTripCard(
     unitSystem: UnitSystem,
     onOpenApp: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The window's own − and ×, in a column at the card's right end, above its corner arrow. */
+    windowButtons: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val prefs = remember { PreferencesManager(context.applicationContext) }
@@ -860,6 +995,9 @@ private fun CompactTripCard(
                         Modifier.weight(1f)
                     )
                 }
+            }
+            if (windowButtons != null) {
+                Box(modifier = Modifier.fillMaxHeight().padding(start = 6.dp)) { windowButtons() }
             }
         }
     }
@@ -2355,12 +2493,13 @@ private fun EssentialsCardsDialog(
     current: List<EssentialsCardId>,
     floating: Boolean,
     compact: Boolean,
-    floatingAvailable: Boolean,
+    /** The card turned itself off after the app crashed while it was up (FloatingTripCard's guard). */
+    turnedOffAfterCrash: Boolean,
     onSave: (List<EssentialsCardId>, Boolean, Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var shown by remember { mutableStateOf(current) }
-    var floatingChoice by remember { mutableStateOf(floating && floatingAvailable) }
+    var floatingChoice by remember { mutableStateOf(floating) }
     var compactChoice by remember { mutableStateOf(compact) }
     val rest = EssentialsCardId.entries.filter { it !in shown }
     val full = shown.size >= EssentialsCardId.MAX_SHOWN
@@ -2434,34 +2573,36 @@ private fun EssentialsCardsDialog(
                 )
                 FloatingChoice(
                     selected = !floatingChoice,
-                    enabled = true,
                     title = stringResource(R.string.essentials_trip_card_in_app),
                     description = null,
                     onSelect = { floatingChoice = false }
                 )
                 FloatingChoice(
                     selected = floatingChoice && !compactChoice,
-                    enabled = floatingAvailable,
                     title = stringResource(R.string.essentials_trip_card_floating),
                     description = null,
                     onSelect = { floatingChoice = true; compactChoice = false }
                 )
                 FloatingChoice(
                     selected = floatingChoice && compactChoice,
-                    enabled = floatingAvailable,
                     title = stringResource(R.string.essentials_trip_card_floating_compact),
                     description = null,
                     onSelect = { floatingChoice = true; compactChoice = true }
                 )
                 Text(
-                    text = stringResource(
-                        if (floatingAvailable) R.string.essentials_trip_card_floating_hint
-                        else R.string.essentials_trip_card_floating_unavailable
-                    ),
+                    text = stringResource(R.string.essentials_trip_card_floating_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 12.dp, top = 2.dp)
                 )
+                if (turnedOffAfterCrash && !floatingChoice) {
+                    Text(
+                        text = stringResource(R.string.essentials_trip_card_floating_crashed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(start = 12.dp, top = 4.dp)
+                    )
+                }
             }
         },
         confirmButton = {
@@ -2480,30 +2621,28 @@ private fun EssentialsCardsDialog(
     )
 }
 
-/** One of the trip card's two places in [EssentialsCardsDialog]: a radio button, its name, a line under it. */
+/** One of the trip card's places in [EssentialsCardsDialog]: a radio button, its name, a line under it. */
 @Composable
 private fun FloatingChoice(
     selected: Boolean,
-    enabled: Boolean,
     title: String,
     description: String?,
     onSelect: () -> Unit,
 ) {
-    val alpha = if (enabled) 1f else 0.5f
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(8.dp))
-            .then(if (enabled) Modifier.clickable(onClick = onSelect) else Modifier),
+            .clickable(onClick = onSelect),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RadioButton(selected = selected, onClick = onSelect, enabled = enabled)
+        RadioButton(selected = selected, onClick = onSelect)
         Column(modifier = Modifier.weight(1f).padding(vertical = 4.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
+                color = MaterialTheme.colorScheme.onSurface
             )
             if (description != null) {
                 Text(

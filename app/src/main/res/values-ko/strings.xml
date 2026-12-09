@@ -1310,8 +1310,10 @@
     <string name="essentials_trip_card_in_app">앱 안에서</string>
     <string name="essentials_trip_card_floating">다른 앱 위에도: 전체 카드</string>
     <string name="essentials_trip_card_floating_compact">다른 앱 위에도: 작은 카드</string>
-    <string name="essentials_trip_card_floating_hint">차가 켜져 있고 이 앱이 화면에 없을 때 다른 앱 위에 표시됩니다(P에서도). R에서나 카메라 화면 위에는 표시하지 않습니다. 정차 중에는 끌어서 옮기고, 두 손가락으로 크기를 바꾸고, 주행을 전환할 수 있으며, 다른 곳을 누르면 앱이 열립니다.</string>
-    <string name="essentials_trip_card_floating_unavailable">이 차에서는 사용할 수 없습니다: 앱이 R 상태를 알 수 없고, 후방 카메라를 가려서는 안 됩니다.</string>
+    <string name="essentials_trip_card_floating_hint">차가 켜져 있고 이 앱이 화면에 없을 때 다른 앱 위에 표시됩니다(P에서도). R에서나 카메라 화면 위에는 표시하지 않습니다. 정차 중에는 끌어서 옮기고, 모서리의 화살표를 끌어 크기를 바꾸고, 주행을 전환할 수 있습니다. −를 누르면 버블이 되고, ×를 누르면 다음에 차를 끄거나 앱을 열 때까지 닫히며, 다른 곳을 누르면 앱이 열립니다.</string>
+    <string name="essentials_trip_card_minimise">최소화</string>
+    <string name="essentials_trip_card_restore">주행 카드 표시</string>
+    <string name="essentials_trip_card_floating_crashed">꺼짐: 플로팅 카드가 표시된 동안 앱이 예기치 않게 중지되었습니다. 다시 선택하면 돌아옵니다.</string>
     <string name="essentials_move_up">위로 이동</string>
     <string name="essentials_move_down">아래로 이동</string>
     <string name="essentials_trip_slot">여행 %1$d</string>

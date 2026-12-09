@@ -1411,8 +1411,10 @@
     <string name="essentials_trip_card_in_app">In de app</string>
     <string name="essentials_trip_card_floating">Ook zwevend: de hele kaart</string>
     <string name="essentials_trip_card_floating_compact">Ook zwevend: een compacte kaart</string>
-    <string name="essentials_trip_card_floating_hint">Boven andere apps zolang de auto aan staat en deze app niet in beeld is, ook in P. Nooit in R en nooit over het camerabeeld. Als de auto stilstaat, sleep je hem om hem te verplaatsen, knijp je om het formaat te wijzigen of wissel je van rit; een tik ernaast opent de app.</string>
-    <string name="essentials_trip_card_floating_unavailable">Niet beschikbaar op deze auto: de app kan niet zien wanneer hij in R staat, en niets mag de achteruitrijcamera bedekken.</string>
+    <string name="essentials_trip_card_floating_hint">Boven andere apps zolang de auto aan staat en deze app niet in beeld is, ook in P. Nooit in R en nooit over het camerabeeld. Als de auto stilstaat, sleep je hem om hem te verplaatsen, sleep je de pijl in de hoek om het formaat te wijzigen of wissel je van rit; − maakt er een bel van, × sluit hem tot de auto weer wordt uitgezet of je de app opent, en een tik ernaast opent de app.</string>
+    <string name="essentials_trip_card_minimise">Minimaliseren</string>
+    <string name="essentials_trip_card_restore">Ritkaart tonen</string>
+    <string name="essentials_trip_card_floating_crashed">Uitgezet: de app stopte onverwacht terwijl de zwevende kaart in beeld was. Kies hem opnieuw om hem terug te halen.</string>
     <string name="essentials_move_up">Omhoog</string>
     <string name="essentials_move_down">Omlaag</string>
     <string name="essentials_trip_slot">Reis %1$d</string>

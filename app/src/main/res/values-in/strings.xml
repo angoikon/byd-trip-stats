@@ -1407,8 +1407,10 @@
     <string name="essentials_trip_card_in_app">Di aplikasi</string>
     <string name="essentials_trip_card_floating">Juga mengambang: kartu penuh</string>
     <string name="essentials_trip_card_floating_compact">Juga mengambang: kartu ringkas</string>
-    <string name="essentials_trip_card_floating_hint">Di atas aplikasi lain selama mobil menyala dan aplikasi ini tidak di layar, juga saat P. Tidak pernah saat R atau di atas tampilan kamera. Saat mobil berhenti, seret untuk memindahkan, cubit untuk mengubah ukuran, atau ganti perjalanan; ketukan di tempat lain membuka aplikasi.</string>
-    <string name="essentials_trip_card_floating_unavailable">Tidak tersedia di mobil ini: aplikasi tidak tahu kapan mobil di R, dan tidak boleh ada yang menutupi kamera mundur.</string>
+    <string name="essentials_trip_card_floating_hint">Di atas aplikasi lain selama mobil menyala dan aplikasi ini tidak di layar, juga saat P. Tidak pernah saat R atau di atas tampilan kamera. Saat mobil berhenti, seret untuk memindahkan, seret panah di sudut untuk mengubah ukuran, atau ganti perjalanan; − mengubahnya menjadi gelembung, × menutupnya sampai mobil dimatikan berikutnya atau aplikasi dibuka, dan ketukan di tempat lain membuka aplikasi.</string>
+    <string name="essentials_trip_card_minimise">Perkecil</string>
+    <string name="essentials_trip_card_restore">Tampilkan kartu perjalanan</string>
+    <string name="essentials_trip_card_floating_crashed">Dimatikan: aplikasi berhenti tiba-tiba saat kartu mengambang ditampilkan. Pilih lagi untuk memunculkannya kembali.</string>
     <string name="essentials_move_up">Pindah ke atas</string>
     <string name="essentials_move_down">Pindah ke bawah</string>
     <string name="essentials_trip_slot">Liburan %1$d</string>
