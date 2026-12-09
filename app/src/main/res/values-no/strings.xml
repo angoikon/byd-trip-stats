@@ -254,8 +254,8 @@
     <string name="breakdown_climb">Stigning</string>
     <string name="breakdown_descent">Nedstigning (gjenvinning)</string>
     <string name="breakdown_net_gradient">Netto gradient</string>
-    <string name="breakdown_auxiliary">Hjelpetap</string>
-    <string name="breakdown_aux_desc">12V-system, HVAC og modellrest. Vises som rest etter rull, aero og gradient. Motor-/invertertap er innbakt i tallene over</string>
+    <string name="breakdown_auxiliary">Andre tap</string>
+    <string name="breakdown_aux_desc">Alt som rull, aero og gradient ikke forklarer: klimaanlegg, 12V-system, bremsing og fartsendringer, vind og reell luftmotstand over katalogverdien. Motor-/invertertap er innbakt i tallene over</string>
     <string name="vehicle_mass_label">Kjøretøymasse</string>
     <string name="cda_drag_area_label">CdA (motstandsareal)</string>
     <string name="phev_breakdown_section">Hybridfordeling</string>

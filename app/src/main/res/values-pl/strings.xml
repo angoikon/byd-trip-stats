@@ -251,8 +251,8 @@
     <string name="breakdown_climb">Podjazd</string>
     <string name="breakdown_descent">Zjazd (odzysk)</string>
     <string name="breakdown_net_gradient">Nachylenie netto</string>
-    <string name="breakdown_auxiliary">Straty pomocnicze</string>
-    <string name="breakdown_aux_desc">Instalacja 12 V, klimatyzacja i reszta modelu. Pokazane jako pozostałość po odjęciu oporu toczenia, aerodynamiki i nachylenia. Straty silnika/falownika są uwzględnione w powyższych wartościach</string>
+    <string name="breakdown_auxiliary">Pozostałe straty</string>
+    <string name="breakdown_aux_desc">Wszystko, czego nie wyjaśniają opór toczenia, aerodynamika i nachylenie: klimatyzacja, instalacja 12 V, hamowania i zmiany prędkości, wiatr oraz rzeczywisty opór powietrza powyżej wartości katalogowej. Straty silnika/falownika są uwzględnione w powyższych wartościach</string>
     <string name="vehicle_mass_label">Masa pojazdu</string>
     <string name="cda_drag_area_label">CdA (powierzchnia oporu)</string>
     <string name="phev_breakdown_section">Podział hybrydowy</string>

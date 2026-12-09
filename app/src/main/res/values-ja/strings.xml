@@ -254,8 +254,8 @@
     <string name="breakdown_climb">登坂</string>
     <string name="breakdown_descent">降坂（回収）</string>
     <string name="breakdown_net_gradient">正味勾配</string>
-    <string name="breakdown_auxiliary">補機損失</string>
-    <string name="breakdown_aux_desc">12Vシステム、HVAC、モデル残差。転がり・空気・勾配の後の残余として表示。モーター/インバーター損失は上記の数値に含まれます</string>
+    <string name="breakdown_auxiliary">その他の損失</string>
+    <string name="breakdown_aux_desc">転がり・空気・勾配で説明できない分：空調、12Vシステム、ブレーキと速度変化、風、カタログ値を超える実際の空気抵抗。モーター/インバーター損失は上記の数値に含まれます</string>
     <string name="vehicle_mass_label">車両重量</string>
     <string name="cda_drag_area_label">CdA（空気抵抗面積）</string>
     <string name="phev_breakdown_section">ハイブリッド内訳</string>

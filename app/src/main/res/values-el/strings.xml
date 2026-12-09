@@ -229,8 +229,8 @@
     <string name="breakdown_climb">Ανάβαση</string>
     <string name="breakdown_descent">Κατάβαση (ανάκτηση)</string>
     <string name="breakdown_net_gradient">Καθαρή κλίση</string>
-    <string name="breakdown_auxiliary">Βοηθητικές απώλειες</string>
-    <string name="breakdown_aux_desc">Σύστημα 12V, κλιματισμός και υπόλοιπο μοντέλου. Εμφανίζεται ως υπόλοιπο μετά από κύλιση, αεροδυναμική αντίσταση και κλίση.</string>
+    <string name="breakdown_auxiliary">Λοιπές απώλειες</string>
+    <string name="breakdown_aux_desc">Ό,τι δεν εξηγούν η κύλιση, η αεροδυναμική αντίσταση και η κλίση: κλιματισμός, σύστημα 12V, φρενάρισμα και αλλαγές ταχύτητας, άνεμος και πραγματική αντίσταση αέρα πάνω από την τιμή του καταλόγου. Οι απώλειες κινητήρα/αντιστροφέα περιλαμβάνονται στις παραπάνω τιμές</string>
     <string name="vehicle_mass_label">Μάζα οχήματος</string>
     <string name="cda_drag_area_label">CdA (μετωπική επιφάνεια)</string>
     <string name="phev_breakdown_section">Ανάλυση υβριδικού</string>

@@ -229,8 +229,8 @@
     <string name="breakdown_climb">การปีนขึ้น</string>
     <string name="breakdown_descent">การลงเขา (ชาร์จคืน)</string>
     <string name="breakdown_net_gradient">ความชันสุทธิ</string>
-    <string name="breakdown_auxiliary">การสูญเสียจากระบบช่วย</string>
-    <string name="breakdown_aux_desc">ระบบ 12V, เครื่องปรับอากาศ และส่วนที่เหลือของโมเดล แสดงเป็นส่วนที่เหลือหลังจากความต้านทานการหมุน แรงต้านอากาศ และความชัน</string>
+    <string name="breakdown_auxiliary">การสูญเสียอื่น ๆ</string>
+    <string name="breakdown_aux_desc">ทุกอย่างที่ความต้านทานการหมุน แรงต้านอากาศ และความชันอธิบายไม่ได้: เครื่องปรับอากาศ ระบบ 12V การเบรกและการเปลี่ยนความเร็ว ลม และแรงต้านอากาศจริงที่สูงกว่าค่าในแค็ตตาล็อก การสูญเสียของมอเตอร์/อินเวอร์เตอร์รวมอยู่ในตัวเลขด้านบนแล้ว</string>
     <string name="vehicle_mass_label">น้ำหนักรถ</string>
     <string name="cda_drag_area_label">CdA (พื้นที่หน้าตัด)</string>
     <string name="phev_breakdown_section">รายละเอียดไฮบริด</string>

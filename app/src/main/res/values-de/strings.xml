@@ -229,8 +229,8 @@
     <string name="breakdown_climb">Steigung</string>
     <string name="breakdown_descent">Gefälle (Rekuperation)</string>
     <string name="breakdown_net_gradient">Netto-Steigung</string>
-    <string name="breakdown_auxiliary">Hilfsverluste</string>
-    <string name="breakdown_aux_desc">12-V-System, HVAC und Modellresiduum. Als Rest nach Roll-, Luft- und Steigungsanteil gezeigt. Motor-/Wechselrichterverluste sind in den obigen Werten einberechnet</string>
+    <string name="breakdown_auxiliary">Sonstige Verluste</string>
+    <string name="breakdown_aux_desc">Alles, was Roll-, Luft- und Steigungsanteil nicht erklären: Klimaanlage, 12-V-System, Bremsen und Tempowechsel, Wind und realer Luftwiderstand über dem Katalogwert. Motor-/Wechselrichterverluste sind in den obigen Werten einberechnet</string>
     <string name="vehicle_mass_label">Fahrzeugmasse</string>
     <string name="cda_drag_area_label">CdA (Stirnfläche)</string>
     <string name="phev_breakdown_section">Hybrid-Aufschlüsselung</string>

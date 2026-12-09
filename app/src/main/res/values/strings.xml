@@ -254,8 +254,8 @@
     <string name="breakdown_climb">Climb</string>
     <string name="breakdown_descent">Descent (recovery)</string>
     <string name="breakdown_net_gradient">Net gradient</string>
-    <string name="breakdown_auxiliary">Auxiliary losses</string>
-    <string name="breakdown_aux_desc">12 V system, HVAC, and model residual. Shown as remainder after rolling, aero, and gradient. Motor/inverter losses are factored into the figures above</string>
+    <string name="breakdown_auxiliary">Other losses</string>
+    <string name="breakdown_aux_desc">Everything rolling, aero and gradient don\'t explain: climate, the 12 V system, braking and speed changes, wind, and real-world drag above the catalogue figure. Motor/inverter losses are factored into the figures above</string>
     <string name="vehicle_mass_label">Vehicle mass</string>
     <string name="cda_drag_area_label">CdA (drag area)</string>
 

@@ -229,8 +229,8 @@
     <string name="breakdown_climb">चढ़ाई</string>
     <string name="breakdown_descent">उतराई (रीजेन)</string>
     <string name="breakdown_net_gradient">नेट ग्रेडिएंट</string>
-    <string name="breakdown_auxiliary">सहायक हानि</string>
-    <string name="breakdown_aux_desc">12V सिस्टम, A/C और मॉडल का शेष भाग रोलिंग, एयरो और ग्रेडिएंट के बाद अवशेष के रूप में दिखाया गया</string>
+    <string name="breakdown_auxiliary">अन्य हानि</string>
+    <string name="breakdown_aux_desc">वह सब जो रोलिंग, एयरो और ग्रेडिएंट से नहीं समझाया जाता: A/C, 12V सिस्टम, ब्रेकिंग और गति में बदलाव, हवा, और कैटलॉग मान से अधिक वास्तविक वायु प्रतिरोध। मोटर/इन्वर्टर की हानि ऊपर के आंकड़ों में शामिल है</string>
     <string name="vehicle_mass_label">वाहन द्रव्यमान</string>
     <string name="cda_drag_area_label">CdA (खिंचाव क्षेत्र)</string>
     <string name="phev_breakdown_section">हाइब्रिड विवरण</string>

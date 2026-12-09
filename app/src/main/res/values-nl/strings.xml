@@ -254,8 +254,8 @@
     <string name="breakdown_climb">Stijgen</string>
     <string name="breakdown_descent">Dalen (terugwinning)</string>
     <string name="breakdown_net_gradient">Netto helling</string>
-    <string name="breakdown_auxiliary">Hulpverliezen</string>
-    <string name="breakdown_aux_desc">12V-systeem, HVAC en modelresidu. Weergegeven als rest na rolweerstand, aerodynamica en helling. Motor-/omrichterverlies is verwerkt in de bovenstaande cijfers</string>
+    <string name="breakdown_auxiliary">Overige verliezen</string>
+    <string name="breakdown_aux_desc">Alles wat rolweerstand, aerodynamica en helling niet verklaren: airco, 12V-systeem, remmen en snelheidswisselingen, wind en werkelijke luchtweerstand boven de cataloguswaarde. Motor-/omrichterverlies is verwerkt in de bovenstaande cijfers</string>
     <string name="vehicle_mass_label">Voertuigmassa</string>
     <string name="cda_drag_area_label">CdA (weerstandsoppervlak)</string>
     <string name="phev_breakdown_section">Hybride-uitsplitsing</string>

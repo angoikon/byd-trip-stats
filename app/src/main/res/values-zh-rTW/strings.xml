@@ -254,8 +254,8 @@
     <string name="breakdown_climb">爬坡</string>
     <string name="breakdown_descent">下坡（回充）</string>
     <string name="breakdown_net_gradient">淨坡度</string>
-    <string name="breakdown_auxiliary">輔助損耗</string>
-    <string name="breakdown_aux_desc">12V 系統、空調及模型殘差。顯示為滾動阻力、空氣阻力和坡度之後的餘量。電機/變頻器損耗已計入上述數值中</string>
+    <string name="breakdown_auxiliary">其他損耗</string>
+    <string name="breakdown_aux_desc">滾動阻力、空氣阻力和坡度無法解釋的部分：空調、12V 系統、煞車與速度變化、風，以及高於型錄值的實際空氣阻力。馬達/變頻器損耗已計入上述數值中</string>
     <string name="vehicle_mass_label">車輛質量</string>
     <string name="cda_drag_area_label">CdA（風阻面積）</string>
     <string name="phev_breakdown_section">混動明細</string>

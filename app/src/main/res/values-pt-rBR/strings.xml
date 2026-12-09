@@ -254,8 +254,8 @@
     <string name="breakdown_climb">Subida</string>
     <string name="breakdown_descent">Descida (recuperação)</string>
     <string name="breakdown_net_gradient">Gradiente líquido</string>
-    <string name="breakdown_auxiliary">Perdas auxiliares</string>
-    <string name="breakdown_aux_desc">Sistema de 12 V, HVAC e resíduo do modelo. Exibido como restante após rolamento, aero e gradiente. As perdas do motor/inversor estão incorporadas nos valores acima</string>
+    <string name="breakdown_auxiliary">Outras perdas</string>
+    <string name="breakdown_aux_desc">Tudo o que rolamento, aero e gradiente não explicam: ar-condicionado, sistema de 12 V, frenagens e mudanças de velocidade, vento e arrasto real acima do valor de catálogo. As perdas do motor/inversor estão incorporadas nos valores acima</string>
     <string name="vehicle_mass_label">Massa do veículo</string>
     <string name="cda_drag_area_label">CdA (área de arrasto)</string>
     <string name="phev_breakdown_section">Detalhamento híbrido</string>

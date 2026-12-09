@@ -111,7 +111,7 @@ No Electro setup, MQTT broker, or topic configuration is required for normal ope
 - Consumption, distance and energy charts for this week, month or year, or dates you pick, by day, week or month
 - Up to 14 heatmap dimensions with crosshair bin-range interaction (13 universal + 1 AWD-exclusive torque-split map)
 - OpenStreetMap route overlay with energy event markers; map tiles are kept on the car once downloaded
-- Physics-based energy breakdown per trip: rolling resistance, aerodynamic drag, gradient (climb/descent), and auxiliary losses — scaled to always sum to actual consumed energy
+- Physics-based energy breakdown per trip: rolling resistance, aerodynamic drag, gradient (climb/descent), and other losses — always summing to the actual consumed energy
 - Drive and regen mode visualisation woven into existing charts: faint colour-coded background bands on Speed and Power charts show active drive mode across the full trip timeline; the Speed chart line itself changes colour segment-by-segment as the mode changes; crosshair tooltips on both charts show the active drive mode and regen mode at the touched moment; the Analysis tab Mode Insights card shows a horizontal stacked-bar summarising time spent in each drive and regen mode as a share of total trip distance
 
 **Reliability & Data**

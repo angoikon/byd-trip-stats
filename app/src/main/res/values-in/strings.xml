@@ -251,8 +251,8 @@
     <string name="breakdown_climb">Tanjakan</string>
     <string name="breakdown_descent">Turunan (pemulihan)</string>
     <string name="breakdown_net_gradient">Kemiringan bersih</string>
-    <string name="breakdown_auxiliary">Kerugian tambahan</string>
-    <string name="breakdown_aux_desc">Sistem 12 V, AC, dan sisa model. Ditampilkan sebagai sisa setelah gulir, aerodinamika, dan kemiringan. Kerugian motor/inverter sudah termasuk dalam angka di atas</string>
+    <string name="breakdown_auxiliary">Kerugian lain</string>
+    <string name="breakdown_aux_desc">Semua yang tidak dijelaskan oleh gulir, aerodinamika, dan kemiringan: AC, sistem 12 V, pengereman dan perubahan kecepatan, angin, serta hambatan udara nyata di atas nilai katalog. Kerugian motor/inverter sudah termasuk dalam angka di atas</string>
     <string name="vehicle_mass_label">Massa kendaraan</string>
     <string name="cda_drag_area_label">CdA (area hambatan)</string>
     <string name="phev_breakdown_section">Rincian hibrida</string>

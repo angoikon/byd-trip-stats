@@ -122,12 +122,11 @@ object TripReport {
         put("overview", buildOverview(trip, stats, blendedRate, currencySymbol, chargeStops))
         val drivePoints = if (chargeStops.isEmpty()) dataPoints
             else dataPoints.filterNot { p -> chargeStops.any { p.timestamp in it.startTime..it.endTime } }
-        calculateTripEnergyBreakdown(drivePoints, carConfig, trip.energyConsumed)
+        // On a PHEV the forces are broken down only for an all-electric trip, which the PHEV analysis tells.
+        val phev = if (carConfig?.isPhev == true) PhevTripAnalysis.analyze(drivePoints, trip.energyConsumed) else null
+        calculateTripEnergyBreakdown(drivePoints, carConfig, trip.energyConsumed, phevTrip = phev)
             ?.let { put("energyBreakdown", buildEnergyBreakdown(it)) }
-        if (carConfig?.isPhev == true) {
-            PhevTripAnalysis.analyze(drivePoints, trip.energyConsumed)
-                ?.let { put("phev", buildPhev(it)) }
-        }
+        phev?.let { put("phev", buildPhev(it)) }
         carConfig?.let {
             put("car", JSONObject().apply {
                 put("id",         it.id)
@@ -225,13 +224,14 @@ object TripReport {
     /**
      * Mirrors the Overview tab's display maths: the modelled forces are scaled down if
      * they exceed the measured total, and auxiliary is whatever the model can't explain.
-     * Percentages are of the measured total, so they read as shares of the real energy.
+     * A net descent counts as a credit (negative net gradient and gradientPct), so the
+     * rows always add up to the total. Percentages are of the measured total, so they
+     * read as shares of the real energy.
      */
     private fun buildEnergyBreakdown(b: TripEnergyBreakdown) = JSONObject().apply {
         val total = b.totalConsumedKwh
-        val modelledRaw = b.rollingResistanceKwh + b.aeroDragKwh + b.netGradientKwh.coerceAtLeast(0.0)
-        val scale = if (modelledRaw > total && modelledRaw > 0.0) total / modelledRaw else 1.0
-        val aux = (total - modelledRaw * scale).coerceAtLeast(0.0)
+        val scale = b.displayScale
+        val aux = b.drivetrainLossesKwh
         fun pct(kwh: Double): Double? = total.takeIf { it > 0.0 }?.let { kwh / it * 100.0 }
 
         putNum("totalConsumedKwh", total)
@@ -244,12 +244,13 @@ object TripReport {
 
         putNum("rollingPct",       pct(b.rollingResistanceKwh * scale))
         putNum("aeroPct",          pct(b.aeroDragKwh * scale))
-        putNum("gradientPct",      pct((b.netGradientKwh * scale).coerceAtLeast(0.0)))
+        putNum("gradientPct",      pct(b.netGradientKwh * scale))
         putNum("auxiliaryPct",     pct(aux))
 
         put("hasPhysicsBreakdown", b.hasPhysicsBreakdown)
         put("hasAeroEstimate",     b.hasAeroEstimate)
         put("hasGradientEstimate", b.hasGradientEstimate)
+        put("excludedAsHybrid",    b.excludedAsHybrid)
         putNum("estimatedKerbMassKg", b.estimatedKerbMassKg)
         putNum("cdA",                 b.cdA)
     }

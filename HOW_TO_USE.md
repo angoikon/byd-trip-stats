@@ -189,15 +189,20 @@ The breakdown splits total energy consumed into four physics-based components:
 | Component | What it represents |
 |---|---|
 | **Rolling resistance** | Energy lost to tyre friction over the trip distance. Proportional to mass × distance. |
-| **Aerodynamic drag** | Energy lost to air resistance. Proportional to CdA × speed² × distance. |
-| **Net gradient** | Net energy cost of elevation changes. Climb costs energy; descent recovers some via regen. Shown as climb / descent split. |
-| **Auxiliary losses** | Remainder after the three modelled forces. Covers 12 V system, HVAC, GPS noise, and model residual. |
+| **Aerodynamic drag** | Energy lost to air resistance. Proportional to CdA × speed² × distance, from the speed the odometer implies (speedometers read a few % high). |
+| **Net gradient** | Net energy cost of elevation changes, shown as a climb / descent split. A climb costs the car's weight × the height ÷ 0.88 (the motor's losses), and a descent is credited the same, so a road driven up and back nets to zero and what the hill really cost (braking, regen losses) shows under other losses. A trip that ends lower than it started shows a negative net gradient. |
+| **Other losses** | Whatever the three modelled forces don't explain, with a net descent counted as the credit it is: climate, the 12 V system, braking and speed changes, wind, drag above the catalogue figure, GPS noise and model error. Often about half of a trip's energy: even at a steady motorway speed the forces with catalogue figures explain only about three quarters of what the car draws. |
 
-All components are **scaled proportionally to always sum to the measured consumed energy**, so the numbers are always internally consistent.
+The modelled forces are **scaled down together if they ever come to more than the measured consumed energy**, so the rows always add up to it.
+
+The distance is the odometer's: the car stores it in 0.1 km counts, so speed × time shares it out between the points, and a gap of more than a minute in the recording takes the odometer's figure.
+
+The height comes from the GPS, so it is taken once every 100 m of driving, measured from the last good reading (the GPS's jitter in between cancels); a reading without a fix is skipped, and a step's rise is held to a 15 % grade so a GPS jump can't swing it. These are the rules the range projection levels hills with.
 
 Notes:
 - Requires vehicle mass and CdA from the car catalog (all supported models have these)
-- HVAC is not separately quantified — the DiLink firmware does not expose a reliable real-time HVAC power signal, so it appears inside auxiliary losses
+- On a plug-in hybrid only all-electric trips are broken down: with the engine running, fuel pays for part of the driving while the total is battery energy. Other trips show the total consumed with a note
+- HVAC is not separately quantified — the DiLink firmware does not expose a reliable real-time HVAC power signal, so it appears inside other losses
 - The percentage shown next to each component is its share of total consumed energy
 
 ### Trip Export
@@ -588,7 +593,7 @@ The app uses a foreground telemetry service, wake lock, Wi-Fi lock, boot receive
 - Estimated SoH
 - Range projection
 - Trip costs
-- Energy breakdown (rolling, aero, gradient, auxiliary)
+- Energy breakdown (rolling, aero, gradient, other losses)
 - Battery temperature midpoint when only cell min/max exists
 - Analytics, averages, goals, seasonal summary
 

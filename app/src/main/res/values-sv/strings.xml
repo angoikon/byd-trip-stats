@@ -254,8 +254,8 @@
     <string name="breakdown_climb">Stigning</string>
     <string name="breakdown_descent">Nedförsbacke (återvinning)</string>
     <string name="breakdown_net_gradient">Nettogradient</string>
-    <string name="breakdown_auxiliary">Hjälpförluster</string>
-    <string name="breakdown_aux_desc">12V-system, HVAC och modellrest. Visas som rest efter rullning, aero och gradient. Motor-/omriktarförluster är inräknade i siffrorna ovan</string>
+    <string name="breakdown_auxiliary">Övriga förluster</string>
+    <string name="breakdown_aux_desc">Allt som rullning, aero och gradient inte förklarar: klimatanläggning, 12V-system, inbromsningar och hastighetsändringar, vind och verkligt luftmotstånd över katalogvärdet. Motor-/omriktarförluster är inräknade i siffrorna ovan</string>
     <string name="vehicle_mass_label">Fordonsvikt</string>
     <string name="cda_drag_area_label">CdA (luftmotståndsy­ta)</string>
     <string name="phev_breakdown_section">Hybriduppdelning</string>

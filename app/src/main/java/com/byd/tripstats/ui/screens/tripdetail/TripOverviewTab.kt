@@ -57,17 +57,19 @@ fun TripOverviewTab(
         if (chargeStops.isEmpty()) dataPoints
         else dataPoints.filterNot { p -> chargeStops.any { p.timestamp in it.startTime..it.endTime } }
     }
-    val energyBreakdown = remember(drivePoints, selectedCarConfig, trip.energyConsumed) {
-        calculateTripEnergyBreakdown(
-            dataPoints = drivePoints,
-            carConfig = selectedCarConfig,
-            totalEnergyConsumedKwh = trip.energyConsumed
-        )
-    }
     val phevBreakdown = remember(drivePoints, selectedCarConfig, trip.energyConsumed) {
         if (selectedCarConfig?.isPhev == true) {
             PhevTripAnalysis.analyze(drivePoints, trip.energyConsumed)
         } else null
+    }
+    // On a PHEV the forces are broken down only for an all-electric trip, which phevBreakdown tells.
+    val energyBreakdown = remember(drivePoints, selectedCarConfig, trip.energyConsumed, phevBreakdown) {
+        calculateTripEnergyBreakdown(
+            dataPoints = drivePoints,
+            carConfig = selectedCarConfig,
+            totalEnergyConsumedKwh = trip.energyConsumed,
+            phevTrip = phevBreakdown
+        )
     }
     val socLegs = remember(trip, chargeStops, socSource) {
         chargeStops.takeIf { it.isNotEmpty() }
@@ -381,8 +383,12 @@ fun TripOverviewTab(
                         fontWeight = FontWeight.Bold
                     )
                     val caveats = buildList {
-                        if (!breakdown.hasPhysicsBreakdown) add("Rolling, aero, and gradient estimates require vehicle mass")
-                        if (!breakdown.hasAeroEstimate) add("Aerodynamic estimate requires CdA for this model")
+                        if (breakdown.excludedAsHybrid) {
+                            add("Plug-in hybrid: broken down only for all-electric trips, as the engine pays for part of the driving")
+                        } else {
+                            if (breakdown.estimatedKerbMassKg == null) add("Rolling, aero, and gradient estimates require vehicle mass")
+                            if (breakdown.cdA == null) add("Aerodynamic estimate requires CdA for this model")
+                        }
                     }
                     if (caveats.isNotEmpty()) {
                         Text(
@@ -404,17 +410,15 @@ fun TripOverviewTab(
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.12f)
                     )
 
-                    val modelledRaw = breakdown.rollingResistanceKwh +
-                        breakdown.aeroDragKwh +
-                        breakdown.netGradientKwh.coerceAtLeast(0.0)
-                    val scale = if (modelledRaw > breakdown.totalConsumedKwh && modelledRaw > 0.0)
-                        breakdown.totalConsumedKwh / modelledRaw else 1.0
+                    // Rows are scaled down together if the model claims more than was used; a net
+                    // descent counts as the credit it is, so the rows always add up to the total.
+                    val scale = breakdown.displayScale
                     val rollingDisplay  = breakdown.rollingResistanceKwh * scale
                     val aeroDisplay     = breakdown.aeroDragKwh * scale
                     val climbDisplay    = breakdown.climbKwh * scale
                     val descentDisplay  = breakdown.descentKwh * scale
                     val netGradDisplay  = breakdown.netGradientKwh * scale
-                    val auxDisplay      = (breakdown.totalConsumedKwh - modelledRaw * scale).coerceAtLeast(0.0)
+                    val auxDisplay      = breakdown.drivetrainLossesKwh
                     fun pct(kwh: Double) = if (breakdown.totalConsumedKwh > 0.0)
                         String.format("%.1f", kwh / breakdown.totalConsumedKwh * 100.0) else "0.0"
 
@@ -443,9 +447,8 @@ fun TripOverviewTab(
                     DetailRow(
                         stringResource(R.string.breakdown_net_gradient),
                         if (breakdown.hasGradientEstimate) {
-                            val signed = if (netGradDisplay >= 0.0) "+${formatKwh(netGradDisplay)}"
-                                         else "−${formatKwh(-netGradDisplay)}"
-                            "$signed (${pct(netGradDisplay.coerceAtLeast(0.0))}%)"
+                            if (netGradDisplay >= 0.0) "+${formatKwh(netGradDisplay)} (${pct(netGradDisplay)}%)"
+                            else "−${formatKwh(-netGradDisplay)} (−${pct(-netGradDisplay)}%)"
                         } else "n/a"
                     )
 

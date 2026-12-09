@@ -251,8 +251,8 @@
     <string name="breakdown_climb">Urcare</string>
     <string name="breakdown_descent">Coborâre (recuperare)</string>
     <string name="breakdown_net_gradient">Pantă netă</string>
-    <string name="breakdown_auxiliary">Pierderi auxiliare</string>
-    <string name="breakdown_aux_desc">Sistemul de 12 V, climatizarea și restul modelului. Afișat ca rest după rulare, aerodinamică și pantă. Pierderile motor/invertor sunt incluse în valorile de mai sus</string>
+    <string name="breakdown_auxiliary">Alte pierderi</string>
+    <string name="breakdown_aux_desc">Tot ce rularea, aerodinamica și panta nu explică: climatizarea, sistemul de 12 V, frânările și schimbările de viteză, vântul și rezistența reală a aerului peste valoarea din catalog. Pierderile motor/invertor sunt incluse în valorile de mai sus</string>
     <string name="vehicle_mass_label">Masa vehiculului</string>
     <string name="cda_drag_area_label">CdA (aria de rezistență)</string>
     <string name="phev_breakdown_section">Defalcare hibrid</string>

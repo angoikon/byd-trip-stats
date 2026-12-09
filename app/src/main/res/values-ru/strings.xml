@@ -251,8 +251,8 @@
     <string name="breakdown_climb">Подъём</string>
     <string name="breakdown_descent">Спуск (возврат)</string>
     <string name="breakdown_net_gradient">Чистый уклон</string>
-    <string name="breakdown_auxiliary">Вспомогательные потери</string>
-    <string name="breakdown_aux_desc">Система 12 В, климат-контроль и остаток модели. Показывается как остаток после вычета качения, аэродинамики и уклона. Потери мотора/инвертора учтены в значениях выше</string>
+    <string name="breakdown_auxiliary">Прочие потери</string>
+    <string name="breakdown_aux_desc">Всё, что не объясняют качение, аэродинамика и уклон: климат-контроль, система 12 В, торможения и смена скорости, ветер и реальное сопротивление воздуха сверх паспортного значения. Потери мотора/инвертора учтены в значениях выше</string>
     <string name="vehicle_mass_label">Масса автомобиля</string>
     <string name="cda_drag_area_label">CdA (площадь сопротивления)</string>
     <string name="phev_breakdown_section">Разбивка гибрида</string>

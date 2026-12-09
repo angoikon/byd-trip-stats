@@ -251,8 +251,8 @@
     <string name="breakdown_climb">טיפוס</string>
     <string name="breakdown_descent">ירידה (השבה)</string>
     <string name="breakdown_net_gradient">שיפוע נטו</string>
-    <string name="breakdown_auxiliary">הפסדי עזר</string>
-    <string name="breakdown_aux_desc">מערכת 12V, מיזוג ושארית המודל. מוצג כיתרה אחרי גלגול, אווירודינמיקה ושיפוע. הפסדי מנוע/ממיר כלולים בערכים למעלה</string>
+    <string name="breakdown_auxiliary">הפסדים אחרים</string>
+    <string name="breakdown_aux_desc">כל מה שגלגול, אווירודינמיקה ושיפוע אינם מסבירים: מיזוג, מערכת 12V, בלימות ושינויי מהירות, רוח וגרר אוויר בפועל מעל ערך הקטלוג. הפסדי מנוע/ממיר כלולים בערכים למעלה</string>
     <string name="vehicle_mass_label">מסת הרכב</string>
     <string name="cda_drag_area_label">CdA (שטח גרר)</string>
     <string name="phev_breakdown_section">פירוט היברידי</string>

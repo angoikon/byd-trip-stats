@@ -254,8 +254,8 @@
     <string name="breakdown_climb">Yokuş çıkışı</string>
     <string name="breakdown_descent">Yokuş inişi (geri kazanım)</string>
     <string name="breakdown_net_gradient">Net eğim</string>
-    <string name="breakdown_auxiliary">Yardımcı kayıplar</string>
-    <string name="breakdown_aux_desc">12V sistemi, HVAC ve model artığı. Yuvarlanma, aerodinamik ve eğim sonrasındaki kalan olarak gösterilir. Motor/inverter kayıpları yukarıdaki rakamlara dahildir</string>
+    <string name="breakdown_auxiliary">Diğer kayıplar</string>
+    <string name="breakdown_aux_desc">Yuvarlanma, aerodinamik ve eğimin açıklamadığı her şey: klima, 12V sistemi, frenlemeler ve hız değişimleri, rüzgâr ve katalog değerinin üzerindeki gerçek hava direnci. Motor/inverter kayıpları yukarıdaki rakamlara dahildir</string>
     <string name="vehicle_mass_label">Araç kütlesi</string>
     <string name="cda_drag_area_label">CdA (sürükleme alanı)</string>
     <string name="phev_breakdown_section">Hibrit dökümü</string>

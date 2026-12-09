@@ -229,8 +229,8 @@
     <string name="breakdown_climb">오르막</string>
     <string name="breakdown_descent">내리막 (회생)</string>
     <string name="breakdown_net_gradient">순 경사</string>
-    <string name="breakdown_auxiliary">보조 손실</string>
-    <string name="breakdown_aux_desc">12V 시스템, 에어컨, 모델 잔차. 구름, 공기 저항, 경사 이후 나머지로 표시됩니다.</string>
+    <string name="breakdown_auxiliary">기타 손실</string>
+    <string name="breakdown_aux_desc">구름, 공기 저항, 경사로 설명되지 않는 모든 것: 에어컨, 12V 시스템, 제동과 속도 변화, 바람, 카탈로그 값보다 큰 실제 공기 저항. 모터/인버터 손실은 위 수치에 포함됩니다</string>
     <string name="vehicle_mass_label">차량 중량</string>
     <string name="cda_drag_area_label">CdA (전면 면적)</string>
     <string name="phev_breakdown_section">하이브리드 분석</string>

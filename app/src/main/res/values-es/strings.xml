@@ -254,8 +254,8 @@
     <string name="breakdown_climb">Subida</string>
     <string name="breakdown_descent">Bajada (recuperación)</string>
     <string name="breakdown_net_gradient">Gradiente neto</string>
-    <string name="breakdown_auxiliary">Pérdidas auxiliares</string>
-    <string name="breakdown_aux_desc">Sistema de 12 V, climatización y residuo del modelo. Se muestra como resto tras rodadura, aero y gradiente. Las pérdidas del motor/inversor están incluidas en las cifras anteriores</string>
+    <string name="breakdown_auxiliary">Otras pérdidas</string>
+    <string name="breakdown_aux_desc">Todo lo que no explican la rodadura, la aerodinámica y el gradiente: climatización, sistema de 12 V, frenadas y cambios de velocidad, viento y resistencia aerodinámica real por encima del valor de catálogo. Las pérdidas del motor/inversor están incluidas en las cifras anteriores</string>
     <string name="vehicle_mass_label">Masa del vehículo</string>
     <string name="cda_drag_area_label">CdA (área de resistencia)</string>
     <string name="phev_breakdown_section">Desglose híbrido</string>

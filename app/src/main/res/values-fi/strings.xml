@@ -254,8 +254,8 @@
     <string name="breakdown_climb">Nousu</string>
     <string name="breakdown_descent">Lasku (palautus)</string>
     <string name="breakdown_net_gradient">Nettokaltevuus</string>
-    <string name="breakdown_auxiliary">Apuhäviöt</string>
-    <string name="breakdown_aux_desc">12 V -järjestelmä, ilmastointi ja mallin jäännös. Näytetään jäännöksenä vierintä-, aero- ja kaltevuusosuuden jälkeen. Moottori-/invertterihäviöt sisältyvät yllä oleviin lukuihin</string>
+    <string name="breakdown_auxiliary">Muut häviöt</string>
+    <string name="breakdown_aux_desc">Kaikki, mitä vierintä, aero ja kaltevuus eivät selitä: ilmastointi, 12 V -järjestelmä, jarrutukset ja nopeuden muutokset, tuuli sekä todellinen ilmanvastus luetteloarvon yli. Moottori-/invertterihäviöt sisältyvät yllä oleviin lukuihin</string>
     <string name="vehicle_mass_label">Ajoneuvon massa</string>
     <string name="cda_drag_area_label">CdA (ilmanvastusala)</string>
     <string name="phev_breakdown_section">Hybridierittely</string>

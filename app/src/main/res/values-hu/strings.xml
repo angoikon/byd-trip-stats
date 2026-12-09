@@ -251,8 +251,8 @@
     <string name="breakdown_climb">Emelkedő</string>
     <string name="breakdown_descent">Lejtő (visszanyerés)</string>
     <string name="breakdown_net_gradient">Nettó lejtés</string>
-    <string name="breakdown_auxiliary">Segédveszteségek</string>
-    <string name="breakdown_aux_desc">12 V-os rendszer, klíma és a modell maradéka. A gördülés, légellenállás és lejtés levonása utáni maradékként jelenik meg. A motor/inverter veszteségei a fenti értékekben szerepelnek</string>
+    <string name="breakdown_auxiliary">Egyéb veszteségek</string>
+    <string name="breakdown_aux_desc">Minden, amit a gördülés, a légellenállás és a lejtés nem magyaráz: klíma, 12 V-os rendszer, fékezések és sebességváltozások, szél, valamint a katalógusértéket meghaladó valós légellenállás. A motor/inverter veszteségei a fenti értékekben szerepelnek</string>
     <string name="vehicle_mass_label">Jármű tömege</string>
     <string name="cda_drag_area_label">CdA (ellenállási felület)</string>
     <string name="phev_breakdown_section">Hibrid bontás</string>

@@ -251,8 +251,8 @@
     <string name="breakdown_climb">Stoupání</string>
     <string name="breakdown_descent">Klesání (zisk)</string>
     <string name="breakdown_net_gradient">Čistý sklon</string>
-    <string name="breakdown_auxiliary">Pomocné ztráty</string>
-    <string name="breakdown_aux_desc">Soustava 12 V, klimatizace a zbytek modelu. Zobrazeno jako zůstatek po odečtení valivého odporu, aerodynamiky a sklonu. Ztráty motoru/měniče jsou započteny ve výše uvedených hodnotách</string>
+    <string name="breakdown_auxiliary">Ostatní ztráty</string>
+    <string name="breakdown_aux_desc">Vše, co nevysvětlí valivý odpor, aerodynamika a sklon: klimatizace, soustava 12 V, brzdění a změny rychlosti, vítr a skutečný odpor vzduchu nad katalogovou hodnotou. Ztráty motoru/měniče jsou započteny ve výše uvedených hodnotách</string>
     <string name="vehicle_mass_label">Hmotnost vozidla</string>
     <string name="cda_drag_area_label">CdA (odporová plocha)</string>
     <string name="phev_breakdown_section">Rozklad hybridu</string>

@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.byd.tripstats.adb.AdbPermissionManager
 import com.byd.tripstats.data.local.BydStatsDatabase
 import com.byd.tripstats.data.local.dao.TripSohSummary
+import com.byd.tripstats.data.analysis.AltitudeRise
 import com.byd.tripstats.data.analysis.CostAttribution
 import com.byd.tripstats.data.analysis.TripChargeStop
 import com.byd.tripstats.data.analysis.TripCharges
@@ -985,10 +986,6 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         }
 
         const val GRAVITY_MS2 = 9.80665
-        // The steepest a window step's rise may be, as a share of the distance it covers (15 m per
-        // 100 m). Few roads pass it; GPS altitude does: luads' Sealion 7 logged a 54.8 m jump over
-        // 94 m of road at 68 km/h (2026-10-20).
-        const val MAX_WINDOW_GRADE = 0.15
 
         /** The mass a car's window is levelled with, or null where it isn't levelled (see [WindowLeveller]). */
         internal fun levellingMassKg(car: CarConfig?): Double? =
@@ -1015,35 +1012,21 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
          * the descents' credit, so the two no longer cancel. Levelling only the electric share of a
          * step might hold, but no PHEV data has tested it.
          *
-         * The altitude is GPS, so a step's rise is the reading now less the last good one — the
-         * noise in between cancels and only a window's two ends count — held to [MAX_WINDOW_GRADE]
-         * of the distance since that reading; a 0 is no fix and is passed over. A leveller lasts
-         * one trip, so nothing is counted across the stand between two.
+         * The altitude is GPS, so the height comes from [AltitudeRise], the rules the trip energy
+         * breakdown uses too: a step's rise is the reading now less the last good one — the noise in
+         * between cancels and only a window's two ends count — held to a 15 % grade of the distance
+         * since that reading; a 0 is no fix and is passed over. A leveller lasts one trip, so nothing
+         * is counted across the stand between two.
          */
         internal class WindowLeveller(private val massKg: Double) {
-            private var altitudeM: Double? = null
-            private var sinceKm = 0.0
+            private val height = AltitudeRise()
 
             /** Takes [altitudeM] as the height the next step rises from, counting nothing. */
-            fun anchor(altitudeM: Double) {
-                gravityWh(altitudeM, 0.0)
-            }
+            fun anchor(altitudeM: Double) = height.anchor(altitudeM)
 
             /** Battery Wh of the height gained over a step of [stepKm] that ends at [altitudeM]; negative for height lost. */
-            fun gravityWh(altitudeM: Double, stepKm: Double): Double {
-                if (stepKm > 0.0) sinceKm += stepKm
-                if (!altitudeM.isFinite() || altitudeM == 0.0) return 0.0
-                val previous = this.altitudeM
-                val maxRiseM = MAX_WINDOW_GRADE * sinceKm * 1000.0
-                // The reading becomes the reference even when its rise was clipped, so a jump that
-                // stays (a fix re-acquired 50 m off) counts once, clipped, and one that comes back
-                // cancels.
-                this.altitudeM = altitudeM
-                sinceKm = 0.0
-                if (previous == null) return 0.0
-                val riseM = (altitudeM - previous).coerceIn(-maxRiseM, maxRiseM)
-                return massKg * GRAVITY_MS2 * riseM / 3600.0
-            }
+            fun gravityWh(altitudeM: Double, stepKm: Double): Double =
+                height.rise(altitudeM, stepKm)?.let { riseM -> massKg * GRAVITY_MS2 * riseM / 3600.0 } ?: 0.0
         }
 
         // Driving the window must hold before its rate is trusted outright; below this it is

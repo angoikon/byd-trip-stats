@@ -229,8 +229,8 @@
     <string name="breakdown_climb">Montée</string>
     <string name="breakdown_descent">Descente (récupération)</string>
     <string name="breakdown_net_gradient">Pente nette</string>
-    <string name="breakdown_auxiliary">Pertes auxiliaires</string>
-    <string name="breakdown_aux_desc">Système 12V, climatisation et résidu du modèle. Affiché comme reste après résistance au roulement, traînée et pente.</string>
+    <string name="breakdown_auxiliary">Autres pertes</string>
+    <string name="breakdown_aux_desc">Tout ce que le roulement, la traînée et la pente n\'expliquent pas : climatisation, système 12V, freinages et changements de vitesse, vent et traînée réelle au-delà de la valeur catalogue. Les pertes moteur/onduleur sont incluses dans les valeurs ci-dessus</string>
     <string name="vehicle_mass_label">Masse du véhicule</string>
     <string name="cda_drag_area_label">CdA (surface frontale)</string>
     <string name="phev_breakdown_section">Détail hybride</string>

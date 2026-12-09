@@ -3051,8 +3051,12 @@ function renderTripReport(rep) {
   const b = rep.energyBreakdown;
   if (b) {
     const caveats = [];
-    if (!b.hasPhysicsBreakdown) caveats.push('Rolling, aero, and gradient estimates require vehicle mass');
-    if (!b.hasAeroEstimate)     caveats.push('Aerodynamic estimate requires CdA for this model');
+    if (b.excludedAsHybrid) {
+      caveats.push('Plug-in hybrid: broken down only for all-electric trips, as the engine pays for part of the driving');
+    } else {
+      if (b.estimatedKerbMassKg == null) caveats.push('Rolling, aero, and gradient estimates require vehicle mass');
+      if (b.cdA == null)                 caveats.push('Aerodynamic estimate requires CdA for this model');
+    }
     const kwhPct = (kwh, pct) => `${rNum(kwh, 2, 'kWh')} (${rNum(pct, 1)}%)`;
     const signed = v => (v == null || !isFinite(+v)) ? '—'
       : (+v >= 0 ? '+' : '−') + rNum(Math.abs(+v), 2, 'kWh');
@@ -3063,8 +3067,8 @@ function renderTripReport(rep) {
       rRow('Climb',   b.hasGradientEstimate ? rNum(b.climbKwh, 2, 'kWh') : 'n/a'),
       rRow('Descent', b.hasGradientEstimate ? '−' + rNum(b.descentKwh, 2, 'kWh') : 'n/a'),
       rRow('Net gradient', b.hasGradientEstimate
-        ? `${signed(b.netGradientKwh)} (${rNum(b.gradientPct, 1)}%)` : 'n/a'),
-      rRow('Auxiliary + losses', b.hasPhysicsBreakdown ? kwhPct(b.auxiliaryKwh, b.auxiliaryPct) : 'n/a'),
+        ? `${signed(b.netGradientKwh)} (${+b.gradientPct < 0 ? '−' + rNum(-b.gradientPct, 1) : rNum(b.gradientPct, 1)}%)` : 'n/a'),
+      rRow('Other losses', b.hasPhysicsBreakdown ? kwhPct(b.auxiliaryKwh, b.auxiliaryPct) : 'n/a'),
       rRow('Vehicle mass', b.estimatedKerbMassKg != null ? rNum(b.estimatedKerbMassKg, 0, 'kg') : 'n/a'),
       rRow('CdA (drag area)', b.cdA != null ? rNum(b.cdA, 3, 'm²') : 'n/a'),
     ], caveats.join(' · ')));

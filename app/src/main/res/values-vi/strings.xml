@@ -251,8 +251,8 @@
     <string name="breakdown_climb">Lên dốc</string>
     <string name="breakdown_descent">Xuống dốc (thu hồi)</string>
     <string name="breakdown_net_gradient">Độ dốc ròng</string>
-    <string name="breakdown_auxiliary">Tổn thất phụ trợ</string>
-    <string name="breakdown_aux_desc">Hệ thống 12 V, điều hòa và phần dư của mô hình. Hiển thị dưới dạng phần còn lại sau lực cản lăn, khí động và độ dốc. Tổn thất mô-tơ/biến tần đã được tính vào các số liệu trên</string>
+    <string name="breakdown_auxiliary">Tổn thất khác</string>
+    <string name="breakdown_aux_desc">Mọi phần mà lực cản lăn, khí động và độ dốc không giải thích được: điều hòa, hệ thống 12 V, phanh và thay đổi tốc độ, gió, và lực cản không khí thực tế vượt giá trị công bố. Tổn thất mô-tơ/biến tần đã được tính vào các số liệu trên</string>
     <string name="vehicle_mass_label">Khối lượng xe</string>
     <string name="cda_drag_area_label">CdA (diện tích cản)</string>
     <string name="phev_breakdown_section">Phân tích hybrid</string>
