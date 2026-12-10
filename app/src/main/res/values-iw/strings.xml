@@ -1411,7 +1411,7 @@
     <string name="essentials_trip_card_in_app">באפליקציה</string>
     <string name="essentials_trip_card_floating">גם צף: הכרטיס המלא</string>
     <string name="essentials_trip_card_floating_compact">גם צף: כרטיס קומפקטי</string>
-    <string name="essentials_trip_card_floating_hint">מעל אפליקציות אחרות כל עוד הרכב מונע והאפליקציה לא על המסך, גם ב-P. אף פעם לא ב-R ולא מעל תמונת המצלמות. כשהרכב עומד גוררים כדי להזיז, גוררים את החץ שבפינה כדי לשנות גודל או מחליפים נסיעה; _ הופך אותו לבועה, × סוגר אותו עד הכיבוי הבא של הרכב או עד שפותחים את האפליקציה, והקשה במקום אחר פותחת את האפליקציה.</string>
+    <string name="essentials_trip_card_floating_hint">מעל אפליקציות אחרות כל עוד הרכב מונע והאפליקציה לא על המסך, גם ב-P. אף פעם לא ב-R ולא מעל תמונת המצלמות. גוררים כדי להזיז, גוררים את החץ שבפינה כדי לשנות גודל או מחליפים נסיעה; _ הופך אותו לבועה, × סוגר אותו עד הכיבוי הבא של הרכב או עד שפותחים את האפליקציה, והקשה במקום אחר פותחת את האפליקציה.</string>
     <string name="essentials_trip_card_minimise">מזעור</string>
     <string name="essentials_trip_card_restore">הצגת כרטיס הנסיעה</string>
     <string name="essentials_trip_card_floating_crashed">כובה: האפליקציה נעצרה באופן בלתי צפוי בזמן שהכרטיס הצף הוצג. בחרו בו שוב כדי להחזיר אותו.</string>

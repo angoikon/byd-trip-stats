@@ -1314,7 +1314,7 @@
     <string name="essentials_trip_card_in_app">Dans l\'appli</string>
     <string name="essentials_trip_card_floating">Aussi flottante : la carte entière</string>
     <string name="essentials_trip_card_floating_compact">Aussi flottante : une carte compacte</string>
-    <string name="essentials_trip_card_floating_hint">Par-dessus les autres applis tant que la voiture est allumée et que l\'appli n\'est pas à l\'écran, en P aussi. Jamais en R, ni par-dessus l\'image des caméras. À l\'arrêt, faites-la glisser pour la déplacer, faites glisser la flèche du coin pour la redimensionner ou changez de trajet ; _ la réduit en bulle, × la ferme jusqu\'au prochain arrêt de la voiture ou jusqu\'à ce que vous ouvriez l\'appli, et un appui ailleurs ouvre l\'appli.</string>
+    <string name="essentials_trip_card_floating_hint">Par-dessus les autres applis tant que la voiture est allumée et que l\'appli n\'est pas à l\'écran, en P aussi. Jamais en R, ni par-dessus l\'image des caméras. Faites-la glisser pour la déplacer, faites glisser la flèche du coin pour la redimensionner ou changez de trajet ; _ la réduit en bulle, × la ferme jusqu\'au prochain arrêt de la voiture ou jusqu\'à ce que vous ouvriez l\'appli, et un appui ailleurs ouvre l\'appli.</string>
     <string name="essentials_trip_card_minimise">Réduire</string>
     <string name="essentials_trip_card_restore">Afficher la carte du trajet</string>
     <string name="essentials_trip_card_floating_crashed">Désactivée : l\'appli s\'est arrêtée de façon inattendue pendant que la carte flottante était affichée. Choisissez-la à nouveau pour la retrouver.</string>

@@ -180,6 +180,26 @@ svg.i {
 .notif-time { font-size: 11px; color: var(--faint); margin-top: 4px; }
 .notif-empty { padding: 20px 14px; font-size: 12px; color: var(--muted); text-align: center; }
 
+/* ── Export menu (trip and Trip 1/2 pages): the notification panel's look ── */
+.menu-wrap { position: relative; flex: none; }
+.menu {
+  position: absolute; top: calc(100% + 6px); right: 0; width: 270px; max-width: 86vw; z-index: 300;
+  padding: 6px; background: var(--panel); border: 1px solid var(--line-2);
+  border-radius: var(--radius); box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+}
+.menu-label {
+  padding: 8px 10px 4px; font-size: 11px; font-weight: 650; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.menu-item {
+  display: flex; flex-direction: column; gap: 1px; padding: 7px 10px; border-radius: 8px;
+  color: var(--text); text-decoration: none;
+}
+.menu-item:hover, .menu-item:focus-visible { background: var(--panel-2); }
+.menu-item .mi-t { font-size: 13px; font-weight: 600; }
+.menu-item .mi-s { font-size: 12px; color: var(--muted); }
+.ph-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+
 /* ── Bottom tab bar (phones) ─────────────────────────────────────────────── */
 .tabbar { display: none; }
 
@@ -523,9 +543,11 @@ span.star { cursor: default; }
 @media (max-width: 999px) {
   .detail-top { grid-template-columns: minmax(0, 1fr); }
 }
+/* isolation keeps Leaflet's layers (z-index 400 to 1000) inside the map, so a menu, the header and
+   the phone's tab bar stay above it. */
 .map-container {
   height: 300px; border-radius: var(--radius); overflow: hidden; margin-bottom: 20px;
-  background: var(--panel); border: 1px solid var(--line);
+  background: var(--panel); border: 1px solid var(--line); isolation: isolate;
 }
 .map-placeholder { height: 100%; min-height: 200px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; }
 .section-title { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 28px 0 12px; }
@@ -775,6 +797,8 @@ span.star { cursor: default; }
   .detail-head h1 { font-size: 19px; }
   .detail-head .back-btn span { display: none; }
   .detail-head .back-btn { width: 36px; padding: 0; flex: none; }
+  .detail-head .menu-wrap .btn { width: 36px; padding: 0; }
+  .detail-head .menu-wrap .btn span { display: none; }
   .panel { padding: 18px 16px; }
   .hero-md .v { font-size: 38px; }
   .charts-grid, .report-grid { grid-template-columns: minmax(0, 1fr); }
@@ -897,6 +921,11 @@ span.star { cursor: default; }
     <div class="detail-head">
       <button class="btn back-btn" data-icon="left" onclick="navigate('car')" aria-label="Back to the car"><span>Car</span></button>
       <div class="grow"><h1 id="journey-title"></h1><p id="journey-sub"></p></div>
+      <div class="menu-wrap" id="journey-export-wrap" hidden>
+        <button class="btn" id="journey-export-btn" data-icon="download" onclick="toggleMenu('journey-export')"
+                aria-haspopup="menu" aria-expanded="false" title="Export"><span>Export</span></button>
+        <div class="menu" id="journey-export" role="menu" hidden></div>
+      </div>
     </div>
     <div class="map-last">
       <div class="card panel ml-side" id="journey-card"></div>
@@ -914,7 +943,11 @@ span.star { cursor: default; }
       <div class="split-main">
         <div class="page-head">
           <div><h1>Trips</h1><p class="page-sub" id="trip-sub"></p></div>
-          <div class="d-only" id="trip-period-seg"></div>
+          <div class="ph-actions">
+            <div class="d-only" id="trip-period-seg"></div>
+            <button class="btn" id="trip-csv-btn" data-icon="download" onclick="downloadListCsv('trip')"
+                    title="Save the trips listed below as a CSV file"><span>CSV</span></button>
+          </div>
         </div>
         <div class="card period-card" id="trip-period">
           <div class="m-only" id="trip-period-mseg"></div>
@@ -972,6 +1005,11 @@ span.star { cursor: default; }
     <div class="detail-head">
       <button class="btn back-btn" data-icon="left" onclick="navigate('trips')" aria-label="Back to trips"><span>Trips</span></button>
       <div class="grow"><h1 id="trip-detail-title"></h1><p id="trip-detail-sub"></p></div>
+      <div class="menu-wrap" id="trip-export-wrap" hidden>
+        <button class="btn" id="trip-export-btn" data-icon="download" onclick="toggleMenu('trip-export')"
+                aria-haspopup="menu" aria-expanded="false" title="Export"><span>Export</span></button>
+        <div class="menu" id="trip-export" role="menu" hidden></div>
+      </div>
       <span id="trip-detail-fav"></span>
     </div>
     <div class="map-last">
@@ -1001,7 +1039,11 @@ span.star { cursor: default; }
       <div class="split-main">
         <div class="page-head">
           <div><h1>Charging</h1><p class="page-sub" id="charge-sub"></p></div>
-          <div class="d-only" id="charge-period-seg"></div>
+          <div class="ph-actions">
+            <div class="d-only" id="charge-period-seg"></div>
+            <button class="btn" id="charge-csv-btn" data-icon="download" onclick="downloadListCsv('charge')"
+                    title="Save the charging sessions listed below as a CSV file"><span>CSV</span></button>
+          </div>
         </div>
         <div class="card period-card" id="charge-period">
           <div class="m-only" id="charge-period-mseg"></div>
@@ -1822,10 +1864,11 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   closeViewer();
   closeBattery();
+  closeMenus();
   $('notif-panel').hidden = true;
 });
 // Navigating away must not leave an overlay covering the page it lands on.
-window.addEventListener('hashchange', () => { closeViewer(); closeBattery(); });
+window.addEventListener('hashchange', () => { closeViewer(); closeBattery(); closeMenus(); });
 
 // ── File handling ──────────────────────────────────────────────────────────────
 // Backups are gzip-compressed (.db.gz) since 2.17; older ones are plain .db. Tell them
@@ -2580,6 +2623,7 @@ function renderList(kind) {
   renderSortControls(kind);
   $(kind + '-period-seg').innerHTML = periodSegHtml();
   const all = K.list();
+  setListShown(kind, []);
   if (!all) {
     listEl.innerHTML = '<div class="empty">Loading…</div>';
     renderSide(kind, null);
@@ -2601,6 +2645,7 @@ function renderList(kind) {
   }
 
   const shown = sortItems(kind, s.favOnly ? filtered.filter(x => x.fav) : filtered);
+  setListShown(kind, shown);
   const grouped = s.sort === 'date';
   listEl.classList.toggle('flat', !grouped);
   if (!shown.length) {
@@ -2715,6 +2760,94 @@ function clearFilters(kind) {
   updateFilterBadge(kind);
   renderList(kind);
 }
+
+// ── The list as a CSV: exactly what is listed (period or dates, filters, favourites), in its
+// order. Built here from the list itself, so it works for a backup opened with Load DB too. Metric,
+// the unit in each column's name and a full stop for decimals, like the app's CSV files. ──
+const listShown = { trip: [], charge: [] };
+function setListShown(kind, items) {
+  listShown[kind] = items;
+  $(kind + '-csv-btn').disabled = !items.length;
+}
+const csvCell = v => { const t = v == null ? '' : String(v); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+const csvNum  = (v, d) => v == null || !isFinite(v) ? '' : (+v).toFixed(d);
+const csvTime = ms => ms ? `${dayKey(ms)} ${fmtTime(ms)}` : '';
+const yesNo   = b => b ? 'yes' : 'no';
+function csvText(cols, rows) {
+  return [cols, ...rows].map(r => r.map(csvCell).join(',')).join('\n') + '\n';
+}
+function tripsCsv(list) {
+  return csvText(
+    ['tripId', 'start', 'end', 'distanceKm', 'drivingTimeMin', 'carOnTimeMin', 'chargingTimeMin', 'energyKwh',
+     'consumptionKwhPer100km', 'avgSpeedKmh', 'startBatteryPercent', 'endBatteryPercent',
+     'startOdometerKm', 'endOdometerKm', 'manual', 'favourite'],
+    list.map(t => [t.id, csvTime(t.start), csvTime(t.end), csvNum(t.dist, 2), csvNum(t.durMs / 60000, 1),
+      csvNum(t.carOnMs / 60000, 1), csvNum(t.chargeMs / 60000, 1), csvNum(t.energy, 3),
+      t.eff > 0 ? csvNum(t.eff, 1) : '', t.avgSpd > 0 ? csvNum(t.avgSpd, 1) : '',
+      csvNum(t.socStart, 1), csvNum(t.socEnd, 1), csvNum(t.odoStart, 1), csvNum(t.odoEnd, 1),
+      yesNo(t.manual), yesNo(t.fav)]));
+}
+function chargesCsv(list) {
+  return csvText(
+    ['sessionId', 'start', 'end', 'durationMin', 'addedKwh', 'avgPowerKw', 'peakPowerKw', 'type',
+     'startBatteryPercent', 'endBatteryPercent', 'odometerKm', 'favourite'],
+    list.map(c => [c.id, csvTime(c.start), csvTime(c.end), csvNum(c.durMs / 60000, 1), csvNum(c.kwh, 2),
+      c.avg > 0 ? csvNum(c.avg, 1) : '', c.peak > 0 ? csvNum(c.peak, 1) : '', c.peak > 0 ? (c.dc ? 'DC' : 'AC') : '',
+      csvNum(c.socStart, 1), csvNum(c.socEnd, 1), csvNum(c.odo, 1), yesNo(c.fav)]));
+}
+/** "trips_2026-08-01_2026-08-31.csv": the days the list covers. */
+function downloadListCsv(kind) {
+  const items = listShown[kind];
+  if (!items.length) return;
+  const r = periodRange();
+  const name = `${kind === 'trip' ? 'trips' : 'charging'}_${dayKey(r.all ? r.chartFrom : r.from)}_${dayKey(addDays(r.chartTo, -1))}.csv`;
+  downloadText(name, kind === 'trip' ? tripsCsv(items) : chargesCsv(items), 'text/csv');
+}
+function downloadText(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+// ── Export menus: a trip's or Trip 1/2's files, made by the car with the app's own Export, so
+// they are the files the app would save. Car only: a backup has no car to make them. ──
+const TRIP_EXPORTS = [
+  { label: 'Route' },
+  { f: 'gpx',  t: 'GPX', s: 'For Strava, Komoot, OsmAnd' },
+  { f: 'kml',  t: 'KML', s: 'For Google Earth and My Maps' },
+  { label: 'Readings' },
+  { f: 'csv',  t: 'CSV', s: 'Every reading, for a spreadsheet' },
+  { f: 'json', t: 'JSON', s: 'Every reading, for other tools' },
+  { f: 'html', t: 'Web page', s: 'Map and charts, opens on its own' },
+];
+const JOURNEY_EXPORTS = [
+  { label: 'Route' },
+  { f: 'gpx',  t: 'GPX', s: 'A track per drive' },
+  { f: 'kml',  t: 'KML', s: 'A line per drive, for Google Earth' },
+  { label: 'Drives' },
+  { f: 'csv',  t: 'CSV', s: 'A row per drive, for a spreadsheet' },
+  { f: 'json', t: 'JSON', s: 'Every drive with its readings' },
+  { f: 'html', t: 'Web page', s: 'Every drive on one map' },
+];
+function exportMenuHtml(base, items) {
+  return items.map(it => it.label
+    ? `<div class="menu-label">${it.label}</div>`
+    : `<a class="menu-item" role="menuitem" href="${base}?format=${it.f}" download onclick="setTimeout(closeMenus)">` +
+      `<span class="mi-t">${it.t}</span><span class="mi-s">${it.s}</span></a>`).join('');
+}
+function toggleMenu(id) {
+  const opening = $(id).hidden;
+  closeMenus();
+  $(id).hidden = !opening;
+  $(id + '-btn').setAttribute('aria-expanded', String(opening));
+}
+function closeMenus() {
+  document.querySelectorAll('.menu-wrap .menu').forEach(m => { m.hidden = true; });
+  document.querySelectorAll('.menu-wrap > .btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+document.addEventListener('click', e => { if (!e.target.closest('.menu-wrap')) closeMenus(); });
 
 // ── Detail panel (beside the list on a wide screen; the summary card on a detail page) ──
 function bigBar(a, b, mode, chargedTo = []) {
@@ -3268,7 +3401,10 @@ function journeyCardHtml(j, page = false) {
     <div class="hero-sub">${sub}</div></div>`;
   const rows = `<div class="p-sec">
     <div class="p-row"><span class="l">Consumption</span><span class="v">${T.consumption != null ? `${nf(T.consumption, 1)}<span class="u">kWh/100km</span>` : '—'}</span></div>
-    <div class="p-row"><span class="l">Energy used</span><span class="v">${nf(T.energyKwh || 0, 1)}<span class="u">kWh</span></span></div></div>`;
+    <div class="p-row"><span class="l">Energy used</span><span class="v">${nf(T.energyKwh || 0, 1)}<span class="u">kWh</span></span></div>${
+    T.cost != null ? `
+    <div class="p-row"><span class="l">Estimated cost</span><span class="v">${money(T.cost, j.currencySymbol)}${
+      T.unpricedDrives > 0 ? `<span class="u">+ ${plural(T.unpricedDrives, 'drive', 'drives')} unpriced</span>` : ''}</span></div>` : ''}</div>`;
   const under = j.underWay
     ? `<div class="p-note">A drive is under way${j.underWay.distanceKm != null ? `, ${nf(j.underWay.distanceKm, 1)} km so far` : ''}. It joins these figures once it ends.</div>`
     : '';
@@ -3276,6 +3412,9 @@ function journeyCardHtml(j, page = false) {
     : `<button class="btn p-open" onclick="navigate('journey', ${j.slot})">Open — map &amp; drives${icon('right')}</button>`;
   return head + hero + rows + under + open;
 }
+
+/** An estimated cost as the trip page shows one: the symbol, two decimals, or Free. */
+const money = (v, sym) => +v <= 0 ? 'Free' : `${esc(sym || '')}${(+v).toFixed(2)}`;
 
 /** [withMap]: draw the map again. It is drawn anyway the first time the Trip's data is there. */
 function renderJourney(slot, withMap) {
@@ -3286,16 +3425,25 @@ function renderJourney(slot, withMap) {
     $('journey-card').innerHTML = `<div class="panel-empty">${journeysData ? 'Nothing recorded yet.' : 'Reading the car…'}</div>`;
     $('journey-drives').innerHTML = '';
     $('journey-map').innerHTML = '';
+    $('journey-export-wrap').hidden = true;
     journeyMapSlot = 0;
     return;
   }
   $('journey-title').textContent = j.name;
+  // Rebuilt only when it changes, so the minute's refresh doesn't close a menu being read.
+  const exportHtml = exportMenuHtml(`/api/journeys/${j.slot}/export`, JOURNEY_EXPORTS);
+  if ($('journey-export').dataset.slot !== String(j.slot)) {
+    $('journey-export').innerHTML = exportHtml;
+    $('journey-export').dataset.slot = j.slot;
+  }
+  $('journey-export-wrap').hidden = !(liveMode && (j.totals?.drives || 0) > 0);
   $('journey-sub').textContent = `${journeyPeriod(j)} · ${journeyRuleText(j)}`;
   $('journey-card').innerHTML = journeyCardHtml(j, true);
   const drives = j.drives || [];
   $('journey-drives').innerHTML = drives.length ? drives.map((d, i) => {
     const fig = [`${nf(d.distanceKm, 1)} km`, fmtDur(d.drivingMs),
-                 d.consumption != null ? `${nf(d.consumption, 1)} kWh/100km` : ''].filter(Boolean).join(' · ');
+                 d.consumption != null ? `${nf(d.consumption, 1)} kWh/100km` : '',
+                 d.cost != null ? money(d.cost, j.currencySymbol) : ''].filter(Boolean).join(' · ');
     return `<button class="drive-row" onclick="navigate('trip', ${d.id})">
       <span class="dot" style="background:${DRIVE_COLOURS[i % DRIVE_COLOURS.length]}"></span>
       <span class="d-when">Drive ${i + 1} · ${fmtShortDay(d.startTime)} ${fmtTime(d.startTime)}</span>
@@ -3436,6 +3584,7 @@ async function _renderTripDetail(id) {
   $('trip-detail-title').textContent = 'Loading…';
   $('trip-detail-sub').textContent = '';
   $('trip-detail-fav').innerHTML = '';
+  $('trip-export-wrap').hidden = true;
   $('trip-detail-card').innerHTML = '';
   $('trip-report').innerHTML = '';
   $('trip-map').innerHTML = '';
@@ -3463,6 +3612,8 @@ async function _renderTripDetail(id) {
   $('trip-detail-title').textContent = fmtLongDate(t.start);
   $('trip-detail-sub').textContent = timeRange(t);
   $('trip-detail-fav').innerHTML = starHtml('trip', t);
+  $('trip-export').innerHTML = exportMenuHtml(`/api/trips/${t.id}/export`, TRIP_EXPORTS);
+  $('trip-export-wrap').hidden = !liveMode;
   $('trip-detail-card').innerHTML = tripPanelHtml(t, currentAvgEff(), true);
 
   renderTripReport(raw.report);

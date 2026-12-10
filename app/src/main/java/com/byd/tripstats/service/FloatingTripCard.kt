@@ -20,7 +20,6 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
@@ -254,11 +253,11 @@ internal class CardDismissal(private val offMs: Long) {
  * same as on the dashboard (AppViewModels: one live engine for both), or the compact card. Shown
  * while the car is on and the app isn't on screen, in P too; gone at once in R, and while the car's
  * camera view is in front ([CameraScreenWatch]: Android can't put it under another app's screen,
- * so it steps aside). While the car moves it lets every touch through. Standing still, one finger
- * drags it, the arrow in its bottom-right corner resizes it (each card keeps its own size), its
- * trips switch, _ turns it into a bubble at the right, above the launcher's widgets (a tap brings the card
- * back), × closes it until the car is next switched off or the app is opened, and a tap elsewhere
- * opens the app.
+ * so it steps aside). It takes touches on the move too, so the driver can get it out of the way of
+ * the map or the music: one finger drags it, the arrow in its bottom-right corner resizes it (each
+ * card keeps its own size), its trips switch, _ turns it into a bubble at the right, above the
+ * launcher's widgets (a tap brings the card back), × closes it until the car is next switched off
+ * or the app is opened, and a tap elsewhere opens the app.
  *
  * Off unless the driver picked "Also floating" (Essentials → Edit). Needs "display over other
  * apps", and usage access for the camera watch, which the app grants itself over the adb channel,
@@ -289,7 +288,6 @@ class FloatingTripCard(
     private var root: DragFrame? = null
     private var owner: OverlayOwner? = null
     private var params: WindowManager.LayoutParams? = null
-    private var touchable = false
     private var dragStartX = 0
     private var dragStartY = 0
     private var resizeStartScale = 1f
@@ -298,8 +296,6 @@ class FloatingTripCard(
     /** What is up, and how large the card is drawn (the card's composition reads it). */
     private var shown: Mode? = null
     private val scale = mutableFloatStateOf(1f)
-    /** Whether the card's _, × and corner arrow show: only while it takes touches (standing still). */
-    private val controlsShown = mutableStateOf(false)
 
     private val cameraWatch = CameraScreenWatch(appContext)
     private var lastScreenInFront: String? = null
@@ -382,9 +378,6 @@ class FloatingTripCard(
         // The driver chose the other card, or the bubble: put that one up instead.
         if (root != null && shown != mode) hide()
         show(mode)
-        // The card is movable only while it can't distract: the car standing still. The bubble
-        // always takes a tap: it is there to bring the card back.
-        setTouchable(mode == Mode.BUBBLE || telemetry.speed < STATIONARY_KMH)
     }
 
     // ── The driver's _, × and the bubble ──────────────────────────────────────
@@ -441,7 +434,6 @@ class FloatingTripCard(
                             viewModel = viewModel,
                             compact = compact,
                             scale = scale,
-                            controlsShown = controlsShown,
                             onOpenApp = ::openApp,
                             onMinimise = ::minimise,
                             onClose = ::close,
@@ -455,7 +447,7 @@ class FloatingTripCard(
                 width,
                 height,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                BASE_FLAGS or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                BASE_FLAGS,
                 PixelFormat.TRANSLUCENT,
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
@@ -476,8 +468,6 @@ class FloatingTripCard(
             root = frame
             owner = overlayOwner
             params = lp
-            touchable = false
-            controlsShown.value = false
             shown = mode
         } catch (t: Throwable) {
             logFailureOnce("show", t)
@@ -498,17 +488,7 @@ class FloatingTripCard(
         owner = null
         params = null
         shown = null
-        controlsShown.value = false
         if (Build.VERSION.SDK_INT >= 30) FloatingTripCardPrefs.clearUp(appContext)
-    }
-
-    private fun setTouchable(on: Boolean) {
-        controlsShown.value = on && shown != Mode.BUBBLE
-        val lp = params ?: return
-        if (on == touchable) return
-        lp.flags = if (on) BASE_FLAGS else BASE_FLAGS or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-        touchable = on
-        runCatching { windowManager?.updateViewLayout(root, lp) }
     }
 
     private fun onDragStart() {
@@ -766,7 +746,6 @@ class FloatingTripCard(
     private companion object {
         const val TAG = "FloatingTripCard"
         const val TICK_MS = 500L
-        const val STATIONARY_KMH = 1.0
         const val GRANT_RETRY_MS = 10 * 60_000L
         const val MAX_GRANT_ATTEMPTS = 3
         /** The driver's × and _ last until the car has read off this long: switched off, not a red light. */

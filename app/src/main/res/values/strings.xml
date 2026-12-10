@@ -1441,7 +1441,7 @@
     <string name="essentials_trip_card_in_app">In the app</string>
     <string name="essentials_trip_card_floating">Also floating: the full card</string>
     <string name="essentials_trip_card_floating_compact">Also floating: a compact card</string>
-    <string name="essentials_trip_card_floating_hint">Over other apps while the car is on and this app isn\'t on screen, in P too. Never in R, and never over the camera view. While the car stands still, drag it to move it, drag its corner arrow to resize it, or switch trips; _ turns it into a bubble, × closes it until the car is next switched off or you open the app, and a tap elsewhere opens the app.</string>
+    <string name="essentials_trip_card_floating_hint">Over other apps while the car is on and this app isn\'t on screen, in P too. Never in R, and never over the camera view. Drag it to move it, drag its corner arrow to resize it, or switch trips; _ turns it into a bubble, × closes it until the car is next switched off or you open the app, and a tap elsewhere opens the app.</string>
     <string name="essentials_trip_card_minimise">Minimize</string>
     <string name="essentials_trip_card_restore">Show the trip card</string>
     <string name="essentials_trip_card_floating_crashed">Turned off: the app stopped unexpectedly while the floating card was up. Choose it again to bring it back.</string>

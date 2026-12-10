@@ -628,17 +628,15 @@ private fun TripCard(
  * one dashboard ViewModel, so its figures are the dashboard's own. The margin keeps the card's
  * shadow inside the window.
  *
- * While the window takes touches ([controlsShown]: the car standing still) it also shows its _
- * ([onMinimise]: the bubble), × ([onClose]) and the arrow in its bottom-right corner, which the
- * window itself handles (a drag there resizes). Their room is kept while they're hidden, so nothing
- * moves when the car stops or sets off.
+ * Its _ ([onMinimise]: the bubble), × ([onClose]) and the arrow in its bottom-right corner work on
+ * the move too, so the card can be put out of the way of the map. The window itself handles the
+ * arrow (a drag there resizes).
  */
 @Composable
 internal fun FloatingTripCardWindow(
     viewModel: DashboardViewModel,
     compact: Boolean,
     scale: State<Float>,
-    controlsShown: State<Boolean>,
     onOpenApp: () -> Unit,
     onMinimise: () -> Unit,
     onClose: () -> Unit,
@@ -659,7 +657,6 @@ internal fun FloatingTripCardWindow(
         val selectedCar by prefs.selectedCarConfig.collectAsState(initial = prefs.getCachedSelectedCarConfig())
         val data = rememberEssentialsData(viewModel)
         val shown = telemetry
-        val buttonsShown = controlsShown.value
         if (shown != null) {
             Box(modifier = Modifier.padding(FLOATING_CARD_MARGIN)) {
                 if (compact) {
@@ -675,7 +672,6 @@ internal fun FloatingTripCardWindow(
                         modifier = Modifier.size(COMPACT_CARD_WIDTH, COMPACT_CARD_HEIGHT),
                         windowButtons = {
                             FloatingWindowButtons(
-                                shown = buttonsShown,
                                 vertical = true,
                                 size = COMPACT_BUTTON_SIZE,
                                 onMinimise = onMinimise,
@@ -710,7 +706,6 @@ internal fun FloatingTripCardWindow(
                         onOpenApp = onOpenApp,
                         windowButtons = {
                             FloatingWindowButtons(
-                                shown = buttonsShown,
                                 vertical = false,
                                 size = TAB_HEIGHT,
                                 onMinimise = onMinimise,
@@ -719,38 +714,32 @@ internal fun FloatingTripCardWindow(
                         },
                     )
                 }
-                if (buttonsShown) {
-                    // Drawn only: the window takes a drag that starts on it (FloatingTripCard.DragFrame).
-                    Icon(
-                        imageVector = Icons.Filled.SouthEast,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(5.dp)
-                            .size(RESIZE_ARROW_SIZE)
-                    )
-                }
+                // Drawn only: the window takes a drag that starts on it (FloatingTripCard.DragFrame).
+                Icon(
+                    imageVector = Icons.Filled.SouthEast,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(5.dp)
+                        .size(RESIZE_ARROW_SIZE)
+                )
             }
         }
     }
 }
 
-/**
- * The floating card's _ and ×, styled as its unselected tabs. Their room is kept while they're
- * hidden ([shown] false: the car moving, the window letting touches through).
- */
+/** The floating card's _ and ×, styled as its unselected tabs. */
 @Composable
 private fun FloatingWindowButtons(
-    shown: Boolean,
     vertical: Boolean,
     size: Dp,
     onMinimise: () -> Unit,
     onClose: () -> Unit,
 ) {
     val buttons: @Composable () -> Unit = {
-        FloatingWindowButton(Icons.Filled.Minimize, stringResource(R.string.essentials_trip_card_minimise), shown, size, onMinimise)
-        FloatingWindowButton(Icons.Filled.Close, stringResource(R.string.close), shown, size, onClose)
+        FloatingWindowButton(Icons.Filled.Minimize, stringResource(R.string.essentials_trip_card_minimise), size, onMinimise)
+        FloatingWindowButton(Icons.Filled.Close, stringResource(R.string.close), size, onClose)
     }
     if (vertical) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { buttons() }
@@ -760,15 +749,14 @@ private fun FloatingWindowButtons(
 }
 
 @Composable
-private fun FloatingWindowButton(icon: ImageVector, label: String, shown: Boolean, size: Dp, onClick: () -> Unit) {
+private fun FloatingWindowButton(icon: ImageVector, label: String, size: Dp, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(size)
-            .alpha(if (shown) 1f else 0f)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.primaryContainer)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-            .clickable(enabled = shown, onClick = onClick),
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(size * 0.55f))

@@ -231,19 +231,27 @@ internal fun tripRouteTrack(
 }
 
 /** A single trip as GPX. */
-fun buildTripGpx(trip: TripEntity, points: List<TripDataPointEntity>, unitSystem: UnitSystem): String = buildString {
+fun buildTripGpx(trip: TripEntity, points: List<TripDataPointEntity>, unitSystem: UnitSystem): String =
+    buildString { writeTripGpx(this, trip, points, unitSystem) }
+
+/** [buildTripGpx], written as it goes. */
+fun writeTripGpx(out: Appendable, trip: TripEntity, points: List<TripDataPointEntity>, unitSystem: UnitSystem) {
     val track = tripRouteTrack(trip, points, unitSystem)
-    gpxStart("BYD Trip Stats — ${track.name}", track.description, trip.startTime)
-    gpxTrack(track)
-    gpxEnd()
+    out.gpxStart("BYD Trip Stats — ${track.name}", track.description, trip.startTime)
+    out.gpxTrack(track)
+    out.gpxEnd()
 }
 
 /** A single trip as KML. */
-fun buildTripKml(trip: TripEntity, points: List<TripDataPointEntity>, unitSystem: UnitSystem): String = buildString {
+fun buildTripKml(trip: TripEntity, points: List<TripDataPointEntity>, unitSystem: UnitSystem): String =
+    buildString { writeTripKml(this, trip, points, unitSystem) }
+
+/** [buildTripKml], written as it goes. */
+fun writeTripKml(out: Appendable, trip: TripEntity, points: List<TripDataPointEntity>, unitSystem: UnitSystem) {
     val track = tripRouteTrack(trip, points, unitSystem)
-    kmlStart("BYD Trip Stats — ${track.name}", track.description)
-    kmlTrack(track)
-    kmlEnd()
+    out.kmlStart("BYD Trip Stats — ${track.name}", track.description)
+    out.kmlTrack(track)
+    out.kmlEnd()
 }
 
 // ── Trip 1 / Trip 2 ───────────────────────────────────────────────────────────

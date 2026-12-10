@@ -1411,7 +1411,7 @@
     <string name="essentials_trip_card_in_app">În aplicație</string>
     <string name="essentials_trip_card_floating">Și plutitor: cardul întreg</string>
     <string name="essentials_trip_card_floating_compact">Și plutitor: un card compact</string>
-    <string name="essentials_trip_card_floating_hint">Peste alte aplicații cât timp mașina e pornită și aplicația nu e pe ecran, și în P. Niciodată în R și niciodată peste imaginea camerelor. Cu mașina oprită îl poți trage ca să-l muți, poți trage săgeata din colț ca să-l redimensionezi sau schimba călătoria; _ îl face bulă, × îl închide până la următoarea oprire a mașinii sau până deschizi aplicația, iar o atingere în altă parte deschide aplicația.</string>
+    <string name="essentials_trip_card_floating_hint">Peste alte aplicații cât timp mașina e pornită și aplicația nu e pe ecran, și în P. Niciodată în R și niciodată peste imaginea camerelor. Îl poți trage ca să-l muți, poți trage săgeata din colț ca să-l redimensionezi sau schimba călătoria; _ îl face bulă, × îl închide până la următoarea oprire a mașinii sau până deschizi aplicația, iar o atingere în altă parte deschide aplicația.</string>
     <string name="essentials_trip_card_minimise">Minimizează</string>
     <string name="essentials_trip_card_restore">Arată cardul călătoriei</string>
     <string name="essentials_trip_card_floating_crashed">Dezactivat: aplicația s-a oprit neașteptat în timp ce cardul plutitor era afișat. Alege-l din nou ca să-l readuci.</string>

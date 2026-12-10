@@ -1415,7 +1415,7 @@
     <string name="essentials_trip_card_in_app">在应用中</string>
     <string name="essentials_trip_card_floating">也悬浮显示：完整卡片</string>
     <string name="essentials_trip_card_floating_compact">也悬浮显示：紧凑卡片</string>
-    <string name="essentials_trip_card_floating_hint">车辆开启且本应用不在屏幕上时，悬浮在其他应用上方，P 挡也显示。R 挡或摄像头画面显示时从不显示。停车时可拖动移动、拖动角落的箭头调整大小或切换行程；_ 将其缩成气泡，× 将其关闭，直到下次熄火或打开本应用；点按其他位置即可打开应用。</string>
+    <string name="essentials_trip_card_floating_hint">车辆开启且本应用不在屏幕上时，悬浮在其他应用上方，P 挡也显示。R 挡或摄像头画面显示时从不显示。可拖动移动、拖动角落的箭头调整大小或切换行程；_ 将其缩成气泡，× 将其关闭，直到下次熄火或打开本应用；点按其他位置即可打开应用。</string>
     <string name="essentials_trip_card_minimise">最小化</string>
     <string name="essentials_trip_card_restore">显示行程卡片</string>
     <string name="essentials_trip_card_floating_crashed">已关闭：悬浮卡片显示时应用意外停止。重新选择即可恢复。</string>

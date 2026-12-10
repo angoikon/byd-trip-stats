@@ -17,7 +17,21 @@ import com.byd.tripstats.data.repository.JourneyRepository
 import com.byd.tripstats.data.repository.JourneyRules
 import com.byd.tripstats.sdk.DiLink5Platform
 import com.byd.tripstats.ui.screens.dashboard.TyrePressureUnit
+import com.byd.tripstats.ui.screens.tripdetail.GPX_MIME_TYPE
+import com.byd.tripstats.ui.screens.tripdetail.JourneyExportData
+import com.byd.tripstats.ui.screens.tripdetail.KML_MIME_TYPE
+import com.byd.tripstats.ui.screens.tripdetail.buildJourneyDrivesCsv
+import com.byd.tripstats.ui.screens.tripdetail.journeyExportFileName
 import com.byd.tripstats.ui.screens.tripdetail.journeyExportTotals
+import com.byd.tripstats.ui.screens.tripdetail.writeJourneyGpx
+import com.byd.tripstats.ui.screens.tripdetail.writeJourneyHtml
+import com.byd.tripstats.ui.screens.tripdetail.writeJourneyJson
+import com.byd.tripstats.ui.screens.tripdetail.writeJourneyKml
+import com.byd.tripstats.ui.screens.tripdetail.writeTripCsv
+import com.byd.tripstats.ui.screens.tripdetail.writeTripEmbeddedHtml
+import com.byd.tripstats.ui.screens.tripdetail.writeTripGpx
+import com.byd.tripstats.ui.screens.tripdetail.writeTripJson
+import com.byd.tripstats.ui.screens.tripdetail.writeTripKml
 import com.byd.tripstats.util.altitudeAboveSeaLevel
 import fi.iki.elonen.NanoHTTPD
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +44,7 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
+import java.io.Writer
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -65,6 +80,16 @@ class LocalWebServer(
         private const val SESSION_COOKIE = "byd_session"
         private const val SESSION_MAX_AGE = 30 * 24 * 3600
         private const val MAX_ATTEMPTS = 5
+        /** A download's file left in the cache this long was cut short: it is cleared away. */
+        private const val STALE_EXPORT_MS = 60 * 60_000L
+        /** The export formats, as `?format=` names them, and what each is served as. */
+        private val EXPORT_MIME_TYPES = mapOf(
+            "gpx"  to GPX_MIME_TYPE,
+            "kml"  to KML_MIME_TYPE,
+            "csv"  to "text/csv; charset=utf-8",
+            "json" to "application/json; charset=utf-8",
+            "html" to "text/html; charset=utf-8",
+        )
     }
 
     // Valid logins, kept across app restarts and dropped when the PIN changes (see WebSessionStore).
@@ -157,10 +182,12 @@ class LocalWebServer(
             uri == "/api/car"                                 -> serveCar()
             uri == "/api/journeys"                            -> serveJourneys()
             uri.matches(Regex("/api/journeys/\\d+/route"))   -> serveJourneyRoute(uri.removePrefix("/api/journeys/").removeSuffix("/route").toInt())
+            uri.matches(Regex("/api/journeys/\\d+/export"))  -> serveJourneyExport(uri.removePrefix("/api/journeys/").removeSuffix("/export").toInt(), param(session, "format"))
             isPost && uri.matches(Regex("/api/trips/\\d+/favourite"))   -> setTripFavourite(session, uri.favId("trips"))
             isPost && uri.matches(Regex("/api/charges/\\d+/favourite")) -> setChargeFavourite(session, uri.favId("charges"))
             uri == "/api/trips"                               -> serveTrips()
             uri.matches(Regex("/api/trips/\\d+/points"))      -> serveTripPoints(uri.tripId())
+            uri.matches(Regex("/api/trips/\\d+/export"))      -> serveTripExport(uri.removePrefix("/api/trips/").removeSuffix("/export").toLong(), param(session, "format"))
             uri.matches(Regex("/api/trips/\\d+"))             -> serveTripDetail(uri.lastSegmentLong())
             uri == "/api/notifications"                       -> serveNotifications()
             isPost && uri == "/api/notifications/delete"      -> deleteNotification(session)
@@ -459,8 +486,13 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
      * skew it). Cost needs the whole trip/charge history because the FIFO cost basis
      * is resolved across sessions, so it is only attempted when a price signal exists.
      */
-    private suspend fun buildTripReport(trip: TripEntity, stats: TripStatsEntity?): JSONObject {
-        val points = db.tripDataPointDao().getDataPointsForTripSync(trip.id)
+    private suspend fun buildTripReport(
+        trip: TripEntity,
+        stats: TripStatsEntity?,
+        /** The trip's readings, when the caller has them already; read here otherwise. */
+        loaded: List<com.byd.tripstats.data.local.entity.TripDataPointEntity>? = null,
+    ): JSONObject {
+        val points = loaded ?: db.tripDataPointDao().getDataPointsForTripSync(trip.id)
         val prefs  = PreferencesManager(context)
         val blendedRate = runCatching {
             val trips    = db.tripDao().getCompletedTripsBefore(Long.MAX_VALUE)
@@ -508,6 +540,108 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
             }.toString()
         }
         return serveJson(json)
+    }
+
+    // ── API — exports ──────────────────────────────────────────────────────────
+    // The files the app's own Export makes (TripExport.kt, RouteExport.kt, JourneyExport.kt), so
+    // a file from the companion is the one the app would have saved: same readings, heights above
+    // sea level, segments and names.
+
+    /** A trip as `?format=` gpx, kml, csv (every reading), json or html (the trip viewer). */
+    private fun serveTripExport(id: Long, format: String): Response {
+        val mimeType = EXPORT_MIME_TYPES[format]
+            ?: return newFixedLengthResponse(Response.Status.BAD_REQUEST, MIME_PLAINTEXT, "Unknown format")
+        val trip = runBlocking(Dispatchers.IO) { db.tripDao().getTripById(id) }
+            ?: return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "No such trip")
+        val unitSystem = PreferencesManager(context).getCachedUnitSystem()
+        return serveDownload("trip_${trip.id}_${System.currentTimeMillis()}.$format", mimeType) { out ->
+            val points = db.tripDataPointDao().getDataPointsForTripSync(trip.id)
+            when (format) {
+                "gpx" -> writeTripGpx(out, trip, points, unitSystem)
+                "kml" -> writeTripKml(out, trip, points, unitSystem)
+                "csv" -> writeTripCsv(out, points)
+                else -> {
+                    val report = buildTripReport(trip, db.tripStatsDao().getStatsForTrip(trip.id), points)
+                    if (format == "json") writeTripJson(out, trip, points, report)
+                    else writeTripEmbeddedHtml(out, readTripViewer(), trip, points, report)
+                }
+            }
+        }
+    }
+
+    /**
+     * Trip 1 or Trip 2 (its newest journey, as the Car tab shows it) as `?format=` csv (a row per
+     * drive), json, html (every drive on one map), gpx or kml (a track per drive). The drive under
+     * way isn't in it until it ends, as in the app.
+     */
+    private fun serveJourneyExport(slot: Int, format: String): Response {
+        val mimeType = EXPORT_MIME_TYPES[format]
+            ?: return newFixedLengthResponse(Response.Status.BAD_REQUEST, MIME_PLAINTEXT, "Unknown format")
+        val data = runBlocking(Dispatchers.IO) {
+            val journey = db.journeyDao().getLatest(slot) ?: return@runBlocking null
+            val trips = db.tripDao().getAllTripsSync()
+            JourneyExportData(slot, journey, JourneyRules.drives(trips, journey.startTime, journey.endTime ?: Long.MAX_VALUE))
+        }
+        if (data == null || data.drives.isEmpty()) {
+            return newFixedLengthResponse(Response.Status.NOT_FOUND, MIME_PLAINTEXT, "No drives to export")
+        }
+        val name = "Trip $slot"
+        val unitSystem = PreferencesManager(context).getCachedUnitSystem()
+        val loadPoints: suspend (Long) -> List<com.byd.tripstats.data.local.entity.TripDataPointEntity> =
+            { db.tripDataPointDao().getDataPointsForTripSync(it) }
+        return serveDownload(journeyExportFileName(data, format), mimeType) { out ->
+            when (format) {
+                "csv"  -> out.write(buildJourneyDrivesCsv(data))
+                "json" -> writeJourneyJson(out, name, data, loadPoints)
+                "gpx"  -> writeJourneyGpx(out, name, data, unitSystem, loadPoints)
+                "kml"  -> writeJourneyKml(out, name, data, unitSystem, loadPoints)
+                else   -> writeJourneyHtml(out, readTripViewer(), name, data, loadPoints)
+            }
+        }
+    }
+
+    private fun readTripViewer(): String =
+        context.assets.open("trip-viewer.html").bufferedReader(Charsets.UTF_8).use { it.readText() }
+
+    /** One export at a time: a second tap, or a second phone, waits rather than doubling the memory. */
+    private val exportLock = Any()
+
+    /**
+     * A file for the browser to save: written to the cache as it is made and streamed from there,
+     * deleted once sent, so a weekend's readings never sit in memory whole. Sent as an attachment,
+     * so the browser saves it rather than showing it: an exported page never runs in the
+     * companion's origin. Running out of memory fails the download, never the app: an Error on a
+     * server thread would end the process, and the telemetry service with it.
+     */
+    private fun serveDownload(fileName: String, mimeType: String, write: suspend (Writer) -> Unit): Response {
+        val dir = File(context.cacheDir, "web_export").apply { mkdirs() }
+        val file = synchronized(exportLock) {
+            val now = System.currentTimeMillis()
+            dir.listFiles()?.filter { now - it.lastModified() > STALE_EXPORT_MS }?.forEach { it.delete() }
+            val tmp = File.createTempFile("export_", ".tmp", dir)
+            try {
+                runBlocking(Dispatchers.IO) { tmp.bufferedWriter(Charsets.UTF_8).use { write(it) } }
+                tmp
+            } catch (e: OutOfMemoryError) {
+                tmp.delete()
+                Log.w(TAG, "Export $fileName ran out of memory", e)
+                return newFixedLengthResponse(Response.Status.SERVICE_UNAVAILABLE, MIME_PLAINTEXT,
+                    "Too large to export here: save it from the app instead.")
+            } catch (e: Exception) {
+                tmp.delete()
+                throw e
+            }
+        }
+        // NanoHTTPD closes the stream when the response is done, sent or cut short.
+        val stream = object : FileInputStream(file) {
+            override fun close() {
+                try { super.close() } finally { file.delete() }
+            }
+        }
+        return newFixedLengthResponse(Response.Status.OK, mimeType, stream, file.length()).apply {
+            addHeader("Content-Disposition", """attachment; filename="${asciiFilename(fileName)}"""")
+            addHeader("Cache-Control", "no-store")
+        }
     }
 
     // ── API — charging ─────────────────────────────────────────────────────────
@@ -649,17 +783,38 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
      * the card agree. A slot that has never run is left out. While one runs with a drive under way,
      * that drive comes as [underWay] (its distance so far, from the odometer): its figures join the
      * totals once it ends, as on the card's export.
+     *
+     * Each drive's estimated cost is the one its trip page shows: its energy at the price of the
+     * charges it drew on ([CostAttribution.blendedTripRates], oldest energy first), and the Trip's is
+     * their sum. Without a price anywhere (no tariff, no priced charge) there is none.
      */
     private fun serveJourneys(): Response {
         val json = runBlocking(Dispatchers.IO) {
             val trips = db.tripDao().getAllTripsSync()
             val active = trips.firstOrNull { it.isActive }
             val odometer = CarStatusStore.getInstance(context).readings()["odometer"]?.value
+            val prefs = PreferencesManager(context)
+            val journeys = JourneyRepository.SLOTS.mapNotNull { slot ->
+                db.journeyDao().getLatest(slot)?.let { journey ->
+                    slot to (journey to JourneyRules.drives(trips, journey.startTime, journey.endTime ?: Long.MAX_VALUE))
+                }
+            }
+            // Read only when there is a drive to price: it walks every trip and charge.
+            val rates = if (journeys.none { it.second.second.isNotEmpty() }) emptyMap() else runCatching {
+                CostAttribution.blendedTripRates(
+                    db.tripDao().getCompletedTripsBefore(Long.MAX_VALUE),
+                    db.chargingSessionDao().getAllCompletedSessions(),
+                    prefs.getCachedElectricityPrice(),
+                )
+            }.getOrDefault(emptyMap())
+            fun costOf(trip: TripEntity): Double? = rates[trip.id]?.let { rate -> (trip.energyConsumed ?: 0.0) * rate }
+            val currency = prefs.getCachedCurrencySymbol()
             val arr = JSONArray()
-            for (slot in JourneyRepository.SLOTS) {
-                val journey = db.journeyDao().getLatest(slot) ?: continue
-                val drives = JourneyRules.drives(trips, journey.startTime, journey.endTime ?: Long.MAX_VALUE)
+            for ((slot, pair) in journeys) {
+                val (journey, drives) = pair
                 val totals = journeyExportTotals(drives)
+                val costs = drives.map { costOf(it) }
+                val priced = costs.filterNotNull()
                 arr.put(JSONObject().apply {
                     put("slot", slot)
                     put("name", "Trip $slot")
@@ -677,11 +832,15 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
                         put("energyKwh", totals.energyKwh)
                         put("avgSpeedKmh", totals.avgSpeedKmh ?: JSONObject.NULL)
                         put("consumption", totals.consumptionKwhPer100km ?: JSONObject.NULL)
+                        put("cost", if (priced.isEmpty()) JSONObject.NULL else priced.sum())
+                        put("unpricedDrives", costs.count { it == null })
                     })
+                    put("currencySymbol", currency)
                     put("drives", JSONArray().also { list ->
-                        drives.forEach { trip ->
+                        drives.forEachIndexed { i, trip ->
                             list.put(JSONObject().apply {
                                 put("id", trip.id)
+                                put("cost", costs[i] ?: JSONObject.NULL)
                                 put("startTime", trip.startTime)
                                 put("endTime", trip.endTime ?: JSONObject.NULL)
                                 put("distanceKm", trip.distance ?: 0.0)

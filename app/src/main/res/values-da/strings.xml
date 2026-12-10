@@ -1415,7 +1415,7 @@
     <string name="essentials_trip_card_in_app">I appen</string>
     <string name="essentials_trip_card_floating">Også svævende: hele kortet</string>
     <string name="essentials_trip_card_floating_compact">Også svævende: et kompakt kort</string>
-    <string name="essentials_trip_card_floating_hint">Over andre apps, mens bilen er tændt og appen ikke er på skærmen, også i P. Aldrig i R og aldrig over kamerabilledet. Når bilen holder stille, kan du trække i det for at flytte det, trække i pilen i hjørnet for at ændre størrelsen eller skifte tur; _ gør det til en boble, × lukker det, til bilen slukkes næste gang, eller du åbner appen, og et tryk andre steder åbner appen.</string>
+    <string name="essentials_trip_card_floating_hint">Over andre apps, mens bilen er tændt og appen ikke er på skærmen, også i P. Aldrig i R og aldrig over kamerabilledet. Du kan trække i det for at flytte det, trække i pilen i hjørnet for at ændre størrelsen eller skifte tur; _ gør det til en boble, × lukker det, til bilen slukkes næste gang, eller du åbner appen, og et tryk andre steder åbner appen.</string>
     <string name="essentials_trip_card_minimise">Minimer</string>
     <string name="essentials_trip_card_restore">Vis turkortet</string>
     <string name="essentials_trip_card_floating_crashed">Slået fra: appen stoppede uventet, mens det svævende kort var fremme. Vælg det igen for at få det tilbage.</string>

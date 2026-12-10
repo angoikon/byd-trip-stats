@@ -128,10 +128,13 @@ internal val tripExportColumns = listOf(
 
 fun buildTripCsv(
     dataPoints: List<TripDataPointEntity>
-): String = buildString {
-    appendLine(tripExportColumns.joinToString(","))
+): String = buildString { writeTripCsv(this, dataPoints) }
+
+/** [buildTripCsv], written as it goes: a long trip's CSV never sits in memory whole. */
+fun writeTripCsv(out: Appendable, dataPoints: List<TripDataPointEntity>) {
+    out.appendLine(tripExportColumns.joinToString(","))
     dataPoints.forEach { point ->
-        appendLine(point.exportValues().joinToString(",") { csvEscape(it) })
+        out.appendLine(point.exportValues().joinToString(",") { csvEscape(it) })
     }
 }
 
@@ -175,7 +178,15 @@ fun buildTripJson(
     trip: TripEntity,
     dataPoints: List<TripDataPointEntity>,
     report: org.json.JSONObject? = null,
-): String = buildString {
+): String = buildString { writeTripJson(this, trip, dataPoints, report) }
+
+/** [buildTripJson], written as it goes. */
+fun writeTripJson(
+    out: Appendable,
+    trip: TripEntity,
+    dataPoints: List<TripDataPointEntity>,
+    report: org.json.JSONObject? = null,
+): Unit = with(out) {
     appendLine("{")
     appendLine("  \"tripId\": ${trip.id},")
     appendLine("  \"startTime\": ${trip.startTime},")
@@ -255,10 +266,62 @@ fun buildTripEmbeddedHtml(
     val viewerTemplate = context.assets.open("trip-viewer.html")
         .bufferedReader(Charsets.UTF_8)
         .use { it.readText() }
-    val tripJson = buildTripJson(trip, dataPoints, report)
-    val safeJson = tripJson.replace("</", "<\\/")
-    val embedTag = "<script>window.__embeddedTrip = $safeJson;</script>\n</head>"
-    return viewerTemplate.replaceFirst("</head>", embedTag)
+    return buildString { writeTripEmbeddedHtml(this, viewerTemplate, trip, dataPoints, report) }
+}
+
+/**
+ * The trip viewer with the trip inside it, before its `</head>`, written as it goes: the web
+ * companion's Export streams it to a file, where a whole copy, and a copy of that with `</`
+ * escaped, ran a 48 MB heap out of memory on a 3 MB trip.
+ */
+fun writeTripEmbeddedHtml(
+    out: Appendable,
+    viewerTemplate: String,
+    trip: TripEntity,
+    dataPoints: List<TripDataPointEntity>,
+    report: org.json.JSONObject? = null,
+) {
+    val headEnd = viewerTemplate.indexOf("</head>")
+    if (headEnd < 0) throw java.io.IOException("The trip viewer has no </head>")
+    out.append(viewerTemplate, 0, headEnd)
+    out.append("<script>window.__embeddedTrip = ")
+    writeTripJson(ScriptSafeAppendable(out), trip, dataPoints, report)
+    out.append(";</script>\n")
+    out.append(viewerTemplate, headEnd, viewerTemplate.length)
+}
+
+/**
+ * Writes through to [out] with every `</` turned into `<\/`, so JSON can sit inside a `<script>`
+ * (a `</script>` in a string would end it). Also across two appends: a `<` at the end of one and a
+ * `/` at the start of the next.
+ */
+internal class ScriptSafeAppendable(private val out: Appendable) : Appendable {
+    private var lastWasLt = false
+
+    override fun append(c: Char): Appendable {
+        if (c == '/' && lastWasLt) out.append('\\')
+        out.append(c)
+        lastWasLt = c == '<'
+        return this
+    }
+
+    override fun append(csq: CharSequence?): Appendable {
+        val s = csq ?: "null"
+        var from = 0
+        for (i in s.indices) {
+            if (s[i] == '/' && (if (i == 0) lastWasLt else s[i - 1] == '<')) {
+                out.append(s, from, i)
+                out.append('\\')
+                from = i
+            }
+        }
+        out.append(s, from, s.length)
+        if (s.isNotEmpty()) lastWasLt = s[s.length - 1] == '<'
+        return this
+    }
+
+    override fun append(csq: CharSequence?, start: Int, end: Int): Appendable =
+        append((csq ?: "null").subSequence(start, end))
 }
 
 /**

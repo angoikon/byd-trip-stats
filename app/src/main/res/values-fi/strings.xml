@@ -1415,7 +1415,7 @@
     <string name="essentials_trip_card_in_app">Sovelluksessa</string>
     <string name="essentials_trip_card_floating">Myös kelluvana: koko kortti</string>
     <string name="essentials_trip_card_floating_compact">Myös kelluvana: pieni kortti</string>
-    <string name="essentials_trip_card_floating_hint">Muiden sovellusten päällä, kun auto on päällä eikä tämä sovellus ole näytöllä, myös P:ssä. Ei koskaan R:ssä eikä kamerakuvan päällä. Auton seistessä sitä voi siirtää vetämällä, sen kokoa muuttaa vetämällä kulman nuolesta ja matkaa vaihtaa; _ tekee siitä kuplan, × sulkee sen, kunnes auto seuraavan kerran sammutetaan tai avaat sovelluksen, ja napautus muualle avaa sovelluksen.</string>
+    <string name="essentials_trip_card_floating_hint">Muiden sovellusten päällä, kun auto on päällä eikä tämä sovellus ole näytöllä, myös P:ssä. Ei koskaan R:ssä eikä kamerakuvan päällä. Sitä voi siirtää vetämällä, sen kokoa muuttaa vetämällä kulman nuolesta ja matkaa vaihtaa; _ tekee siitä kuplan, × sulkee sen, kunnes auto seuraavan kerran sammutetaan tai avaat sovelluksen, ja napautus muualle avaa sovelluksen.</string>
     <string name="essentials_trip_card_minimise">Pienennä</string>
     <string name="essentials_trip_card_restore">Näytä matkakortti</string>
     <string name="essentials_trip_card_floating_crashed">Poistettu käytöstä: sovellus pysähtyi odottamatta, kun kelluva kortti oli näkyvissä. Valitse se uudelleen palauttaaksesi sen.</string>
