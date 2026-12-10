@@ -384,7 +384,7 @@ The app runs a small web server so you can look at your data from a phone or lap
 Wi-Fi. It is **on by default**. **Settings → Connections → Web Companion** shows its PIN and every
 address it answers on — open one in a browser and enter the PIN.
 
-It shows your trips and charging history, a **notification feed** (the bell in the header: trip
+It opens on **Car**: the car as it is now (below). It shows your trips and charging history, a **notification feed** (the bell in the header: trip
 summaries, finished charges, the Pro cell-imbalance alert — it works with no Telegram bot at all; delete one with its **✕**, or empty the list with **Clear all**),
 the **battery history** chart and a **Files** tab (both below). Away from home, use
 [Tailscale](#remote-access-tailscale).
@@ -400,6 +400,19 @@ map and charts. On a phone a tap opens the trip straight away, and the tabs sit 
 screen.
 
 **Load DB** opens a backup file (`.db` or `.db.gz`) in the browser instead of the car's data.
+
+**Car** shows the car without being in it, each figure as the car last read it: the battery level
+and range, on / charging / parked (and since when), the 12 V battery, the battery's temperature and
+state of health, the tyre pressures (in the unit chosen in the app) and temperatures, the outside and
+cabin temperature, the odometer and total discharge, and a map with where it is (**Open in Maps**
+finds it). A figure more than 10 minutes older than the rest has its time beside it. Below are
+**Trip 1** and **Trip 2**: their totals, how they stop, a drive under way, and **Open** for every
+drive on one map. The page asks the car again every minute while it is open and keeps the last
+answer on the phone, so when the car stops answering it shows what it said last, and when. It can't
+ask in the background: open it before the car goes to sleep (on DiLink-5 that is within minutes of
+switching off; on DiLink-3 with **Always On** and the Wi-Fi keepalive it stays reachable for hours).
+Opened at the Tailscale (https) address it shows that copy even with the car out of reach; at the
+home-network address the page needs the car to load.
 
 ---
 

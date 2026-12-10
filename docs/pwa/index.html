@@ -525,6 +525,52 @@ span.star { cursor: default; }
 .chart-wrap.tall { height: 300px; }
 .chart-wrap canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 .chart-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); font-size: 12px; text-align: center; padding: 8px; }
+/* ── Car tab (live mode, and the saved copy while the car isn't answering) ── */
+.car-top { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 20px; margin-bottom: 20px; align-items: stretch; }
+.car-top > .map-container { height: auto; min-height: 440px; margin: 0; }
+@media (max-width: 999px) {
+  .car-top { grid-template-columns: minmax(0, 1fr); }
+  .car-top > .map-container { min-height: 280px; }
+}
+.car-note {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  margin-bottom: 16px; padding: 12px 16px; border-radius: var(--radius);
+  background: var(--warn-soft); color: var(--text-2); font-size: 13px; line-height: 1.5;
+}
+.car-note .btn { flex: none; }
+.stale { color: var(--faint); font-weight: 400; font-size: 12px; margin-left: 6px; white-space: nowrap; }
+.state-chip {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px;
+  font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--panel-3); color: var(--text-2);
+}
+.state-chip.on  { background: var(--good-soft); color: var(--good); }
+.state-chip.chg { background: var(--accent-soft); color: var(--accent); }
+.level { position: relative; height: 10px; margin-top: 14px; border-radius: 5px; background: var(--track); overflow: hidden; }
+.level i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: var(--accent); }
+.level.low i { background: var(--warn); }
+.tyre-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-top: 12px; }
+.tyre-grid .l { font-size: 12px; color: var(--muted); }
+.tyre-grid .v { font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tyre-grid .t { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
+.p-row a.v { color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.p-row a.v svg.i { width: 14px; height: 14px; }
+.journey-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.drive-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 2px;
+  background: none; border: none; border-top: 1px solid var(--line); color: var(--text);
+  font-size: 14px; text-align: left; cursor: pointer;
+}
+.drive-row:first-child { border-top: none; }
+.drive-row:hover .d-when { color: var(--accent); }
+.drive-row .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.drive-row .d-when { flex: 1; min-width: 0; }
+.drive-row .d-fig { color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.drive-row svg.i { width: 16px; height: 16px; color: var(--muted); flex: none; }
+@media (max-width: 759px) {
+  .drive-row { flex-wrap: wrap; row-gap: 2px; }
+  .drive-row .d-fig { order: 3; width: 100%; padding-left: 22px; font-size: 13px; }
+}
+
 /* ── Report panels (Overview + analyses, live mode only) ────────────────── */
 .report-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; align-items: start; }
 .report-grid:empty { display: none; }
@@ -729,6 +775,8 @@ span.star { cursor: default; }
       <span>BYD Trip Stats</span>
     </div>
     <nav class="tabs" id="nav" hidden>
+      <!-- Live mode only: the car as it is now, which a .db loaded by hand can't say. -->
+      <button class="tab live-only" data-nav="car" data-icon="car" onclick="navigate('car')" hidden><span>Car</span></button>
       <button class="tab" data-nav="trips"   data-icon="route"  onclick="navigate('trips')"><span>Trips</span></button>
       <button class="tab" data-nav="charges" data-icon="zap"    onclick="navigate('charges')"><span>Charging</span></button>
       <!-- Live mode only: there are no car files to browse when a .db was loaded by hand. -->
@@ -766,6 +814,7 @@ span.star { cursor: default; }
 
 <!-- Phones: the same tabs, at the bottom of the screen. -->
 <nav class="tabbar" id="tabbar" hidden>
+  <button class="tab live-only" data-nav="car" data-icon="car" onclick="navigate('car')" hidden><span>Car</span></button>
   <button class="tab" data-nav="trips"   data-icon="route"  onclick="navigate('trips')"><span>Trips</span></button>
   <button class="tab" data-nav="charges" data-icon="zap"    onclick="navigate('charges')"><span>Charging</span></button>
   <button class="tab live-only" data-nav="files" data-icon="folder" onclick="navigate('files')" hidden><span>Files</span></button>
@@ -799,6 +848,34 @@ span.star { cursor: default; }
         <p class="drop-hint small">or <label for="file-input" class="inline-link">open a backup file</label> instead</p>
       </div>
     </div>
+  </section>
+
+  <!-- ── Car (live mode, and the saved copy while the car isn't answering) ── -->
+  <section class="view" id="view-car">
+    <div class="page-head">
+      <div><h1>Car</h1><p class="page-sub" id="car-sub"></p></div>
+    </div>
+    <div class="car-note" id="car-note" hidden></div>
+    <div class="car-top">
+      <div class="card panel" id="car-status"></div>
+      <div id="car-map" class="map-container"></div>
+    </div>
+    <div class="section-title" id="car-journeys-title" hidden>Trip 1 and Trip 2</div>
+    <div class="journey-grid" id="car-journeys"></div>
+  </section>
+
+  <!-- ── Trip 1 / Trip 2 (live mode) ───────────────────────────── -->
+  <section class="view" id="view-journey">
+    <div class="detail-head">
+      <button class="btn back-btn" data-icon="left" onclick="navigate('car')" aria-label="Back to the car"><span>Car</span></button>
+      <div class="grow"><h1 id="journey-title"></h1><p id="journey-sub"></p></div>
+    </div>
+    <div class="detail-top">
+      <div class="card panel" id="journey-card"></div>
+      <div id="journey-map" class="map-container"></div>
+    </div>
+    <div class="section-title">Drives</div>
+    <div class="card panel" id="journey-drives"></div>
   </section>
 
   <!-- ── Trip list ─────────────────────────────────────────────── -->
@@ -1020,6 +1097,8 @@ const ICONS = {
   image:  '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
   copy:   '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
   check:  '<path d="M20 6 9 17l-5-5"/>',
+  car:    '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
+  pin:    '<path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
   wifi:   '<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.86a10 10 0 0 1 14 0"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/>',
 };
 function icon(name, cls = '') {
@@ -1128,10 +1207,12 @@ function setChrome() {
 
 function enterLiveMode() {
   liveMode = true;
+  carOffline = false;
   setReachState('drop');
   setChrome();
   startNotifications();
   startLiveBattery();
+  startCarPoll();
   // Both lists feed the header's battery chip, whichever tab opens first.
   fetchTrips().catch(() => {});
   fetchCharges().catch(() => {});
@@ -1157,7 +1238,11 @@ async function probeCar() {
     else if (r.status === 401) goToLogin();
     else setReachState('drop');
   } catch (_) {
-    if (!db) setReachState(servedByCar ? 'unreachable' : 'drop');
+    // Out of reach: the Car tab as the car last told this device, if it ever did.
+    if (!db) {
+      if (servedByCar && loadCarCache()) showCachedCar();
+      else setReachState(servedByCar ? 'unreachable' : 'drop');
+    }
   } finally {
     probing = false;
   }
@@ -1171,7 +1256,7 @@ async function probeCar() {
 async function onResume() {
   if (db) return;   // a backup loaded by hand — nothing to do with the car
   if (!liveMode) {
-    if (reachState === 'unreachable') probeCar();
+    if (reachState === 'unreachable' || carOffline) probeCar();
     return;
   }
   try {
@@ -1180,6 +1265,7 @@ async function onResume() {
     if (r.ok) noteStatus(await r.json().catch(() => null));
     if (currentView === 'trips')   refreshList('trip');
     if (currentView === 'charges') refreshList('charge');
+    if (currentView === 'car' || currentView === 'journey') loadCar();
   } catch (_) { /* out of reach for a moment — the next call says so */ }
 }
 document.addEventListener('visibilitychange', () => {
@@ -2786,6 +2872,344 @@ function refreshFavViews(kind, id) {
   if (where) document.querySelector(where)?.focus();
 }
 
+// ── Car tab ────────────────────────────────────────────────────────────────────
+// The car as it is now (/api/car): each reading with when the car last read it for real, where
+// it is, whether it is on, charging or parked, and Trip 1 / Trip 2 (/api/journeys). This device
+// keeps the last answer, so when the car stops answering (parked a while, its Wi-Fi off, the head
+// unit asleep) the tab still shows what it said last, and when. A web page can't fetch in the
+// background, so that copy is only as fresh as the last time the page was open while the car
+// could answer. Polled every minute while the page is on screen, whichever tab is open, so the
+// copy is as recent as it can be.
+const CAR_CACHE_KEY = 'carCache';
+const CAR_POLL_MS   = 60000;
+const CAR_FETCH_TIMEOUT_MS = 8000;
+/** A reading this much older than the car's last update shows when it was taken. */
+const STALE_MS = 10 * 60000;
+const DRIVE_COLOURS = ['#4cc9f0', '#3dd68c', '#f5a524', '#a78bfa', '#f2577c', '#2196F3', '#ff9800', '#26c6da'];
+
+let carData = null, journeysData = null;
+let carFetchedAt = 0;      // when carData came, on this device's clock
+let carFailedAt  = 0;      // live mode: when the car stopped answering; 0 while it answers
+let carOffline   = false;  // the car didn't answer at all: showing the saved copy
+let carPollTimer = null;
+let carMapKey    = '';
+let currentJourneySlot = 0;
+let journeyTicket = 0;
+let journeyMapSlot = 0;    // the Trip whose map is drawn; 0 when none is
+
+function loadCarCache() {
+  try {
+    const c = JSON.parse(lsGet(CAR_CACHE_KEY) || 'null');
+    if (!c?.car) return false;
+    carData = c.car; journeysData = c.journeys || []; carFetchedAt = c.at || 0;
+    return true;
+  } catch (_) { return false; }
+}
+
+async function fetchJsonWithin(url, ms) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+    if (r.status === 401 && liveMode) { goToLogin(); throw new Error('Logged out'); }
+    if (!r.ok) throw new Error(`Server returned ${r.status} for ${url}`);
+    return await r.json();
+  } finally {
+    clearTimeout(tid);
+  }
+}
+
+let carLoading = null;
+/** Reads the car and Trip 1 / Trip 2; a call while one is under way waits for that one. */
+function loadCar() {
+  if (!liveMode) return Promise.resolve();
+  carLoading ??= loadCarNow().finally(() => { carLoading = null; });
+  return carLoading;
+}
+async function loadCarNow() {
+  try {
+    const [car, journeys] = await Promise.all([
+      fetchJsonWithin('/api/car', CAR_FETCH_TIMEOUT_MS),
+      fetchJsonWithin('/api/journeys', CAR_FETCH_TIMEOUT_MS),
+    ]);
+    carData = car; journeysData = journeys; carFetchedAt = Date.now(); carFailedAt = 0;
+    lsSet(CAR_CACHE_KEY, JSON.stringify({ car: carData, journeys: journeysData, at: carFetchedAt }));
+  } catch (_) {
+    if (!carFailedAt) carFailedAt = Date.now();
+    if (!carData) loadCarCache();
+  }
+  if (currentView === 'car') renderCar();
+  if (currentView === 'journey') renderJourney(currentJourneySlot, false);
+}
+
+function startCarPoll() {
+  clearInterval(carPollTimer);
+  loadCar();
+  carPollTimer = setInterval(() => { if (liveMode && !document.hidden) loadCar(); }, CAR_POLL_MS);
+}
+
+/** The Car tab from the saved copy, while the car doesn't answer. No other tab has anything to show. */
+function showCachedCar() {
+  carOffline = true;
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  $('view-car').classList.add('active');
+  currentView = 'car';
+  renderCar();
+}
+
+function retryCar(btn) {
+  btn.disabled = true;
+  btn.textContent = 'Connecting…';
+  if (carOffline) probeCar(); else loadCar();
+}
+
+/** "just now", "4 min ago", "3 h ago", "2 days ago". */
+function agoText(ms) {
+  const m = Math.floor(Math.max(0, ms) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} min ago`;
+  const h = Math.floor(m / 60);
+  return h < 48 ? `${h} h ago` : `${Math.floor(h / 24)} days ago`;
+}
+/** "18:40" today, "Fri 20 Nov 18:40" on another day. */
+function fmtWhen(ms) {
+  return dayKey(ms) === dayKey(Date.now()) ? fmtTime(ms) : `${fmtShortDay(ms)} ${fmtTime(ms)}`;
+}
+
+/** A tyre pressure, given in psi, in the unit chosen in the app, with its decimals there. */
+function tyreText(psi, unit) {
+  if (unit === 'PSI') return `${nf(psi, 1)} psi`;
+  if (unit === 'KPA') return `${nf(psi * 6.89476, 0)} kPa`;
+  return `${nf(psi / 14.5038, 2)} bar`;
+}
+
+function renderCar() {
+  const c = carData;
+  const status = $('car-status'), note = $('car-note');
+  if (!c) {
+    $('car-sub').textContent = '';
+    note.hidden = true;
+    status.innerHTML = `<div class="panel-empty">Reading the car…</div>`;
+    $('car-journeys').innerHTML = '';
+    $('car-journeys-title').hidden = true;
+    return;
+  }
+  const R = c.readings || {};
+  // Ages from the car's own clock, carried forward by the time since the answer came.
+  const age = t => (c.now - t) + (Date.now() - carFetchedAt);
+  const stale = r => r && c.lastUpdate - r.t > STALE_MS ? `<span class="stale">${fmtWhen(r.t)}</span>` : '';
+  const charging = c.charging?.active && c.lastUpdate - c.charging.t < STALE_MS;
+
+  // ── The line under the title, and the note when the car isn't answering ──
+  const updated = c.lastUpdate ? `updated ${agoText(age(c.lastUpdate))}` : '';
+  const state = charging ? `Charging${c.charging.kw > 0 ? ` at ${nf(c.charging.kw, 1)} kW` : ''}`
+              : c.carOn ? 'On'
+              : c.parkedSince ? `Parked since ${fmtWhen(c.parkedSince)}` : '';
+  $('car-sub').textContent = [state, updated].filter(Boolean).join(' · ');
+  let noteText = '';
+  if (carOffline) {
+    noteText = `The car isn't answering, so this is what it said ${agoText(age(c.lastUpdate || carFetchedAt))}.`;
+  } else if (carFailedAt) {
+    noteText = `The car stopped answering ${agoText(Date.now() - carFailedAt)}. This is what it said ${agoText(age(c.lastUpdate || carFetchedAt))}.`;
+  } else if (c.lastUpdate && c.now - c.lastUpdate > STALE_MS) {
+    noteText = `The app hasn't read the car since ${fmtWhen(c.lastUpdate)}, so the readings are from then.`;
+  }
+  note.hidden = !noteText;
+  note.innerHTML = noteText
+    ? `<span>${esc(noteText)}</span>${carOffline || carFailedAt ? `<button class="btn" onclick="retryCar(this)">Try again</button>` : ''}`
+    : '';
+
+  // ── Battery ──
+  const panel = c.socSource === 'PANEL' && R.socPanel;
+  const soc = panel ? R.socPanel : R.soc;
+  const chip = charging ? `<span class="state-chip chg">Charging</span>`
+             : c.carOn ? `<span class="state-chip on">On</span>`
+             : c.carOn === false ? `<span class="state-chip">Parked</span>` : '';
+  let html = `<div class="p-head"><div><div class="eyebrow">Battery</div></div>${chip}</div>`;
+  if (soc) {
+    const pct = soc.v;
+    const sub = [R.range ? `${nf(R.range.v, 0)} km range` : '', panel ? 'as the car shows it' : 'BMS'].filter(Boolean).join(' · ');
+    html += `<div class="p-hero"><div class="hero hero-md"><span class="v">${nf(pct, panel || pct % 1 === 0 ? 0 : 1)}</span><span class="u">%</span>${stale(soc)}</div>
+      <div class="hero-sub">${sub}</div></div>
+      <div class="level${pct <= 20 ? ' low' : ''}" aria-hidden="true"><i style="width:${clamp(pct, 0, 100)}%"></i></div>`;
+  } else {
+    html += `<div class="p-note">No battery level read yet.</div>`;
+  }
+  const row = (label, value, r) => value ? `<div class="p-row"><span class="l">${label}</span><span class="v">${value}${stale(r)}</span></div>` : '';
+  const battRows = [
+    charging && c.charging.kw > 0 ? row('Charging power', `${nf(c.charging.kw, 1)}<span class="u">kW</span>`) : '',
+    R.fuel ? row('Fuel', `${nf(R.fuel.v, 0)}<span class="u">%</span>${R.fuelRange ? ` · ${nf(R.fuelRange.v, 0)}<span class="u">km</span>` : ''}`, R.fuel) : '',
+    R.v12 ? row('12 V battery', `${nf(R.v12.v, 2)}<span class="u">V</span>`, R.v12) : '',
+    R.batteryTemp ? row('Battery temperature', `${nf(R.batteryTemp.v, 0)}<span class="u">°C</span>` +
+      (R.cellTempMin && R.cellTempMax && Math.round(R.cellTempMin.v) !== Math.round(R.cellTempMax.v)
+        ? `<span class="stale">cells ${nf(R.cellTempMin.v, 0)}–${nf(R.cellTempMax.v, 0)} °C</span>` : ''), R.batteryTemp) : '',
+    R.soh ? row('State of health', `${nf(R.soh.v, R.soh.v % 1 === 0 ? 0 : 1)}<span class="u">%</span>`, R.soh) : '',
+  ].join('');
+  if (battRows) html += `<div class="p-sec">${battRows}</div>`;
+
+  // ── Tyres ──
+  const wheels = [['Front left', 'LF'], ['Front right', 'RF'], ['Rear left', 'LR'], ['Rear right', 'RR']];
+  if (wheels.some(([, k]) => R['tyre' + k])) {
+    html += `<div class="p-sec"><div class="eyebrow">Tyres</div><div class="tyre-grid">` + wheels.map(([label, k]) => {
+      const p = R['tyre' + k], t = R['tyreTemp' + k];
+      return `<div><div class="l">${label}</div><div class="v">${p ? tyreText(p.v, c.tyreUnit) : '—'}` +
+             `${t ? `<span class="t">${nf(t.v, 0)} °C</span>` : ''}${stale(p)}</div></div>`;
+    }).join('') + `</div></div>`;
+  }
+
+  // ── Temperatures ──
+  const temps = [
+    R.outsideTemp ? row('Outside', `${nf(R.outsideTemp.v, 0)}<span class="u">°C</span>`, R.outsideTemp) : '',
+    R.cabinTemp ? row('Inside', `${nf(R.cabinTemp.v, 0)}<span class="u">°C</span>`, R.cabinTemp) : '',
+  ].join('');
+  if (temps) html += `<div class="p-sec">${temps}</div>`;
+
+  // ── Where it is ──
+  const p = c.position;
+  if (p) {
+    const where = c.carOn ? `Seen here ${fmtWhen(p.t)}` : c.parkedSince ? `Parked here since ${fmtWhen(c.parkedSince)}` : `Seen here ${fmtWhen(p.t)}`;
+    const url = `https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(6)},${p.lon.toFixed(6)}`;
+    html += `<div class="p-sec"><div class="p-row"><span class="l">${esc(where)}</span>` +
+            `<a class="v" href="${url}" target="_blank" rel="noopener">${icon('pin')}Open in Maps</a></div></div>`;
+  }
+
+  // ── Odometer ──
+  if (R.odometer || R.totalDischarge) {
+    html += `<div class="p-sec odo-grid">
+      <div><div class="l">Odometer</div><div class="v">${R.odometer ? nf(R.odometer.v, 0) + ' km' : '—'}</div></div>
+      <div><div class="l">Total discharge</div><div class="v">${R.totalDischarge ? nf(R.totalDischarge.v, 0) + ' kWh' : '—'}</div></div></div>`;
+  }
+  status.innerHTML = html;
+  renderCarMap(c);
+
+  // ── Trip 1 / Trip 2 ──
+  const js = journeysData || [];
+  $('car-journeys-title').hidden = !js.length;
+  $('car-journeys').innerHTML = js.map(j => `<div class="card panel">${journeyCardHtml(j)}</div>`).join('');
+}
+
+/** The car's last position as a pin. Drawn again only when it moves, so a refresh keeps the zoom. */
+function renderCarMap(c) {
+  const p = c?.position;
+  const key = p ? `${p.lat},${p.lon}` : 'none';
+  if (key === carMapKey) return;
+  carMapKey = key;
+  if (leafletMap) { leafletMap.remove(); leafletMap = null; }
+  const el = $('car-map');
+  if (!p || typeof L === 'undefined') {
+    el.innerHTML = `<div class="map-placeholder">${p ? 'The map library did not load' : 'No position recorded yet'}</div>`;
+    return;
+  }
+  el.innerHTML = '';
+  leafletMap = L.map('car-map', { zoomControl: true, maxZoom: 20 });
+  if (CAN_DRAW_BASEMAP) L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/dark' }).addTo(leafletMap);
+  L.circleMarker([p.lat, p.lon], { radius: 9, color: '#ffffff', fillColor: '#4cc9f0', fillOpacity: 1, weight: 3 })
+    .bindTooltip(c.carOn ? 'The car' : 'Parked here').addTo(leafletMap);
+  leafletMap.setView([p.lat, p.lon], 16);
+  setTimeout(() => leafletMap?.invalidateSize(), 150);
+}
+
+// ── Trip 1 / Trip 2 ──────────────────────────────────────────────────────────
+
+/** How it stops, or how it ended. */
+function journeyRuleText(j) {
+  if (!j.running) {
+    return j.endReason === 'BACK_AT_START' ? 'Ended back where it started'
+         : j.endReason === 'TIME' ? 'Ended after its last day'
+         : 'Stopped';
+  }
+  if (j.autoStop === 'ROUND_TRIP') return 'Round trip · stops back where it started';
+  const what = j.autoStop === 'WEEKEND' ? 'Weekend' : plural(j.days || 1, 'day', 'days');
+  return j.stopAt ? `${what} · stops ${fmtShortDay(j.stopAt - 1)} at midnight` : what;
+}
+function journeyPeriod(j) {
+  const from = `${fmtShortDay(j.startTime)} ${fmtTime(j.startTime)}`;
+  return j.endTime ? `${from} – ${fmtShortDay(j.endTime)} ${fmtTime(j.endTime)}` : `Since ${from}`;
+}
+
+function journeyCardHtml(j, page = false) {
+  const T = j.totals || {};
+  const chip = j.running ? `<span class="state-chip on">Running</span>` : `<span class="state-chip">Ended</span>`;
+  const head = page ? '' : `<div class="p-head"><div>
+      <div class="eyebrow">${esc(j.name)}</div>
+      <div class="p-title">${journeyPeriod(j)}</div>
+      <div class="p-time">${journeyRuleText(j)}</div></div>${chip}</div>`;
+  const sub = [plural(T.drives || 0, 'drive', 'drives'),
+               T.drivingMs > 0 ? `${fmtDur(T.drivingMs)} driving` : '',
+               T.avgSpeedKmh > 0 ? `${Math.round(T.avgSpeedKmh)} km/h average` : ''].filter(Boolean).join(' · ');
+  const hero = `<div class="p-hero"${page ? ' style="margin-top:0"' : ''}><div class="hero hero-md"><span class="v">${nf(T.distanceKm || 0, 1)}</span><span class="u">km</span></div>
+    <div class="hero-sub">${sub}</div></div>`;
+  const rows = `<div class="p-sec">
+    <div class="p-row"><span class="l">Consumption</span><span class="v">${T.consumption != null ? `${nf(T.consumption, 1)}<span class="u">kWh/100km</span>` : '—'}</span></div>
+    <div class="p-row"><span class="l">Energy used</span><span class="v">${nf(T.energyKwh || 0, 1)}<span class="u">kWh</span></span></div></div>`;
+  const under = j.underWay
+    ? `<div class="p-note">A drive is under way${j.underWay.distanceKm != null ? `, ${nf(j.underWay.distanceKm, 1)} km so far` : ''}. It joins these figures once it ends.</div>`
+    : '';
+  const open = page || !(T.drives > 0) ? ''
+    : `<button class="btn p-open" onclick="navigate('journey', ${j.slot})">Open — map &amp; drives${icon('right')}</button>`;
+  return head + hero + rows + under + open;
+}
+
+/** [withMap]: draw the map again. It is drawn anyway the first time the Trip's data is there. */
+function renderJourney(slot, withMap) {
+  const j = (journeysData || []).find(x => x.slot === slot);
+  if (!j) {
+    $('journey-title').textContent = `Trip ${slot}`;
+    $('journey-sub').textContent = '';
+    $('journey-card').innerHTML = `<div class="panel-empty">${journeysData ? 'Nothing recorded yet.' : 'Reading the car…'}</div>`;
+    $('journey-drives').innerHTML = '';
+    $('journey-map').innerHTML = '';
+    journeyMapSlot = 0;
+    return;
+  }
+  $('journey-title').textContent = j.name;
+  $('journey-sub').textContent = `${journeyPeriod(j)} · ${journeyRuleText(j)}`;
+  $('journey-card').innerHTML = journeyCardHtml(j, true);
+  const drives = j.drives || [];
+  $('journey-drives').innerHTML = drives.length ? drives.map((d, i) => {
+    const fig = [`${nf(d.distanceKm, 1)} km`, fmtDur(d.drivingMs),
+                 d.consumption != null ? `${nf(d.consumption, 1)} kWh/100km` : ''].filter(Boolean).join(' · ');
+    return `<button class="drive-row" onclick="navigate('trip', ${d.id})">
+      <span class="dot" style="background:${DRIVE_COLOURS[i % DRIVE_COLOURS.length]}"></span>
+      <span class="d-when">Drive ${i + 1} · ${fmtShortDay(d.startTime)} ${fmtTime(d.startTime)}</span>
+      <span class="d-fig">${fig}</span>${icon('right')}</button>`;
+  }).join('') : `<div class="panel-empty">No finished drive yet.</div>`;
+  if (withMap || journeyMapSlot !== slot) {
+    journeyMapSlot = slot;
+    renderJourneyMap(j);
+  }
+}
+
+/** Every drive on one map, each in its own colour, in the order of the list under it. */
+async function renderJourneyMap(j) {
+  const ticket = ++journeyTicket;
+  const el = $('journey-map');
+  el.innerHTML = `<div class="map-placeholder">Loading the map…</div>`;
+  let routes = [];
+  try { routes = await fetchJsonWithin(`/api/journeys/${j.slot}/route`, 15000); } catch (_) {}
+  if (ticket !== journeyTicket || currentView !== 'journey') return;
+  if (leafletMap) { leafletMap.remove(); leafletMap = null; }
+  if (!routes.length || typeof L === 'undefined') {
+    el.innerHTML = `<div class="map-placeholder">${routes.length ? 'The map library did not load' : 'No route recorded for these drives'}</div>`;
+    return;
+  }
+  el.innerHTML = '';
+  leafletMap = L.map('journey-map', { zoomControl: true, maxZoom: 20 });
+  if (CAN_DRAW_BASEMAP) L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/dark' }).addTo(leafletMap);
+  const order = (j.drives || []).map(d => d.id);
+  const bounds = L.latLngBounds([]);
+  routes.forEach(r => {
+    const i = Math.max(0, order.indexOf(r.id));
+    const line = L.polyline(r.route, { color: DRIVE_COLOURS[i % DRIVE_COLOURS.length], weight: 3, opacity: 0.9 })
+      .bindTooltip(`Drive ${i + 1}`).addTo(leafletMap);
+    bounds.extend(line.getBounds());
+  });
+  L.circleMarker(routes[0].route[0], { radius: 7, color: '#3dd68c', fillColor: '#3dd68c', fillOpacity: 1, weight: 2 })
+    .bindTooltip('Start').addTo(leafletMap);
+  leafletMap.fitBounds(bounds, { padding: [24, 24] });
+  setTimeout(() => leafletMap?.invalidateSize(), 150);
+}
+
 // ── Routing ────────────────────────────────────────────────────────────────────
 const TRIP_CHARTS = ['chart-speed','chart-rpm','chart-power','chart-energy','chart-soc','chart-altitude','chart-voltage','chart-tyre','chart-instant'];
 
@@ -2802,7 +3226,7 @@ function showView(view, id) {
   currentView = view;
   document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
   $('view-' + view)?.classList.add('active');
-  const navKey = view === 'trip' ? 'trips' : view === 'charge' ? 'charges' : view;
+  const navKey = view === 'trip' ? 'trips' : view === 'charge' ? 'charges' : view === 'journey' ? 'car' : view;
   document.querySelectorAll('[data-nav]').forEach(b => {
     const on = b.dataset.nav === navKey;
     b.classList.toggle('active', on);
@@ -2811,13 +3235,18 @@ function showView(view, id) {
   // Destroy charts and the map when leaving detail views
   if (view !== 'trip') TRIP_CHARTS.forEach(destroyChart);
   if (view !== 'charge') destroyChart('chart-charge');
-  if (view !== 'trip' && leafletMap) { leafletMap.remove(); leafletMap = null; }
+  // Every view with a map draws its own: the trip, the car's position, a Trip's drives.
+  if (leafletMap) { leafletMap.remove(); leafletMap = null; }
+  carMapKey = '';
+  journeyMapSlot = 0;
   if (view !== 'trip' && view !== 'charge') detailItem = null;
   hideTip();
 
   if (view === 'trips')   showList('trip', prev);
   if (view === 'charges') showList('charge', prev);
   if (view === 'trip')    { window.scrollTo(0, 0); renderTripDetail(+id); }
+  if (view === 'car')     { window.scrollTo(0, 0); renderCar(); loadCar(); }
+  if (view === 'journey') { window.scrollTo(0, 0); currentJourneySlot = +id; renderJourney(+id, true); loadCar(); }
   if (view === 'charge')  { window.scrollTo(0, 0); renderChargeDetail(+id); }
   // Safari hands back an already-decoded location.hash, so a second decode has to be tolerated.
   if (view === 'files') {
@@ -2850,7 +3279,10 @@ window.addEventListener('hashchange', parseHash);
 function parseHash() {
   if (!db && !liveMode) return;
   const h = location.hash.slice(1);
-  if (!h || h === 'trips')              showView('trips');
+  if (!h)                               showView(liveMode ? 'car' : 'trips');
+  else if (h === 'trips')               showView('trips');
+  else if (h === 'car' && liveMode)     showView('car');
+  else if (h.startsWith('journey/') && liveMode) showView('journey', h.split('/')[1]);
   else if (h.startsWith('trip/'))       showView('trip',   h.split('/')[1]);
   else if (h === 'charges')             showView('charges');
   else if (h.startsWith('charge/'))     showView('charge', h.split('/')[1]);

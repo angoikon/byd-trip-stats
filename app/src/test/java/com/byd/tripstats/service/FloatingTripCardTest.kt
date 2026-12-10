@@ -1,5 +1,6 @@
 package com.byd.tripstats.service
 
+import com.byd.tripstats.data.repository.carOnForDisplay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -93,18 +94,18 @@ class FloatingTripCardTest {
     // ── Car-on ──────────────────────────────────────────────────────────────
 
     @Test fun `DiLink 5 at a red light - the power level keeps it up`() {
-        assertTrue(floatingTripCardCarOn(isCarOn = false, isDiLink5 = true, powerLevel = 2, standstillHeld = false))
-        assertTrue(floatingTripCardCarOn(isCarOn = false, isDiLink5 = true, powerLevel = null, standstillHeld = true))
+        assertTrue(carOnForDisplay(isCarOn = false, isDiLink5 = true, powerLevel = 2, standstillHeld = false))
+        assertTrue(carOnForDisplay(isCarOn = false, isDiLink5 = true, powerLevel = null, standstillHeld = true))
     }
 
     @Test fun `DiLink 5 switched off, or the level unread, at a standstill - off`() {
-        assertFalse(floatingTripCardCarOn(isCarOn = false, isDiLink5 = true, powerLevel = 0, standstillHeld = false))
-        assertFalse(floatingTripCardCarOn(isCarOn = false, isDiLink5 = true, powerLevel = null, standstillHeld = false))
+        assertFalse(carOnForDisplay(isCarOn = false, isDiLink5 = true, powerLevel = 0, standstillHeld = false))
+        assertFalse(carOnForDisplay(isCarOn = false, isDiLink5 = true, powerLevel = null, standstillHeld = false))
     }
 
     @Test fun `DiLink 3 keeps its own car-on - the power level already counts there`() {
-        assertFalse(floatingTripCardCarOn(isCarOn = false, isDiLink5 = false, powerLevel = 2, standstillHeld = false))
-        assertTrue(floatingTripCardCarOn(isCarOn = true, isDiLink5 = false, powerLevel = 0, standstillHeld = false))
+        assertFalse(carOnForDisplay(isCarOn = false, isDiLink5 = false, powerLevel = 2, standstillHeld = false))
+        assertTrue(carOnForDisplay(isCarOn = true, isDiLink5 = false, powerLevel = 0, standstillHeld = false))
     }
 
     // ── × and − ─────────────────────────────────────────────────────────────

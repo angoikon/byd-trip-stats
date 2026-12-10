@@ -12,6 +12,12 @@ import com.byd.tripstats.data.notify.VehicleEventLog
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.preferences.SocSource
 import com.byd.tripstats.data.repository.BatteryVoltageHistoryRepository
+import com.byd.tripstats.data.repository.CarStatusStore
+import com.byd.tripstats.data.repository.JourneyRepository
+import com.byd.tripstats.data.repository.JourneyRules
+import com.byd.tripstats.sdk.DiLink5Platform
+import com.byd.tripstats.ui.screens.dashboard.TyrePressureUnit
+import com.byd.tripstats.ui.screens.tripdetail.journeyExportTotals
 import com.byd.tripstats.util.altitudeAboveSeaLevel
 import fi.iki.elonen.NanoHTTPD
 import kotlinx.coroutines.Dispatchers
@@ -55,6 +61,7 @@ class LocalWebServer(
         const val DEFAULT_PORT = 8888
         private const val TAG = "LocalWebServer"
         private const val MAX_POINTS = 500
+        private const val MAX_ROUTE_POINTS = 400
         private const val SESSION_COOKIE = "byd_session"
         private const val SESSION_MAX_AGE = 30 * 24 * 3600
         private const val MAX_ATTEMPTS = 5
@@ -147,6 +154,9 @@ class LocalWebServer(
         return when {
             uri == "/" || uri == "/index.html"                -> serveAsset("pwa/index.html", "text/html; charset=utf-8")
             uri == "/api/status"                              -> serveStatus()
+            uri == "/api/car"                                 -> serveCar()
+            uri == "/api/journeys"                            -> serveJourneys()
+            uri.matches(Regex("/api/journeys/\\d+/route"))   -> serveJourneyRoute(uri.removePrefix("/api/journeys/").removeSuffix("/route").toInt())
             isPost && uri.matches(Regex("/api/trips/\\d+/favourite"))   -> setTripFavourite(session, uri.favId("trips"))
             isPost && uri.matches(Regex("/api/charges/\\d+/favourite")) -> setChargeFavourite(session, uri.favId("charges"))
             uri == "/api/trips"                               -> serveTrips()
@@ -597,6 +607,131 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
                     .put("charging", p.isChargingSample))
             }
         return serveJson(status.toString())
+    }
+
+    // ── API — the Car tab ──────────────────────────────────────────────────────
+
+    /**
+     * The car as the companion's Car tab shows it ([CarStatusStore]): each reading with when it was
+     * last read for real, where the car was last seen, whether it is charging, and whether it is on
+     * or since when it has been parked. Readings in the app's units (km, °C, V, psi); the tyre unit
+     * and SoC source chosen in the app come with them, so the page shows what the app shows.
+     */
+    private fun serveCar(): Response {
+        val store = CarStatusStore.getInstance(context)
+        val prefs = PreferencesManager(context)
+        val tyreUnit = TyrePressureUnit.entries.getOrElse(
+            context.getSharedPreferences("tyre_unit_prefs", Context.MODE_PRIVATE).getInt("unit", 0)
+        ) { TyrePressureUnit.BAR }
+        val json = JSONObject()
+            .put("now", System.currentTimeMillis())
+            .put("platform", if (DiLink5Platform.isDiLink5) "dilink5" else "dilink3")
+            .put("socSource", prefs.getCachedSocSource().name)
+            .put("tyreUnit", tyreUnit.name)
+            .put("lastUpdate", store.lastUpdateMs)
+        store.carOn?.let { json.put("carOn", it) }
+        store.parkedSinceMs?.let { json.put("parkedSince", it) }
+        store.charging?.let {
+            json.put("charging", JSONObject().put("active", it.active).put("kw", it.powerKw).put("t", it.atMs))
+        }
+        store.position?.let {
+            json.put("position", JSONObject().put("lat", it.latitude).put("lon", it.longitude).put("t", it.atMs))
+        }
+        val readings = JSONObject()
+        store.readings().forEach { (key, r) -> readings.put(key, JSONObject().put("v", r.value).put("t", r.atMs)) }
+        json.put("readings", readings)
+        return serveJson(json.toString())
+    }
+
+    /**
+     * Trip 1 and Trip 2, each slot's newest: its drives and what they add up to, worked out as the
+     * Essentials card works them out ([JourneyRules.drives], [journeyExportTotals]), so the page and
+     * the card agree. A slot that has never run is left out. While one runs with a drive under way,
+     * that drive comes as [underWay] (its distance so far, from the odometer): its figures join the
+     * totals once it ends, as on the card's export.
+     */
+    private fun serveJourneys(): Response {
+        val json = runBlocking(Dispatchers.IO) {
+            val trips = db.tripDao().getAllTripsSync()
+            val active = trips.firstOrNull { it.isActive }
+            val odometer = CarStatusStore.getInstance(context).readings()["odometer"]?.value
+            val arr = JSONArray()
+            for (slot in JourneyRepository.SLOTS) {
+                val journey = db.journeyDao().getLatest(slot) ?: continue
+                val drives = JourneyRules.drives(trips, journey.startTime, journey.endTime ?: Long.MAX_VALUE)
+                val totals = journeyExportTotals(drives)
+                arr.put(JSONObject().apply {
+                    put("slot", slot)
+                    put("name", "Trip $slot")
+                    put("startTime", journey.startTime)
+                    put("endTime", journey.endTime ?: JSONObject.NULL)
+                    put("running", journey.isRunning)
+                    put("autoStop", journey.autoStopKind.name)
+                    put("days", journey.days)
+                    put("stopAt", journey.stopAt ?: JSONObject.NULL)
+                    put("endReason", journey.endReason ?: JSONObject.NULL)
+                    put("totals", JSONObject().apply {
+                        put("drives", totals.drives)
+                        put("distanceKm", totals.distanceKm)
+                        put("drivingMs", totals.drivingMs)
+                        put("energyKwh", totals.energyKwh)
+                        put("avgSpeedKmh", totals.avgSpeedKmh ?: JSONObject.NULL)
+                        put("consumption", totals.consumptionKwhPer100km ?: JSONObject.NULL)
+                    })
+                    put("drives", JSONArray().also { list ->
+                        drives.forEach { trip ->
+                            list.put(JSONObject().apply {
+                                put("id", trip.id)
+                                put("startTime", trip.startTime)
+                                put("endTime", trip.endTime ?: JSONObject.NULL)
+                                put("distanceKm", trip.distance ?: 0.0)
+                                put("drivingMs", trip.duration ?: 0L)
+                                put("energyKwh", trip.energyConsumed ?: 0.0)
+                                put("consumption", trip.efficiency?.takeIf { it.isFinite() && (trip.distance ?: 0.0) > 0.5 } ?: JSONObject.NULL)
+                            })
+                        }
+                    })
+                    if (journey.isRunning && active != null) {
+                        put("underWay", JSONObject().apply {
+                            put("startTime", active.startTime)
+                            val km = odometer?.minus(active.startOdometer)?.takeIf { it.isFinite() && it >= 0.0 && it < 5_000.0 }
+                            put("distanceKm", km ?: JSONObject.NULL)
+                        })
+                    }
+                })
+            }
+            arr.toString()
+        }
+        return serveJson(json)
+    }
+
+    /**
+     * Every drive of a Trip's newest journey as a line for one map: `[{id, startTime, route:
+     * [[lat, lon], …]}, …]`, from each drive's simplified route (its stats), at most
+     * [MAX_ROUTE_POINTS] points a drive.
+     */
+    private fun serveJourneyRoute(slot: Int): Response {
+        val json = runBlocking(Dispatchers.IO) {
+            val journey = db.journeyDao().getLatest(slot) ?: return@runBlocking "[]"
+            val trips = db.tripDao().getAllTripsSync()
+            val drives = JourneyRules.drives(trips, journey.startTime, journey.endTime ?: Long.MAX_VALUE)
+            val arr = JSONArray()
+            for (trip in drives) {
+                val route = db.tripStatsDao().getStatsForTrip(trip.id)?.compressedRoute
+                    ?.filter { JourneyRules.isPosition(it.lat, it.lon) }
+                    .orEmpty()
+                if (route.size < 2) continue
+                val step = ((route.size + MAX_ROUTE_POINTS - 1) / MAX_ROUTE_POINTS).coerceAtLeast(1)
+                val kept = route.filterIndexed { i, _ -> i % step == 0 || i == route.lastIndex }
+                arr.put(JSONObject().apply {
+                    put("id", trip.id)
+                    put("startTime", trip.startTime)
+                    put("route", JSONArray().also { pts -> kept.forEach { pts.put(JSONArray().put(it.lat).put(it.lon)) } })
+                })
+            }
+            arr.toString()
+        }
+        return serveJson(json)
     }
 
     private fun serveBatteryHistory(): Response {

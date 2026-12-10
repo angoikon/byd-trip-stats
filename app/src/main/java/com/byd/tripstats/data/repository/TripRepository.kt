@@ -244,6 +244,7 @@ class TripRepository private constructor(context: Context) {
 
     private val prefs = context.getSharedPreferences("trip_prefs", Context.MODE_PRIVATE)
     private val telemetryCachePrefs = context.getSharedPreferences("telemetry_cache", Context.MODE_PRIVATE)
+    private val carStatus = CarStatusStore.getInstance(context)
     private val telemetryJson = Json { ignoreUnknownKeys = true }
     private val prefsManager = PreferencesManager(appContext)
 
@@ -2699,6 +2700,18 @@ class TripRepository private constructor(context: Context) {
     fun processTelemetry(telemetry: VehicleTelemetry) {
         _latestTelemetry.value = telemetry   // immediate UI update, no wait for queue
         cacheLatestTelemetry(telemetry)
+        // The web companion's Car tab: each reading's last real value, kept across restarts.
+        runCatching {
+            carStatus.update(
+                telemetry,
+                carOnForDisplay(
+                    isCarOn = telemetry.isCarOn,
+                    isDiLink5 = DiLink5Platform.isDiLink5,
+                    powerLevel = telemetry.bodyworkPowerLevel,
+                    standstillHeld = _di5StandstillHeld.value,
+                ),
+            )
+        }
         tripEvents.trySend(TripEvent.Telemetry(telemetry))
     }
 

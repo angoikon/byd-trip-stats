@@ -35,9 +35,9 @@ import com.byd.tripstats.data.entitlement.EntitlementManager
 import com.byd.tripstats.data.preferences.DashboardLayout
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.repository.TripRepository
+import com.byd.tripstats.data.repository.carOnForDisplay
 import com.byd.tripstats.sdk.DiLink5Platform
 import com.byd.tripstats.sdk.VehicleTelemetrySnapshot
-import com.byd.tripstats.sdk.carOnFromBodyworkPowerLevel
 import com.byd.tripstats.ui.screens.dashboard.FloatingTripBubble
 import com.byd.tripstats.ui.screens.dashboard.FloatingTripCardWindow
 import com.byd.tripstats.ui.screens.dashboard.floatingTripBubbleWindowSize
@@ -193,16 +193,6 @@ internal fun floatingTripCardHiddenBecause(
 }
 
 /**
- * Car-on for the card. DiLink 5 reports no on/off state, so its [isCarOn] is only speed and power
- * and a red light would read as switched off; there the bodywork power level ([powerLevel], 2 with
- * the car on and 0 once it is switched off, on a Sealion 7 and a Shark 6) and the trip's own
- * standstill rule ([standstillHeld], TripRepository.di5StandstillHeld) keep it up. A switch-off
- * takes the card down anyway: BYD force-stops the app within seconds of it.
- */
-internal fun floatingTripCardCarOn(isCarOn: Boolean, isDiLink5: Boolean, powerLevel: Int?, standstillHeld: Boolean): Boolean =
-    isCarOn || standstillHeld || (isDiLink5 && carOnFromBodyworkPowerLevel(powerLevel) == 2)
-
-/**
  * The card's scale after the corner arrow has been dragged [dx], [dy] pixels from where it was
  * picked up, on a window then [startWidth] × [startHeight] at [startScale]. The top-left corner
  * stays put and the card keeps its shape, so the drag counts along the window's diagonal: the
@@ -350,7 +340,8 @@ class FloatingTripCard(
         val canDraw = OverlayPermission.granted(appContext)
         val vehicle = snapshot.value
         val telemetry = vehicle.toTelemetry(carConfig())
-        val carOn = floatingTripCardCarOn(
+        // A switch-off takes the card down anyway: BYD force-stops the app within seconds of it.
+        val carOn = carOnForDisplay(
             isCarOn = telemetry.isCarOn,
             isDiLink5 = DiLink5Platform.isDiLink5,
             powerLevel = vehicle.bodyworkPowerLevel,
