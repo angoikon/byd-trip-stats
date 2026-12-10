@@ -260,9 +260,23 @@ main {
 
 /* ── Period summary ──────────────────────────────────────────────────────── */
 .period-card {
-  display: grid; grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.6fr); gap: 40px;
+  display: grid; grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.6fr); gap: 22px 40px;
   padding: 24px 26px; margin-bottom: 20px;
 }
+.period-card .pc-body { display: contents; }
+/* Dates: the From / To row above the summary, shown while that period is picked. The fields
+   stay in the page (the summary under them is redrawn), so typing a date isn't interrupted. */
+.date-range { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
+.date-range label {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px;
+}
+.date-range .frl { font-size: 12px; color: var(--muted); }
+.date-range input {
+  background: var(--bg); border: 1px solid var(--line-2); color: var(--text); color-scheme: dark;
+  border-radius: 7px; padding: 4px 7px; font-size: 13px; min-height: 30px; min-width: 0;
+}
+.date-range input:focus { outline: none; border-color: var(--accent); }
 .hero { display: flex; align-items: baseline; gap: 2px; margin-top: 10px; }
 .hero .v { font-size: 56px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
 .hero .u { font-size: 20px; margin-left: 6px; font-weight: 500; }
@@ -661,7 +675,7 @@ span.star { cursor: default; }
   .list.charges      { --cols: minmax(56px,.8fr) minmax(66px,.9fr) minmax(80px,1fr) minmax(66px,.9fr) minmax(146px,1.7fr) 44px 32px; }
   .list.charges.flat { --cols: minmax(118px,1.4fr) minmax(66px,.9fr) minmax(80px,1fr) minmax(66px,.9fr) minmax(146px,1.7fr) 44px 32px; }
   .c-spd, .c-avg { display: none; }
-  .period-card { grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.4fr); gap: 28px; }
+  .period-card { grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.4fr); gap: 22px 28px; }
 }
 
 /* ── Phone ───────────────────────────────────────────────────────────────── */
@@ -701,6 +715,12 @@ span.star { cursor: default; }
   .period-card .pc-left { display: contents; }
   .period-card .seg { display: flex; width: 100%; margin-bottom: 14px; }
   .period-card .seg button { flex: 1; padding: 0 4px; }
+  .period-card .seg button.seg-dates { flex: 0 0 38px; }
+  .period-card .date-range { margin-bottom: 14px; flex-wrap: nowrap; }
+  /* Two across leaves a date field too narrow for its date beside the word, so the word goes on top. */
+  .date-range label { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: stretch; gap: 4px; padding: 6px 8px 8px; }
+  .date-range .frl { font-size: 11px; padding-left: 2px; }
+  .date-range input { width: 100%; padding: 4px 6px; }
   .hero-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
   .hero .v { font-size: 40px; }
   .hero .u { font-size: 17px; }
@@ -896,7 +916,14 @@ span.star { cursor: default; }
           <div><h1>Trips</h1><p class="page-sub" id="trip-sub"></p></div>
           <div class="d-only" id="trip-period-seg"></div>
         </div>
-        <div class="card period-card" id="trip-period"></div>
+        <div class="card period-card" id="trip-period">
+          <div class="m-only" id="trip-period-mseg"></div>
+          <div class="date-range" id="trip-range" hidden>
+            <label><span class="frl">From</span><input type="date" id="trip-from" onchange="setRange('trip')"></label>
+            <label><span class="frl">To</span><input type="date" id="trip-to" onchange="setRange('trip')"></label>
+          </div>
+          <div class="pc-body" id="trip-period-body"></div>
+        </div>
         <div class="toolbar">
           <div class="tool-group">
             <span id="trip-favseg"></span>
@@ -976,7 +1003,14 @@ span.star { cursor: default; }
           <div><h1>Charging</h1><p class="page-sub" id="charge-sub"></p></div>
           <div class="d-only" id="charge-period-seg"></div>
         </div>
-        <div class="card period-card" id="charge-period"></div>
+        <div class="card period-card" id="charge-period">
+          <div class="m-only" id="charge-period-mseg"></div>
+          <div class="date-range" id="charge-range" hidden>
+            <label><span class="frl">From</span><input type="date" id="charge-from" onchange="setRange('charge')"></label>
+            <label><span class="frl">To</span><input type="date" id="charge-to" onchange="setRange('charge')"></label>
+          </div>
+          <div class="pc-body" id="charge-period-body"></div>
+        </div>
         <div class="toolbar">
           <div class="tool-group">
             <span id="charge-favseg"></span>
@@ -1097,6 +1131,7 @@ const ICONS = {
   up:     '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
   updown: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
   filter: '<path d="M22 3H2l8 9.46V19l4 2v-8.54z"/>',
+  calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
   left:   '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   right:  '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   chevUp: '<path d="m18 15-6-6-6 6"/>',
@@ -2095,6 +2130,10 @@ const KIND = {
 const PERIODS = [['1', 'Today'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days'], ['all', 'All']];
 const ui = {
   period: '7',
+  // Dates: the From / To fields as typed ('YYYY-MM-DD' or ''). Shared by both lists, like the
+  // period. presetPeriod is the last of the other choices, the one remembered for next time.
+  range: { from: '', to: '' },
+  presetPeriod: '7',
   trip:   { sort: 'date', dir: 'desc', favOnly: false, filters: {}, selected: null, scroll: 0 },
   charge: { sort: 'date', dir: 'desc', favOnly: false, filters: {}, selected: null, scroll: 0 },
 };
@@ -2102,7 +2141,7 @@ const PREFS_KEY = 'bydStatsView';
 (function restorePrefs() {
   try {
     const p = JSON.parse(lsGet(PREFS_KEY) || '{}');
-    if (PERIODS.some(([k]) => k === p.period)) ui.period = p.period;
+    if (PERIODS.some(([k]) => k === p.period)) ui.period = ui.presetPeriod = p.period;
     ['trip', 'charge'].forEach(kind => {
       if (p[kind] && KIND[kind].sortKeys[p[kind].sort]) ui[kind].sort = p[kind].sort;
       if (p[kind] && (p[kind].dir === 'asc' || p[kind].dir === 'desc')) ui[kind].dir = p[kind].dir;
@@ -2110,8 +2149,10 @@ const PREFS_KEY = 'bydStatsView';
   } catch (_) { /* defaults */ }
 })();
 function savePrefs() {
+  // Dates is a search, so the next visit opens on the period picked before it, not on a range
+  // that has gone out of date.
   lsSet(PREFS_KEY, JSON.stringify({
-    period: ui.period,
+    period: ui.presetPeriod,
     trip:   { sort: ui.trip.sort,   dir: ui.trip.dir },
     charge: { sort: ui.charge.sort, dir: ui.charge.dir },
   }));
@@ -2129,24 +2170,37 @@ function anchorDay() {
   return startOfDay(latest || Date.now());
 }
 
+/** The day of the oldest trip or charge loaded, or the anchor day when there is none. */
+function firstDay() {
+  let first = Infinity;
+  (store.trips || []).forEach(t => { if (t.start < first) first = t.start; });
+  (store.charges || []).forEach(s => { if (s.start < first) first = s.start; });
+  return isFinite(first) ? startOfDay(first) : anchorDay();
+}
+
+/** A date field's 'YYYY-MM-DD' as local midnight, or null. */
+function parseDay(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : null;
+}
+
 function periodRange(period = ui.period) {
   const anchor = anchorDay();
   const end = addDays(anchor, 1);
   const isToday = anchor === startOfDay(Date.now());
+  if (period === 'custom') return datesRange(anchor);
   if (period === 'all') {
-    let first = Infinity;
-    (store.trips || []).forEach(t => { if (t.start < first) first = t.start; });
-    (store.charges || []).forEach(s => { if (s.start < first) first = s.start; });
-    const from = isFinite(first) ? startOfDay(first) : anchor;
+    const from = firstDay();
     return {
-      from: -Infinity, to: Infinity, chartFrom: from, chartTo: end, all: true,
+      from: -Infinity, to: Infinity, chartFrom: from, chartTo: end, all: true, unit: 'month',
       days: Math.max(1, Math.round((end - from) / DAY_MS)),
       label: 'All time', avgText: 'your all-time average', inText: 'yet', isToday,
     };
   }
   const n = +period;
   const from = addDays(anchor, -(n - 1));
-  const base = { from, to: end, chartFrom: from, chartTo: end, all: false, days: n, isToday };
+  const unit = n === 1 ? 'hour' : n === 90 ? 'week' : 'day';
+  const base = { from, to: end, chartFrom: from, chartTo: end, all: false, unit, days: n, isToday };
   if (n === 1) {
     return { ...base,
       label:  isToday ? 'Today' : fmtShortDay(anchor),
@@ -2161,10 +2215,44 @@ function periodRange(period = ui.period) {
   };
 }
 
-// The average a trip's efficiency is coloured against: the period's own, except Today, whose two
-// or three trips are no baseline. Today compares with the last 7 days, so a trip keeps the colour
-// it has in the 7-day view.
-function refRange() { return periodRange(ui.period === '1' ? '7' : ui.period); }
+/**
+ * Dates: From to To, both days included. A field left empty means the first or the last day
+ * there is; both are kept within those days (a year being typed can pass through 0002), and
+ * a From after To is read the other way round.
+ */
+function datesRange(anchor) {
+  const first = firstDay();
+  const fit = v => v == null ? null : clamp(v, first, anchor);
+  let from = fit(parseDay(ui.range.from)) ?? first;
+  let to   = fit(parseDay(ui.range.to))   ?? anchor;
+  if (from > to) [from, to] = [to, from];
+  const end = addDays(to, 1);
+  const days = Math.max(1, Math.round((end - from) / DAY_MS));
+  const year = new Date().getFullYear();
+  const withYear = new Date(from).getFullYear() !== year || new Date(to).getFullYear() !== year;
+  const sameYear = new Date(from).getFullYear() === new Date(to).getFullYear();
+  const dm  = ms => fmtDayMonth(ms) + (withYear ? ` ${new Date(ms).getFullYear()}` : '');
+  const one = fmtShortDay(from) + (withYear ? ` ${new Date(from).getFullYear()}` : '');
+  const a = withYear && sameYear ? fmtDayMonth(from) : dm(from), b = dm(to);
+  const base = {
+    from, to: end, chartFrom: from, chartTo: end, all: false, custom: true, days,
+    unit: days === 1 ? 'hour' : days <= 31 ? 'day' : days <= 98 ? 'week' : 'month',
+    isToday: to === startOfDay(Date.now()),
+  };
+  if (days === 1) {
+    return { ...base, label: one, inText: `on ${one}`, avgText: `the 7 days to ${fmtDayMonth(to)}` };
+  }
+  return { ...base, label: `${a} – ${b}`, inText: `between ${a} and ${b}`, avgText: 'the average for these dates' };
+}
+
+// The average a trip's efficiency is coloured against: the period's own, except a single day,
+// whose two or three trips are no baseline. A day compares with the 7 days to it, so on Today a
+// trip keeps the colour it has in the 7-day view.
+function refRange() {
+  if (ui.period === '1') return periodRange('7');
+  const r = periodRange();
+  return r.custom && r.days === 1 ? { ...r, from: addDays(r.from, -6) } : r;
+}
 
 const inPeriodOf = (list, r) => list.filter(x => x.start >= r.from && x.start < r.to);
 
@@ -2188,23 +2276,23 @@ function effClass(eff, avg) {
 const effPos = (eff, avg) => clamp((eff - avg * 0.4) / (avg * 1.2) * 100, 0, 100);
 
 // ── Period chart buckets: an hour each for Today, a day for 7 and 30 days, a week for 90, a
-// month for all ──
+// month for all. Dates picks by its length: a day, up to a month, up to 14 weeks, then months ──
 function makeBuckets(r) {
   const out = [];
-  if (ui.period === '1') {
+  if (r.unit === 'hour') {
     // By the clock rather than by adding hours, so a day with a clock change still runs 00–24.
     for (let h = 0; h < 24; h++) {
       const a = new Date(r.chartFrom); a.setHours(h, 0, 0, 0);
       const b = new Date(r.chartFrom); b.setHours(h + 1, 0, 0, 0);
       out.push({ from: a.getTime(), to: b.getTime(), unit: 'hour', hour: h });
     }
-  } else if (ui.period === '90') {
+  } else if (r.unit === 'week') {
     for (let to = r.chartTo; to > r.chartFrom;) {
       const from = Math.max(r.chartFrom, addDays(to, -7));
       out.unshift({ from, to, unit: 'week' });
       to = from;
     }
-  } else if (r.all) {
+  } else if (r.unit === 'month') {
     const d = new Date(r.chartFrom); d.setDate(1); d.setHours(0, 0, 0, 0);
     while (d.getTime() < r.chartTo) {
       const from = d.getTime();
@@ -2261,14 +2349,16 @@ function labelBuckets(bks, r, kind) {
   });
 }
 
-function barsHtml(kind, bks) {
+function barsHtml(kind, bks, r) {
   const max = Math.max(0, ...bks.map(b => b.value));
   const n = bks.length;
+  // Dates that end before today have no bar for "now".
+  const lastIsNow = !r.custom || r.isToday;
   const gap  = n <= 7 ? 12 : n <= 14 ? 8 : n <= 31 ? 3 : 2;
   const gapM = n <= 7 ? 8 : n <= 14 ? 5 : 2;
   return `<div class="bars" style="--bar-gap:${gap}px;--bar-gap-m:${gapM}px">${bks.map((b, i) => {
     // The bar holding "now": the current hour on Today, else the newest bar.
-    const now  = b.unit === 'hour' ? (b.from <= Date.now() && Date.now() < b.to) : i === n - 1;
+    const now  = b.unit === 'hour' ? (b.from <= Date.now() && Date.now() < b.to) : lastIsNow && i === n - 1;
     const zero = !(b.value > 0);
     const h = zero ? 0 : Math.max(1.5, b.value / max * 100);
     return `<button type="button" class="bar-col" data-kind="${kind}" data-from="${b.from}" data-to="${b.to}"
@@ -2277,11 +2367,13 @@ function barsHtml(kind, bks) {
   }).join('')}</div>`;
 }
 
-function periodSegHtml(cls = '') {
-  return `<div class="seg ${cls}" role="group" aria-label="Period">${PERIODS.map(([k, label]) =>
+function periodSegHtml() {
+  const dates = ui.period === 'custom';
+  return `<div class="seg" role="group" aria-label="Period">${PERIODS.map(([k, label]) =>
     `<button type="button" class="${ui.period === k ? 'on' : ''}" aria-pressed="${ui.period === k}"
       onclick="setPeriod('${k}')">${label === 'All' ? '<span class="d-only">All time</span><span class="m-only">All</span>' : label}</button>`
-  ).join('')}</div>`;
+  ).join('')}<button type="button" class="seg-dates${dates ? ' on' : ''}" aria-pressed="${dates}" aria-label="Dates"
+      title="From and to dates" onclick="setPeriod('custom')">${icon('calendar')}<span class="d-only">Dates</span></button></div>`;
 }
 
 function renderPeriodCard(kind, items, r) {
@@ -2317,8 +2409,9 @@ function renderPeriodCard(kind, items, r) {
     chartTitle = unitOf === 'hour' ? 'Energy added by hour' : `${per} energy added`;
     perDay = unitOf === 'hour' ? '' : `${nf(kwh / r.days, 1)} kWh/day avg`;
   }
-  $(kind + '-period').innerHTML = `
-    ${periodSegHtml('m-only')}
+  $(kind + '-period-mseg').innerHTML = periodSegHtml();
+  renderDateFields(kind, r);
+  $(kind + '-period-body').innerHTML = `
     <div class="pc-left">
       <div class="eyebrow">${eyebrow}<span class="d-only"> · ${esc(r.label)}</span></div>
       <div class="hero-row">
@@ -2329,7 +2422,7 @@ function renderPeriodCard(kind, items, r) {
     </div>
     <div class="pc-chart">
       <div class="chart-head"><span class="t">${chartTitle}</span><span class="s">${perDay}</span></div>
-      ${barsHtml(kind, bks)}
+      ${barsHtml(kind, bks, r)}
     </div>`;
 }
 
@@ -2503,7 +2596,7 @@ function renderList(kind) {
   if (kind === 'trip') {
     $('trip-legend').innerHTML = avg > 0
       ? `<span><span class="dot good"></span>Better than avg</span><span><span class="dot warn"></span>Above avg</span>` +
-        `<span>${ui.period === '1' ? '7-day avg' : 'Avg'} <strong>${nf(avg, 1)}</strong> kWh/100km</span>`
+        `<span>${ui.period === '1' || (r.custom && r.days === 1) ? '7-day avg' : 'Avg'} <strong>${nf(avg, 1)}</strong> kWh/100km</span>`
       : '';
   }
 
@@ -2565,9 +2658,30 @@ function toggleSortDir(kind) {
   renderList(kind);
 }
 function setPeriod(p) {
+  // Dates opens on the period it replaces, so nothing moves until a date is changed.
+  if (p === 'custom' && ui.period !== 'custom') {
+    const r = periodRange();
+    ui.range = { from: dayKey(r.all ? r.chartFrom : r.from), to: dayKey(addDays(r.chartTo, -1)) };
+  }
   ui.period = p;
+  if (p !== 'custom') ui.presetPeriod = p;
   savePrefs();
   renderList(currentView === 'charges' ? 'charge' : 'trip');
+}
+function setRange(kind) {
+  ui.range = { from: $(kind + '-from').value, to: $(kind + '-to').value };
+  renderList(kind);
+}
+/** The From / To row: shown for Dates, holding the dates as typed (the other list's too). */
+function renderDateFields(kind, r) {
+  const on = ui.period === 'custom';
+  $(kind + '-range').hidden = !on;
+  if (!on) return;
+  const f = $(kind + '-from'), t = $(kind + '-to');
+  if (f.value !== ui.range.from) f.value = ui.range.from;
+  if (t.value !== ui.range.to)   t.value = ui.range.to;
+  f.min = t.min = dayKey(firstDay());
+  f.max = t.max = dayKey(anchorDay());
 }
 function setFavOnly(kind, on) {
   ui[kind].favOnly = on;

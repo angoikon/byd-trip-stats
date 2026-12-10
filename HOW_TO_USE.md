@@ -390,8 +390,9 @@ the **battery history** chart and a **Files** tab (both below). Away from home, 
 [Tailscale](#remote-access-tailscale).
 
 **Trips** and **Charging** open on a summary of a period — **Today**, **7 days**, **30 days**,
-**90 days** or **All time** — with a chart of distance (or energy added) per hour, day, week or month; tap a bar to jump
-to that day in the list. The list below is grouped by day with each day's totals. A trip's
+**90 days** or **All time**, or your own **From** and **To** dates with the calendar button — with a chart of distance (or energy added) per hour, day, week or month; tap a bar to jump
+to that day in the list. Dates opens on the period you were looking at, so change either day from there;
+both days count, and the next visit opens on the period you picked before them. The list below is grouped by day with each day's totals. A trip's
 efficiency is green when it used noticeably less energy than your average for the period (on
 **Today**, your 7-day average), amber when it used noticeably more. Sort by tapping a column heading (on a phone, the **Date** control),
 show only your **Favourites**, or narrow the list with the filter button. On a wide screen a tap on a
