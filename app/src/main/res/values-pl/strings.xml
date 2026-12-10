@@ -1411,7 +1411,7 @@
     <string name="essentials_trip_card_in_app">W aplikacji</string>
     <string name="essentials_trip_card_floating">Także pływająca: cała karta</string>
     <string name="essentials_trip_card_floating_compact">Także pływająca: karta kompaktowa</string>
-    <string name="essentials_trip_card_floating_hint">Nad innymi aplikacjami, gdy auto jest włączone, a aplikacji nie ma na ekranie, także w P. Nigdy w R ani nad obrazem z kamer. Gdy auto stoi, przeciągnij, by ją przesunąć, przeciągnij strzałkę w rogu, by zmienić rozmiar, albo przełącz podróż; − zamienia ją w bąbelek, × zamyka ją do następnego wyłączenia auta lub otwarcia aplikacji, a dotknięcie w innym miejscu otwiera aplikację.</string>
+    <string name="essentials_trip_card_floating_hint">Nad innymi aplikacjami, gdy auto jest włączone, a aplikacji nie ma na ekranie, także w P. Nigdy w R ani nad obrazem z kamer. Gdy auto stoi, przeciągnij, by ją przesunąć, przeciągnij strzałkę w rogu, by zmienić rozmiar, albo przełącz podróż; _ zamienia ją w bąbelek, × zamyka ją do następnego wyłączenia auta lub otwarcia aplikacji, a dotknięcie w innym miejscu otwiera aplikację.</string>
     <string name="essentials_trip_card_minimise">Minimalizuj</string>
     <string name="essentials_trip_card_restore">Pokaż kartę podróży</string>
     <string name="essentials_trip_card_floating_crashed">Wyłączona: aplikacja nieoczekiwanie się zatrzymała, gdy pływająca karta była widoczna. Wybierz ją ponownie, by ją przywrócić.</string>

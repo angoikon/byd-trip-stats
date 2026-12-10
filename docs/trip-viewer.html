@@ -174,6 +174,11 @@
   .chart-wrap { position: relative; height: 260px; }
   .chart-wrap.map { height: 420px; border-radius: 6px; overflow: hidden; background: #20242d; }
   .full-wide { grid-column: 1 / -1; }
+  /* In one column the route map goes last: a swipe on a map moves the map, not the page, so with
+     the map first the charts under it were hard to scroll to. */
+  @media (max-width: 1031px) {
+    .chart-card.map-card { order: 1; }
+  }
 
   .hidden { display: none !important; }
   .error {
@@ -341,7 +346,7 @@ function destroyCharts() {
 
 function makeChartCard(title, fullWide = false, wrapClass = '') {
   const card = document.createElement('div');
-  card.className = 'chart-card' + (fullWide ? ' full-wide' : '');
+  card.className = 'chart-card' + (fullWide ? ' full-wide' : '') + (wrapClass ? ` ${wrapClass}-card` : '');
   card.innerHTML = `<h3>${title}</h3><div class="chart-wrap ${wrapClass}"></div>`;
   chartsEl.appendChild(card);
   return card.querySelector('.chart-wrap');

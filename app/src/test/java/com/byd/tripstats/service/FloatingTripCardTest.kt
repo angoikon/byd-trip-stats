@@ -108,7 +108,7 @@ class FloatingTripCardTest {
         assertTrue(carOnForDisplay(isCarOn = true, isDiLink5 = false, powerLevel = 0, standstillHeld = false))
     }
 
-    // ── × and − ─────────────────────────────────────────────────────────────
+    // ── × and _ ─────────────────────────────────────────────────────────────
 
     @Test fun `× lasts through a red light and comes back after a switch-off`() {
         val d = CardDismissal(offMs = 30_000L)
@@ -140,7 +140,7 @@ class FloatingTripCardTest {
         assertFalse(d.minimised)
         d.minimise()
         d.update(carOn = false, appOnScreen = false, nowMs = 2_000L)
-        assertEquals("− (car off)", d.update(carOn = false, appOnScreen = false, nowMs = 32_000L))
+        assertEquals("_ (car off)", d.update(carOn = false, appOnScreen = false, nowMs = 32_000L))
         assertFalse(d.minimised)
     }
 

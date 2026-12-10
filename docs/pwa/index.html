@@ -504,12 +504,10 @@ span.star { cursor: default; }
 .detail-head h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
 .detail-head p { color: var(--muted); font-size: 13px; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .detail-top { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 20px; margin-bottom: 20px; align-items: stretch; }
-.detail-top > .map-container { height: auto; min-height: 440px; margin: 0; }
 .detail-top > .chart-panel { margin: 0; display: flex; flex-direction: column; }
 .detail-top > .chart-panel .chart-wrap { flex: 1; min-height: 300px; }
 @media (max-width: 999px) {
   .detail-top { grid-template-columns: minmax(0, 1fr); }
-  .detail-top > .map-container { min-height: 300px; }
 }
 .map-container {
   height: 300px; border-radius: var(--radius); overflow: hidden; margin-bottom: 20px;
@@ -526,11 +524,17 @@ span.star { cursor: default; }
 .chart-wrap canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
 .chart-empty { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); font-size: 12px; text-align: center; padding: 8px; }
 /* ── Car tab (live mode, and the saved copy while the car isn't answering) ── */
-.car-top { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 20px; margin-bottom: 20px; align-items: stretch; }
-.car-top > .map-container { height: auto; min-height: 440px; margin: 0; }
+.map-last { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.map-last > .ml-side { grid-column: 1; grid-row: 1; }
+.map-last > .map-container { grid-column: 2; grid-row: 1; height: auto; min-height: 440px; margin: 0; }
+.map-last > .ml-rest { grid-column: 1 / -1; grid-row: 2; }
+.map-last > .ml-rest > .section-title:first-child,
+.map-last > .ml-rest > .report-grid:empty:first-child + .section-title { margin-top: 8px; }
+/* In one column the map goes last: a swipe on a map moves the map, not the page, so with the map
+   in the middle the part below it was hard to scroll to. */
 @media (max-width: 999px) {
-  .car-top { grid-template-columns: minmax(0, 1fr); }
-  .car-top > .map-container { min-height: 280px; }
+  .map-last { display: flex; flex-direction: column; }
+  .map-last > .map-container { min-height: 300px; }
 }
 .car-note {
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
@@ -551,7 +555,9 @@ span.star { cursor: default; }
 .tyre-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin-top: 12px; }
 .tyre-grid .l { font-size: 12px; color: var(--muted); }
 .tyre-grid .v { font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.tyre-grid .t { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
+.tyre-grid .p { white-space: nowrap; }
+.tyre-grid .t { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; white-space: nowrap; }
+.tyre-grid .when .stale { margin-left: 0; }
 .p-row a.v { color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
 .p-row a.v svg.i { width: 14px; height: 14px; }
 .journey-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
@@ -856,12 +862,14 @@ span.star { cursor: default; }
       <div><h1>Car</h1><p class="page-sub" id="car-sub"></p></div>
     </div>
     <div class="car-note" id="car-note" hidden></div>
-    <div class="car-top">
-      <div class="card panel" id="car-status"></div>
+    <div class="map-last">
+      <div class="card panel ml-side" id="car-status"></div>
+      <div class="ml-rest" id="car-journeys-wrap" hidden>
+        <div class="section-title">Trip 1 and Trip 2</div>
+        <div class="journey-grid" id="car-journeys"></div>
+      </div>
       <div id="car-map" class="map-container"></div>
     </div>
-    <div class="section-title" id="car-journeys-title" hidden>Trip 1 and Trip 2</div>
-    <div class="journey-grid" id="car-journeys"></div>
   </section>
 
   <!-- ── Trip 1 / Trip 2 (live mode) ───────────────────────────── -->
@@ -870,12 +878,14 @@ span.star { cursor: default; }
       <button class="btn back-btn" data-icon="left" onclick="navigate('car')" aria-label="Back to the car"><span>Car</span></button>
       <div class="grow"><h1 id="journey-title"></h1><p id="journey-sub"></p></div>
     </div>
-    <div class="detail-top">
-      <div class="card panel" id="journey-card"></div>
+    <div class="map-last">
+      <div class="card panel ml-side" id="journey-card"></div>
+      <div class="ml-rest">
+        <div class="section-title">Drives</div>
+        <div class="card panel" id="journey-drives"></div>
+      </div>
       <div id="journey-map" class="map-container"></div>
     </div>
-    <div class="section-title">Drives</div>
-    <div class="card panel" id="journey-drives"></div>
   </section>
 
   <!-- ── Trip list ─────────────────────────────────────────────── -->
@@ -937,22 +947,24 @@ span.star { cursor: default; }
       <div class="grow"><h1 id="trip-detail-title"></h1><p id="trip-detail-sub"></p></div>
       <span id="trip-detail-fav"></span>
     </div>
-    <div class="detail-top">
-      <div class="card panel" id="trip-detail-card"></div>
+    <div class="map-last">
+      <div class="card panel ml-side" id="trip-detail-card"></div>
+      <div class="ml-rest">
+        <div id="trip-report" class="report-grid"></div>
+        <div class="section-title">Charts</div>
+        <div class="charts-grid">
+          <div class="chart-panel"><div class="chart-title">Speed profile</div><div class="chart-wrap"><canvas id="chart-speed"></canvas></div></div>
+          <div class="chart-panel"><div class="chart-title">Motor RPM</div><div class="chart-wrap"><canvas id="chart-rpm"></canvas></div></div>
+          <div class="chart-panel"><div class="chart-title">Power profile</div><div class="chart-wrap"><canvas id="chart-power"></canvas></div></div>
+          <div class="chart-panel"><div class="chart-title">Energy consumed (kWh)</div><div class="chart-wrap"><canvas id="chart-energy"></canvas></div></div>
+          <div class="chart-panel"><div class="chart-title">State of charge</div><div class="chart-wrap"><canvas id="chart-soc"></canvas></div></div>
+          <div class="chart-panel"><div class="chart-title" id="altitude-title">Elevation profile</div><div class="chart-wrap"><canvas id="chart-altitude"></canvas></div></div>
+          <div class="chart-panel"><div class="chart-title">Battery voltage</div><div class="chart-wrap"><canvas id="chart-voltage"></canvas></div></div>
+          <div class="chart-panel"><div class="chart-title">Tyre pressures (PSI)</div><div class="chart-wrap"><canvas id="chart-tyre"></canvas></div></div>
+          <div class="chart-panel"><div class="chart-title">Instantaneous consumption</div><div class="chart-wrap"><canvas id="chart-instant"></canvas></div></div>
+        </div>
+      </div>
       <div id="trip-map" class="map-container"></div>
-    </div>
-    <div id="trip-report" class="report-grid"></div>
-    <div class="section-title">Charts</div>
-    <div class="charts-grid">
-      <div class="chart-panel"><div class="chart-title">Speed profile</div><div class="chart-wrap"><canvas id="chart-speed"></canvas></div></div>
-      <div class="chart-panel"><div class="chart-title">Motor RPM</div><div class="chart-wrap"><canvas id="chart-rpm"></canvas></div></div>
-      <div class="chart-panel"><div class="chart-title">Power profile</div><div class="chart-wrap"><canvas id="chart-power"></canvas></div></div>
-      <div class="chart-panel"><div class="chart-title">Energy consumed (kWh)</div><div class="chart-wrap"><canvas id="chart-energy"></canvas></div></div>
-      <div class="chart-panel"><div class="chart-title">State of charge</div><div class="chart-wrap"><canvas id="chart-soc"></canvas></div></div>
-      <div class="chart-panel"><div class="chart-title" id="altitude-title">Elevation profile</div><div class="chart-wrap"><canvas id="chart-altitude"></canvas></div></div>
-      <div class="chart-panel"><div class="chart-title">Battery voltage</div><div class="chart-wrap"><canvas id="chart-voltage"></canvas></div></div>
-      <div class="chart-panel"><div class="chart-title">Tyre pressures (PSI)</div><div class="chart-wrap"><canvas id="chart-tyre"></canvas></div></div>
-      <div class="chart-panel"><div class="chart-title">Instantaneous consumption</div><div class="chart-wrap"><canvas id="chart-instant"></canvas></div></div>
     </div>
   </section>
 
@@ -2991,7 +3003,7 @@ function renderCar() {
     note.hidden = true;
     status.innerHTML = `<div class="panel-empty">Reading the car…</div>`;
     $('car-journeys').innerHTML = '';
-    $('car-journeys-title').hidden = true;
+    $('car-journeys-wrap').hidden = true;
     return;
   }
   const R = c.readings || {};
@@ -3052,8 +3064,9 @@ function renderCar() {
   if (wheels.some(([, k]) => R['tyre' + k])) {
     html += `<div class="p-sec"><div class="eyebrow">Tyres</div><div class="tyre-grid">` + wheels.map(([label, k]) => {
       const p = R['tyre' + k], t = R['tyreTemp' + k];
-      return `<div><div class="l">${label}</div><div class="v">${p ? tyreText(p.v, c.tyreUnit) : '—'}` +
-             `${t ? `<span class="t">${nf(t.v, 0)} °C</span>` : ''}${stale(p)}</div></div>`;
+      const when = stale(p);
+      return `<div><div class="l">${label}</div><div class="v"><span class="p">${p ? tyreText(p.v, c.tyreUnit) : '—'}</span>` +
+             `${t ? `<span class="t">${nf(t.v, 0)} °C</span>` : ''}</div>${when ? `<div class="when">${when}</div>` : ''}</div>`;
     }).join('') + `</div></div>`;
   }
 
@@ -3084,7 +3097,7 @@ function renderCar() {
 
   // ── Trip 1 / Trip 2 ──
   const js = journeysData || [];
-  $('car-journeys-title').hidden = !js.length;
+  $('car-journeys-wrap').hidden = !js.length;
   $('car-journeys').innerHTML = js.map(j => `<div class="card panel">${journeyCardHtml(j)}</div>`).join('');
 }
 

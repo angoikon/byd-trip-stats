@@ -1411,7 +1411,7 @@
     <string name="essentials_trip_card_in_app">V aplikaci</string>
     <string name="essentials_trip_card_floating">Také plovoucí: celá karta</string>
     <string name="essentials_trip_card_floating_compact">Také plovoucí: kompaktní karta</string>
-    <string name="essentials_trip_card_floating_hint">Nad ostatními aplikacemi, když je auto zapnuté a tato aplikace není na obrazovce, i v P. Nikdy v R ani přes obraz z kamer. Když auto stojí, tažením ji přesunete, tažením šipky v rohu změníte velikost a můžete přepínat jízdy; − z ní udělá bublinu, × ji zavře do příštího vypnutí auta nebo do otevření aplikace a klepnutím jinam se otevře aplikace.</string>
+    <string name="essentials_trip_card_floating_hint">Nad ostatními aplikacemi, když je auto zapnuté a tato aplikace není na obrazovce, i v P. Nikdy v R ani přes obraz z kamer. Když auto stojí, tažením ji přesunete, tažením šipky v rohu změníte velikost a můžete přepínat jízdy; _ z ní udělá bublinu, × ji zavře do příštího vypnutí auta nebo do otevření aplikace a klepnutím jinam se otevře aplikace.</string>
     <string name="essentials_trip_card_minimise">Minimalizovat</string>
     <string name="essentials_trip_card_restore">Zobrazit kartu jízdy</string>
     <string name="essentials_trip_card_floating_crashed">Vypnuto: aplikace neočekávaně skončila, když byla plovoucí karta zobrazená. Vyberte ji znovu, chcete-li ji vrátit.</string>

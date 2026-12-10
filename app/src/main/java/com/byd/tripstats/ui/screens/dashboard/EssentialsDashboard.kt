@@ -500,7 +500,7 @@ private fun TripCard(
     /**
      * Over other apps ([FloatingTripCardWindow]): no controls and nothing that opens a dialog; the
      * tabs still switch, and a tap anywhere else is [onOpenApp]. [windowButtons]: the window's own
-     * − and ×, at the end of the tabs.
+     * _ and ×, at the end of the tabs.
      */
     floating: Boolean = false,
     onOpenApp: () -> Unit = {},
@@ -628,7 +628,7 @@ private fun TripCard(
  * one dashboard ViewModel, so its figures are the dashboard's own. The margin keeps the card's
  * shadow inside the window.
  *
- * While the window takes touches ([controlsShown]: the car standing still) it also shows its −
+ * While the window takes touches ([controlsShown]: the car standing still) it also shows its _
  * ([onMinimise]: the bubble), × ([onClose]) and the arrow in its bottom-right corner, which the
  * window itself handles (a drag there resizes). Their room is kept while they're hidden, so nothing
  * moves when the car stops or sets off.
@@ -737,7 +737,7 @@ internal fun FloatingTripCardWindow(
 }
 
 /**
- * The floating card's − and ×, styled as its unselected tabs. Their room is kept while they're
+ * The floating card's _ and ×, styled as its unselected tabs. Their room is kept while they're
  * hidden ([shown] false: the car moving, the window letting touches through).
  */
 @Composable
@@ -749,7 +749,7 @@ private fun FloatingWindowButtons(
     onClose: () -> Unit,
 ) {
     val buttons: @Composable () -> Unit = {
-        FloatingWindowButton(Icons.Filled.Remove, stringResource(R.string.essentials_trip_card_minimise), shown, size, onMinimise)
+        FloatingWindowButton(Icons.Filled.Minimize, stringResource(R.string.essentials_trip_card_minimise), shown, size, onMinimise)
         FloatingWindowButton(Icons.Filled.Close, stringResource(R.string.close), shown, size, onClose)
     }
     if (vertical) {
@@ -776,8 +776,8 @@ private fun FloatingWindowButton(icon: ImageVector, label: String, shown: Boolea
 }
 
 /**
- * The floating card minimised (its −): the app's icon in a bubble, at the bottom right until the
- * driver drags it elsewhere. A tap brings the card back ([onRestore]).
+ * The floating card minimised (its _): the app's icon in a bubble, at the right above the launcher's
+ * widgets until the driver drags it elsewhere. A tap brings the card back ([onRestore]).
  */
 @Composable
 internal fun FloatingTripBubble(onRestore: () -> Unit) {
@@ -864,7 +864,7 @@ private fun CompactTripCard(
     unitSystem: UnitSystem,
     onOpenApp: () -> Unit,
     modifier: Modifier = Modifier,
-    /** The window's own − and ×, in a column at the card's right end, above its corner arrow. */
+    /** The window's own _ and ×, in a column at the card's right end, above its corner arrow. */
     windowButtons: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current

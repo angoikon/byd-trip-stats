@@ -1314,7 +1314,7 @@
     <string name="essentials_trip_card_in_app">ในแอป</string>
     <string name="essentials_trip_card_floating">ลอยเหนือแอปอื่นด้วย: การ์ดเต็ม</string>
     <string name="essentials_trip_card_floating_compact">ลอยเหนือแอปอื่นด้วย: การ์ดขนาดเล็ก</string>
-    <string name="essentials_trip_card_floating_hint">แสดงเหนือแอปอื่นขณะรถติดเครื่องและแอปนี้ไม่ได้อยู่บนหน้าจอ รวมถึงในเกียร์ P ไม่แสดงในเกียร์ R และไม่แสดงทับภาพจากกล้อง ขณะรถจอดนิ่งลากเพื่อย้าย ลากลูกศรที่มุมเพื่อปรับขนาด หรือสลับการเดินทางได้ − ย่อเป็นฟองลอย × ปิดไว้จนกว่าจะดับรถครั้งถัดไปหรือเปิดแอป แตะที่อื่นเพื่อเปิดแอป</string>
+    <string name="essentials_trip_card_floating_hint">แสดงเหนือแอปอื่นขณะรถติดเครื่องและแอปนี้ไม่ได้อยู่บนหน้าจอ รวมถึงในเกียร์ P ไม่แสดงในเกียร์ R และไม่แสดงทับภาพจากกล้อง ขณะรถจอดนิ่งลากเพื่อย้าย ลากลูกศรที่มุมเพื่อปรับขนาด หรือสลับการเดินทางได้ _ ย่อเป็นฟองลอย × ปิดไว้จนกว่าจะดับรถครั้งถัดไปหรือเปิดแอป แตะที่อื่นเพื่อเปิดแอป</string>
     <string name="essentials_trip_card_minimise">ย่อ</string>
     <string name="essentials_trip_card_restore">แสดงการ์ดการเดินทาง</string>
     <string name="essentials_trip_card_floating_crashed">ปิดแล้ว: แอปหยุดทำงานโดยไม่คาดคิดขณะที่การ์ดลอยแสดงอยู่ เลือกอีกครั้งเพื่อนำกลับมา</string>

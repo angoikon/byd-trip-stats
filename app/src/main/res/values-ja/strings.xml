@@ -1415,7 +1415,7 @@
     <string name="essentials_trip_card_in_app">アプリ内</string>
     <string name="essentials_trip_card_floating">他のアプリの上にも表示：フルカード</string>
     <string name="essentials_trip_card_floating_compact">他のアプリの上にも表示：コンパクト</string>
-    <string name="essentials_trip_card_floating_hint">車の電源が入っていて、このアプリが画面に出ていないとき（P でも）、他のアプリの上に表示します。R のときやカメラ映像の表示中は表示しません。停車中はドラッグで移動、隅の矢印をドラッグしてサイズ変更、走行の切り替えができます。− でバブルになり、× で次に車の電源を切るかアプリを開くまで閉じます。それ以外の場所をタップするとアプリが開きます。</string>
+    <string name="essentials_trip_card_floating_hint">車の電源が入っていて、このアプリが画面に出ていないとき（P でも）、他のアプリの上に表示します。R のときやカメラ映像の表示中は表示しません。停車中はドラッグで移動、隅の矢印をドラッグしてサイズ変更、走行の切り替えができます。_ でバブルになり、× で次に車の電源を切るかアプリを開くまで閉じます。それ以外の場所をタップするとアプリが開きます。</string>
     <string name="essentials_trip_card_minimise">最小化</string>
     <string name="essentials_trip_card_restore">トリップカードを表示</string>
     <string name="essentials_trip_card_floating_crashed">オフになりました：フローティングカードの表示中にアプリが予期せず停止しました。もう一度選ぶと元に戻ります。</string>

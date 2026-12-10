@@ -1415,7 +1415,7 @@
     <string name="essentials_trip_card_in_app">I appen</string>
     <string name="essentials_trip_card_floating">Også flytende: hele kortet</string>
     <string name="essentials_trip_card_floating_compact">Også flytende: et kompakt kort</string>
-    <string name="essentials_trip_card_floating_hint">Over andre apper mens bilen er på og appen ikke er på skjermen, også i P. Aldri i R, og aldri over kamerabildet. Når bilen står stille, kan du dra det for å flytte det, dra pilen i hjørnet for å endre størrelsen eller bytte tur; − gjør det til en boble, × lukker det til bilen slås av neste gang eller du åpner appen, og et trykk et annet sted åpner appen.</string>
+    <string name="essentials_trip_card_floating_hint">Over andre apper mens bilen er på og appen ikke er på skjermen, også i P. Aldri i R, og aldri over kamerabildet. Når bilen står stille, kan du dra det for å flytte det, dra pilen i hjørnet for å endre størrelsen eller bytte tur; _ gjør det til en boble, × lukker det til bilen slås av neste gang eller du åpner appen, og et trykk et annet sted åpner appen.</string>
     <string name="essentials_trip_card_minimise">Minimer</string>
     <string name="essentials_trip_card_restore">Vis turkortet</string>
     <string name="essentials_trip_card_floating_crashed">Slått av: appen stoppet uventet mens det flytende kortet var fremme. Velg det igjen for å få det tilbake.</string>

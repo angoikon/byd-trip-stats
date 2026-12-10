@@ -1415,7 +1415,7 @@
     <string name="essentials_trip_card_in_app">No app</string>
     <string name="essentials_trip_card_floating">Também flutuando: o cartão inteiro</string>
     <string name="essentials_trip_card_floating_compact">Também flutuando: um cartão compacto</string>
-    <string name="essentials_trip_card_floating_hint">Sobre outros apps enquanto o carro está ligado e este app não está na tela, também em P. Nunca em R nem sobre a imagem das câmeras. Com o carro parado, arraste para mover, arraste a seta do canto para mudar o tamanho ou troque de viagem; − transforma em uma bolha, × fecha até o carro ser desligado de novo ou você abrir o app, e um toque em outro lugar abre o app.</string>
+    <string name="essentials_trip_card_floating_hint">Sobre outros apps enquanto o carro está ligado e este app não está na tela, também em P. Nunca em R nem sobre a imagem das câmeras. Com o carro parado, arraste para mover, arraste a seta do canto para mudar o tamanho ou troque de viagem; _ transforma em uma bolha, × fecha até o carro ser desligado de novo ou você abrir o app, e um toque em outro lugar abre o app.</string>
     <string name="essentials_trip_card_minimise">Minimizar</string>
     <string name="essentials_trip_card_restore">Mostrar o cartão da viagem</string>
     <string name="essentials_trip_card_floating_crashed">Desativado: o app parou inesperadamente enquanto o cartão flutuante estava visível. Escolha-o de novo para trazê-lo de volta.</string>

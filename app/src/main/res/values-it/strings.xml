@@ -1415,7 +1415,7 @@
     <string name="essentials_trip_card_in_app">Nell\'app</string>
     <string name="essentials_trip_card_floating">Anche fluttuante: la scheda intera</string>
     <string name="essentials_trip_card_floating_compact">Anche fluttuante: una scheda compatta</string>
-    <string name="essentials_trip_card_floating_hint">Sopra le altre app finché l\'auto è accesa e l\'app non è sullo schermo, anche in P. Mai in R né sopra l\'immagine delle telecamere. Ad auto ferma trascinala per spostarla, trascina la freccia nell\'angolo per ridimensionarla o cambia viaggio; − la riduce a una bolla, × la chiude fino al prossimo spegnimento dell\'auto o finché non apri l\'app, e un tocco altrove apre l\'app.</string>
+    <string name="essentials_trip_card_floating_hint">Sopra le altre app finché l\'auto è accesa e l\'app non è sullo schermo, anche in P. Mai in R né sopra l\'immagine delle telecamere. Ad auto ferma trascinala per spostarla, trascina la freccia nell\'angolo per ridimensionarla o cambia viaggio; _ la riduce a una bolla, × la chiude fino al prossimo spegnimento dell\'auto o finché non apri l\'app, e un tocco altrove apre l\'app.</string>
     <string name="essentials_trip_card_minimise">Riduci a icona</string>
     <string name="essentials_trip_card_restore">Mostra la scheda del viaggio</string>
     <string name="essentials_trip_card_floating_crashed">Disattivata: l\'app si è chiusa inaspettatamente mentre la scheda mobile era visibile. Sceglila di nuovo per riaverla.</string>

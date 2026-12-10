@@ -1415,7 +1415,7 @@
     <string name="essentials_trip_card_in_app">En la app</string>
     <string name="essentials_trip_card_floating">También flotante: la tarjeta completa</string>
     <string name="essentials_trip_card_floating_compact">También flotante: una tarjeta compacta</string>
-    <string name="essentials_trip_card_floating_hint">Sobre otras apps mientras el coche está encendido y esta app no está en pantalla, también en P. Nunca en R ni sobre la imagen de las cámaras. Con el coche parado, arrástrala para moverla, arrastra la flecha de la esquina para cambiar su tamaño o cambia de viaje; − la convierte en una burbuja, × la cierra hasta la próxima vez que se apague el coche o abras la app, y un toque en otro sitio abre la app.</string>
+    <string name="essentials_trip_card_floating_hint">Sobre otras apps mientras el coche está encendido y esta app no está en pantalla, también en P. Nunca en R ni sobre la imagen de las cámaras. Con el coche parado, arrástrala para moverla, arrastra la flecha de la esquina para cambiar su tamaño o cambia de viaje; _ la convierte en una burbuja, × la cierra hasta la próxima vez que se apague el coche o abras la app, y un toque en otro sitio abre la app.</string>
     <string name="essentials_trip_card_minimise">Minimizar</string>
     <string name="essentials_trip_card_restore">Mostrar la tarjeta del viaje</string>
     <string name="essentials_trip_card_floating_crashed">Se ha desactivado: la app se cerró inesperadamente mientras la tarjeta flotante estaba visible. Elígela de nuevo para recuperarla.</string>

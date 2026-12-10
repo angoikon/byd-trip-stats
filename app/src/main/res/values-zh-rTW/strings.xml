@@ -1415,7 +1415,7 @@
     <string name="essentials_trip_card_in_app">在 App 中</string>
     <string name="essentials_trip_card_floating">也浮動顯示：完整卡片</string>
     <string name="essentials_trip_card_floating_compact">也浮動顯示：精簡卡片</string>
-    <string name="essentials_trip_card_floating_hint">車輛開啟且本 App 不在螢幕上時，浮動在其他 App 上方，P 檔也顯示。R 檔或攝影機畫面顯示時從不顯示。停車時可拖動移動、拖動角落的箭頭調整大小或切換行程；− 將其縮成泡泡，× 將其關閉，直到下次熄火或開啟本 App；輕觸其他位置即可開啟 App。</string>
+    <string name="essentials_trip_card_floating_hint">車輛開啟且本 App 不在螢幕上時，浮動在其他 App 上方，P 檔也顯示。R 檔或攝影機畫面顯示時從不顯示。停車時可拖動移動、拖動角落的箭頭調整大小或切換行程；_ 將其縮成泡泡，× 將其關閉，直到下次熄火或開啟本 App；輕觸其他位置即可開啟 App。</string>
     <string name="essentials_trip_card_minimise">最小化</string>
     <string name="essentials_trip_card_restore">顯示行程卡片</string>
     <string name="essentials_trip_card_floating_crashed">已關閉：浮動卡片顯示時 App 意外停止。重新選擇即可恢復。</string>

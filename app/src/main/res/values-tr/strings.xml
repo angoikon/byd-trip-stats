@@ -1415,7 +1415,7 @@
     <string name="essentials_trip_card_in_app">Uygulamada</string>
     <string name="essentials_trip_card_floating">Ayrıca kayan: kartın tamamı</string>
     <string name="essentials_trip_card_floating_compact">Ayrıca kayan: küçük kart</string>
-    <string name="essentials_trip_card_floating_hint">Araç açıkken ve bu uygulama ekranda değilken diğer uygulamaların üzerinde, P\'de de. R\'de ve kamera görüntüsünün üzerinde asla. Araç dururken taşımak için sürükleyin, boyutunu değiştirmek için köşedeki oku sürükleyin ya da yolculuğu değiştirin; − onu baloncuğa çevirir, × onu araç bir dahaki sefere kapatılana ya da uygulamayı açana kadar kapatır, başka bir yere dokunmak uygulamayı açar.</string>
+    <string name="essentials_trip_card_floating_hint">Araç açıkken ve bu uygulama ekranda değilken diğer uygulamaların üzerinde, P\'de de. R\'de ve kamera görüntüsünün üzerinde asla. Araç dururken taşımak için sürükleyin, boyutunu değiştirmek için köşedeki oku sürükleyin ya da yolculuğu değiştirin; _ onu baloncuğa çevirir, × onu araç bir dahaki sefere kapatılana ya da uygulamayı açana kadar kapatır, başka bir yere dokunmak uygulamayı açar.</string>
     <string name="essentials_trip_card_minimise">Küçült</string>
     <string name="essentials_trip_card_restore">Yolculuk kartını göster</string>
     <string name="essentials_trip_card_floating_crashed">Kapatıldı: kayan kart açıkken uygulama beklenmedik şekilde durdu. Geri getirmek için yeniden seçin.</string>

@@ -212,8 +212,8 @@ internal fun resizedScale(startScale: Float, startWidth: Int, startHeight: Int, 
 internal fun floatingCardCrashExit(reason: Int): Boolean = reason == 4 || reason == 5 || reason == 6
 
 /**
- * The driver's × and − on the card, for this drive. × hides it until the app is opened or the car
- * has read off for [offMs] (switched off: a red light doesn't bring it back); − shows the bubble
+ * The driver's × and _ on the card, for this drive. × hides it until the app is opened or the car
+ * has read off for [offMs] (switched off: a red light doesn't bring it back); _ shows the bubble
  * instead until the bubble is tapped, or the same switch-off. Kept in memory: a new process starts
  * with neither.
  */
@@ -241,7 +241,7 @@ internal class CardDismissal(private val offMs: Long) {
         }
         if (offSinceMs == 0L) offSinceMs = nowMs
         if (nowMs - offSinceMs >= offMs && (closed || minimised)) {
-            forgot = listOfNotNull("×".takeIf { closed }, "−".takeIf { minimised }).joinToString(" and ") + " (car off)"
+            forgot = listOfNotNull("×".takeIf { closed }, "_".takeIf { minimised }).joinToString(" and ") + " (car off)"
             closed = false
             minimised = false
         }
@@ -256,7 +256,7 @@ internal class CardDismissal(private val offMs: Long) {
  * camera view is in front ([CameraScreenWatch]: Android can't put it under another app's screen,
  * so it steps aside). While the car moves it lets every touch through. Standing still, one finger
  * drags it, the arrow in its bottom-right corner resizes it (each card keeps its own size), its
- * trips switch, − turns it into a bubble in the bottom-right corner (a tap on it brings the card
+ * trips switch, _ turns it into a bubble at the right, above the launcher's widgets (a tap brings the card
  * back), × closes it until the car is next switched off or the app is opened, and a tap elsewhere
  * opens the app.
  *
@@ -298,7 +298,7 @@ class FloatingTripCard(
     /** What is up, and how large the card is drawn (the card's composition reads it). */
     private var shown: Mode? = null
     private val scale = mutableFloatStateOf(1f)
-    /** Whether the card's −, × and corner arrow show: only while it takes touches (standing still). */
+    /** Whether the card's _, × and corner arrow show: only while it takes touches (standing still). */
     private val controlsShown = mutableStateOf(false)
 
     private val cameraWatch = CameraScreenWatch(appContext)
@@ -387,10 +387,10 @@ class FloatingTripCard(
         setTouchable(mode == Mode.BUBBLE || telemetry.speed < STATIONARY_KMH)
     }
 
-    // ── The driver's −, × and the bubble ──────────────────────────────────────
+    // ── The driver's _, × and the bubble ──────────────────────────────────────
     // Posted: they come from a tap on the window they take down, which must finish first.
 
-    private fun minimise() = post("− (bubble)") { dismissal.minimise() }
+    private fun minimise() = post("_ (bubble)") { dismissal.minimise() }
 
     private fun close() = post("× (closed until the car is switched off or the app opened)") { dismissal.close() }
 
@@ -460,10 +460,10 @@ class FloatingTripCard(
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
                 // First time: the card at the top left, below the status bar; the bubble at the
-                // bottom right, just above the car's own bar.
+                // right, above the launcher's row of widgets.
                 x = saved?.first ?: if (bubble) metrics.widthPixels - width - (BUBBLE_EDGE_DP * density).roundToInt()
                     else (DEFAULT_LEFT_DP * density).roundToInt()
-                y = saved?.second ?: if (bubble) metrics.heightPixels - height - (BUBBLE_EDGE_DP * density).roundToInt()
+                y = saved?.second ?: if (bubble) metrics.heightPixels - height - (BUBBLE_BOTTOM_DP * density).roundToInt()
                     else (DEFAULT_TOP_DP * density).roundToInt()
                 title = if (bubble) "BYD Trip Stats trip card bubble" else "BYD Trip Stats trip card"
             }
@@ -671,7 +671,7 @@ class FloatingTripCard(
     }
 
     /**
-     * The window's root: hands taps to the card (its trips, −, ×, the tap that opens the app, or the
+     * The window's root: hands taps to the card (its trips, _, ×, the tap that opens the app, or the
      * bubble's) and takes over once the finger moves, so the window follows it. A finger that comes
      * down on the corner arrow ([handlePx] square in the bottom-right corner; 0: none) resizes the
      * card instead. Screen coordinates: the window moves and grows under the finger, so positions
@@ -769,15 +769,21 @@ class FloatingTripCard(
         const val STATIONARY_KMH = 1.0
         const val GRANT_RETRY_MS = 10 * 60_000L
         const val MAX_GRANT_ATTEMPTS = 3
-        /** The driver's × and − last until the car has read off this long: switched off, not a red light. */
+        /** The driver's × and _ last until the car has read off this long: switched off, not a red light. */
         const val FORGET_AFTER_OFF_MS = 30_000L
 
         const val BASE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
         const val DEFAULT_LEFT_DP = 24
         const val DEFAULT_TOP_DP = 72
-        /** The bubble's distance from the screen's right and bottom edges (the window has its own margin too). */
+        /** The bubble's distance from the screen's right edge (the window has its own margin too). */
         const val BUBBLE_EDGE_DP = 8
+        /**
+         * Its first spot's distance from the bottom of the app area, which ends at the car's own bar:
+         * clear of the launcher's row of widgets above that bar, 115 dp tall on the Seal (DiLink 3,
+         * 1920×1080 at 1.5×), where the bubble first sat on top of them.
+         */
+        const val BUBBLE_BOTTOM_DP = 128
         /** The corner arrow's touch area, a square in the card's bottom-right corner (times the card's scale). */
         const val HANDLE_TOUCH_DP = 44
     }
