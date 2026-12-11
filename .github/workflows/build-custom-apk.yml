@@ -22,6 +22,20 @@ jobs:
 
       - run: chmod +x gradlew
 
+      # Sign every build with the same key (repo secrets), so a new build installs over the
+      # last one and keeps the app's data. Without the secrets it falls back to a throwaway key.
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        if: ${{ env.KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=tripstats" >> "$GITHUB_ENV"
+
       # dilink5 = Sealion 7 / Shark 6. dilink3 = every other BYD (incl. Atto 3 EVO).
       - run: ./gradlew assembleDilink5Debug assembleDilink3Debug
 
