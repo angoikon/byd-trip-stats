@@ -159,9 +159,37 @@ internal fun BatterySection(
                                 MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     ) {
-                        Text(window.displayLabel(unitSystem), fontWeight = FontWeight.Bold)
+                        Text(
+                            if (window == RangeWindow.CUSTOM) "Custom" else window.displayLabel(unitSystem),
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
                     }
                 }
+            }
+            val customKm by com.byd.tripstats.data.preferences.CustomRangeWindow.km.collectAsState()
+            var customInput by remember(customKm) { mutableStateOf("%.0f".format(customKm)) }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedTextField(
+                    value = customInput,
+                    onValueChange = { customInput = it.filter(Char::isDigit).take(4) },
+                    label = { Text("Custom distance (km, 1–2000)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f)
+                )
+                Button(
+                    enabled = (customInput.toIntOrNull() ?: 0) > 0,
+                    onClick = {
+                        customInput.toDoubleOrNull()?.let { km ->
+                            scope.launch { preferencesManager.saveCustomRangeWindowKm(km) }
+                        }
+                    }
+                ) { Text("Use custom") }
             }
         }
     }

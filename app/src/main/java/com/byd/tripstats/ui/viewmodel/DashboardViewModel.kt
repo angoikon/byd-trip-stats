@@ -390,9 +390,12 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     // selectedCarConfig); null with no completed trips yet.
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val drivingHistory: StateFlow<DrivingHistory?> = combine(
-        completedTrips.map { trips -> recentCompletedTrips(trips) }.distinctUntilChanged(),
+        completedTrips,
         selectedCarConfig.map { levellingMassKg(it) }.distinctUntilChanged(),
-    ) { trips, massKg -> trips to massKg }
+        // Re-trim when the Custom window changes, so the history reaches back far enough.
+        com.byd.tripstats.data.preferences.CustomRangeWindow.km,
+    ) { trips, massKg, _ -> recentCompletedTrips(trips) to massKg }
+        .distinctUntilChanged()
         .mapLatest { (trips, massKg) -> loadDrivingHistory(trips, massKg) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -878,7 +881,8 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         const val EMA_ALPHA             = 0.15
         // The longest RangeWindow. Live window samples are kept this far back, the history
         // is built this deep, and the optimism cap's reference rate is taken over it.
-        val MAX_WINDOW_KM               = RangeWindow.entries.maxOf { it.km }
+        // A getter, since the Custom window's distance can change while the app runs.
+        val MAX_WINDOW_KM: Double get() = RangeWindow.entries.maxOf { it.km }
         // Completed trips this close to the most recent drive are read point by point, so
         // the shortest window is the real last 10 km at switch-on rather than the last
         // trip's average; deeper history is whole-trip totals.
@@ -1945,7 +1949,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         // from scratch rather than through the EMA, so the switch shows at once. On a cold start
         // this is also what fills in the history the switch-on point was projected without.
         viewModelScope.launch {
-            combine(drivingHistory, rangeWindow) { _, _ -> }.collect {
+            combine(drivingHistory, rangeWindow, com.byd.tripstats.data.preferences.CustomRangeWindow.km) { _, _, _ -> }.collect {
                 val telemetry = currentTelemetry.value ?: return@collect
                 reprojectLatestPoint(telemetry, withReadings = false)
             }

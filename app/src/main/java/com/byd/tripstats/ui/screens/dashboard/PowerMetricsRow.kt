@@ -12,6 +12,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -301,7 +304,11 @@ fun PowerMetricsRow(
                 showRangeWindowDialog = false
                 scope.launch { prefs.saveRangeWindow(window) }
             },
-            onDismiss = { showRangeWindowDialog = false }
+            onDismiss = { showRangeWindowDialog = false },
+            onPickCustomKm = { km ->
+                showRangeWindowDialog = false
+                scope.launch { prefs.saveCustomRangeWindowKm(km) }
+            }
         )
     }
 }
@@ -342,8 +349,11 @@ internal fun RangeWindowDialog(
     current: RangeWindow,
     unitSystem: UnitSystem,
     onPick: (RangeWindow) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onPickCustomKm: ((Double) -> Unit)? = null
 ) {
+    val customKm by com.byd.tripstats.data.preferences.CustomRangeWindow.km.collectAsState()
+    var customInput by remember { mutableStateOf("%.0f".format(customKm)) }
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -367,9 +377,30 @@ internal fun RangeWindowDialog(
                         RadioButton(selected = window == current, onClick = { onPick(window) })
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = stringResource(R.string.range_subtitle_window, window.displayLabel(unitSystem)),
+                            text = (if (window == RangeWindow.CUSTOM) "Custom: " else "") +
+                                stringResource(R.string.range_subtitle_window, window.displayLabel(unitSystem)),
                             style = MaterialTheme.typography.bodyLarge
                         )
+                    }
+                }
+                if (onPickCustomKm != null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = customInput,
+                            onValueChange = { customInput = it.filter(Char::isDigit).take(4) },
+                            label = { Text("Custom distance (km)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        TextButton(
+                            enabled = (customInput.toIntOrNull() ?: 0) > 0,
+                            onClick = { customInput.toDoubleOrNull()?.let(onPickCustomKm) }
+                        ) { Text("Use") }
                     }
                 }
             }

@@ -118,6 +118,7 @@ object SettingsBackup {
                 put("unitSystem",                pm.unitSystem.first().name)
                 put("socSource",                 pm.socSource.first().name)
                 put("rangeWindow",               pm.rangeWindow.first().name)
+                put("rangeWindowCustomKm",       pm.getCustomRangeWindowKm())
                 put("offStateMode",              pm.offStateMode.first().name)
                 put("dashboardAnimations",       pm.dashboardAnimationsEnabled.first())
                 put("dashboardLayout",           pm.dashboardLayout.first().name)
@@ -375,6 +376,8 @@ object SettingsBackup {
         p.enumOrNull<ThemeMode>("themeMode")?.let     { pm.saveThemeMode(it) }
         p.enumOrNull<UnitSystem>("unitSystem")?.let   { pm.saveUnitSystem(it) }
         p.enumOrNull<SocSource>("socSource")?.let     { pm.saveSocSource(it) }
+        // Custom distance first (it selects Custom), then the saved window choice wins.
+        if (p.has("rangeWindowCustomKm")) pm.saveCustomRangeWindowKm(p.optDouble("rangeWindowCustomKm", 50.0))
         p.enumOrNull<RangeWindow>("rangeWindow")?.let { pm.saveRangeWindow(it) }
         p.enumOrNull<OffStateMode>("offStateMode")?.let {
             // A backup from before 2.21.0 may hold Minimal, which runs as Deep Sleep now: store that.

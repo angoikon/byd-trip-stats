@@ -438,7 +438,11 @@ fun EnergyFlowDiagram(
                 showRangeWindowDialog = false
                 scope.launch { appPrefs.saveRangeWindow(window) }
             },
-            onDismiss = { showRangeWindowDialog = false }
+            onDismiss = { showRangeWindowDialog = false },
+            onPickCustomKm = { km ->
+                showRangeWindowDialog = false
+                scope.launch { appPrefs.saveCustomRangeWindowKm(km) }
+            }
         )
     }
 }

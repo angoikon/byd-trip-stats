@@ -80,6 +80,12 @@ class PreferencesManager(private val context: Context) {
     private val cache: SharedPreferences =
         context.getSharedPreferences("startup_cache", Context.MODE_PRIVATE)
 
+    init {
+        CustomRangeWindow.set(
+            cache.getFloat("range_window_custom_km", CustomRangeWindow.DEFAULT_KM.toFloat()).toDouble()
+        )
+    }
+
     // ── Selected car ──────────────────────────────────────────────────────────
 
     val selectedCarId: Flow<String?> = context.dataStore.data
@@ -483,6 +489,15 @@ class PreferencesManager(private val context: Context) {
     suspend fun saveRangeWindow(window: RangeWindow) {
         context.dataStore.edit { it[RANGE_WINDOW] = window.name }
         cache.edit().putString("range_window", window.name).apply()
+    }
+
+    fun getCustomRangeWindowKm(): Double = CustomRangeWindow.km.value
+
+    /** Sets the Custom window's distance (clamped to 1–2000 km) and selects the Custom window. */
+    suspend fun saveCustomRangeWindowKm(km: Double) {
+        CustomRangeWindow.set(km)
+        cache.edit().putFloat("range_window_custom_km", CustomRangeWindow.km.value.toFloat()).apply()
+        saveRangeWindow(RangeWindow.CUSTOM)
     }
 
     // ── Dashboard battery readout: show remaining kWh instead of SoC % ──────────
