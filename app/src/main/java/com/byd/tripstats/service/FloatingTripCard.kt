@@ -99,6 +99,11 @@ object FloatingTripCardPrefs {
         }
     }
 
+    /** The card's own full/compact button: the other card, still floating. */
+    fun setCompact(context: Context, compact: Boolean) {
+        runCatching { prefs(context).edit().putBoolean(KEY_COMPACT, compact).apply() }
+    }
+
     /**
      * Whether the card turned itself off because the app ended in a crash while it was up
      * ([FloatingTripCard]'s crash guard). Essentials → Edit says so until it is chosen again.
@@ -166,6 +171,10 @@ object FloatingTripCardPrefs {
  * so the camera watch is all that keeps the card off the reversing camera: there the card waits
  * until the watch can see.
  */
+/** Why the card is hidden while the app is on screen and nothing else keeps it down: it goes up as the app leaves. */
+internal const val HIDDEN_APP_ON_SCREEN = "app on screen"
+internal const val HIDDEN_NO_PERMISSION = "no display-over-apps permission"
+
 internal fun floatingTripCardHiddenBecause(
     enabled: Boolean,
     essentialsShown: Boolean,
@@ -179,10 +188,10 @@ internal fun floatingTripCardHiddenBecause(
 ): String? = when {
     !enabled -> "off"
     !essentialsShown -> "Essentials isn't the layout"
-    !canDrawOverlays -> "no display-over-apps permission"
+    !canDrawOverlays -> HIDDEN_NO_PERMISSION
     gear == "R" -> "in R"
     !carOn -> "car off"
-    appOnScreen -> "app on screen"
+    appOnScreen -> HIDDEN_APP_ON_SCREEN
     closed -> "closed by the driver"
     else -> when (camera()) {
         CameraLook.CAMERA -> "camera on screen"
@@ -227,6 +236,12 @@ internal class CardDismissal(private val offMs: Long) {
     fun minimise() { minimised = true }
     fun restore() { minimised = false }
 
+    /** The app's pop-out button: the card itself, whatever the driver did to it this drive. */
+    fun popOut() {
+        closed = false
+        minimised = false
+    }
+
     /** Returns what it forgot, for diag.log, or null. */
     fun update(carOn: Boolean, appOnScreen: Boolean, nowMs: Long): String? {
         var forgot: String? = null
@@ -257,9 +272,11 @@ internal class CardDismissal(private val offMs: Long) {
  * the map or the music: one finger drags it, the arrow in its bottom-right corner resizes it (each
  * card keeps its own size), its trips switch, _ turns it into a bubble at the right, above the
  * launcher's widgets (a tap brings the card back), × closes it until the car is next switched off
- * or the app is opened, and a tap elsewhere opens the app.
+ * or the app is opened, the button left of _ swaps the full card for the compact one and back, and
+ * a tap elsewhere opens the app.
  *
- * Off unless the driver picked "Also floating" (Essentials → Edit). Needs "display over other
+ * Off unless the driver picked "Also floating" (Essentials → Edit) or the pop-out button at the end
+ * of the dashboard trip card's tabs ([popOut]), which turns it on and moves the app aside. Needs "display over other
  * apps", and usage access for the camera watch, which the app grants itself over the adb channel,
  * as for the driving widget. Hosted by the telemetry service, so it shows whether or not the app
  * has been opened since start. Every window operation is guarded: a refused permission hides the
@@ -308,6 +325,7 @@ class FloatingTripCard(
 
     fun start() {
         if (job != null) return
+        running = this
         runCatching { checkLastExit() }.onFailure { logFailureOnce("crash guard", it) }
         job = scope.launch(Dispatchers.Main) {
             while (isActive) {
@@ -321,6 +339,7 @@ class FloatingTripCard(
     fun stop() {
         job?.cancel()
         job = null
+        if (running === this) running = null
         hide()
     }
 
@@ -389,6 +408,38 @@ class FloatingTripCard(
 
     private fun restore() = post("bubble tapped (card back)") { dismissal.restore() }
 
+    /**
+     * The button left of _: the other card. Its top-right corner stays where it was, so the buttons
+     * stay under the finger and a second tap brings the first card back where it was.
+     */
+    private fun toggleCompact() {
+        val compact = shown == Mode.COMPACT
+        val lp = params
+        val frame = root
+        post(if (compact) "full card" else "compact card") {
+            if (lp != null && frame != null) {
+                val (width, _) = windowSizePx(frame.context, !compact, FloatingTripCardPrefs.scale(appContext, !compact))
+                FloatingTripCardPrefs.savePosition(appContext, lp.x + lp.width - width, lp.y)
+            }
+            FloatingTripCardPrefs.setCompact(appContext, !compact)
+        }
+    }
+
+    /**
+     * The app's pop-out button, on the main thread with the app on screen: the card itself rather
+     * than its bubble, and why it stays down now. [HIDDEN_APP_ON_SCREEN]: nothing else keeps it
+     * down, so it goes up as the app steps aside. A first time asks for the permission over adb
+     * again, however often that failed.
+     */
+    private fun popOutNow(): String? {
+        dismissal.popOut()
+        overlayGrant.again()
+        DiagLog.event(appContext, TAG, "🪟 floating trip card: pop-out button in the app")
+        hide()
+        runCatching { tick() }.onFailure { logFailureOnce("tick", it) }
+        return lastReason
+    }
+
     private fun post(what: String, change: () -> Unit) {
         main.post {
             change()
@@ -437,6 +488,7 @@ class FloatingTripCard(
                             onOpenApp = ::openApp,
                             onMinimise = ::minimise,
                             onClose = ::close,
+                            onToggleCompact = ::toggleCompact,
                         )
                     }
                 }
@@ -616,6 +668,16 @@ class FloatingTripCard(
         private var attempts = 0
         private var lastMs = 0L
 
+        /**
+         * The driver asked for the card: ask at once, even after the attempts ran out or after an
+         * earlier grant that has since been taken away ([grant] checks first: no adb if it's there).
+         */
+        fun again() {
+            granted = false
+            attempts = 0
+            lastMs = 0L
+        }
+
         fun request() {
             if (granted || attempts >= MAX_GRANT_ATTEMPTS) return
             val now = SystemClock.elapsedRealtime()
@@ -743,27 +805,39 @@ class FloatingTripCard(
         }
     }
 
-    private companion object {
-        const val TAG = "FloatingTripCard"
-        const val TICK_MS = 500L
-        const val GRANT_RETRY_MS = 10 * 60_000L
-        const val MAX_GRANT_ATTEMPTS = 3
-        /** The driver's × and _ last until the car has read off this long: switched off, not a red light. */
-        const val FORGET_AFTER_OFF_MS = 30_000L
+    companion object {
+        /** The card the telemetry service runs, for the app's pop-out button; null while it doesn't run. */
+        @Volatile private var running: FloatingTripCard? = null
 
-        const val BASE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+        /**
+         * The app's pop-out button (main thread, the app on screen; the caller has turned the card
+         * on): see [popOutNow]. Null when the telemetry service isn't running.
+         */
+        fun popOut(): String? = running?.popOutNow()
+
+        /** Why the card is down at its last tick, while it waits for a permission; null: up, or no service. */
+        fun hiddenBecause(): String? = running?.lastReason
+
+        private const val TAG = "FloatingTripCard"
+        private const val TICK_MS = 500L
+        private const val GRANT_RETRY_MS = 10 * 60_000L
+        private const val MAX_GRANT_ATTEMPTS = 3
+        /** The driver's × and _ last until the car has read off this long: switched off, not a red light. */
+        private const val FORGET_AFTER_OFF_MS = 30_000L
+
+        private const val BASE_FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-        const val DEFAULT_LEFT_DP = 24
-        const val DEFAULT_TOP_DP = 72
+        private const val DEFAULT_LEFT_DP = 24
+        private const val DEFAULT_TOP_DP = 72
         /** The bubble's distance from the screen's right edge (the window has its own margin too). */
-        const val BUBBLE_EDGE_DP = 8
+        private const val BUBBLE_EDGE_DP = 8
         /**
          * Its first spot's distance from the bottom of the app area, which ends at the car's own bar:
          * clear of the launcher's row of widgets above that bar, 115 dp tall on the Seal (DiLink 3,
          * 1920×1080 at 1.5×), where the bubble first sat on top of them.
          */
-        const val BUBBLE_BOTTOM_DP = 128
+        private const val BUBBLE_BOTTOM_DP = 128
         /** The corner arrow's touch area, a square in the card's bottom-right corner (times the card's scale). */
-        const val HANDLE_TOUCH_DP = 44
+        private const val HANDLE_TOUCH_DP = 44
     }
 }

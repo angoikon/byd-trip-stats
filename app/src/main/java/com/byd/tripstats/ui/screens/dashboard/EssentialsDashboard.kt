@@ -1,6 +1,11 @@
 package com.byd.tripstats.ui.screens.dashboard
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.os.SystemClock
 import android.text.format.DateUtils
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.CornerRadius
@@ -89,11 +94,15 @@ import com.byd.tripstats.ui.theme.RegenGreen
 import com.byd.tripstats.ui.theme.extendedColors
 import com.byd.tripstats.ui.theme.isNeon
 import com.byd.tripstats.ui.viewmodel.DashboardViewModel
+import com.byd.tripstats.service.FloatingTripCard
 import com.byd.tripstats.service.FloatingTripCardPrefs
+import com.byd.tripstats.service.HIDDEN_APP_ON_SCREEN
+import com.byd.tripstats.service.HIDDEN_NO_PERMISSION
 import com.byd.tripstats.ui.theme.BydTripStatsTheme
 import com.byd.tripstats.data.preferences.ThemeMode
 import com.byd.tripstats.data.entitlement.EntitlementManager
 import androidx.compose.foundation.isSystemInDarkTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -211,12 +220,12 @@ fun EssentialsDashboard(
         EssentialsCardsDialog(
             current = shownCards,
             floating = remember { FloatingTripCardPrefs.isEnabled(context) },
-            compact = remember { FloatingTripCardPrefs.isCompact(context) },
             turnedOffAfterCrash = remember { FloatingTripCardPrefs.turnedOffAfterCrash(context) },
-            onSave = { cards, floating, compact ->
+            onSave = { cards, floating ->
                 showCardsDialog = false
                 // The telemetry service picks it up on its next tick, and asks for the permission.
-                FloatingTripCardPrefs.setChoice(context, floating, compact)
+                // Full or compact is the card's own button: it opens as it was last left.
+                FloatingTripCardPrefs.setChoice(context, floating, FloatingTripCardPrefs.isCompact(context))
                 scope.launch { prefs.saveEssentialsCards(cards) }
             },
             onDismiss = { showCardsDialog = false }
@@ -259,6 +268,14 @@ fun EssentialsDashboard(
             onOpenRangeChart = { showRangeChart = true },
             onPickCar = onPickCar,
             modifier = m,
+            windowButtons = {
+                FloatingWindowButton(
+                    icon = PopOutIcon,
+                    label = stringResource(R.string.essentials_trip_card_pop_out),
+                    size = TAB_HEIGHT,
+                    onClick = { scope.launch { popOutTripCard(context) } },
+                )
+            },
         )
     }
     val cards: @Composable (EssentialsCardId, Modifier) -> Unit = { card, m ->
@@ -499,8 +516,8 @@ private fun TripCard(
     modifier: Modifier = Modifier,
     /**
      * Over other apps ([FloatingTripCardWindow]): no controls and nothing that opens a dialog; the
-     * tabs still switch, and a tap anywhere else is [onOpenApp]. [windowButtons]: the window's own
-     * _ and ×, at the end of the tabs.
+     * tabs still switch, and a tap anywhere else is [onOpenApp]. [windowButtons], at the end of the
+     * tabs: there the window's own buttons, on the dashboard the one that floats the card.
      */
     floating: Boolean = false,
     onOpenApp: () -> Unit = {},
@@ -628,9 +645,9 @@ private fun TripCard(
  * one dashboard ViewModel, so its figures are the dashboard's own. The margin keeps the card's
  * shadow inside the window.
  *
- * Its _ ([onMinimise]: the bubble), × ([onClose]) and the arrow in its bottom-right corner work on
- * the move too, so the card can be put out of the way of the map. The window itself handles the
- * arrow (a drag there resizes).
+ * Its full/compact button ([onToggleCompact]), _ ([onMinimise]: the bubble), × ([onClose]) and the
+ * arrow in its bottom-right corner work on the move too, so the card can be put out of the way of
+ * the map. The window itself handles the arrow (a drag there resizes).
  */
 @Composable
 internal fun FloatingTripCardWindow(
@@ -640,6 +657,7 @@ internal fun FloatingTripCardWindow(
     onOpenApp: () -> Unit,
     onMinimise: () -> Unit,
     onClose: () -> Unit,
+    onToggleCompact: () -> Unit,
 ) {
     val context = LocalContext.current
     val prefs = remember { PreferencesManager(context.applicationContext) }
@@ -672,8 +690,9 @@ internal fun FloatingTripCardWindow(
                         modifier = Modifier.size(COMPACT_CARD_WIDTH, COMPACT_CARD_HEIGHT),
                         windowButtons = {
                             FloatingWindowButtons(
-                                vertical = true,
+                                compact = true,
                                 size = COMPACT_BUTTON_SIZE,
+                                onToggleCompact = onToggleCompact,
                                 onMinimise = onMinimise,
                                 onClose = onClose,
                             )
@@ -706,8 +725,9 @@ internal fun FloatingTripCardWindow(
                         onOpenApp = onOpenApp,
                         windowButtons = {
                             FloatingWindowButtons(
-                                vertical = false,
+                                compact = false,
                                 size = TAB_HEIGHT,
+                                onToggleCompact = onToggleCompact,
                                 onMinimise = onMinimise,
                                 onClose = onClose,
                             )
@@ -729,24 +749,69 @@ internal fun FloatingTripCardWindow(
     }
 }
 
-/** The floating card's _ and ×, styled as its unselected tabs. */
+/**
+ * The floating card's buttons, styled as its unselected tabs: the other card (folds the full one
+ * into the compact strip, unfolds the strip), _ and ×, in a row on both cards: at the end of the
+ * full card's tabs, and at the top right of the [compact] one, clear of the corner arrow.
+ */
 @Composable
 private fun FloatingWindowButtons(
-    vertical: Boolean,
+    compact: Boolean,
     size: Dp,
+    onToggleCompact: () -> Unit,
     onMinimise: () -> Unit,
     onClose: () -> Unit,
 ) {
-    val buttons: @Composable () -> Unit = {
+    val toggle: @Composable () -> Unit = {
+        if (compact) {
+            FloatingWindowButton(Icons.Filled.UnfoldMore, stringResource(R.string.essentials_trip_card_to_full), size, onToggleCompact)
+        } else {
+            FloatingWindowButton(Icons.Filled.UnfoldLess, stringResource(R.string.essentials_trip_card_to_compact), size, onToggleCompact)
+        }
+    }
+    val minimise: @Composable () -> Unit = {
         FloatingWindowButton(Icons.Filled.Minimize, stringResource(R.string.essentials_trip_card_minimise), size, onMinimise)
+    }
+    val close: @Composable () -> Unit = {
         FloatingWindowButton(Icons.Filled.Close, stringResource(R.string.close), size, onClose)
     }
-    if (vertical) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { buttons() }
-    } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { buttons() }
+    Row(horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp)) {
+        toggle()
+        minimise()
+        close()
     }
 }
+
+/**
+ * The dashboard trip card's pop-out button: turns the floating card on (full or compact, as last
+ * chosen), brings it back from its bubble or its ×, and moves the app aside so it floats at once,
+ * over the screen the driver came from, the way a phone's picture-in-picture does. Where it can't go
+ * up now (car off, R), the app stays and says when it will. A first time waits a moment for the
+ * display-over-apps permission, which the card asks the adb channel for.
+ */
+private suspend fun popOutTripCard(context: Context) {
+    FloatingTripCardPrefs.setChoice(context, floating = true, compact = FloatingTripCardPrefs.isCompact(context))
+    var reason = FloatingTripCard.popOut()
+    val until = SystemClock.elapsedRealtime() + POP_OUT_PERMISSION_WAIT_MS
+    while (reason == HIDDEN_NO_PERMISSION && SystemClock.elapsedRealtime() < until) {
+        delay(250)
+        reason = FloatingTripCard.hiddenBecause()
+    }
+    val activity = context.findActivity()
+    if (reason == HIDDEN_APP_ON_SCREEN && activity != null && runCatching { activity.moveTaskToBack(true) }.getOrDefault(false)) {
+        return
+    }
+    Toast.makeText(context, R.string.essentials_trip_card_pop_out_later, Toast.LENGTH_LONG).show()
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+/** How long the pop-out button waits for the display-over-apps permission the first time. */
+private const val POP_OUT_PERMISSION_WAIT_MS = 4_000L
 
 @Composable
 private fun FloatingWindowButton(icon: ImageVector, label: String, size: Dp, onClick: () -> Unit) {
@@ -822,16 +887,22 @@ internal fun floatingTripCardWindowSize(compact: Boolean): DpSize =
 internal fun floatingTripBubbleWindowSize(): DpSize =
     DpSize(BUBBLE_SIZE + FLOATING_CARD_MARGIN * 2, BUBBLE_SIZE + FLOATING_CARD_MARGIN * 2)
 
-/** The floating card: wide enough that the range stays beside the figures (see STACK_BELOW). */
-private val FLOATING_CARD_WIDTH: Dp = 560.dp
+/**
+ * The floating card: wide enough that the range stays beside the figures (see STACK_BELOW) and that
+ * "Current Trip" still fits its tab beside the window's three buttons.
+ */
+private val FLOATING_CARD_WIDTH: Dp = 608.dp
 private val FLOATING_CARD_HEIGHT: Dp = 250.dp
 private val FLOATING_CARD_MARGIN: Dp = 8.dp
 private val BUBBLE_SIZE: Dp = 56.dp
 private val RESIZE_ARROW_SIZE: Dp = 18.dp
 private val COMPACT_BUTTON_SIZE: Dp = 26.dp
 
-/** The compact floating card: the range on the left, five figures in two rows on the right. */
-private val COMPACT_CARD_WIDTH: Dp = 470.dp
+/**
+ * The compact floating card: the range on the left, five figures in two rows in the middle, the
+ * window's three buttons in a row at the right, as wide as it takes to keep the figures' room.
+ */
+private val COMPACT_CARD_WIDTH: Dp = 536.dp
 private val COMPACT_CARD_HEIGHT: Dp = 108.dp
 private val COMPACT_RANGE_WIDTH: Dp = 130.dp
 
@@ -852,7 +923,7 @@ private fun CompactTripCard(
     unitSystem: UnitSystem,
     onOpenApp: () -> Unit,
     modifier: Modifier = Modifier,
-    /** The window's own _ and ×, in a column at the card's right end, above its corner arrow. */
+    /** The window's own buttons, at the card's right end, clear of its corner arrow. */
     windowButtons: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -2472,23 +2543,21 @@ private fun essentialsCardTitle(card: EssentialsCardId): String = when (card) {
  * Which cards the row shows, and in what order: up to [EssentialsCardId.MAX_SHOWN], ticked, moved
  * with ↑ and ↓ (no dragging on the car's screen while it moves). The shown ones come first, in
  * their order; the rest follow, and one past the full-width row's five says it shows in split
- * screen only. *Default* puts back the six it started with. Under them, where the trip card shows:
- * in the app only, or also floating over other apps (service/FloatingTripCard), full or compact,
- * greyed where the car can't say when it is in reverse.
+ * screen only. *Default* puts back the six it started with. Under them, one switch: the trip card
+ * also floating over other apps (service/FloatingTripCard), what the pop-out button on the card
+ * turns on; this is where it goes off again. Full or compact is chosen on the floating card itself.
  */
 @Composable
 private fun EssentialsCardsDialog(
     current: List<EssentialsCardId>,
     floating: Boolean,
-    compact: Boolean,
     /** The card turned itself off after the app crashed while it was up (FloatingTripCard's guard). */
     turnedOffAfterCrash: Boolean,
-    onSave: (List<EssentialsCardId>, Boolean, Boolean) -> Unit,
+    onSave: (List<EssentialsCardId>, Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var shown by remember { mutableStateOf(current) }
     var floatingChoice by remember { mutableStateOf(floating) }
-    var compactChoice by remember { mutableStateOf(compact) }
     val rest = EssentialsCardId.entries.filter { it !in shown }
     val full = shown.size >= EssentialsCardId.MAX_SHOWN
     AlertDialog(
@@ -2559,24 +2628,23 @@ private fun EssentialsCardsDialog(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
-                FloatingChoice(
-                    selected = !floatingChoice,
-                    title = stringResource(R.string.essentials_trip_card_in_app),
-                    description = null,
-                    onSelect = { floatingChoice = false }
-                )
-                FloatingChoice(
-                    selected = floatingChoice && !compactChoice,
-                    title = stringResource(R.string.essentials_trip_card_floating),
-                    description = null,
-                    onSelect = { floatingChoice = true; compactChoice = false }
-                )
-                FloatingChoice(
-                    selected = floatingChoice && compactChoice,
-                    title = stringResource(R.string.essentials_trip_card_floating_compact),
-                    description = null,
-                    onSelect = { floatingChoice = true; compactChoice = true }
-                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { floatingChoice = !floatingChoice }
+                        .padding(start = 12.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = stringResource(R.string.essentials_trip_card_pop_out),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f)
+                    )
+                    BrandSwitch(checked = floatingChoice, onCheckedChange = { floatingChoice = it })
+                }
                 Text(
                     text = stringResource(R.string.essentials_trip_card_floating_hint),
                     style = MaterialTheme.typography.bodySmall,
@@ -2594,7 +2662,7 @@ private fun EssentialsCardsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(shown, floatingChoice, compactChoice) }, enabled = shown.isNotEmpty()) {
+            TextButton(onClick = { onSave(shown, floatingChoice) }, enabled = shown.isNotEmpty()) {
                 Text(stringResource(R.string.done))
             }
         },
@@ -2607,40 +2675,6 @@ private fun EssentialsCardsDialog(
             }
         }
     )
-}
-
-/** One of the trip card's places in [EssentialsCardsDialog]: a radio button, its name, a line under it. */
-@Composable
-private fun FloatingChoice(
-    selected: Boolean,
-    title: String,
-    description: String?,
-    onSelect: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onSelect),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        RadioButton(selected = selected, onClick = onSelect)
-        Column(modifier = Modifier.weight(1f).padding(vertical = 4.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            if (description != null) {
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
 }
 
 /**
