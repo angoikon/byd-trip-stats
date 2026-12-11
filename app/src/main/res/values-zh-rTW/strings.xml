@@ -1087,7 +1087,7 @@
     <string name="diagnostics_live_off_status">即時詳情：關閉</string>
     <string name="performance_overlay_on_status">效能疊加層：開啟</string>
     <string name="pref_appearance_title">外觀</string>
-    <string name="pref_appearance_desc">主題、儀表板版面配置、續航圖表位置、車輛卡片欄數，以及儀表板圖示和動畫。</string>
+    <string name="pref_appearance_desc">主題、儀表板版面配置、續航圖表位置、車輛卡片欄數、浮動行程卡片，以及儀表板圖示和動畫。</string>
     <string name="pref_language_units_title">語言 &amp; 單位</string>
     <string name="pref_language_units_desc">應用程式語言，以及公制或英制單位。</string>
     <string name="pref_trip_recording_title">行程記錄</string>
@@ -1411,7 +1411,7 @@
     <string name="essentials_cards_hint">最多 %1$d 張，依此順序顯示。</string>
     <string name="essentials_cards_split_only">僅限分割畫面</string>
     <string name="essentials_cards_default">預設</string>
-    <string name="essentials_trip_card_heading">行程卡片</string>
+    <string name="essentials_trip_card_float_title">行程卡片浮動在其他 App 上方</string>
     <string name="essentials_trip_card_floating_hint">車輛開啟且本 App 不在螢幕上時，浮動在其他 App 上方，P 檔也顯示。R 檔或攝影機畫面顯示時從不顯示。可拖動移動、拖動角落的箭頭調整大小或切換行程；_ 將其縮成泡泡，× 將其關閉，直到下次熄火或開啟本 App；輕觸其他位置即可開啟 App。_ 左邊的按鈕可在完整卡片與精簡卡片之間切換。在 App 中，行程卡片分頁末端的按鈕可讓其立即浮動。</string>
     <string name="essentials_trip_card_minimise">最小化</string>
     <string name="essentials_trip_card_restore">顯示行程卡片</string>

@@ -354,9 +354,10 @@ class VehicleTelemetryService : Service() {
                 applicationContext, serviceScope, vehicleDataSource.vehicleSnapshot,
             ) { carConfig }.also { it.start() }
         }
-        // Does nothing until the driver picks "Also floating" (Essentials → Edit). On DiLink 5 too:
-        // it calls nothing of BYD's (an Android window, Android's record of the screen in front, two
-        // app ops over the adb channel), and its crash guard turns it off after a crash while it is up.
+        // Does nothing until the driver turns it on (the pop-out button on the Essentials trip card,
+        // or Settings → Preferences → Appearance). On DiLink 5 too: it calls nothing of BYD's (an
+        // Android window, Android's record of the screen in front, two app ops over the adb
+        // channel), and its crash guard turns it off after a crash while it is up.
         if (floatingTripCard == null) {
             floatingTripCard = FloatingTripCard(
                 applicationContext, serviceScope, vehicleDataSource.vehicleSnapshot,

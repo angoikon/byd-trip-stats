@@ -1087,7 +1087,7 @@
     <string name="diagnostics_live_off_status">Detalhes em tempo real desligados</string>
     <string name="performance_overlay_on_status">Sobreposição de desempenho ligada</string>
     <string name="pref_appearance_title">Aspeto</string>
-    <string name="pref_appearance_desc">Tema, esquema do painel, lado do gráfico de autonomia, colunas dos cartões do veículo, e ícones &amp; animações do painel.</string>
+    <string name="pref_appearance_desc">Tema, esquema do painel, lado do gráfico de autonomia, colunas dos cartões do veículo, cartão da viagem flutuante, e ícones &amp; animações do painel.</string>
     <string name="pref_language_units_title">Idioma &amp; unidades</string>
     <string name="pref_language_units_desc">O idioma da aplicação, e unidades métricas ou imperiais.</string>
     <string name="pref_trip_recording_title">Registo de viagens</string>
@@ -1411,7 +1411,7 @@
     <string name="essentials_cards_hint">Até %1$d, por esta ordem.</string>
     <string name="essentials_cards_split_only">Só no ecrã dividido</string>
     <string name="essentials_cards_default">Predefinição</string>
-    <string name="essentials_trip_card_heading">Cartão da viagem</string>
+    <string name="essentials_trip_card_float_title">Cartão da viagem a flutuar sobre outras apps</string>
     <string name="essentials_trip_card_floating_hint">Sobre outras apps enquanto o carro está ligado e esta app não está no ecrã, também em P. Nunca em R nem sobre a imagem das câmaras. Arraste para o mover, arraste a seta do canto para mudar o tamanho ou troque de viagem; _ transforma-o numa bolha, × fecha-o até o carro voltar a ser desligado ou abrir a app, e um toque noutro sítio abre a app. O botão à esquerda de _ alterna entre o cartão inteiro e o compacto. Na app, o botão no fim dos separadores do cartão da viagem põe-no a flutuar de imediato.</string>
     <string name="essentials_trip_card_minimise">Minimizar</string>
     <string name="essentials_trip_card_restore">Mostrar o cartão da viagem</string>

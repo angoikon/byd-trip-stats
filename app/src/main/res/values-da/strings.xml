@@ -1087,7 +1087,7 @@
     <string name="diagnostics_live_off_status">Live-detaljer fra</string>
     <string name="performance_overlay_on_status">Ydelsesoverlay til</string>
     <string name="pref_appearance_title">Udseende</string>
-    <string name="pref_appearance_desc">Tema, dashboardlayout, rækkeviddegrafens side, bilkortenes kolonner samt dashboardikoner &amp; -animationer.</string>
+    <string name="pref_appearance_desc">Tema, dashboardlayout, rækkeviddegrafens side, bilkortenes kolonner, det svævende turkort samt dashboardikoner &amp; -animationer.</string>
     <string name="pref_language_units_title">Sprog &amp; enheder</string>
     <string name="pref_language_units_desc">Appens sprog og metriske eller britiske enheder.</string>
     <string name="pref_trip_recording_title">Turregistrering</string>
@@ -1411,7 +1411,7 @@
     <string name="essentials_cards_hint">Op til %1$d, vist i denne rækkefølge.</string>
     <string name="essentials_cards_split_only">Kun på delt skærm</string>
     <string name="essentials_cards_default">Standard</string>
-    <string name="essentials_trip_card_heading">Turkort</string>
+    <string name="essentials_trip_card_float_title">Lad turkortet svæve over andre apps</string>
     <string name="essentials_trip_card_floating_hint">Over andre apps, mens bilen er tændt og appen ikke er på skærmen, også i P. Aldrig i R og aldrig over kamerabilledet. Du kan trække i det for at flytte det, trække i pilen i hjørnet for at ændre størrelsen eller skifte tur; _ gør det til en boble, × lukker det, til bilen slukkes næste gang, eller du åbner appen, og et tryk andre steder åbner appen. Knappen til venstre for _ skifter mellem hele kortet og det kompakte. I appen får knappen for enden af turkortets faner det til at svæve med det samme.</string>
     <string name="essentials_trip_card_minimise">Minimer</string>
     <string name="essentials_trip_card_restore">Vis turkortet</string>

@@ -1087,7 +1087,7 @@
     <string name="diagnostics_live_off_status">Reaaliaikaiset tiedot pois</string>
     <string name="performance_overlay_on_status">Suorituskykypeite päällä</string>
     <string name="pref_appearance_title">Ulkoasu</string>
-    <string name="pref_appearance_desc">Teema, kojelaudan asettelu, toimintamatkakaavion puoli, ajoneuvokorttien sarakkeet sekä kojelaudan kuvakkeet ja animaatiot.</string>
+    <string name="pref_appearance_desc">Teema, kojelaudan asettelu, toimintamatkakaavion puoli, ajoneuvokorttien sarakkeet, kelluva matkakortti sekä kojelaudan kuvakkeet ja animaatiot.</string>
     <string name="pref_language_units_title">Kieli &amp; yksiköt</string>
     <string name="pref_language_units_desc">Sovelluksen kieli sekä metriset tai brittiläiset yksiköt.</string>
     <string name="pref_trip_recording_title">Matkojen tallennus</string>
@@ -1411,7 +1411,7 @@
     <string name="essentials_cards_hint">Enintään %1$d, tässä järjestyksessä.</string>
     <string name="essentials_cards_split_only">Vain jaetussa näytössä</string>
     <string name="essentials_cards_default">Oletus</string>
-    <string name="essentials_trip_card_heading">Matkakortti</string>
+    <string name="essentials_trip_card_float_title">Kelluva matkakortti muiden sovellusten päällä</string>
     <string name="essentials_trip_card_floating_hint">Muiden sovellusten päällä, kun auto on päällä eikä tämä sovellus ole näytöllä, myös P:ssä. Ei koskaan R:ssä eikä kamerakuvan päällä. Sitä voi siirtää vetämällä, sen kokoa muuttaa vetämällä kulman nuolesta ja matkaa vaihtaa; _ tekee siitä kuplan, × sulkee sen, kunnes auto seuraavan kerran sammutetaan tai avaat sovelluksen, ja napautus muualle avaa sovelluksen. _:n vasemmalla puolella oleva painike vaihtaa koko kortin ja pienen kortin välillä. Sovelluksessa matkakortin välilehtien lopussa oleva painike saa sen kellumaan heti.</string>
     <string name="essentials_trip_card_minimise">Pienennä</string>
     <string name="essentials_trip_card_restore">Näytä matkakortti</string>

@@ -219,13 +219,8 @@ fun EssentialsDashboard(
     if (showCardsDialog) {
         EssentialsCardsDialog(
             current = shownCards,
-            floating = remember { FloatingTripCardPrefs.isEnabled(context) },
-            turnedOffAfterCrash = remember { FloatingTripCardPrefs.turnedOffAfterCrash(context) },
-            onSave = { cards, floating ->
+            onSave = { cards ->
                 showCardsDialog = false
-                // The telemetry service picks it up on its next tick, and asks for the permission.
-                // Full or compact is the card's own button: it opens as it was last left.
-                FloatingTripCardPrefs.setChoice(context, floating, FloatingTripCardPrefs.isCompact(context))
                 scope.launch { prefs.saveEssentialsCards(cards) }
             },
             onDismiss = { showCardsDialog = false }
@@ -2543,21 +2538,16 @@ private fun essentialsCardTitle(card: EssentialsCardId): String = when (card) {
  * Which cards the row shows, and in what order: up to [EssentialsCardId.MAX_SHOWN], ticked, moved
  * with ↑ and ↓ (no dragging on the car's screen while it moves). The shown ones come first, in
  * their order; the rest follow, and one past the full-width row's five says it shows in split
- * screen only. *Default* puts back the six it started with. Under them, one switch: the trip card
- * also floating over other apps (service/FloatingTripCard), what the pop-out button on the card
- * turns on; this is where it goes off again. Full or compact is chosen on the floating card itself.
+ * screen only. *Default* puts back the six it started with. (The floating trip card's switch is in
+ * Settings → Preferences → Appearance, under the layout, while Essentials is the one in use.)
  */
 @Composable
 private fun EssentialsCardsDialog(
     current: List<EssentialsCardId>,
-    floating: Boolean,
-    /** The card turned itself off after the app crashed while it was up (FloatingTripCard's guard). */
-    turnedOffAfterCrash: Boolean,
-    onSave: (List<EssentialsCardId>, Boolean) -> Unit,
+    onSave: (List<EssentialsCardId>) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var shown by remember { mutableStateOf(current) }
-    var floatingChoice by remember { mutableStateOf(floating) }
     val rest = EssentialsCardId.entries.filter { it !in shown }
     val full = shown.size >= EssentialsCardId.MAX_SHOWN
     AlertDialog(
@@ -2618,51 +2608,10 @@ private fun EssentialsCardsDialog(
                         }
                     }
                 }
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant
-                )
-                Text(
-                    text = stringResource(R.string.essentials_trip_card_heading),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(bottom = 4.dp)
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { floatingChoice = !floatingChoice }
-                        .padding(start = 12.dp, end = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.essentials_trip_card_pop_out),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f)
-                    )
-                    BrandSwitch(checked = floatingChoice, onCheckedChange = { floatingChoice = it })
-                }
-                Text(
-                    text = stringResource(R.string.essentials_trip_card_floating_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 12.dp, top = 2.dp)
-                )
-                if (turnedOffAfterCrash && !floatingChoice) {
-                    Text(
-                        text = stringResource(R.string.essentials_trip_card_floating_crashed),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(start = 12.dp, top = 4.dp)
-                    )
-                }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(shown, floatingChoice) }, enabled = shown.isNotEmpty()) {
+            TextButton(onClick = { onSave(shown) }, enabled = shown.isNotEmpty()) {
                 Text(stringResource(R.string.done))
             }
         },

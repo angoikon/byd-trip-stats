@@ -1087,7 +1087,7 @@
     <string name="diagnostics_live_off_status">Canlı ayrıntılar kapalı</string>
     <string name="performance_overlay_on_status">Performans katmanı açık</string>
     <string name="pref_appearance_title">Görünüm</string>
-    <string name="pref_appearance_desc">Tema, gösterge paneli düzeni, menzil grafiğinin tarafı, araç kartlarının sütunları ve gösterge paneli simgeleri &amp; animasyonları.</string>
+    <string name="pref_appearance_desc">Tema, gösterge paneli düzeni, menzil grafiğinin tarafı, araç kartlarının sütunları, kayan yolculuk kartı ve gösterge paneli simgeleri &amp; animasyonları.</string>
     <string name="pref_language_units_title">Dil &amp; birimler</string>
     <string name="pref_language_units_desc">Uygulamanın dili ve metrik ya da emperyal birimler.</string>
     <string name="pref_trip_recording_title">Seyahat kaydı</string>
@@ -1411,7 +1411,7 @@
     <string name="essentials_cards_hint">En fazla %1$d, bu sırayla.</string>
     <string name="essentials_cards_split_only">Yalnızca bölünmüş ekranda</string>
     <string name="essentials_cards_default">Varsayılan</string>
-    <string name="essentials_trip_card_heading">Yolculuk kartı</string>
+    <string name="essentials_trip_card_float_title">Yolculuk kartı diğer uygulamaların üzerinde kaysın</string>
     <string name="essentials_trip_card_floating_hint">Araç açıkken ve bu uygulama ekranda değilken diğer uygulamaların üzerinde, P\'de de. R\'de ve kamera görüntüsünün üzerinde asla. Taşımak için sürükleyin, boyutunu değiştirmek için köşedeki oku sürükleyin ya da yolculuğu değiştirin; _ onu baloncuğa çevirir, × onu araç bir dahaki sefere kapatılana ya da uygulamayı açana kadar kapatır, başka bir yere dokunmak uygulamayı açar. _ işaretinin solundaki düğme kartın tamamı ile küçük kart arasında geçiş yapar. Uygulamada, yolculuk kartının sekmelerinin sonundaki düğme onu hemen kaydırır.</string>
     <string name="essentials_trip_card_minimise">Küçült</string>
     <string name="essentials_trip_card_restore">Yolculuk kartını göster</string>

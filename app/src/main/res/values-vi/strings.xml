@@ -1084,7 +1084,7 @@
     <string name="diagnostics_live_off_status">Chi tiết trực tiếp: tắt</string>
     <string name="performance_overlay_on_status">Lớp phủ hiệu năng: bật</string>
     <string name="pref_appearance_title">Hiển thị</string>
-    <string name="pref_appearance_desc">Giao diện, bố cục bảng điều khiển, phía của biểu đồ quãng đường, số cột của thẻ xe, và biểu tượng &amp; hiệu ứng của bảng điều khiển.</string>
+    <string name="pref_appearance_desc">Giao diện, bố cục bảng điều khiển, phía của biểu đồ quãng đường, số cột của thẻ xe, thẻ chuyến đi nổi, và biểu tượng &amp; hiệu ứng của bảng điều khiển.</string>
     <string name="pref_language_units_title">Ngôn ngữ &amp; đơn vị</string>
     <string name="pref_language_units_desc">Ngôn ngữ của ứng dụng, và đơn vị hệ mét hoặc hệ Anh.</string>
     <string name="pref_trip_recording_title">Ghi chuyến đi</string>
@@ -1407,7 +1407,7 @@
     <string name="essentials_cards_hint">Tối đa %1$d, theo thứ tự này.</string>
     <string name="essentials_cards_split_only">Chỉ khi chia đôi màn hình</string>
     <string name="essentials_cards_default">Mặc định</string>
-    <string name="essentials_trip_card_heading">Thẻ chuyến đi</string>
+    <string name="essentials_trip_card_float_title">Thẻ chuyến đi nổi trên ứng dụng khác</string>
     <string name="essentials_trip_card_floating_hint">Trên các ứng dụng khác khi xe đang bật và ứng dụng không ở trên màn hình, kể cả ở P. Không bao giờ ở R hay đè lên hình camera. Kéo để di chuyển, kéo mũi tên ở góc để đổi kích thước hoặc đổi chuyến; _ thu nó thành bong bóng, × đóng nó đến lần tắt xe tiếp theo hoặc khi bạn mở ứng dụng, và chạm chỗ khác để mở ứng dụng. Nút bên trái _ chuyển giữa thẻ đầy đủ và thẻ gọn. Trong ứng dụng, nút ở cuối các thẻ của thẻ chuyến đi làm nó nổi ngay.</string>
     <string name="essentials_trip_card_minimise">Thu nhỏ</string>
     <string name="essentials_trip_card_restore">Hiện thẻ chuyến đi</string>

@@ -1087,7 +1087,7 @@
     <string name="diagnostics_live_off_status">实时详情：关闭</string>
     <string name="performance_overlay_on_status">性能悬浮层：开启</string>
     <string name="pref_appearance_title">外观</string>
-    <string name="pref_appearance_desc">主题、仪表板布局、续航图表位置、车辆卡片列数，以及仪表板图标和动画。</string>
+    <string name="pref_appearance_desc">主题、仪表板布局、续航图表位置、车辆卡片列数、悬浮行程卡片，以及仪表板图标和动画。</string>
     <string name="pref_language_units_title">语言 &amp; 单位</string>
     <string name="pref_language_units_desc">应用语言，以及公制或英制单位。</string>
     <string name="pref_trip_recording_title">行程记录</string>
@@ -1411,7 +1411,7 @@
     <string name="essentials_cards_hint">最多 %1$d 张，按此顺序显示。</string>
     <string name="essentials_cards_split_only">仅限分屏</string>
     <string name="essentials_cards_default">默认</string>
-    <string name="essentials_trip_card_heading">行程卡片</string>
+    <string name="essentials_trip_card_float_title">行程卡片悬浮在其他应用上方</string>
     <string name="essentials_trip_card_floating_hint">车辆开启且本应用不在屏幕上时，悬浮在其他应用上方，P 挡也显示。R 挡或摄像头画面显示时从不显示。可拖动移动、拖动角落的箭头调整大小或切换行程；_ 将其缩成气泡，× 将其关闭，直到下次熄火或打开本应用；点按其他位置即可打开应用。_ 左边的按钮可在完整卡片和紧凑卡片之间切换。在应用中，行程卡片标签末端的按钮可让其立即悬浮。</string>
     <string name="essentials_trip_card_minimise">最小化</string>
     <string name="essentials_trip_card_restore">显示行程卡片</string>

@@ -1084,7 +1084,7 @@
     <string name="diagnostics_live_off_status">פרטים חיים כבויים</string>
     <string name="performance_overlay_on_status">שכבת ביצועים פעילה</string>
     <string name="pref_appearance_title">מראה</string>
-    <string name="pref_appearance_desc">ערכת נושא, פריסת לוח המחוונים, צד גרף הטווח, עמודות כרטיסי הרכב, וסמלים ואנימציות בלוח המחוונים.</string>
+    <string name="pref_appearance_desc">ערכת נושא, פריסת לוח המחוונים, צד גרף הטווח, עמודות כרטיסי הרכב, כרטיס הנסיעה הצף, וסמלים ואנימציות בלוח המחוונים.</string>
     <string name="pref_language_units_title">שפה ויחידות</string>
     <string name="pref_language_units_desc">שפת האפליקציה, ויחידות מטריות או אימפריאליות.</string>
     <string name="pref_trip_recording_title">הקלטת נסיעות</string>
@@ -1407,7 +1407,7 @@
     <string name="essentials_cards_hint">עד %1$d, בסדר הזה.</string>
     <string name="essentials_cards_split_only">רק במסך מפוצל</string>
     <string name="essentials_cards_default">ברירת מחדל</string>
-    <string name="essentials_trip_card_heading">כרטיס נסיעה</string>
+    <string name="essentials_trip_card_float_title">כרטיס הנסיעה צף מעל אפליקציות אחרות</string>
     <string name="essentials_trip_card_floating_hint">מעל אפליקציות אחרות כל עוד הרכב מונע והאפליקציה לא על המסך, גם ב-P. אף פעם לא ב-R ולא מעל תמונת המצלמות. גוררים כדי להזיז, גוררים את החץ שבפינה כדי לשנות גודל או מחליפים נסיעה; _ הופך אותו לבועה, × סוגר אותו עד הכיבוי הבא של הרכב או עד שפותחים את האפליקציה, והקשה במקום אחר פותחת את האפליקציה. הכפתור משמאל ל-_ מחליף בין הכרטיס המלא לקומפקטי. באפליקציה, הכפתור בסוף הלשוניות של כרטיס הנסיעה מציף אותו מיד.</string>
     <string name="essentials_trip_card_minimise">מזעור</string>
     <string name="essentials_trip_card_restore">הצגת כרטיס הנסיעה</string>

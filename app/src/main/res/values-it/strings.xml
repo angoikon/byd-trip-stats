@@ -1087,7 +1087,7 @@
     <string name="diagnostics_live_off_status">Dettagli live disattivati</string>
     <string name="performance_overlay_on_status">Overlay prestazioni attivo</string>
     <string name="pref_appearance_title">Aspetto</string>
-    <string name="pref_appearance_desc">Tema, layout del cruscotto, lato del grafico dell\'autonomia, colonne delle schede del veicolo, e icone &amp; animazioni del cruscotto.</string>
+    <string name="pref_appearance_desc">Tema, layout del cruscotto, lato del grafico dell\'autonomia, colonne delle schede del veicolo, scheda del viaggio fluttuante, e icone &amp; animazioni del cruscotto.</string>
     <string name="pref_language_units_title">Lingua &amp; unità</string>
     <string name="pref_language_units_desc">La lingua dell\'app, e unità metriche o imperiali.</string>
     <string name="pref_trip_recording_title">Registrazione viaggi</string>
@@ -1411,7 +1411,7 @@
     <string name="essentials_cards_hint">Fino a %1$d, in quest\'ordine.</string>
     <string name="essentials_cards_split_only">Solo a schermo diviso</string>
     <string name="essentials_cards_default">Predefinite</string>
-    <string name="essentials_trip_card_heading">Scheda del viaggio</string>
+    <string name="essentials_trip_card_float_title">Scheda del viaggio fluttuante sopra le altre app</string>
     <string name="essentials_trip_card_floating_hint">Sopra le altre app finché l\'auto è accesa e l\'app non è sullo schermo, anche in P. Mai in R né sopra l\'immagine delle telecamere. Trascinala per spostarla, trascina la freccia nell\'angolo per ridimensionarla o cambia viaggio; _ la riduce a una bolla, × la chiude fino al prossimo spegnimento dell\'auto o finché non apri l\'app, e un tocco altrove apre l\'app. Il pulsante a sinistra di _ passa dalla scheda intera a quella compatta e viceversa. Nell\'app, il pulsante in fondo alle schede della scheda del viaggio la fa fluttuare subito.</string>
     <string name="essentials_trip_card_minimise">Riduci a icona</string>
     <string name="essentials_trip_card_restore">Mostra la scheda del viaggio</string>

@@ -1087,7 +1087,7 @@
     <string name="diagnostics_live_off_status">Livedetails uit</string>
     <string name="performance_overlay_on_status">Prestatie-overlay aan</string>
     <string name="pref_appearance_title">Weergave</string>
-    <string name="pref_appearance_desc">Thema, dashboardindeling, kant van de bereikgrafiek, kolommen van de voertuigkaarten, en dashboardpictogrammen &amp; animaties.</string>
+    <string name="pref_appearance_desc">Thema, dashboardindeling, kant van de bereikgrafiek, kolommen van de voertuigkaarten, zwevende ritkaart, en dashboardpictogrammen &amp; animaties.</string>
     <string name="pref_language_units_title">Taal &amp; eenheden</string>
     <string name="pref_language_units_desc">De taal van de app, en metrische of imperiale eenheden.</string>
     <string name="pref_trip_recording_title">Ritregistratie</string>
@@ -1411,7 +1411,7 @@
     <string name="essentials_cards_hint">Maximaal %1$d, in deze volgorde.</string>
     <string name="essentials_cards_split_only">Alleen in gesplitst scherm</string>
     <string name="essentials_cards_default">Standaard</string>
-    <string name="essentials_trip_card_heading">Ritkaart</string>
+    <string name="essentials_trip_card_float_title">Ritkaart boven andere apps laten zweven</string>
     <string name="essentials_trip_card_floating_hint">Boven andere apps zolang de auto aan staat en deze app niet in beeld is, ook in P. Nooit in R en nooit over het camerabeeld. Sleep hem om hem te verplaatsen, sleep de pijl in de hoek om het formaat te wijzigen of wissel van rit; _ maakt er een bel van, × sluit hem tot de auto weer wordt uitgezet of je de app opent, en een tik ernaast opent de app. De knop links van _ wisselt tussen de hele en de compacte kaart. In de app laat de knop aan het eind van de tabs van de ritkaart hem meteen zweven.</string>
     <string name="essentials_trip_card_minimise">Minimaliseren</string>
     <string name="essentials_trip_card_restore">Ritkaart tonen</string>

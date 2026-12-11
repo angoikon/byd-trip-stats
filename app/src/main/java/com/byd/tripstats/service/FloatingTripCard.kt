@@ -56,9 +56,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * The floating trip card's settings: off unless the driver picks "Also floating" (Essentials → Edit),
- * full or compact, where it and its bubble sit, and how large each card is drawn. Its own
- * preferences file, read on every tick of [FloatingTripCard].
+ * The floating trip card's settings: off unless the driver turns it on (the pop-out button on the
+ * Essentials trip card, or Settings → Preferences → Appearance), full or compact, where it and its
+ * bubble sit, and how large each card is drawn. Its own preferences file, read on every tick of
+ * [FloatingTripCard].
  */
 object FloatingTripCardPrefs {
     private const val PREFS = "floating_trip_card"
@@ -106,7 +107,7 @@ object FloatingTripCardPrefs {
 
     /**
      * Whether the card turned itself off because the app ended in a crash while it was up
-     * ([FloatingTripCard]'s crash guard). Essentials → Edit says so until it is chosen again.
+     * ([FloatingTripCard]'s crash guard). Settings → Appearance says so until it is switched on again.
      */
     fun turnedOffAfterCrash(context: Context): Boolean =
         runCatching { prefs(context).getBoolean(KEY_TURNED_OFF_AFTER_CRASH, false) }.getOrDefault(false)
@@ -275,8 +276,9 @@ internal class CardDismissal(private val offMs: Long) {
  * or the app is opened, the button left of _ swaps the full card for the compact one and back, and
  * a tap elsewhere opens the app.
  *
- * Off unless the driver picked "Also floating" (Essentials → Edit) or the pop-out button at the end
- * of the dashboard trip card's tabs ([popOut]), which turns it on and moves the app aside. Needs "display over other
+ * Off unless the driver turned it on: the pop-out button at the end of the dashboard trip card's
+ * tabs ([popOut]), which also moves the app aside, or its switch in Settings → Preferences →
+ * Appearance (shown while Essentials is the layout), which is also where it goes off. Needs "display over other
  * apps", and usage access for the camera watch, which the app grants itself over the adb channel,
  * as for the driving widget. Hosted by the telemetry service, so it shows whether or not the app
  * has been opened since start. Every window operation is guarded: a refused permission hides the
@@ -284,7 +286,7 @@ internal class CardDismissal(private val offMs: Long) {
  *
  * Crash guard (Android 11 and later, so DiLink 5 and DiLink 100): the card notes the process it is
  * up in. Should that process end in a crash or an ANR while it is up, the next start turns the card
- * off and Essentials → Edit says why, so a fault in it can't bring the app down on every start.
+ * off and Settings → Appearance says why, so a fault in it can't bring the app down on every start.
  */
 class FloatingTripCard(
     context: Context,

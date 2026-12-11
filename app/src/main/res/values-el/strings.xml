@@ -1004,7 +1004,7 @@
     <string name="diagnostics_live_off_status">Ζωντανές λεπτομέρειες ανενεργές</string>
     <string name="performance_overlay_on_status">Επικάλυψη επιδόσεων ενεργή</string>
     <string name="pref_appearance_title">Εμφάνιση</string>
-    <string name="pref_appearance_desc">Θέμα, διάταξη πίνακα, πλευρά του γραφήματος αυτονομίας, στήλες των καρτών οχήματος και εικονίδια &amp; κινούμενα γραφικά του πίνακα.</string>
+    <string name="pref_appearance_desc">Θέμα, διάταξη πίνακα, πλευρά του γραφήματος αυτονομίας, στήλες των καρτών οχήματος, αιωρούμενη κάρτα διαδρομής και εικονίδια &amp; κινούμενα γραφικά του πίνακα.</string>
     <string name="pref_language_units_title">Γλώσσα &amp; μονάδες</string>
     <string name="pref_language_units_desc">Η γλώσσα της εφαρμογής και μετρικές ή αγγλοσαξονικές μονάδες.</string>
     <string name="pref_trip_recording_title">Καταγραφή διαδρομών</string>
@@ -1310,7 +1310,7 @@
     <string name="essentials_cards_hint">Έως %1$d, με αυτή τη σειρά.</string>
     <string name="essentials_cards_split_only">Μόνο σε διαιρεμένη οθόνη</string>
     <string name="essentials_cards_default">Προεπιλογή</string>
-    <string name="essentials_trip_card_heading">Κάρτα διαδρομής</string>
+    <string name="essentials_trip_card_float_title">Αιώρηση της κάρτας διαδρομής πάνω από άλλες εφαρμογές</string>
     <string name="essentials_trip_card_floating_hint">Πάνω από άλλες εφαρμογές όσο το αυτοκίνητο είναι αναμμένο και η εφαρμογή δεν είναι στην οθόνη, και σε P. Ποτέ σε R και ποτέ πάνω από την εικόνα των καμερών. Τη σέρνετε για να τη μετακινήσετε, σέρνετε το βελάκι της γωνίας για να αλλάξετε το μέγεθός της ή αλλάζετε διαδρομή· το _ την κάνει φούσκα, το × την κλείνει μέχρι το επόμενο σβήσιμο του αυτοκινήτου ή μέχρι να ανοίξετε την εφαρμογή, και ένα πάτημα αλλού ανοίγει την εφαρμογή. Το κουμπί αριστερά από το _ εναλλάσσει την ολόκληρη και τη συμπαγή κάρτα. Μέσα στην εφαρμογή, το κουμπί στο τέλος των καρτελών της κάρτας διαδρομής την κάνει αμέσως αιωρούμενη.</string>
     <string name="essentials_trip_card_minimise">Ελαχιστοποίηση</string>
     <string name="essentials_trip_card_restore">Εμφάνιση της κάρτας διαδρομής</string>

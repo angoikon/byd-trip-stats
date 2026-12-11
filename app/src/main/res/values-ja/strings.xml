@@ -1087,7 +1087,7 @@
     <string name="diagnostics_live_off_status">ライブ詳細オフ</string>
     <string name="performance_overlay_on_status">パフォーマンスオーバーレイオン</string>
     <string name="pref_appearance_title">外観</string>
-    <string name="pref_appearance_desc">テーマ、ダッシュボードのレイアウト、航続距離グラフの位置、車両カードの列数、ダッシュボードのアイコンとアニメーション。</string>
+    <string name="pref_appearance_desc">テーマ、ダッシュボードのレイアウト、航続距離グラフの位置、車両カードの列数、走行カードのフローティング表示、ダッシュボードのアイコンとアニメーション。</string>
     <string name="pref_language_units_title">言語 &amp; 単位</string>
     <string name="pref_language_units_desc">アプリの言語と、メートル法またはヤード・ポンド法の単位。</string>
     <string name="pref_trip_recording_title">トリップ記録</string>
@@ -1411,7 +1411,7 @@
     <string name="essentials_cards_hint">最大 %1$d 枚、この順に表示。</string>
     <string name="essentials_cards_split_only">分割画面のみ</string>
     <string name="essentials_cards_default">デフォルト</string>
-    <string name="essentials_trip_card_heading">走行カード</string>
+    <string name="essentials_trip_card_float_title">走行カードを他のアプリの上に表示</string>
     <string name="essentials_trip_card_floating_hint">車の電源が入っていて、このアプリが画面に出ていないとき（P でも）、他のアプリの上に表示します。R のときやカメラ映像の表示中は表示しません。ドラッグで移動、隅の矢印をドラッグしてサイズ変更、走行の切り替えができます。_ でバブルになり、× で次に車の電源を切るかアプリを開くまで閉じます。それ以外の場所をタップするとアプリが開きます。_ の左のボタンでフルカードとコンパクトを切り替えます。アプリ内では、走行カードのタブの端にあるボタンですぐに他のアプリの上に表示できます。</string>
     <string name="essentials_trip_card_minimise">最小化</string>
     <string name="essentials_trip_card_restore">トリップカードを表示</string>

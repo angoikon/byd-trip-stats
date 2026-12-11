@@ -1087,7 +1087,7 @@
     <string name="diagnostics_live_off_status">Livedetaljer av</string>
     <string name="performance_overlay_on_status">Prestandaöverlägg på</string>
     <string name="pref_appearance_title">Utseende</string>
-    <string name="pref_appearance_desc">Tema, instrumentpanelens layout, räckviddsdiagrammets sida, fordonskortens kolumner samt instrumentpanelens ikoner &amp; animationer.</string>
+    <string name="pref_appearance_desc">Tema, instrumentpanelens layout, räckviddsdiagrammets sida, fordonskortens kolumner, det svävande resekortet samt instrumentpanelens ikoner &amp; animationer.</string>
     <string name="pref_language_units_title">Språk &amp; enheter</string>
     <string name="pref_language_units_desc">Appens språk och metriska eller brittiska enheter.</string>
     <string name="pref_trip_recording_title">Resregistrering</string>
@@ -1411,7 +1411,7 @@
     <string name="essentials_cards_hint">Upp till %1$d, i den här ordningen.</string>
     <string name="essentials_cards_split_only">Bara på delad skärm</string>
     <string name="essentials_cards_default">Standard</string>
-    <string name="essentials_trip_card_heading">Resekort</string>
+    <string name="essentials_trip_card_float_title">Låt resekortet sväva över andra appar</string>
     <string name="essentials_trip_card_floating_hint">Över andra appar medan bilen är på och appen inte syns på skärmen, även i P. Aldrig i R och aldrig över kamerabilden. Du kan dra det för att flytta det, dra pilen i hörnet för att ändra storleken eller byta resa; _ gör det till en bubbla, × stänger det tills bilen stängs av nästa gång eller du öppnar appen, och ett tryck någon annanstans öppnar appen. Knappen till vänster om _ växlar mellan hela kortet och det kompakta. I appen får knappen i slutet av resekortets flikar det att sväva direkt.</string>
     <string name="essentials_trip_card_minimise">Minimera</string>
     <string name="essentials_trip_card_restore">Visa resekortet</string>

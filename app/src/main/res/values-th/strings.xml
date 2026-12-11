@@ -1004,7 +1004,7 @@
     <string name="diagnostics_live_off_status">รายละเอียดสด: ปิด</string>
     <string name="performance_overlay_on_status">โอเวอร์เลย์ประสิทธิภาพ: เปิด</string>
     <string name="pref_appearance_title">รูปลักษณ์</string>
-    <string name="pref_appearance_desc">ธีม เค้าโครงแดชบอร์ด ด้านของกราฟระยะทางวิ่ง คอลัมน์ของการ์ดข้อมูลรถ และไอคอน &amp; แอนิเมชันของแดชบอร์ด</string>
+    <string name="pref_appearance_desc">ธีม เค้าโครงแดชบอร์ด ด้านของกราฟระยะทางวิ่ง คอลัมน์ของการ์ดข้อมูลรถ การ์ดการเดินทางแบบลอย และไอคอน &amp; แอนิเมชันของแดชบอร์ด</string>
     <string name="pref_language_units_title">ภาษา &amp; หน่วย</string>
     <string name="pref_language_units_desc">ภาษาของแอป และหน่วยเมตริกหรืออิมพีเรียล</string>
     <string name="pref_trip_recording_title">การบันทึกการเดินทาง</string>
@@ -1310,7 +1310,7 @@
     <string name="essentials_cards_hint">สูงสุด %1$d ใบ ตามลำดับนี้</string>
     <string name="essentials_cards_split_only">เฉพาะหน้าจอแยก</string>
     <string name="essentials_cards_default">ค่าเริ่มต้น</string>
-    <string name="essentials_trip_card_heading">การ์ดการเดินทาง</string>
+    <string name="essentials_trip_card_float_title">ให้การ์ดการเดินทางลอยเหนือแอปอื่น</string>
     <string name="essentials_trip_card_floating_hint">แสดงเหนือแอปอื่นขณะรถติดเครื่องและแอปนี้ไม่ได้อยู่บนหน้าจอ รวมถึงในเกียร์ P ไม่แสดงในเกียร์ R และไม่แสดงทับภาพจากกล้อง ลากเพื่อย้าย ลากลูกศรที่มุมเพื่อปรับขนาด หรือสลับการเดินทางได้ _ ย่อเป็นฟองลอย × ปิดไว้จนกว่าจะดับรถครั้งถัดไปหรือเปิดแอป แตะที่อื่นเพื่อเปิดแอป ปุ่มทางซ้ายของ _ สลับระหว่างการ์ดเต็มกับการ์ดขนาดเล็ก ในแอป ปุ่มที่ท้ายแท็บของการ์ดการเดินทางจะทำให้การ์ดลอยทันที</string>
     <string name="essentials_trip_card_minimise">ย่อ</string>
     <string name="essentials_trip_card_restore">แสดงการ์ดการเดินทาง</string>

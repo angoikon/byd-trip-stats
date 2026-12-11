@@ -1004,7 +1004,7 @@
     <string name="diagnostics_live_off_status">लाइव विवरण बंद</string>
     <string name="performance_overlay_on_status">प्रदर्शन ओवरले चालू</string>
     <string name="pref_appearance_title">रूप-रंग</string>
-    <string name="pref_appearance_desc">थीम, डैशबोर्ड लेआउट, रेंज चार्ट की तरफ़, वाहन कार्ड के कॉलम, और डैशबोर्ड आइकन &amp; एनिमेशन।</string>
+    <string name="pref_appearance_desc">थीम, डैशबोर्ड लेआउट, रेंज चार्ट की तरफ़, वाहन कार्ड के कॉलम, तैरता यात्रा कार्ड, और डैशबोर्ड आइकन &amp; एनिमेशन।</string>
     <string name="pref_language_units_title">भाषा &amp; इकाइयां</string>
     <string name="pref_language_units_desc">ऐप की भाषा, और मीट्रिक या इंपीरियल इकाइयां।</string>
     <string name="pref_trip_recording_title">यात्रा रिकॉर्डिंग</string>
@@ -1310,7 +1310,7 @@
     <string name="essentials_cards_hint">अधिकतम %1$d, इसी क्रम में।</string>
     <string name="essentials_cards_split_only">केवल स्प्लिट स्क्रीन में</string>
     <string name="essentials_cards_default">डिफ़ॉल्ट</string>
-    <string name="essentials_trip_card_heading">यात्रा कार्ड</string>
+    <string name="essentials_trip_card_float_title">यात्रा कार्ड को दूसरे ऐप्स के ऊपर तैराएँ</string>
     <string name="essentials_trip_card_floating_hint">जब कार चालू हो और यह ऐप स्क्रीन पर न हो, तब दूसरे ऐप्स के ऊपर, P में भी। R में और कैमरा व्यू के ऊपर कभी नहीं। इसे खींचकर खिसकाएँ, कोने का तीर खींचकर छोटा-बड़ा करें या यात्रा बदलें; _ इसे बबल बना देता है, × इसे कार के अगली बार बंद होने या ऐप खोलने तक बंद कर देता है, और कहीं और टैप करने पर ऐप खुलता है। _ के बाईं ओर का बटन पूरे और छोटे कार्ड के बीच बदलता है। ऐप में, यात्रा कार्ड के टैब के अंत वाला बटन इसे तुरंत तैरा देता है।</string>
     <string name="essentials_trip_card_minimise">छोटा करें</string>
     <string name="essentials_trip_card_restore">ट्रिप कार्ड दिखाएँ</string>

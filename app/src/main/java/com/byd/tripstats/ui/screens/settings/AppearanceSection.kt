@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -20,12 +21,13 @@ import com.byd.tripstats.data.preferences.ClassicChartSide
 import com.byd.tripstats.data.preferences.DashboardLayout
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.preferences.ThemeMode
+import com.byd.tripstats.service.FloatingTripCardPrefs
 import com.byd.tripstats.ui.components.BrandSwitch
 import kotlinx.coroutines.launch
 
 /**
- * Preferences → Appearance: theme, dashboard layout, Classic's chart side and card columns, and the
- * dashboard's icons & animations.
+ * Preferences → Appearance: theme, dashboard layout, Classic's chart side and card columns,
+ * Essentials' floating trip card, and the dashboard's icons & animations.
  */
 @Composable
 internal fun AppearanceSection(
@@ -251,6 +253,57 @@ internal fun AppearanceSection(
                     ),
                     selected = classicCardColumns,
                     onSelect = { columns -> scope.launch { preferencesManager.saveClassicCardColumns(columns) } }
+                )
+            }
+        }
+    }
+
+    // Only while Essentials is the layout in use: the floating card is its trip card. The pop-out
+    // button on that card turns it on; here it goes off again. Full or compact is the card's own
+    // button. The telemetry service reads it on its next tick, and asks for the permission.
+    if (dashboardLayout.shownWith(isPro) == DashboardLayout.ESSENTIALS) {
+        val context = LocalContext.current
+        var floatingOn by remember { mutableStateOf(FloatingTripCardPrefs.isEnabled(context)) }
+        // The card turned itself off after the app crashed while it was up (FloatingTripCard's guard).
+        val turnedOffAfterCrash = remember { FloatingTripCardPrefs.turnedOffAfterCrash(context) }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        stringResource(R.string.essentials_trip_card_float_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        stringResource(R.string.essentials_trip_card_floating_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (turnedOffAfterCrash && !floatingOn) {
+                        Text(
+                            stringResource(R.string.essentials_trip_card_floating_crashed),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+                Spacer(Modifier.width(12.dp))
+                BrandSwitch(
+                    checked = floatingOn,
+                    onCheckedChange = { on ->
+                        floatingOn = on
+                        FloatingTripCardPrefs.setChoice(context, on, FloatingTripCardPrefs.isCompact(context))
+                    },
                 )
             }
         }

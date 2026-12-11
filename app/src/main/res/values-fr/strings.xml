@@ -1004,7 +1004,7 @@
     <string name="diagnostics_live_off_status">Détails en direct désactivés</string>
     <string name="performance_overlay_on_status">Superposition des performances activée</string>
     <string name="pref_appearance_title">Apparence</string>
-    <string name="pref_appearance_desc">Thème, disposition du tableau de bord, côté du graphique d\'autonomie, colonnes des cartes du véhicule, et icônes &amp; animations du tableau de bord.</string>
+    <string name="pref_appearance_desc">Thème, disposition du tableau de bord, côté du graphique d\'autonomie, colonnes des cartes du véhicule, carte du trajet flottante, et icônes &amp; animations du tableau de bord.</string>
     <string name="pref_language_units_title">Langue &amp; unités</string>
     <string name="pref_language_units_desc">La langue de l\'app, et les unités métriques ou impériales.</string>
     <string name="pref_trip_recording_title">Enregistrement des trajets</string>
@@ -1310,7 +1310,7 @@
     <string name="essentials_cards_hint">Jusqu\'à %1$d, dans cet ordre.</string>
     <string name="essentials_cards_split_only">En écran partagé uniquement</string>
     <string name="essentials_cards_default">Par défaut</string>
-    <string name="essentials_trip_card_heading">Carte du trajet</string>
+    <string name="essentials_trip_card_float_title">Carte du trajet flottante par-dessus les autres applis</string>
     <string name="essentials_trip_card_floating_hint">Par-dessus les autres applis tant que la voiture est allumée et que l\'appli n\'est pas à l\'écran, en P aussi. Jamais en R, ni par-dessus l\'image des caméras. Faites-la glisser pour la déplacer, faites glisser la flèche du coin pour la redimensionner ou changez de trajet ; _ la réduit en bulle, × la ferme jusqu\'au prochain arrêt de la voiture ou jusqu\'à ce que vous ouvriez l\'appli, et un appui ailleurs ouvre l\'appli. Le bouton à gauche de _ passe de la carte entière à la carte compacte et inversement. Dans l\'appli, le bouton au bout des onglets de la carte du trajet la fait flotter tout de suite.</string>
     <string name="essentials_trip_card_minimise">Réduire</string>
     <string name="essentials_trip_card_restore">Afficher la carte du trajet</string>

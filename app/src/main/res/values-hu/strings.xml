@@ -1084,7 +1084,7 @@
     <string name="diagnostics_live_off_status">Élő részletek ki</string>
     <string name="performance_overlay_on_status">Teljesítmény-átfedés be</string>
     <string name="pref_appearance_title">Megjelenés</string>
-    <string name="pref_appearance_desc">Téma, műszerfal elrendezése, a hatótáv-diagram oldala, a járműkártyák oszlopai, valamint a műszerfal ikonjai és animációi.</string>
+    <string name="pref_appearance_desc">Téma, műszerfal elrendezése, a hatótáv-diagram oldala, a járműkártyák oszlopai, a lebegő útkártya, valamint a műszerfal ikonjai és animációi.</string>
     <string name="pref_language_units_title">Nyelv és mértékegységek</string>
     <string name="pref_language_units_desc">Az alkalmazás nyelve, valamint metrikus vagy angolszász mértékegységek.</string>
     <string name="pref_trip_recording_title">Utak rögzítése</string>
@@ -1407,7 +1407,7 @@
     <string name="essentials_cards_hint">Legfeljebb %1$d, ebben a sorrendben.</string>
     <string name="essentials_cards_split_only">Csak osztott képernyőn</string>
     <string name="essentials_cards_default">Alapértelmezett</string>
-    <string name="essentials_trip_card_heading">Útkártya</string>
+    <string name="essentials_trip_card_float_title">Útkártya lebegtetése más alkalmazások fölött</string>
     <string name="essentials_trip_card_floating_hint">Más alkalmazások fölött, amíg az autó be van kapcsolva és az alkalmazás nincs a képernyőn, P-ben is. R-ben és a kamerakép fölött soha. Húzással áthelyezhető, a sarokban lévő nyíl húzásával átméretezhető, és válthatók az utak; a _ buborékká teszi, az × bezárja az autó következő kikapcsolásáig vagy az alkalmazás megnyitásáig, máshová koppintva pedig megnyílik az alkalmazás. A _ bal oldalán lévő gomb vált a teljes és a kompakt kártya között. Az alkalmazásban az útkártya füleinek végén lévő gomb azonnal lebegteti.</string>
     <string name="essentials_trip_card_minimise">Kicsinyítés</string>
     <string name="essentials_trip_card_restore">Útkártya megjelenítése</string>

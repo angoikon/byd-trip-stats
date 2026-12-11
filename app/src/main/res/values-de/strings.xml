@@ -1004,7 +1004,7 @@
     <string name="diagnostics_live_off_status">Live-Details aus</string>
     <string name="performance_overlay_on_status">Leistungs-Overlay an</string>
     <string name="pref_appearance_title">Darstellung</string>
-    <string name="pref_appearance_desc">Design, Dashboard-Layout, Seite des Reichweitendiagramms, Spalten der Fahrzeugkarten sowie Dashboard-Symbole &amp; Animationen.</string>
+    <string name="pref_appearance_desc">Design, Dashboard-Layout, Seite des Reichweitendiagramms, Spalten der Fahrzeugkarten, die schwebende Fahrtenkarte sowie Dashboard-Symbole &amp; Animationen.</string>
     <string name="pref_language_units_title">Sprache &amp; Einheiten</string>
     <string name="pref_language_units_desc">Die Sprache der App und metrische oder imperiale Einheiten.</string>
     <string name="pref_trip_recording_title">Fahrtaufzeichnung</string>
@@ -1310,7 +1310,7 @@
     <string name="essentials_cards_hint">Bis zu %1$d, in dieser Reihenfolge.</string>
     <string name="essentials_cards_split_only">Nur im geteilten Bildschirm</string>
     <string name="essentials_cards_default">Standard</string>
-    <string name="essentials_trip_card_heading">Fahrtenkarte</string>
+    <string name="essentials_trip_card_float_title">Fahrtenkarte über anderen Apps schweben lassen</string>
     <string name="essentials_trip_card_floating_hint">Über anderen Apps, solange das Auto an ist und diese App nicht im Vordergrund ist, auch in P. Nie in R und nie über dem Kamerabild. Sie lässt sich ziehen, am Pfeil in der Ecke größer oder kleiner ziehen und die Fahrt wechseln; _ macht sie zur Blase, × schließt sie bis zum nächsten Ausschalten des Autos oder bis Sie die App öffnen, und ein Tippen daneben öffnet die App. Die Taste links von _ wechselt zwischen der ganzen und der kompakten Karte. In der App lässt die Taste am Ende der Tabs der Fahrtenkarte sie sofort schweben.</string>
     <string name="essentials_trip_card_minimise">Minimieren</string>
     <string name="essentials_trip_card_restore">Fahrtkarte anzeigen</string>

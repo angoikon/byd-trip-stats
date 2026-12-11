@@ -1084,7 +1084,7 @@
     <string name="diagnostics_live_off_status">Szczegóły na żywo wyłączone</string>
     <string name="performance_overlay_on_status">Nakładka wydajności włączona</string>
     <string name="pref_appearance_title">Wygląd</string>
-    <string name="pref_appearance_desc">Motyw, układ pulpitu, strona wykresu zasięgu, kolumny kart pojazdu oraz ikony i animacje pulpitu.</string>
+    <string name="pref_appearance_desc">Motyw, układ pulpitu, strona wykresu zasięgu, kolumny kart pojazdu, pływająca karta jazdy oraz ikony i animacje pulpitu.</string>
     <string name="pref_language_units_title">Język i jednostki</string>
     <string name="pref_language_units_desc">Język aplikacji oraz jednostki metryczne lub imperialne.</string>
     <string name="pref_trip_recording_title">Rejestrowanie podróży</string>
@@ -1407,7 +1407,7 @@
     <string name="essentials_cards_hint">Do %1$d, w tej kolejności.</string>
     <string name="essentials_cards_split_only">Tylko na podzielonym ekranie</string>
     <string name="essentials_cards_default">Domyślne</string>
-    <string name="essentials_trip_card_heading">Karta jazdy</string>
+    <string name="essentials_trip_card_float_title">Karta jazdy pływająca nad innymi aplikacjami</string>
     <string name="essentials_trip_card_floating_hint">Nad innymi aplikacjami, gdy auto jest włączone, a aplikacji nie ma na ekranie, także w P. Nigdy w R ani nad obrazem z kamer. Przeciągnij, by ją przesunąć, przeciągnij strzałkę w rogu, by zmienić rozmiar, albo przełącz podróż; _ zamienia ją w bąbelek, × zamyka ją do następnego wyłączenia auta lub otwarcia aplikacji, a dotknięcie w innym miejscu otwiera aplikację. Przycisk na lewo od _ przełącza między całą a kompaktową kartą. W aplikacji przycisk na końcu zakładek karty jazdy od razu ją wysuwa nad inne aplikacje.</string>
     <string name="essentials_trip_card_minimise">Minimalizuj</string>
     <string name="essentials_trip_card_restore">Pokaż kartę podróży</string>
