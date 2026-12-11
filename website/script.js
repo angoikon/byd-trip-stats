@@ -156,7 +156,7 @@
 
   /* ---- Scroll-reveal for sections ---- */
   const revealTargets = document.querySelectorAll(
-    ".section__head, .card, .split__copy, .split__media, .shot, .privacy__points, .privacy__table, .chips li, .trust__grid, .cta__inner"
+    ".section__head, .card, .split__copy, .split__media, .shot, .privacy__points, .companion__points, .privacy__table, .chips li, .trust__grid, .cta__inner"
   );
   revealTargets.forEach(function (el) { el.classList.add("reveal"); });
 

@@ -945,7 +945,7 @@ span.star { cursor: default; }
           <div><h1>Trips</h1><p class="page-sub" id="trip-sub"></p></div>
           <div class="ph-actions">
             <div class="d-only" id="trip-period-seg"></div>
-            <button class="btn" id="trip-csv-btn" data-icon="download" onclick="downloadListCsv('trip')"
+            <button class="btn m-only" data-csv="trip" data-icon="download" onclick="downloadListCsv('trip')"
                     title="Save the trips listed below as a CSV file"><span>CSV</span></button>
           </div>
         </div>
@@ -962,6 +962,8 @@ span.star { cursor: default; }
             <span id="trip-favseg"></span>
             <button class="btn icon-btn" id="trip-filter-btn" data-icon="filter" onclick="toggleFilterPanel('trip')"
                     title="Filters" aria-label="Filters"><span class="ctl-badge" id="trip-filter-badge" hidden></span></button>
+            <button class="btn d-only" data-csv="trip" data-icon="download" onclick="downloadListCsv('trip')"
+                    title="Save the trips listed below as a CSV file"><span>CSV</span></button>
           </div>
           <div class="legend" id="trip-legend"></div>
           <div class="sort-ctl m-only">
@@ -1041,7 +1043,7 @@ span.star { cursor: default; }
           <div><h1>Charging</h1><p class="page-sub" id="charge-sub"></p></div>
           <div class="ph-actions">
             <div class="d-only" id="charge-period-seg"></div>
-            <button class="btn" id="charge-csv-btn" data-icon="download" onclick="downloadListCsv('charge')"
+            <button class="btn m-only" data-csv="charge" data-icon="download" onclick="downloadListCsv('charge')"
                     title="Save the charging sessions listed below as a CSV file"><span>CSV</span></button>
           </div>
         </div>
@@ -1058,6 +1060,8 @@ span.star { cursor: default; }
             <span id="charge-favseg"></span>
             <button class="btn icon-btn" id="charge-filter-btn" data-icon="filter" onclick="toggleFilterPanel('charge')"
                     title="Filters" aria-label="Filters"><span class="ctl-badge" id="charge-filter-badge" hidden></span></button>
+            <button class="btn d-only" data-csv="charge" data-icon="download" onclick="downloadListCsv('charge')"
+                    title="Save the charging sessions listed below as a CSV file"><span>CSV</span></button>
           </div>
           <div class="sort-ctl m-only">
             <label class="sort-sel" data-icon="updown">
@@ -2767,7 +2771,8 @@ function clearFilters(kind) {
 const listShown = { trip: [], charge: [] };
 function setListShown(kind, items) {
   listShown[kind] = items;
-  $(kind + '-csv-btn').disabled = !items.length;
+  // On a phone the button sits by the title; on a wider screen, in the toolbar by the filters.
+  document.querySelectorAll(`[data-csv="${kind}"]`).forEach(b => { b.disabled = !items.length; });
 }
 const csvCell = v => { const t = v == null ? '' : String(v); return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 const csvNum  = (v, d) => v == null || !isFinite(v) ? '' : (+v).toFixed(d);

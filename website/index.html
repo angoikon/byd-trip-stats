@@ -80,8 +80,9 @@
           "Battery health & degradation (SoH)",
           "Charging-session analysis",
           "Route maps rendered on the car",
-          "Filter, sort & export (CSV/JSON/HTML)",
-          "Web companion & remote access via Tailscale",
+          "Filter, sort & export (CSV/JSON/HTML/GPX/KML)",
+          "Web companion for phone and laptop: car status, trips, charging, exports",
+          "Remote access via Tailscale",
           "Notifications delivered to Telegram",
           "Opt-in ABRP & Home Assistant (MQTT)"
         ],
@@ -158,6 +159,7 @@
       <nav class="nav__links" id="navLinks">
         <a href="#features">Features</a>
         <a href="#range">Range Engine</a>
+        <a href="#companion">Companion</a>
         <a href="#screens">Screenshots</a>
         <a href="#privacy">Privacy</a>
         <a href="#vehicles">Vehicles</a>
@@ -292,9 +294,10 @@
         <article class="card">
           <div class="card__icon" data-i="globe"></div>
           <h3>Web companion &amp; remote access</h3>
-          <p>Browse trips, charging history and files from any phone or laptop on your Wi-Fi, behind a
-             PIN. Sign the car into your own Tailscale network and it's reachable from anywhere — with
-             nothing opened on your router.</p>
+          <p>The car, your trips and charging, and exports to GPX, KML or CSV, from any phone or laptop on
+             your Wi-Fi, behind a PIN. Sign the car into your own Tailscale
+             network and it's reachable from anywhere — with nothing opened on your router.
+             <a href="#companion">See it</a>.</p>
         </article>
 
         <article class="card">
@@ -358,8 +361,66 @@
     </div>
   </section>
 
+  <!-- ───────────────────────── Web companion ───────────────────────── -->
+  <section class="section" id="companion">
+    <div class="container">
+      <header class="section__head">
+        <span class="eyebrow">Web companion</span>
+        <h2>Your car, on your phone and laptop</h2>
+        <p>The app serves its own web page from the car. Open it in any browser on your Wi-Fi, or from
+           anywhere over your own Tailscale network, enter the PIN, and your trips, your charging and the
+           car itself are there. Nothing to install and nothing in the cloud: add it to your home screen
+           and it opens like an app.</p>
+      </header>
+
+      <div class="companion__points">
+        <div class="point"><span class="dot"></span><div><b>The car, from your sofa</b><p>Battery and range, 12&nbsp;V, tyres, temperatures and the odometer as the car last read them, whether it is parked or charging, and where it is.</p></div></div>
+        <div class="point"><span class="dot"></span><div><b>Trips and charging, any dates</b><p>Today, 7, 30 or 90 days, all time or your own From and To, with a chart per day, week or month, filters, and the list as a CSV.</p></div></div>
+        <div class="point"><span class="dot"></span><div><b>Every trip in full</b><p>Map, speed, power, SoC, elevation and tyre charts, the energy breakdown and the cost. Export it as GPX for Strava or Komoot, KML for Google Earth, CSV, JSON or a web page.</p></div></div>
+        <div class="point"><span class="dot"></span><div><b>Trip 1 and Trip 2 <span class="pro-badge">Pro</span></b><p>A weekend or a holiday added up across every drive, the drives on one map, and what it all cost.</p></div></div>
+        <div class="point"><span class="dot"></span><div><b>Files and notifications</b><p>Pull backups, exports and the diagnostics log off the car, and read the trip and charge summaries in one feed.</p></div></div>
+        <div class="point"><span class="dot"></span><div><b>Still yours</b><p>It answers only your own network, or your own Tailscale network, and only with its PIN. It serves your data; it never sends it anywhere.</p></div></div>
+      </div>
+
+      <div class="companion__shots">
+          <figure class="shot" data-shot="assets/screenshots/companion-trips.webp">
+            <img class="js-shot" src="assets/screenshots/companion-trips.webp" alt="Web companion on a computer: September&#39;s trips with a daily distance chart, the trip list and the selected trip&#39;s details" loading="lazy" width="1280" height="800" />
+            <figcaption>Trips · your own dates</figcaption>
+          </figure>
+        <div class="companion__phones">
+          <figure class="shot shot--phone" data-shot="assets/screenshots/companion-car-phone.webp">
+            <img class="js-shot" src="assets/screenshots/companion-car-phone.webp" alt="Web companion on a phone: the Car tab with battery, range, 12 V, tyres and temperatures" loading="lazy" width="412" height="892" />
+            <figcaption>Car</figcaption>
+          </figure>
+          <figure class="shot shot--phone" data-shot="assets/screenshots/companion-trips-phone.webp">
+            <img class="js-shot" src="assets/screenshots/companion-trips-phone.webp" alt="Web companion on a phone: trips from 1 to 29 September with a daily chart" loading="lazy" width="412" height="892" />
+            <figcaption>Trips</figcaption>
+          </figure>
+          <figure class="shot shot--phone" data-shot="assets/screenshots/companion-journey-phone.webp">
+            <img class="js-shot" src="assets/screenshots/companion-journey-phone.webp" alt="Web companion on a phone: Trip 2, a long weekend of eleven drives with its estimated cost and each drive&#39;s cost" loading="lazy" width="412" height="892" />
+            <figcaption>Trip 2 · cost</figcaption>
+          </figure>
+          <figure class="shot shot--phone" data-shot="assets/screenshots/companion-export-phone.webp">
+            <img class="js-shot" src="assets/screenshots/companion-export-phone.webp" alt="Web companion on a phone: a trip&#39;s Export menu with GPX, KML, CSV, JSON and web page" loading="lazy" width="412" height="892" />
+            <figcaption>Export</figcaption>
+          </figure>
+        </div>
+        <div class="companion__pair">
+          <figure class="shot" data-shot="assets/screenshots/companion-trip-charts.webp">
+            <img class="js-shot" src="assets/screenshots/companion-trip-charts.webp" alt="Web companion: a 283 km trip&#39;s speed, motor, power, energy, SoC, elevation, voltage, tyre and consumption charts" loading="lazy" width="1280" height="1000" />
+            <figcaption>Trip charts</figcaption>
+          </figure>
+          <figure class="shot" data-shot="assets/screenshots/companion-charging.webp">
+            <img class="js-shot" src="assets/screenshots/companion-charging.webp" alt="Web companion: September&#39;s charging sessions with a daily energy chart and the selected session&#39;s details" loading="lazy" width="1280" height="800" />
+            <figcaption>Charging</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ───────────────────────── Screenshots gallery ───────────────────────── -->
-  <section class="section" id="screens">
+  <section class="section section--alt" id="screens">
     <div class="container">
       <header class="section__head">
         <span class="eyebrow">Screenshots</span>
@@ -454,7 +515,7 @@
   </section>
 
   <!-- ───────────────────────── Privacy ───────────────────────── -->
-  <section class="section section--alt" id="privacy">
+  <section class="section" id="privacy">
     <div class="container">
       <header class="section__head">
         <span class="eyebrow">Data privacy</span>
@@ -488,7 +549,7 @@
   </section>
 
   <!-- ───────────────────────── Vehicles ───────────────────────── -->
-  <section class="section" id="vehicles">
+  <section class="section section--alt" id="vehicles">
     <div class="container">
       <header class="section__head">
         <span class="eyebrow">Compatibility</span>
@@ -508,7 +569,7 @@
   </section>
 
   <!-- ───────────────────────── Pro / Premium ───────────────────────── -->
-  <section class="section section--alt" id="pro">
+  <section class="section" id="pro">
     <div class="container">
       <header class="section__head">
         <span class="eyebrow">BYD Trip Stats Pro</span>

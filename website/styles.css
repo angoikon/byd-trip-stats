@@ -417,6 +417,15 @@ tbody tr:last-child td { border-bottom: 0; }
   html { scroll-behavior: auto; }
 }
 
+/* ───────────────────────── Web companion ─────────────────────────
+   Its points, then a computer screenshot across the width, four phone
+   screenshots in a row, and two more computer ones side by side. */
+.companion__points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 28px; margin-bottom: 40px; }
+.companion__shots { display: grid; gap: 18px; }
+.companion__phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.companion__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.shot--phone { border-radius: 22px; }
+
 /* ───────────────────────── Responsive ───────────────────────── */
 @media (max-width: 980px) {
   .hero__inner { grid-template-columns: 1fr; gap: 36px; }
@@ -424,6 +433,8 @@ tbody tr:last-child td { border-bottom: 0; }
   .features { grid-template-columns: repeat(2, 1fr); }
   .split, .privacy, .footer__inner { grid-template-columns: 1fr; }
   .gallery { columns: 2; }
+  .companion__points, .companion__phones { grid-template-columns: repeat(2, 1fr); }
+  .companion__pair { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 760px) {
@@ -443,5 +454,6 @@ tbody tr:last-child td { border-bottom: 0; }
   .trust__grid { grid-template-columns: repeat(2, 1fr); gap: 22px; }
   .features { grid-template-columns: 1fr; }
   .gallery { columns: 1; }
+  .companion__points { grid-template-columns: 1fr; }
   .footer__links { grid-template-columns: 1fr 1fr; }
 }

@@ -807,7 +807,13 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
                     prefs.getCachedElectricityPrice(),
                 )
             }.getOrDefault(emptyMap())
-            fun costOf(trip: TripEntity): Double? = rates[trip.id]?.let { rate -> (trip.energyConsumed ?: 0.0) * rate }
+            // A drive that used no energy (net regen down a hill) has no rate, and costs nothing.
+            val anyPrice = rates.values.any { it != null }
+            fun costOf(trip: TripEntity): Double? = when {
+                !anyPrice -> null
+                (trip.energyConsumed ?: 0.0) <= 0.0 -> 0.0
+                else -> rates[trip.id]?.let { rate -> trip.energyConsumed!! * rate }
+            }
             val currency = prefs.getCachedCurrencySymbol()
             val arr = JSONArray()
             for ((slot, pair) in journeys) {

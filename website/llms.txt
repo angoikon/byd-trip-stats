@@ -20,8 +20,8 @@ Features:
 - Charging-session curves (power, SoC, voltage, temperature); charges the app wasn't running for are reconstructed from the change in battery level.
 - Charts, 14 correlation heatmaps and a per-trip energy breakdown (drag, rolling, gradient, regen).
 - OpenStreetMap route maps, with tiles kept on the car once downloaded.
-- Filtering, sorting, weekly/monthly/yearly statistics, and export to CSV, JSON or a self-contained HTML viewer.
-- Web companion for phone or laptop; remote access through the user's own Tailscale network.
+- Filtering, sorting, weekly/monthly/yearly statistics, and export to CSV, JSON, a self-contained HTML viewer, or the route as GPX or KML.
+- Web companion for phone or laptop, served by the car itself behind a PIN: the car's last readings (battery, range, 12 V, tyres, temperatures) and where it is parked; trips and charging by period or any From/To dates, with charts and filters; each trip's map, charts, energy breakdown and cost; export of a trip as GPX, KML, CSV, JSON or a self-contained web page, and of the trip or charging list as CSV; Trip 1 / Trip 2 totals with an estimated cost (Pro); files and backups off the car. Remote access through the user's own Tailscale network.
 - Notifications and compressed database backups through the user's own Telegram bot; backups on the car, or an SD card with Pro.
 - Opt-in live telemetry to ABRP and to any MQTT broker, Home Assistant included.
 - Pro extras: Cards dashboard layout, Neon theme, cell-imbalance alert, battery-health PDF/HTML report, SD-card backup, dashboard screenshots.

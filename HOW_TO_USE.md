@@ -400,7 +400,7 @@ row shows its details beside the list, odometer included; **Open trip** (or a do
 map and charts. On a phone a tap opens the trip straight away, the tabs sit at the bottom of the
 screen, and the trip's map comes after its charts, so swiping scrolls the page rather than the map.
 
-**CSV**, beside the periods, saves the trips or charging sessions listed, as they're filtered and
+**CSV** (beside Filters; on a phone, beside the title) saves the trips or charging sessions listed, as they're filtered and
 sorted, as a spreadsheet file named after their days (`trips_2026-08-01_2026-08-31.csv`). A trip's
 page and the Trip 1 / Trip 2 page have **Export**: the route as **GPX** (Strava, Komoot, OsmAnd) or
 **KML** (Google Earth), the readings (or a row per drive) as **CSV** or **JSON**, or the **web page**

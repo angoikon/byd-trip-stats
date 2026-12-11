@@ -20,6 +20,13 @@ Recommended: landscape ~16:10, ≥ 1280px wide, exported as `.png`.
 | `heatmaps.png`              | Screenshots gallery     | Correlation heatmaps |
 | `charging-detail.png`       | Screenshots gallery     | Charging session detail |
 | `battery-degradation.png`   | Screenshots gallery     | Battery health / SoH trend |
+| `companion-trips.webp`      | Web companion (wide)    | Companion on a computer: Trips with a Dates range (1280×800 at 2×) |
+| `companion-*-phone.webp`    | Web companion (phones)  | Car, Trips, Trip 2 with cost, a trip's Export menu (412×892 at 2×) |
+| `companion-trip-charts.webp`, `companion-charging.webp` | Web companion (pair) | A trip's charts; Charging (1280 wide at 2×) |
+
+> The companion shots come from the app's own web server on the emulator, fed a backup: keep
+> maps and positions out of them (a trip's route starts and ends at someone's door). Retake them
+> with headless Chrome at the sizes above and convert with `cwebp -q 82`.
 
 > If you want a different set of gallery images, edit the `data-shot` / `src`
 > filenames in `website/index.html` to match what you upload.
