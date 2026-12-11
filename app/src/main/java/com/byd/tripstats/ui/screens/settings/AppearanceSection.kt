@@ -26,8 +26,9 @@ import com.byd.tripstats.ui.components.BrandSwitch
 import kotlinx.coroutines.launch
 
 /**
- * Preferences → Appearance: theme, dashboard layout, Classic's chart side and card columns,
- * Essentials' floating trip card, and the dashboard's icons & animations.
+ * Preferences → Appearance: theme, dashboard layout, Classic's chart side, card columns and
+ * dashboard icons & animations, and Essentials' floating trip card: each layout's own settings
+ * show only while it is the one in use.
  */
 @Composable
 internal fun AppearanceSection(
@@ -309,43 +310,47 @@ internal fun AppearanceSection(
         }
     }
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+    // Only while Classic is the layout in use: the battery icon, AWD drawing and consumption
+    // thumbnail live in its range diagram. Cards and Essentials always show the top bar's icons.
+    if (dashboardLayout.shownWith(isPro) == DashboardLayout.CLASSIC) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        stringResource(R.string.pref_dashboard_icons),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        stringResource(R.string.dashboard_icons_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            stringResource(R.string.pref_dashboard_icons),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            stringResource(R.string.dashboard_icons_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    BrandSwitch(
+                        checked = dashboardIconsEnabled,
+                        onCheckedChange = { enabled ->
+                            scope.launch {
+                                preferencesManager.saveDashboardAnimationsEnabled(enabled)
+                            }
+                        },
                     )
                 }
-                Spacer(Modifier.width(12.dp))
-                BrandSwitch(
-                    checked = dashboardIconsEnabled,
-                    onCheckedChange = { enabled ->
-                        scope.launch {
-                            preferencesManager.saveDashboardAnimationsEnabled(enabled)
-                        }
-                    },
-                )
             }
         }
     }

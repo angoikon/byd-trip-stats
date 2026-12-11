@@ -56,7 +56,7 @@ The dashboard is the live vehicle screen.
 
 ### Energy Flow Area
 
-With **Dashboard icons & animations** enabled (Settings → Preferences → Appearance — the default):
+On the Classic layout, with **Dashboard icons & animations** enabled (Settings → Preferences → Appearance, shown while Classic is the layout — the default):
 
 - **Battery icon** — live SoC, animated while charging
 - **Drivetrain graphic** — tyre pressure overview
@@ -333,7 +333,7 @@ no effect on local trip recording or the dashboard.
 
 | Card | What's inside |
 |---|---|
-| **Appearance** | Theme (System / Light / Dark / Neon *Pro*), dashboard layout (Classic / Cards *Pro*), range chart side (Classic: Left / Right), vehicle cards (Classic, full width: One column / Two columns), dashboard icons & animations — off moves the icons into the top bar and lowers CPU use on older firmware |
+| **Appearance** | Theme (System / Light / Dark / Neon *Pro*), dashboard layout (Classic / Cards *Pro* / Essentials *Pro*); then the chosen layout's own settings. Classic: range chart side (Left / Right), vehicle cards (full width: One column / Two columns), dashboard icons & animations — off moves the icons into the top bar and lowers CPU use on older firmware. Essentials: float the trip card over other apps |
 | **Language & units** | App language (overrides the head unit's for this app only), metric or imperial |
 | **Trip recording** | Engine-off trip timeout (default 3 minutes), ask before auto-stopping, minimum trip distance (shorter trips are discarded; 0 keeps every trip) |
 | **Battery and range estimate** | SoC source (dashboard **Panel** percentage or the **BMS** reading), the **range estimate** window (last 10 / 100 / 500 km of driving), and the cell-imbalance alert *(Pro)* |
