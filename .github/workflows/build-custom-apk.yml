@@ -1,0 +1,32 @@
+name: Build custom APK (calculated ABRP range)
+
+# Run from the Actions tab → "Build custom APK" → Run workflow.
+# Download the APK from the run's Artifacts section when it finishes (~10 min).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ calculated-abrp-range ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - run: chmod +x gradlew
+
+      # dilink5 = Sealion 7 / Shark 6. dilink3 = every other BYD (incl. Atto 3 EVO).
+      - run: ./gradlew assembleDilink5Debug assembleDilink3Debug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: byd-trip-stats-calculated-range
+          path: app/build/outputs/apk/**/debug/*.apk
+          retention-days: 30

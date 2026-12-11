@@ -132,10 +132,14 @@ class AbrpConnectionManager(context: Context) {
         payload.put("is_charging", if (telemetry.isCharging) 1 else 0)
         payload.put("is_parked", if (telemetry.gear == "P") 1 else 0)
         payload.put("odometer", telemetry.odometer)
-        // Car's OEM estimated remaining range (statisticElecDrivingRangeValue, confirmed accurate
-        // vs the cluster). Without this ABRP keeps showing the last range from another source
-        // (e.g. a removed Enode link), so send it whenever valid.
-        telemetry.electricDrivingRangeKm.takeIf { it > 0 }?.let { payload.put("est_battery_range", it) }
+        // Range: by default the app's own projection (SoC × capacity ÷ rolling consumption, as on
+        // the dashboard's Range Projection chart). Falls back to the car's OEM estimate
+        // (statisticElecDrivingRangeValue) when the setting is off or no fresh projection exists,
+        // so ABRP never keeps showing a stale range from another source.
+        val calculated = if (AbrpConnectionStore.load(appContext).sendCalculatedRange)
+            CalculatedRangeHolder.fresh() else null
+        val range = calculated ?: telemetry.electricDrivingRangeKm.takeIf { it > 0 }?.toDouble()
+        range?.let { payload.put("est_battery_range", Math.round(it * 10.0) / 10.0) }
         telemetry.soh.takeIf { it > 0 }?.let { payload.put("soh", it) }
         val capacity = carConfig?.batteryKwh?.takeIf { it > 0.0 }
             ?: run {

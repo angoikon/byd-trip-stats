@@ -58,12 +58,14 @@ internal fun AbrpConnectionSection(context: Context, scope: CoroutineScope) {
     var testResult by remember { mutableStateOf<String?>(null) }
     var testOk by remember { mutableStateOf(false) }
     var showToken by rememberSaveable { mutableStateOf(false) }
+    var sendCalculated by rememberSaveable { mutableStateOf(settings.sendCalculatedRange) }
 
     fun reloadDraft() {
         settings = AbrpConnectionStore.load(context)
         tokenInput = settings.userToken
         enabled = settings.enabled
         intervalInput = settings.uploadIntervalSeconds.toString()
+        sendCalculated = settings.sendCalculatedRange
         lastSavedAt = settings.lastUploadAtMs
     }
 
@@ -124,7 +126,8 @@ internal fun AbrpConnectionSection(context: Context, scope: CoroutineScope) {
                                 enabled = false,
                                 userToken = tokenInput,
                                 apiKey = settings.apiKey.ifBlank { AbrpConnectionStore.DEFAULT_PUBLIC_API_KEY },
-                                uploadIntervalSeconds = interval
+                                uploadIntervalSeconds = interval,
+                                sendCalculatedRange = sendCalculated
                             )
                             AbrpConnectionStore.save(context, settings)
                             lastSavedAt = System.currentTimeMillis()
@@ -160,6 +163,29 @@ internal fun AbrpConnectionSection(context: Context, scope: CoroutineScope) {
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.fillMaxWidth()
                     )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "Send calculated range",
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                if (sendCalculated) "ABRP gets the projected range from your recent consumption (falls back to the car's figure if none yet)"
+                                else "ABRP gets the car's own range estimate",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        BrandSwitch(
+                            checked = sendCalculated,
+                            onCheckedChange = { sendCalculated = it },
+                        )
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(
                             onClick = {
@@ -168,7 +194,8 @@ internal fun AbrpConnectionSection(context: Context, scope: CoroutineScope) {
                                     enabled = enabled,
                                     userToken = tokenInput,
                                     apiKey = settings.apiKey.ifBlank { AbrpConnectionStore.DEFAULT_PUBLIC_API_KEY },
-                                    uploadIntervalSeconds = interval
+                                    uploadIntervalSeconds = interval,
+                                    sendCalculatedRange = sendCalculated
                                 )
                                 AbrpConnectionStore.save(context, settings)
                                 lastSavedAt = System.currentTimeMillis()
@@ -193,7 +220,8 @@ internal fun AbrpConnectionSection(context: Context, scope: CoroutineScope) {
                                     enabled = enabled,
                                     userToken = tokenInput,
                                     apiKey = settings.apiKey.ifBlank { AbrpConnectionStore.DEFAULT_PUBLIC_API_KEY },
-                                    uploadIntervalSeconds = intervalInput.toIntOrNull()?.coerceIn(5, 120) ?: 5
+                                    uploadIntervalSeconds = intervalInput.toIntOrNull()?.coerceIn(5, 120) ?: 5,
+                                    sendCalculatedRange = sendCalculated
                                 )
                                 AbrpConnectionStore.save(context, current)
                                 scope.launch(Dispatchers.IO) {
@@ -227,6 +255,7 @@ internal fun AbrpConnectionSection(context: Context, scope: CoroutineScope) {
                     stringResource(R.string.value_na)
                 })
                 SettingsDetailRow(stringResource(R.string.label_last_status), settings.lastStatus)
+                SettingsDetailRow("Range sent", if (settings.sendCalculatedRange) "Calculated" else "Car estimate")
                 if (!testResult.isNullOrBlank()) {
                     Text(
                         testResult!!,

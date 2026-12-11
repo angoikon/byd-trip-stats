@@ -9,6 +9,8 @@ data class AbrpConnectionConfig(
     val uploadIntervalSeconds: Int = 30,
     val lastStatus: String = "Not configured",
     val lastUploadAtMs: Long = 0L,
+    /** Send the app's calculated range to ABRP instead of the car's own estimate. */
+    val sendCalculatedRange: Boolean = true,
 )
 
 object AbrpConnectionStore {
@@ -19,6 +21,7 @@ object AbrpConnectionStore {
     private const val KEY_UPLOAD_INTERVAL = "upload_interval_seconds"
     private const val KEY_LAST_STATUS = "last_status"
     private const val KEY_LAST_UPLOAD_AT_MS = "last_upload_at_ms"
+    private const val KEY_SEND_CALCULATED_RANGE = "send_calculated_range"
 
     const val DEFAULT_PUBLIC_API_KEY = "f5f2bc68-b7de-4c5a-8318-59219335370d"
     private const val DEFAULT_INTERVAL_SECONDS = 30
@@ -32,7 +35,8 @@ object AbrpConnectionStore {
             apiKey = storedApiKey.ifBlank { DEFAULT_PUBLIC_API_KEY },
             uploadIntervalSeconds = prefs.getInt(KEY_UPLOAD_INTERVAL, DEFAULT_INTERVAL_SECONDS).coerceIn(5, 120),
             lastStatus = prefs.getString(KEY_LAST_STATUS, "Not configured") ?: "Not configured",
-            lastUploadAtMs = prefs.getLong(KEY_LAST_UPLOAD_AT_MS, 0L)
+            lastUploadAtMs = prefs.getLong(KEY_LAST_UPLOAD_AT_MS, 0L),
+            sendCalculatedRange = prefs.getBoolean(KEY_SEND_CALCULATED_RANGE, true)
         )
     }
 
@@ -50,6 +54,7 @@ object AbrpConnectionStore {
             .putString(KEY_USER_TOKEN, config.userToken.trim())
             .putString(KEY_API_KEY, config.apiKey.trim().ifBlank { DEFAULT_PUBLIC_API_KEY })
             .putInt(KEY_UPLOAD_INTERVAL, config.uploadIntervalSeconds.coerceIn(5, 120))
+            .putBoolean(KEY_SEND_CALCULATED_RANGE, config.sendCalculatedRange)
             .apply()
     }
 
