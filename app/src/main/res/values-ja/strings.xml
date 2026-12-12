@@ -1428,18 +1428,21 @@
     <string name="essentials_journey_start">開始</string>
     <string name="essentials_journey_hint">出発時に開始してください</string>
     <string name="essentials_journey_until_back">戻るまで</string>
+    <string name="essentials_journey_until_stopped">停止するまで</string>
     <string name="essentials_journey_until_end_of">最終日: %1$s</string>
     <string name="essentials_journey_back_at_start">出発地に戻りました</string>
     <string name="essentials_journey_finished">終了</string>
     <string name="essentials_journey_stopped">停止</string>
     <string name="essentials_journey_resume">再開</string>
-    <string name="essentials_auto_stop_title">自動停止</string>
+    <string name="essentials_auto_stop_title">終了方法</string>
     <string name="essentials_auto_stop_round_trip">往復</string>
     <string name="essentials_auto_stop_round_trip_desc">出発地点で走行が終わったとき</string>
     <string name="essentials_auto_stop_weekend">週末</string>
     <string name="essentials_auto_stop_weekend_desc">最終日: %1$s</string>
     <string name="essentials_auto_stop_custom">カスタム</string>
     <string name="essentials_auto_stop_custom_desc">指定した日数の後 (開始日を含む)</string>
+    <string name="essentials_auto_stop_manual">手動</string>
+    <string name="essentials_auto_stop_manual_desc">停止を押したときだけ</string>
     <plurals name="essentials_days">
         <item quantity="other">%d 日</item>
     </plurals>

@@ -1650,7 +1650,7 @@ internal fun journeyFigures(totals: JourneyRules.Totals?, live: TripFigures?): T
 }
 
 /**
- * Trip 1 or Trip 2's controls: Start / Stop, how it stops by itself (changeable while it runs), and
+ * Trip 1 or Trip 2's controls: Start / Stop, how it stops (changeable while it runs), and
  * where it stands. A round trip stopped on coming home can be resumed, in case that was an errand.
  * Once it has a finished drive, a Share button at the end exports it ([JourneyExportDialog]).
  */
@@ -1799,7 +1799,9 @@ private fun journeyStatus(journey: JourneyEntity?): String {
         journey == null -> stringResource(R.string.essentials_journey_hint)
         journey.isRunning -> {
             val stopAt = journey.stopAt
-            if (stopAt == null) {
+            if (journey.autoStopKind == JourneyAutoStop.MANUAL) {
+                stringResource(R.string.essentials_journey_until_stopped)
+            } else if (stopAt == null) {
                 stringResource(R.string.essentials_journey_until_back)
             } else {
                 // The last day, by name within a week and by date beyond: "Sunday", "Dec 12".
@@ -1823,12 +1825,13 @@ private fun journeyStatus(journey: JourneyEntity?): String {
     }
 }
 
-/** The name of a way of stopping: "Round trip", "Weekend", "3 days". */
+/** The name of a way of stopping: "Round trip", "Weekend", "3 days", "Manual". */
 @Composable
 private fun autoStopLabel(choice: JourneyRepository.Choice): String = when (choice.autoStop) {
     JourneyAutoStop.ROUND_TRIP -> stringResource(R.string.essentials_auto_stop_round_trip)
     JourneyAutoStop.WEEKEND -> stringResource(R.string.essentials_auto_stop_weekend)
     JourneyAutoStop.DAYS -> pluralStringResource(R.plurals.essentials_days, choice.days, choice.days)
+    JourneyAutoStop.MANUAL -> stringResource(R.string.essentials_auto_stop_manual)
 }
 
 @Composable
@@ -1860,8 +1863,9 @@ private fun AutoStopChip(choice: JourneyRepository.Choice, onClick: () -> Unit, 
 }
 
 /**
- * How Trip 1 or Trip 2 stops by itself: on coming back where it started, at the end of the
- * weekend, or after a number of days set with a − / + stepper (no keyboard on the car's screen).
+ * How Trip 1 or Trip 2 stops: by itself on coming back where it started, at the end of the
+ * weekend, or after a number of days set with a − / + stepper (no keyboard on the car's screen);
+ * or only when the driver stops it.
  */
 @Composable
 private fun AutoStopDialog(
@@ -1921,6 +1925,12 @@ private fun AutoStopDialog(
                         enabled = days < JourneyRules.MAX_DAYS
                     ) { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.essentials_days_more)) }
                 }
+                AutoStopOption(
+                    selected = selected == JourneyAutoStop.MANUAL,
+                    title = stringResource(R.string.essentials_auto_stop_manual),
+                    description = stringResource(R.string.essentials_auto_stop_manual_desc),
+                    onSelect = { selected = JourneyAutoStop.MANUAL }
+                )
             }
         },
         confirmButton = {

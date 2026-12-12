@@ -1424,18 +1424,21 @@
     <string name="essentials_journey_start">Bắt đầu</string>
     <string name="essentials_journey_hint">Bắt đầu khi khởi hành</string>
     <string name="essentials_journey_until_back">Đến khi bạn quay về</string>
+    <string name="essentials_journey_until_stopped">Đến khi bạn dừng</string>
     <string name="essentials_journey_until_end_of">Ngày cuối: %1$s</string>
     <string name="essentials_journey_back_at_start">Đã về điểm xuất phát</string>
     <string name="essentials_journey_finished">Đã kết thúc</string>
     <string name="essentials_journey_stopped">Đã dừng</string>
     <string name="essentials_journey_resume">Tiếp tục</string>
-    <string name="essentials_auto_stop_title">Tự động dừng</string>
+    <string name="essentials_auto_stop_title">Khi nào dừng</string>
     <string name="essentials_auto_stop_round_trip">Khứ hồi</string>
     <string name="essentials_auto_stop_round_trip_desc">Khi một lần lái kết thúc tại nơi hành trình bắt đầu</string>
     <string name="essentials_auto_stop_weekend">Cuối tuần</string>
     <string name="essentials_auto_stop_weekend_desc">Ngày cuối: %1$s</string>
     <string name="essentials_auto_stop_custom">Tùy chỉnh</string>
     <string name="essentials_auto_stop_custom_desc">Sau một số ngày, tính cả ngày bắt đầu</string>
+    <string name="essentials_auto_stop_manual">Thủ công</string>
+    <string name="essentials_auto_stop_manual_desc">Chỉ khi bạn nhấn Dừng</string>
     <plurals name="essentials_days">
         <item quantity="other">%d ngày</item>
     </plurals>

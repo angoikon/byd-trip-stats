@@ -1424,18 +1424,21 @@
     <string name="essentials_journey_start">Mulai</string>
     <string name="essentials_journey_hint">Mulai saat berangkat</string>
     <string name="essentials_journey_until_back">Sampai Anda kembali</string>
+    <string name="essentials_journey_until_stopped">Sampai Anda menghentikannya</string>
     <string name="essentials_journey_until_end_of">Hari terakhir: %1$s</string>
     <string name="essentials_journey_back_at_start">Kembali ke titik awal</string>
     <string name="essentials_journey_finished">Selesai</string>
     <string name="essentials_journey_stopped">Dihentikan</string>
     <string name="essentials_journey_resume">Lanjutkan</string>
-    <string name="essentials_auto_stop_title">Berhenti otomatis</string>
+    <string name="essentials_auto_stop_title">Kapan berhenti</string>
     <string name="essentials_auto_stop_round_trip">Pulang-pergi</string>
     <string name="essentials_auto_stop_round_trip_desc">Saat perjalanan berakhir di tempat awalnya</string>
     <string name="essentials_auto_stop_weekend">Akhir pekan</string>
     <string name="essentials_auto_stop_weekend_desc">Hari terakhir: %1$s</string>
     <string name="essentials_auto_stop_custom">Khusus</string>
     <string name="essentials_auto_stop_custom_desc">Setelah sejumlah hari, termasuk hari mulai</string>
+    <string name="essentials_auto_stop_manual">Manual</string>
+    <string name="essentials_auto_stop_manual_desc">Hanya saat Anda menekan Berhenti</string>
     <plurals name="essentials_days">
         <item quantity="other">%d hari</item>
     </plurals>

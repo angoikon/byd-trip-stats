@@ -48,6 +48,10 @@ class JourneyRulesTest {
         assertNull(stop(JourneyAutoStop.ROUND_TRIP))
     }
 
+    @Test fun `a manual one has no stop time`() {
+        assertNull(stop(JourneyAutoStop.MANUAL))
+    }
+
     @Test fun `the day count is kept within 1 to 30`() {
         assertEquals(at(2026, 11, 28), stop(JourneyAutoStop.DAYS, days = 0))
         assertEquals(stop(JourneyAutoStop.DAYS, days = 30), stop(JourneyAutoStop.DAYS, days = 99))

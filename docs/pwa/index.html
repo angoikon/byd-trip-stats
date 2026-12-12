@@ -3384,6 +3384,7 @@ function journeyRuleText(j) {
          : 'Stopped';
   }
   if (j.autoStop === 'ROUND_TRIP') return 'Round trip · stops back where it started';
+  if (j.autoStop === 'MANUAL') return 'Manual · runs until you stop it';
   const what = j.autoStop === 'WEEKEND' ? 'Weekend' : plural(j.days || 1, 'day', 'days');
   return j.stopAt ? `${what} · stops ${fmtShortDay(j.stopAt - 1)} at midnight` : what;
 }

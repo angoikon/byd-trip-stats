@@ -1428,18 +1428,21 @@
     <string name="essentials_journey_start">开始</string>
     <string name="essentials_journey_hint">出发时开始</string>
     <string name="essentials_journey_until_back">直到返回</string>
+    <string name="essentials_journey_until_stopped">直到手动停止</string>
     <string name="essentials_journey_until_end_of">最后一天：%1$s</string>
     <string name="essentials_journey_back_at_start">已回到起点</string>
     <string name="essentials_journey_finished">已结束</string>
     <string name="essentials_journey_stopped">已停止</string>
     <string name="essentials_journey_resume">继续</string>
-    <string name="essentials_auto_stop_title">自动结束</string>
+    <string name="essentials_auto_stop_title">结束方式</string>
     <string name="essentials_auto_stop_round_trip">往返</string>
     <string name="essentials_auto_stop_round_trip_desc">当驾驶在旅程出发地点结束时</string>
     <string name="essentials_auto_stop_weekend">周末</string>
     <string name="essentials_auto_stop_weekend_desc">最后一天：%1$s</string>
     <string name="essentials_auto_stop_custom">自定义</string>
     <string name="essentials_auto_stop_custom_desc">经过指定天数后（含开始当天）</string>
+    <string name="essentials_auto_stop_manual">手动</string>
+    <string name="essentials_auto_stop_manual_desc">仅在您点按“停止”时</string>
     <plurals name="essentials_days">
         <item quantity="other">%d 天</item>
     </plurals>

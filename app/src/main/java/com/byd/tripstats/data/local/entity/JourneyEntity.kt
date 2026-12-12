@@ -41,14 +41,21 @@ data class JourneyEntity(
     val endKind: JourneyEnd? get() = endReason?.let { JourneyEnd.fromName(it) }
 }
 
-/** How a journey stops by itself. The driver can always stop it sooner. */
+/** How a journey stops by itself, if it does. The driver can always stop it sooner. */
 enum class JourneyAutoStop {
     /** When a drive ends back where the journey started, after having been away. */
     ROUND_TRIP,
     /** At midnight after the last day of the weekend (Sunday in most of Europe). */
     WEEKEND,
     /** At midnight after the last of [JourneyEntity.days] calendar days. */
-    DAYS;
+    DAYS,
+    /**
+     * Never by itself: it runs until the driver stops it, as the car's own trip meters do. For a
+     * stay longer than [com.byd.tripstats.data.repository.JourneyRules.MAX_DAYS], a one-way move
+     * or a tally kept for months. Added after the others, so an older version reading it (a
+     * restored backup) takes it for a round trip ([fromName]), which also has no time stop.
+     */
+    MANUAL;
 
     companion object {
         fun fromName(name: String): JourneyAutoStop = entries.firstOrNull { it.name == name } ?: ROUND_TRIP

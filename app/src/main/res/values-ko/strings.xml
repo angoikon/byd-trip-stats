@@ -1327,18 +1327,21 @@
     <string name="essentials_journey_start">시작</string>
     <string name="essentials_journey_hint">출발할 때 시작하세요</string>
     <string name="essentials_journey_until_back">돌아올 때까지</string>
+    <string name="essentials_journey_until_stopped">정지할 때까지</string>
     <string name="essentials_journey_until_end_of">마지막 날: %1$s</string>
     <string name="essentials_journey_back_at_start">출발지로 돌아옴</string>
     <string name="essentials_journey_finished">종료됨</string>
     <string name="essentials_journey_stopped">정지됨</string>
     <string name="essentials_journey_resume">재개</string>
-    <string name="essentials_auto_stop_title">자동 종료</string>
+    <string name="essentials_auto_stop_title">종료 방식</string>
     <string name="essentials_auto_stop_round_trip">왕복</string>
     <string name="essentials_auto_stop_round_trip_desc">주행이 출발한 곳에서 끝나면</string>
     <string name="essentials_auto_stop_weekend">주말</string>
     <string name="essentials_auto_stop_weekend_desc">마지막 날: %1$s</string>
     <string name="essentials_auto_stop_custom">사용자 지정</string>
     <string name="essentials_auto_stop_custom_desc">지정한 일수 후 (시작일 포함)</string>
+    <string name="essentials_auto_stop_manual">수동</string>
+    <string name="essentials_auto_stop_manual_desc">정지를 누를 때만</string>
     <plurals name="essentials_days">
         <item quantity="other">%d일</item>
     </plurals>

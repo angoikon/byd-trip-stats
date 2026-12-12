@@ -29,7 +29,7 @@ object JourneyRules {
     /**
      * The midnight a journey started at [startMs] stops at: after the last of [days] calendar days,
      * the start day included, or after [weekendLastDay] (the start day itself when it is that day).
-     * Null for a round trip, which stops where it started instead.
+     * Null for a round trip, which stops where it started instead, and for a manual one.
      */
     fun stopAt(
         autoStop: JourneyAutoStop,
@@ -40,7 +40,7 @@ object JourneyRules {
     ): Long? {
         val startDay = Instant.ofEpochMilli(startMs).atZone(zone).toLocalDate()
         val lastDay = when (autoStop) {
-            JourneyAutoStop.ROUND_TRIP -> return null
+            JourneyAutoStop.ROUND_TRIP, JourneyAutoStop.MANUAL -> return null
             JourneyAutoStop.DAYS -> startDay.plusDays(days.coerceIn(1, MAX_DAYS) - 1L)
             JourneyAutoStop.WEEKEND -> {
                 var day = startDay

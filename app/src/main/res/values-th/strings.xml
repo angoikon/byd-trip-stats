@@ -1327,18 +1327,21 @@
     <string name="essentials_journey_start">เริ่ม</string>
     <string name="essentials_journey_hint">เริ่มเมื่อออกเดินทาง</string>
     <string name="essentials_journey_until_back">จนกว่าคุณจะกลับมา</string>
+    <string name="essentials_journey_until_stopped">จนกว่าคุณจะหยุด</string>
     <string name="essentials_journey_until_end_of">วันสุดท้าย: %1$s</string>
     <string name="essentials_journey_back_at_start">กลับถึงจุดเริ่มต้น</string>
     <string name="essentials_journey_finished">เสร็จสิ้น</string>
     <string name="essentials_journey_stopped">หยุดแล้ว</string>
     <string name="essentials_journey_resume">ดำเนินการต่อ</string>
-    <string name="essentials_auto_stop_title">หยุดอัตโนมัติ</string>
+    <string name="essentials_auto_stop_title">การหยุด</string>
     <string name="essentials_auto_stop_round_trip">ไป-กลับ</string>
     <string name="essentials_auto_stop_round_trip_desc">เมื่อการขับจบที่จุดเริ่มต้นของทริป</string>
     <string name="essentials_auto_stop_weekend">สุดสัปดาห์</string>
     <string name="essentials_auto_stop_weekend_desc">วันสุดท้าย: %1$s</string>
     <string name="essentials_auto_stop_custom">กำหนดเอง</string>
     <string name="essentials_auto_stop_custom_desc">หลังจากจำนวนวันที่กำหนด รวมวันเริ่มต้น</string>
+    <string name="essentials_auto_stop_manual">ด้วยตนเอง</string>
+    <string name="essentials_auto_stop_manual_desc">เฉพาะเมื่อคุณกดหยุด</string>
     <plurals name="essentials_days">
         <item quantity="other">%d วัน</item>
     </plurals>
