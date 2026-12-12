@@ -11,8 +11,8 @@ android {
         applicationId = "com.seanus94.tripstats.companion"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     // Same fixed key as the car app (repo secrets via the workflow), so updates install over the top.

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launcher_bg">#0D2B4E</color>
+    <color name="window_bg">#08101A</color>
+    <color name="status_bar">#060B12</color>
 </resources>
