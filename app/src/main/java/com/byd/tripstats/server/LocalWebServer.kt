@@ -146,6 +146,7 @@ class LocalWebServer(
         return when {
             uri == "/" || uri == "/index.html"                -> serveAsset("pwa/index.html", "text/html; charset=utf-8")
             uri == "/api/status"                              -> serveJson("""{"ready":true}""")
+            uri == "/api/live"                                -> serveJson(LiveStatusHolder.toJson())
             isPost && uri.matches(Regex("/api/trips/\\d+/favourite"))   -> setTripFavourite(session, uri.favId("trips"))
             isPost && uri.matches(Regex("/api/charges/\\d+/favourite")) -> setChargeFavourite(session, uri.favId("charges"))
             uri == "/api/trips"                               -> serveTrips()

@@ -37,10 +37,13 @@ jobs:
           echo "KEY_ALIAS=tripstats" >> "$GITHUB_ENV"
 
       # dilink5 = Sealion 7 / Shark 6. dilink3 = every other BYD (incl. Atto 3 EVO).
-      - run: ./gradlew assembleDilink5Debug assembleDilink3Debug
+      # :companion = the phone app.
+      - run: ./gradlew assembleDilink5Debug assembleDilink3Debug :companion:assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
           name: byd-trip-stats-calculated-range
-          path: app/build/outputs/apk/**/debug/*.apk
+          path: |
+            app/build/outputs/apk/**/debug/*.apk
+            companion/build/outputs/apk/debug/*.apk
           retention-days: 30

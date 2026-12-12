@@ -572,6 +572,7 @@ class VehicleTelemetryService : Service() {
                         tripRepository?.processTelemetry(telemetry)
                         chargingRepository?.onTelemetry(telemetry, carConfig)
                         abrpConnectionManager?.onTelemetry(telemetry, carConfig, serviceScope)
+                        com.byd.tripstats.server.LiveStatusHolder.update(telemetry, carConfig)
                         mqttConnectionManager?.onTelemetry(telemetry, carConfig, serviceScope)
                         cellImbalanceMonitor?.onTelemetry(telemetry)
                         // Feed the vehicle id to the Pro entitlement gate so a vehicle-bound license

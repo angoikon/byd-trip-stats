@@ -28,6 +28,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "BYD Trip Stats"
 include(":app")
+include(":companion")
 
 val privateTelemetryModule = file("private-telemetry")
 if (privateTelemetryModule.exists()) {
