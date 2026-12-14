@@ -263,6 +263,7 @@
     <string name="phev_fuel_consumption_ice_label">Mức tiêu thụ nhiên liệu (km động cơ)</string>
     <string name="phev_fuel_consumption_combined_label">Mức tiêu thụ nhiên liệu (cả chuyến)</string>
     <string name="phev_ev_consumption_label">Mức tiêu thụ điện (km EV)</string>
+    <string name="phev_ev_consumption_observed_label">Mức tiêu thụ điện (chỉ các đoạn EV đã ghi nhận)</string>
     <string name="phev_breakdown_hint">Được tách từ các bộ đếm quãng đường EV/động cơ và nhiên liệu của chính xe được ghi lại trong chuyến đi</string>
 
     <!-- Export dialog -->

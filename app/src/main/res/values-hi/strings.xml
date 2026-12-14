@@ -241,6 +241,7 @@
     <string name="phev_fuel_consumption_ice_label">ईंधन खपत (इंजन किमी)</string>
     <string name="phev_fuel_consumption_combined_label">ईंधन खपत (पूरी यात्रा)</string>
     <string name="phev_ev_consumption_label">इलेक्ट्रिक खपत (EV किमी)</string>
+    <string name="phev_ev_consumption_observed_label">विद्युत खपत (केवल दर्ज EV खंड)</string>
     <string name="phev_breakdown_hint">यात्रा के दौरान रिकॉर्ड किए गए कार के अपने EV/इंजन माइलेज और ईंधन काउंटरों से विभाजित</string>
     <string name="export_title">यात्रा डेटा निर्यात करें</string>
     <string name="export_copy_summary">सारांश क्लिपबोर्ड पर कॉपी करें</string>

@@ -263,6 +263,7 @@
     <string name="phev_fuel_consumption_ice_label">Расход топлива (км на ДВС)</string>
     <string name="phev_fuel_consumption_combined_label">Расход топлива (вся поездка)</string>
     <string name="phev_ev_consumption_label">Расход электроэнергии (км EV)</string>
+    <string name="phev_ev_consumption_observed_label">Расход электроэнергии (только записанные участки EV)</string>
     <string name="phev_breakdown_hint">Разделено на основе собственных счётчиков пробега EV/ДВС и топлива автомобиля, записанных во время поездки</string>
 
     <!-- Export dialog -->

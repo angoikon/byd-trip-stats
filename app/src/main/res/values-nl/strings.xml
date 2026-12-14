@@ -266,6 +266,7 @@
     <string name="phev_fuel_consumption_ice_label">Brandstofverbruik (motor-km)</string>
     <string name="phev_fuel_consumption_combined_label">Brandstofverbruik (hele rit)</string>
     <string name="phev_ev_consumption_label">Elektrisch verbruik (EV-km)</string>
+    <string name="phev_ev_consumption_observed_label">Elektrisch verbruik (alleen geregistreerde EV-trajecten)</string>
     <string name="phev_breakdown_hint">Verdeeld op basis van de eigen EV-/motorkilometer- en brandstoftellers van de auto die tijdens de rit zijn geregistreerd</string>
 
     <!-- Export dialog -->

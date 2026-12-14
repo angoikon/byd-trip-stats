@@ -241,6 +241,7 @@
     <string name="phev_fuel_consumption_ice_label">Kraftstoffverbrauch (Motor-km)</string>
     <string name="phev_fuel_consumption_combined_label">Kraftstoffverbrauch (ganze Fahrt)</string>
     <string name="phev_ev_consumption_label">Stromverbrauch (EV-km)</string>
+    <string name="phev_ev_consumption_observed_label">Stromverbrauch (nur erfasste EV-Abschnitte)</string>
     <string name="phev_breakdown_hint">Aufgeteilt anhand der fahrzeugeigenen EV-/Motor-Kilometer- und Kraftstoffzähler, die während der Fahrt erfasst wurden</string>
     <string name="export_title">Fahrtdaten exportieren</string>
     <string name="export_copy_summary">Zusammenfassung in Zwischenablage kopieren</string>

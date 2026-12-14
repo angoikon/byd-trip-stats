@@ -263,6 +263,7 @@
     <string name="phev_fuel_consumption_ice_label">Zużycie paliwa (km na silniku)</string>
     <string name="phev_fuel_consumption_combined_label">Zużycie paliwa (cała trasa)</string>
     <string name="phev_ev_consumption_label">Zużycie energii (km EV)</string>
+    <string name="phev_ev_consumption_observed_label">Zużycie energii elektrycznej (tylko zarejestrowane odcinki EV)</string>
     <string name="phev_breakdown_hint">Podzielone na podstawie własnych liczników przebiegu EV/silnika i paliwa samochodu zarejestrowanych podczas trasy</string>
 
     <!-- Export dialog -->

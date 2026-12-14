@@ -241,6 +241,7 @@
     <string name="phev_fuel_consumption_ice_label">Κατανάλωση καυσίμου (χλμ. κινητήρα)</string>
     <string name="phev_fuel_consumption_combined_label">Κατανάλωση καυσίμου (όλη η διαδρομή)</string>
     <string name="phev_ev_consumption_label">Ηλεκτρική κατανάλωση (χλμ. EV)</string>
+    <string name="phev_ev_consumption_observed_label">Ηλεκτρική κατανάλωση (μόνο καταγεγραμμένα τμήματα EV)</string>
     <string name="phev_breakdown_hint">Υπολογίζεται από τους μετρητές χιλιομέτρων EV/κινητήρα και καυσίμου του ίδιου του αυτοκινήτου που καταγράφηκαν κατά τη διαδρομή</string>
     <string name="export_title">Εξαγωγή δεδομένων διαδρομής</string>
     <string name="export_copy_summary">Αντιγραφή περίληψης στο πρόχειρο</string>
