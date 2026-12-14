@@ -1,10 +1,20 @@
 name: Integration Tests
 
+# Same triggers as the unit tests, so a failure shows before a release is tagged.
+# Not on tags: release.yml doesn't wait for this workflow, so a run there could
+# only report a failure after the APK was already published.
 on:
   push:
-    tags:
-      - 'v*'           # triggers on v1.2.0, v1.3.0, etc.
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
   workflow_dispatch:   # allow manual trigger for debugging
+
+# The emulator run takes several minutes: a newer push to the same branch or PR
+# replaces the run still going rather than queueing behind it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   integration-tests:
@@ -25,9 +35,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Decode keystore
-        run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > app/release.keystore
+      # No keystore: without one the debug build signs with the default debug key
+      # (app/build.gradle.kts), which a fresh emulator accepts. Pull requests from
+      # forks get no secrets, and an empty keystore would fail the build for them.
 
       # Enable KVM for hardware acceleration — dramatically speeds up the emulator
       - name: Enable KVM
@@ -38,11 +48,6 @@ jobs:
 
       - name: Run integration tests on emulator (API 29)
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          KEYSTORE_PATH: release.keystore
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         with:
           api-level: 29
           arch: x86_64
