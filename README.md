@@ -505,11 +505,10 @@ If you are running BYD Trip Stats on a **Dolphin, Atto 3, Atto 3 EVO, or any oth
 - [x] Atto 3 EVO (DiLink 100): battery, range, charging and on/off state through Android Automotive's vehicle data, plus the driving widget ✅ *(v2.17.2)*
 - [x] MQTT summaries of every finished trip and charging session; 4G for the app on DiLink 5 cars where BYD blocks it ✅ *(v2.18.0)*
 - [x] Range projected from your last 10, 100 or 500 km of driving across trips; distance and energy charts with custom dates; instant consumption on the dashboard ✅ *(v2.19.0)*
-- [x] Essentials dashboard layout *(Pro)* — what the car's own display doesn't show, beside a picture of your car, with Trip 1 and Trip 2 for weekends and holidays ✅ *(v2.22.0)*
+- [x] Essentials dashboard layout *(Pro)* — what the car's own display doesn't show, beside a picture of your car, with Trip 1 and Trip 2 for weekends and holidays, and a trip card that floats over your navigation ✅ *(v2.22.0)*
 
 ### Planned
 
-- [ ] DiLink home screen widget — quick-glance tile showing current SoC, last trip distance, and range projection without opening the app
 - [ ] Odometer and tyre pressures on DiLink 100 (Atto 3 EVO)
 
 **Vote on features** by 👍 reacting to issues!

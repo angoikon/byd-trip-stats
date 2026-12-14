@@ -84,7 +84,8 @@
           "Web companion for phone and laptop: car status, trips, charging, exports",
           "Remote access via Tailscale",
           "Notifications delivered to Telegram",
-          "Opt-in ABRP & Home Assistant (MQTT)"
+          "Opt-in ABRP & Home Assistant (MQTT)",
+          "Essentials dashboard layout with Trip 1 / Trip 2 and a trip card that floats over other apps (Pro)"
         ],
         "author": { "@id": "https://byd-trip-stats.angoikon.workers.dev/#organization" },
         "publisher": { "@id": "https://byd-trip-stats.angoikon.workers.dev/#organization" }
@@ -159,6 +160,7 @@
       <nav class="nav__links" id="navLinks">
         <a href="#features">Features</a>
         <a href="#range">Range Engine</a>
+        <a href="#essentials">Essentials</a>
         <a href="#companion">Companion</a>
         <a href="#screens">Screenshots</a>
         <a href="#privacy">Privacy</a>
@@ -361,8 +363,50 @@
     </div>
   </section>
 
+  <!-- ───────────────────────── Essentials (Pro) ───────────────────────── -->
+  <section class="section" id="essentials">
+    <div class="container">
+      <header class="section__head">
+        <span class="eyebrow">Essentials layout · Pro</span>
+        <h2>What the car's own screen doesn't show</h2>
+        <p>A third dashboard layout. It leaves out speed and power, which the car already shows you, and
+           leads with what it doesn't: your projected range, the trip's figures, and the battery, motors,
+           altitude and air quality, in cards you choose and order, beside a picture of your car.</p>
+      </header>
+
+      <div class="companion__points">
+        <div class="point"><span class="dot"></span><div><b>Range three ways</b><p>The range projected from your last 10, 100 and 500&nbsp;km at once, so you can see how much the road you're on moves it.</p></div></div>
+        <div class="point"><span class="dot"></span><div><b>Trip 1 and Trip 2</b><p>Start one as you set off and it adds up every drive until you're back where you started, the weekend or the days you chose are over, or you stop it. Share it as a summary, a spreadsheet, a page with every drive on one map, or GPX and KML.</p></div></div>
+        <div class="point"><span class="dot"></span><div><b>Over your navigation</b><p>One tap and the trip card floats over other apps while the car is on, full or compact. Drag it, resize it or shrink it to a bubble; it steps aside for the cameras.</p></div></div>
+      </div>
+
+      <div class="companion__shots">
+        <div class="companion__pair">
+          <figure class="shot" data-shot="assets/screenshots/essentials-dark.webp">
+            <img class="js-shot" src="assets/screenshots/essentials-dark.webp" alt="Essentials layout in the dark theme: Trip 1&#39;s range, distance, consumption and energy with its share button, and cards for battery temperature, voltages, motors, altitude and air quality, beside a BYD Seal" loading="lazy" width="1600" height="752" />
+            <figcaption>Essentials, dark theme</figcaption>
+          </figure>
+          <figure class="shot" data-shot="assets/screenshots/essentials-light.webp">
+            <img class="js-shot" src="assets/screenshots/essentials-light.webp" alt="Essentials layout in the light theme, with the pop-out button beside the Current Trip, Trip 1 and Trip 2 tabs" loading="lazy" width="1600" height="752" />
+            <figcaption>Essentials, light theme</figcaption>
+          </figure>
+        </div>
+        <div class="companion__pair">
+          <figure class="shot" data-shot="assets/screenshots/floating-card-full.webp">
+            <img class="js-shot" src="assets/screenshots/floating-card-full.webp" alt="The trip card floating over the car&#39;s home screen at full size: range, distance, driving time, consumption, energy and speed for Trip 1" loading="lazy" width="1600" height="900" />
+            <figcaption>The trip card over the home screen</figcaption>
+          </figure>
+          <figure class="shot" data-shot="assets/screenshots/floating-card-compact.webp">
+            <img class="js-shot" src="assets/screenshots/floating-card-compact.webp" alt="The compact trip card floating over the car&#39;s home screen in the dark theme" loading="lazy" width="1600" height="900" />
+            <figcaption>Compact, in a single row</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ───────────────────────── Web companion ───────────────────────── -->
-  <section class="section" id="companion">
+  <section class="section section--alt" id="companion">
     <div class="container">
       <header class="section__head">
         <span class="eyebrow">Web companion</span>
@@ -420,7 +464,7 @@
   </section>
 
   <!-- ───────────────────────── Screenshots gallery ───────────────────────── -->
-  <section class="section section--alt" id="screens">
+  <section class="section" id="screens">
     <div class="container">
       <header class="section__head">
         <span class="eyebrow">Screenshots</span>
@@ -515,7 +559,7 @@
   </section>
 
   <!-- ───────────────────────── Privacy ───────────────────────── -->
-  <section class="section" id="privacy">
+  <section class="section section--alt" id="privacy">
     <div class="container">
       <header class="section__head">
         <span class="eyebrow">Data privacy</span>
@@ -549,7 +593,7 @@
   </section>
 
   <!-- ───────────────────────── Vehicles ───────────────────────── -->
-  <section class="section section--alt" id="vehicles">
+  <section class="section" id="vehicles">
     <div class="container">
       <header class="section__head">
         <span class="eyebrow">Compatibility</span>
@@ -569,7 +613,7 @@
   </section>
 
   <!-- ───────────────────────── Pro / Premium ───────────────────────── -->
-  <section class="section" id="pro">
+  <section class="section section--alt" id="pro">
     <div class="container">
       <header class="section__head">
         <span class="eyebrow">BYD Trip Stats Pro</span>
@@ -580,6 +624,13 @@
       </header>
 
       <div class="features">
+        <article class="card">
+          <div class="card__icon" data-i="layout"></div>
+          <h3>Essentials dashboard layout <span class="pro-badge">Pro</span></h3>
+          <p>Range over 10, 100 and 500&nbsp;km at once, Trip 1 and Trip 2 for a weekend or a holiday,
+             and a trip card that floats over your navigation. <a href="#essentials">See it</a>.</p>
+        </article>
+
         <article class="card">
           <div class="card__icon" data-i="trip"></div>
           <h3>Cards dashboard layout <span class="pro-badge">Pro</span></h3>
@@ -654,7 +705,7 @@
   </section>
 
   <!-- ───────────────────────── FAQ ───────────────────────── -->
-  <section class="section section--alt" id="faq">
+  <section class="section" id="faq">
     <div class="container container--narrow">
       <header class="section__head">
         <span class="eyebrow">FAQ</span>
