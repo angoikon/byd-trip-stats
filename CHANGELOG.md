@@ -1,4 +1,4 @@
-## [2.22.0] - Unreleased
+## [2.22.0] - 2026-Dec-14
 
 > **What's new in a nutshell**
 >
