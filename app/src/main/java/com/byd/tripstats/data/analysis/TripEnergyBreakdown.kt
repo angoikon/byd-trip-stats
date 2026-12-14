@@ -173,7 +173,7 @@ fun calculateTripEnergyBreakdown(
     val massKg = carConfig?.estimatedKerbMassKg?.takeIf { it.isFinite() && it > 0.0 }
     val cdA    = carConfig?.cdA?.takeIf { it.isFinite() && it > 0.0 }
     val excludedAsHybrid = carConfig?.isPhev == true &&
-        (phevTrip == null || phevTrip.iceKm > 0.0 || phevTrip.fuelLiters > 0.0)
+        (phevTrip == null || phevTrip.iceKm != 0.0 || phevTrip.fuelLiters != 0.0 || !phevTrip.allElectricEvidence)
 
     var climbKwh              = 0.0
     var descentKwh            = 0.0

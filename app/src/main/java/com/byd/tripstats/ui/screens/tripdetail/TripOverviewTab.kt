@@ -57,9 +57,10 @@ fun TripOverviewTab(
         if (chargeStops.isEmpty()) dataPoints
         else dataPoints.filterNot { p -> chargeStops.any { p.timestamp in it.startTime..it.endTime } }
     }
-    val phevBreakdown = remember(drivePoints, selectedCarConfig, trip.energyConsumed) {
+    // The PHEV counters retain the trip endpoints; charging is excluded inside the EV estimate.
+    val phevBreakdown = remember(dataPoints, chargeStops, selectedCarConfig, trip.energyConsumed) {
         if (selectedCarConfig?.isPhev == true) {
-            PhevTripAnalysis.analyze(drivePoints, trip.energyConsumed)
+            PhevTripAnalysis.analyze(dataPoints, trip.energyConsumed, chargeStops.map { it.startTime..it.endTime })
         } else null
     }
     // On a PHEV the forces are broken down only for an all-electric trip, which phevBreakdown tells.
@@ -307,23 +308,25 @@ fun TripOverviewTab(
 
                     DetailRow(
                         stringResource(R.string.phev_ev_share_label),
-                        String.format("%.0f%%", phev.evSharePct)
+                        phev.evSharePct?.let { (if (phev.distanceEstimated) "≈ " else "") + String.format("%.0f%%", it) } ?: "-"
                     )
-                    LinearProgressIndicator(
-                        progress = { (phev.evSharePct / 100.0).toFloat().coerceIn(0f, 1f) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        color = RegenGreen,
-                        trackColor = AccelerationOrange.copy(alpha = 0.45f),
-                    )
+                    phev.evSharePct?.let { share ->
+                        LinearProgressIndicator(
+                            progress = { (share / 100.0).toFloat().coerceIn(0f, 1f) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp),
+                            color = RegenGreen,
+                            trackColor = AccelerationOrange.copy(alpha = 0.45f),
+                        )
+                    }
                     DetailRow(
                         stringResource(R.string.phev_ev_distance_label),
-                        "${String.format("%.1f", unitSystem.convertDistance(phev.evKm))} ${unitSystem.distanceUnit}"
+                        phev.evKm?.let { (if (phev.distanceEstimated) "≈ " else "") + "${String.format("%.1f", unitSystem.convertDistance(it))} ${unitSystem.distanceUnit}" } ?: "-"
                     )
                     DetailRow(
                         stringResource(R.string.phev_ice_distance_label),
-                        "${String.format("%.1f", unitSystem.convertDistance(phev.iceKm))} ${unitSystem.distanceUnit}"
+                        phev.iceKm?.let { (if (phev.distanceEstimated) "≈ " else "") + "${String.format("%.1f", unitSystem.convertDistance(it))} ${unitSystem.distanceUnit}" } ?: "-"
                     )
 
                     HorizontalDivider(
@@ -333,14 +336,14 @@ fun TripOverviewTab(
 
                     DetailRow(
                         stringResource(R.string.phev_fuel_used_label),
-                        String.format("%.2f L", phev.fuelLiters)
+                        phev.fuelLiters?.let { String.format("%.2f L", it) } ?: "-"
                     )
                     DetailRow(
                         stringResource(R.string.phev_fuel_consumption_ice_label),
                         phev.fuelLPer100IceKm?.let {
                             // convertEfficiency is pure per-100-distance-unit scaling, so it
                             // applies to a fuel rate exactly as it does to a kWh rate.
-                            "${String.format("%.1f", unitSystem.convertEfficiency(it))} L/100${unitSystem.distanceUnit}"
+                            (if (phev.distanceEstimated) "≈ " else "") + "${String.format("%.1f", unitSystem.convertEfficiency(it))} L/100${unitSystem.distanceUnit}"
                         } ?: "-"
                     )
                     DetailRow(
@@ -352,7 +355,7 @@ fun TripOverviewTab(
                     DetailRow(
                         stringResource(R.string.phev_ev_consumption_label),
                         phev.evKwhPer100EvKm?.let {
-                            "${String.format("%.2f", unitSystem.convertEfficiency(it))} ${unitSystem.consumptionUnit}"
+                            "≈ ${String.format("%.2f", unitSystem.convertEfficiency(it))} ${unitSystem.consumptionUnit}"
                         } ?: "-"
                     )
                 }
