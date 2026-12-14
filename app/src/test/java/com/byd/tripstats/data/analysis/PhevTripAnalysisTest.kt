@@ -24,7 +24,7 @@ class PhevTripAnalysisTest {
 
         assertNotNull(b)
         b!!
-        assertEquals(20.0, b.totalKm, 0.001)
+        assertEquals(20.0, b.totalKm!!, 0.001)
         assertEquals(10.0, b.iceKm!!, 0.001)
         assertEquals(10.0, b.evKm!!, 0.001)
         assertEquals(50.0, b.evSharePct!!, 0.1)
@@ -68,11 +68,11 @@ class PhevTripAnalysisTest {
 
         assertNotNull(b)
         b!!
-        assertEquals(63.1, b.totalKm, 0.001)
+        assertEquals(63.1, b.totalKm!!, 0.001)
         // Raw counters say 22 + 42 = 64.0; scaled by 63.1/64.0 they reconcile.
         assertEquals(21.69, b.iceKm!!, 0.02)
         assertEquals(41.41, b.evKm!!, 0.02)
-        assertEquals(b.totalKm, b.iceKm!! + b.evKm!!, 0.001)
+        assertEquals(b.totalKm!!, b.iceKm!! + b.evKm!!, 0.001)
         assertEquals(42.0 / 64.0 * 100.0, b.evSharePct!!, 0.1)
     }
 
@@ -138,8 +138,8 @@ class PhevTripAnalysisTest {
         // Adjacent-pair deltas would all be null here (every pair touches the gap);
         // carry-forward recovers fuel 0.5 L and the 4 + 6 km counter movement.
         assertEquals(0.5, b.fuelLiters!!, 0.0001)
-        assertEquals(4.0 / 10.0 * b.totalKm, b.iceKm!!, 0.001)
-        assertEquals(6.0 / 10.0 * b.totalKm, b.evKm!!, 0.001)
+        assertEquals(4.0 / 10.0 * b.totalKm!!, b.iceKm!!, 0.001)
+        assertEquals(6.0 / 10.0 * b.totalKm!!, b.evKm!!, 0.001)
     }
 
     /** Keep mode (5, SOC hold) runs the engine — the odometer fallback must count it. */
@@ -309,10 +309,10 @@ class PhevTripAnalysisTest {
     @Test fun knownChargeStopDoesNotAddChargeEnergyToEvRate() {
         val p = listOf(
             point(0, 100.0, phevRaw(10.0, 500, 900, 1), 100.0),
-            point(60_000, 101.0, phevRaw(10.0, 500, 901, 1), 100.15),
-            point(61_000, 101.0, phevRaw(10.0, 500, 901, 1), 100.15),
-            point(600_000, 101.0, phevRaw(10.0, 500, 901, 1), 90.0),
-            point(601_000, 101.0, phevRaw(10.0, 500, 901, 1), 90.0),
+            point(60_000, 101.0, phevRaw(10.0, 500, 901, 1), 100.15).copy(speed=0.0),
+            point(61_000, 101.0, phevRaw(10.0, 500, 901, 1), 100.15).copy(speed=0.0),
+            point(600_000, 101.0, phevRaw(10.0, 500, 901, 1), 90.0).copy(speed=0.0),
+            point(601_000, 101.0, phevRaw(10.0, 500, 901, 1), 90.0).copy(speed=0.0),
             point(661_000, 102.0, phevRaw(10.0, 500, 902, 1), 90.15))
         val b = PhevTripAnalysis.analyze(p, null, listOf(61_000L..600_000L))!!
         assertEquals(2.0, b.evKm!!, 1e-9)
@@ -388,7 +388,7 @@ class PhevTripAnalysisTest {
         val p = listOf(point(0, 100.0, phevRaw(10.0, 500, 900, 3)),
             point(840_000L, 100.0, phevRaw(10.6, 500, 900, 3)))
         val b = PhevTripAnalysis.analyze(p, null)!!
-        assertEquals(0.0, b.totalKm, 1e-8)
+        assertEquals(0.0, b.totalKm!!, 1e-8)
         assertEquals(0.6, b.fuelLiters!!, 1e-8)
         assertNull(b.fuelLPer100TotalKm)
         assertNull(b.fuelLPer100IceKm)
@@ -496,9 +496,9 @@ class PhevTripAnalysisTest {
         assertNull(b.evKm); org.junit.Assert.assertFalse(b.allElectricEvidence)
     }
     @Test fun chargeStopRetainsEvPhysicsEligibilityOnlyWhenStationary() {
-        val p=listOf(point(0,100.0,raw(ice=100,ev=100)),point(60_000,101.0,raw(ice=100,ev=101)),
-            point(61_000,101.0,raw(mode=0,ice=100,ev=101)),point(600_000,101.0,raw(mode=0,ice=100,ev=101)),
-            point(601_000,101.0,raw(ice=100,ev=101)),point(661_000,102.0,raw(ice=100,ev=102)))
+        val p=listOf(point(0,100.0,raw(ice=100,ev=100)),point(60_000,101.0,raw(ice=100,ev=101)).copy(speed=0.0),
+            point(61_000,101.0,raw(mode=0,ice=100,ev=101)).copy(speed=0.0),point(600_000,101.0,raw(mode=0,ice=100,ev=101)).copy(speed=0.0),
+            point(601_000,101.0,raw(ice=100,ev=101)).copy(speed=0.0),point(661_000,102.0,raw(ice=100,ev=102)))
         org.junit.Assert.assertTrue(PhevTripAnalysis.analyze(p,null,listOf(61_000L..600_000L))!!.allElectricEvidence)
         org.junit.Assert.assertFalse(PhevTripAnalysis.analyze(p,null,listOf(30_000L..600_000L))!!.allElectricEvidence)
     }
@@ -512,4 +512,262 @@ class PhevTripAnalysisTest {
             org.junit.Assert.assertEquals(if(flow==0.0)1 else 0,if(physics.hasPhysicsBreakdown)1 else 0)
         }
     }
+
+    @Test fun stationaryGapKeepsObservedEvRateAndPhysicsWithCorroboration() {
+        val p = listOf(point(0,100.0,raw(ice=100,ev=100),100.0),
+            point(60_000,101.0,raw(ice=100,ev=101),100.15).copy(speed=0.0),
+            point(600_000,101.0,raw(ice=100,ev=101),100.25).copy(speed=0.0),
+            point(660_000,102.0,raw(ice=100,ev=102),100.40))
+        val b=PhevTripAnalysis.analyze(p,null)!!
+        assertEquals(2.0,b.evKm!!,1e-8); assertEquals(15.0,b.evKwhPer100EvKm!!,1e-8)
+        org.junit.Assert.assertTrue(b.allElectricEvidence)
+        val moving=p.toMutableList().apply { this[1]=this[1].copy(speed=50.0) }
+        val m=PhevTripAnalysis.analyze(moving,null)!!
+        assertNull(m.evKwhPer100EvKm); org.junit.Assert.assertFalse(m.allElectricEvidence)
+    }
+    @Test fun stationaryGapWithUnknownIceCounterCannotProvePhysics() {
+        val p = listOf(point(0,100.0,raw(ev=100),100.0),
+            point(60_000,101.0,raw(ev=101),100.15).copy(speed=0.0),
+            point(600_000,101.0,raw(ev=101),100.25).copy(speed=0.0),
+            point(660_000,102.0,raw(ev=102),100.40))
+        val b=PhevTripAnalysis.analyze(p,null)!!
+        assertEquals(15.0,b.evKwhPer100EvKm!!,1e-8)
+        org.junit.Assert.assertFalse(b.allElectricEvidence)
+    }
+    @Test fun isolatedBadOdometerSampleRetainsCorroboratedDistanceAndRate() {
+        val p=listOf(point(0,100.0,raw(ice=100,ev=100),100.0),
+            point(60_000,101.0,raw(ice=100,ev=101),100.15),
+            point(61_000,120.0,raw(ice=100,ev=101),100.16),
+            point(62_000,101.05,raw(ice=100,ev=101),100.17),
+            point(122_000,102.05,raw(ice=100,ev=102),100.32))
+        val b=PhevTripAnalysis.analyze(p,null)!!
+        assertEquals(2.05,b.evKm!!,1e-8); assertEquals(15.0,b.evKwhPer100EvKm!!,1e-8)
+        org.junit.Assert.assertTrue(b.distanceEstimated); org.junit.Assert.assertFalse(b.allElectricEvidence)
+    }
+    @Test fun badOdometerPairWithoutCorroborationRetainsFuelButNoSplit() {
+        val p=listOf(point(0,100.0,raw(),100.0),point(60_000,101.0,raw(),100.15),
+            point(61_000,120.0,raw(),100.16),point(62_000,101.05,raw(),100.17),
+            point(122_000,102.05,raw(fuel=10.1),100.32))
+        val b=PhevTripAnalysis.analyze(p,null)!!
+        assertNull(b.evKm); assertNull(b.fuelLPer100TotalKm); assertEquals(0.1,b.fuelLiters!!,1e-8)
+    }
+    @Test fun aResetInsideRejectedOdometerIntervalStillInvalidatesMileage() {
+        val p=listOf(point(0,100.0,raw(ice=100,ev=100),100.0),
+            point(60_000,101.0,raw(ice=100,ev=101),100.15),
+            point(61_000,120.0,raw(ice=100,ev=0),100.16),
+            point(62_000,101.05,raw(ice=100,ev=101),100.17),
+            point(122_000,102.05,raw(ice=100,ev=102),100.32))
+        val b=PhevTripAnalysis.analyze(p,null)!!
+        assertNull(b.evKm); assertEquals(0.0,b.fuelLiters!!,1e-8)
+    }
+    @Test fun lifetimeCountersCanBridgePlausibleDistanceOverFiftyKm() {
+        val p=listOf(point(0,100.0,raw(ice=100,ev=100)),point(3_600_000,180.0,raw(ice=100,ev=180)))
+        val b=PhevTripAnalysis.analyze(p,null)!!
+        assertEquals(80.0,b.evKm!!,1e-8); assertNull(b.evKwhPer100EvKm)
+        org.junit.Assert.assertFalse(b.allElectricEvidence)
+    }
+    @Test fun zeroDistanceAndZeroFuelDoNotShowEmptyCard() {
+        val p=listOf(point(0,100.0,raw(ice=100,ev=100)),point(60_000,100.0,raw(ice=100,ev=100)))
+        assertNull(PhevTripAnalysis.analyze(p,null))
+    }
+    @Test fun implausibleTotalDistanceDoesNotInventFuelRate() {
+        val p=listOf(point(0,100.0,raw(fuel=10.0)),point(1000,120.0,raw(fuel=10.05)))
+        val b=PhevTripAnalysis.analyze(p,null)!!
+        assertEquals(0.05,b.fuelLiters!!,1e-8); assertNull(b.evKm); assertNull(b.fuelLPer100TotalKm)
+    }
+    @Test fun persistentGapWithBothCountersKeepsSplitButNotPhysics() {
+        val p=listOf(point(0,100.0,raw(ice=100,ev=100)),point(600_000,110.0,raw(ice=100,ev=110)),
+            point(606_000,137.7,raw(ice=100,ev=138)),point(1_200_000,150.0,raw(ice=100,ev=150)))
+        val b=PhevTripAnalysis.analyze(p,null)!!
+        assertEquals(50.0,b.evKm!!,1e-8); org.junit.Assert.assertTrue(b.distanceEstimated)
+        org.junit.Assert.assertFalse(b.allElectricEvidence)
+    }
+
+    @Test fun leadingEvCounterCanReconcileWithDelayedOdometer() {
+        val p = listOf(
+            point(0,100.0,raw(ice=100,ev=100),100.0).copy(speed=180.0),
+            point(20_000,100.0,raw(ice=100,ev=101),100.15).copy(speed=180.0),
+            point(40_000,100.0,raw(ice=100,ev=102),100.30).copy(speed=180.0),
+            point(41_000,102.0,raw(ice=100,ev=102),100.30).copy(speed=180.0),
+            point(61_000,103.0,raw(ice=100,ev=103),100.45).copy(speed=180.0))
+        val b=PhevTripAnalysis.analyze(p,null)!!
+        assertEquals(3.0,b.evKm!!,1e-8)
+        assertEquals(15.0,b.evKwhPer100EvKm!!,1e-8)
+        org.junit.Assert.assertFalse(b.evEnergyPartial)
+        val stopped=p.map { it.copy(speed=0.0) }
+        assertNull(PhevTripAnalysis.analyze(stopped,null)!!.evKm)
+    }
+    @Test fun deferredCounterCanBookTwoPreviouslyObservedKmAtRest() {
+        val p=listOf(point(0,100.0,raw(ice=100,ev=100),100.0),
+            point(60_000,101.0,raw(ice=100,ev=100),100.15),
+            point(120_000,102.0,raw(ice=100,ev=100),100.30).copy(speed=0.0),
+            point(121_000,102.0,raw(ice=100,ev=102),100.30).copy(speed=0.0),
+            point(181_000,103.0,raw(ice=100,ev=103),100.45))
+        assertEquals(3.0,PhevTripAnalysis.analyze(p,null)!!.evKm!!,1e-8)
+    }
+    @Test fun unresolvedMileageLeadMustNotBecomeCertainDistance() {
+        val p=listOf(point(0,100.0,raw(ice=100,ev=100)).copy(speed=180.0),
+            point(20_000,101.0,raw(ice=100,ev=101)).copy(speed=180.0),
+            point(40_000,101.0,raw(ice=100,ev=102)).copy(speed=180.0),
+            point(60_000,101.0,raw(ice=100,ev=103)).copy(speed=180.0))
+        val b=PhevTripAnalysis.analyze(p,null)!!
+        assertNull(b.evKm); assertEquals(0.0,b.fuelLiters!!,1e-8)
+    }
+    @Test fun combinedCountersCannotSpendTheSameMovementTwice() {
+        // Each separate counter could borrow one km of observed speed lead,
+        // but together they would book six km on a two-km speed integral.
+        val p=listOf(point(0,100.0,raw(ice=100,ev=100)).copy(speed=180.0),
+            point(40_000,100.0,raw(ice=103,ev=103)).copy(speed=180.0),
+            point(160_000,106.0,raw(ice=103,ev=103)).copy(speed=180.0))
+        assertNull(PhevTripAnalysis.analyze(p,null)!!.evKm)
+    }
+    @Test fun combinedCountersUseLongArithmeticNearIntMaximum() {
+        val p=listOf(point(0,100.0,raw(ice=Int.MAX_VALUE-5,ev=Int.MAX_VALUE-5)),
+            point(60_000,101.0,raw(ice=Int.MAX_VALUE-5,ev=Int.MAX_VALUE-4),100.15))
+        assertEquals(1.0,PhevTripAnalysis.analyze(p,null)!!.evKm!!,1e-8)
+    }
+    @Test fun skippedHvacEnergyIsExplicitlyPartialNotAFullTripRate() {
+        val p=listOf(point(0,100.0,raw(ice=100,ev=100),100.0),
+            point(60_000,101.0,raw(ice=100,ev=101),100.15).copy(speed=0.0),
+            point(660_000,101.0,raw(ice=100,ev=101),100.45).copy(speed=0.0),
+            point(720_000,102.0,raw(ice=100,ev=102),100.60))
+        val b=PhevTripAnalysis.analyze(p,null)!!
+        assertEquals(2.0,b.evKm!!,1e-8)
+        assertEquals(15.0,b.evKwhPer100EvKm!!,1e-8)
+        org.junit.Assert.assertTrue(b.evEnergyPartial)
+    }
+    @Test fun partialRateDoesNotAssumeHevModeMeansPureEv() {
+        val p=listOf(point(0,100.0,raw(ice=100,ev=100,mode=3),100.0),
+            point(60_000,101.0,raw(ice=100,ev=101,mode=3),100.15))
+        val b=PhevTripAnalysis.analyze(p,null)!!
+        assertEquals(1.0,b.evKm!!,1e-8); assertNull(b.evKwhPer100EvKm)
+        org.junit.Assert.assertFalse(b.allElectricEvidence)
+    }
+
+
+    @Test fun incompleteCounterContradictsNonzeroComplementInBothDirections() {
+        for (missingEv in listOf(true, false)) {
+            val p = (0..10).map { j ->
+                val full = if (j == 0 || j >= 8) 100 + maxOf(0, j - 1) else null
+                val partial = if (j in 1..7) 100 + j - 1 else null
+                point(j * 60_000L, 100.0 + j, raw(mode=3, fuel=10.0 + j * 0.05,
+                    ev=if (missingEv) partial else full, ice=if (missingEv) full else partial, flow=1.0))
+            }
+            val b = PhevTripAnalysis.analyze(p, null)!!
+            assertNull(b.evKm); assertNull(b.iceKm)
+            assertEquals(0.5, b.fuelLiters!!, 1e-8)
+        }
+    }
+
+    @Test fun quantisedPartialCounterCanCorroborateNonzeroComplement() {
+        val p = (0..10).map { j -> point(j * 60_000L, 100.0 + j,
+            raw(mode=3, fuel=10.0 + j * 0.05, ice=100 + minOf(j, 8),
+                ev=if (j in 7..9) 200 + j - 7 else null, flow=1.0)) }
+        val b = PhevTripAnalysis.analyze(p, null)!!
+        assertEquals(2.0, b.evKm!!, 1e-8); assertEquals(8.0, b.iceKm!!, 1e-8)
+        org.junit.Assert.assertTrue(b.distanceEstimated)
+    }
+
+    @Test fun touchingChargeEndpointsDoesNotRemoveDriveOrPhysics() {
+        val p = listOf(point(0,100.0,raw(ice=100,ev=200),100.0),
+            point(60_000,101.0,raw(ice=100,ev=201),100.15).copy(speed=0.0),
+            point(660_000,101.0,raw(ice=100,ev=201),90.0).copy(speed=0.0),
+            point(720_000,102.0,raw(ice=100,ev=202),90.15))
+        val b = PhevTripAnalysis.analyze(p,null,listOf(60_000L..660_000L))!!
+        assertEquals(15.0,b.evKwhPer100EvKm!!,1e-8)
+        org.junit.Assert.assertTrue(b.allElectricEvidence)
+    }
+
+    @Test fun movingChargeEndpointsDoNotQualifyForPhysicsOrEvRate() {
+        val p = listOf(point(0,100.0,raw(ice=100,ev=200),100.0),
+            point(60_000,101.0,raw(ice=100,ev=201),100.15),
+            point(120_000,101.0,raw(ice=100,ev=201),100.25),
+            point(180_000,102.0,raw(ice=100,ev=202),100.4))
+        val b = PhevTripAnalysis.analyze(p,null,listOf(60_001L..119_999L))!!
+        assertEquals(2.0,b.evKm!!,1e-8); assertNull(b.evKwhPer100EvKm)
+        org.junit.Assert.assertFalse(b.allElectricEvidence)
+    }
+
+    @Test fun invalidOdometerEndpointsRetainKnownFuelWithoutDistance() {
+        for (bad in listOf(99.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, 1000.0)) {
+            val p = listOf(point(0,100.0,raw(fuel=10.0,mode=3)),
+                point(60_000,101.0,raw(fuel=10.05,mode=3)),
+                point(120_000,bad,raw(fuel=10.10,mode=3)))
+            val b = PhevTripAnalysis.analyze(p,null)!!
+            assertEquals(0.10,b.fuelLiters!!,1e-8)
+            assertNull(b.totalKm); assertNull(b.evKm); assertNull(b.iceKm)
+            assertNull(b.evSharePct); assertNull(b.fuelLPer100TotalKm)
+            assertNull(b.fuelLPer100IceKm); assertNull(b.evKwhPer100EvKm)
+            org.junit.Assert.assertFalse(b.allElectricEvidence)
+        }
+    }
+    @Test fun invalidInitialOdometerDoesNotInventDistanceOrFuel() {
+        val p = listOf(point(0,Double.NaN,raw(fuel=10.0,mode=3)),
+            point(60_000,101.0,raw(fuel=10.1,mode=3)))
+        val b = PhevTripAnalysis.analyze(p,null)!!
+        assertEquals(0.1,b.fuelLiters!!,1e-8); assertNull(b.totalKm)
+        assertNull(PhevTripAnalysis.analyze(p.map { it.copy(rawJson=raw(fuel=10.0)) },null))
+        assertNull(PhevTripAnalysis.analyze(p.reversed().mapIndexed { i, x ->
+            x.copy(timestamp=i*60_000L) },null)) // fuel reset
+    }
+    @Test fun chargeOverlapCannotExemptHevOrUnknownSampleOutsideCharge() {
+        for (mode in listOf(0,3,4,5)) {
+            val p = listOf(point(0,100.0,raw(ice=100,ev=200),100.0),
+                point(60_000,101.0,raw(ice=100,ev=201),100.15).copy(speed=0.0),
+                point(180_000,101.0,raw(mode=mode,ice=100,ev=201),100.15).copy(speed=0.0),
+                point(300_000,101.0,raw(ice=100,ev=201),100.15).copy(speed=0.0),
+                point(360_000,102.0,raw(ice=100,ev=202),100.30))
+            val b = PhevTripAnalysis.analyze(p,null,listOf(60_001L..61_001L,298_999L..299_999L))!!
+            assertEquals(2.0,b.evKm!!,1e-8)
+            org.junit.Assert.assertFalse(b.allElectricEvidence)
+            org.junit.Assert.assertTrue(PhevTripAnalysis.analyze(p,null,listOf(60_000L..300_000L))!!.allElectricEvidence)
+        }
+    }
+    @Test fun conflictingOdometerDuplicatesPreserveIndependentFuelRegardlessOfOrder() {
+        val p = listOf(point(0,100.0,raw(fuel=10.0,mode=3)),
+            point(60_000,101.0,raw(fuel=10.1,mode=3)),
+            point(60_000,101.5,raw(fuel=10.1,mode=3)),
+            point(120_000,102.0,raw(fuel=10.2,mode=3)))
+        val b = PhevTripAnalysis.analyze(p,null)!!
+        assertEquals(0.2,b.fuelLiters!!,1e-8)
+        assertNull(b.totalKm); assertNull(b.iceKm); assertNull(b.evKm); assertNull(b.evSharePct)
+        assertNull(b.fuelLPer100IceKm); assertNull(b.fuelLPer100TotalKm); assertNull(b.evKwhPer100EvKm)
+        org.junit.Assert.assertFalse(b.allElectricEvidence)
+        org.junit.Assert.assertTrue(b == PhevTripAnalysis.analyze(p.reversed(),null))
+    }
+    @Test fun conflictingDuplicatesNeverChooseBetweenDifferentFuelValues() {
+        val p = listOf(point(0,100.0,raw(fuel=10.0)),
+            point(60_000,101.0,raw(fuel=10.1)),
+            point(60_000,101.5,raw(fuel=10.15)),
+            point(120_000,102.0,raw(fuel=10.2)))
+        assertNull(PhevTripAnalysis.analyze(p,null))
+        assertNull(PhevTripAnalysis.analyze(p.reversed(),null))
+    }
+    @Test fun missingFuelInDuplicateDoesNotOverrideAnAgreeingObservation() {
+        val p = listOf(point(0,100.0,raw(fuel=10.0)), point(0,100.5,"{}"),
+            point(60_000,101.0,raw(fuel=10.1)),
+            point(120_000,102.0,"{}"), point(120_000,102.5,raw(fuel=10.2)))
+        val b = PhevTripAnalysis.analyze(p,null)!!
+        assertEquals(0.2,b.fuelLiters!!,1e-8); assertNull(b.totalKm)
+        org.junit.Assert.assertTrue(b == PhevTripAnalysis.analyze(p.reversed(),null))
+    }
+    @Test fun duplicateConflictDoesNotBypassFuelResetOrPlausibility() {
+        for (middle in listOf(9.9,100.0,-1.0)) {
+            val p = listOf(point(0,100.0,raw(fuel=10.0)),
+                point(60_000,101.0,raw(fuel=middle)),
+                point(60_000,101.5,raw(fuel=middle)),
+                point(120_000,102.0,raw(fuel=10.2)))
+            assertNull(PhevTripAnalysis.analyze(p,null))
+            assertNull(PhevTripAnalysis.analyze(p.reversed(),null))
+        }
+    }
+    @Test fun duplicateConflictWithoutFuelEndpointsOrPositiveFuelHasNoCard() {
+        val p = listOf(point(0,100.0,"{}"),
+            point(60_000,101.0,raw(fuel=10.1)), point(60_000,101.5,raw(fuel=10.1)),
+            point(120_000,102.0,raw(fuel=10.2)))
+        assertNull(PhevTripAnalysis.analyze(p,null))
+        assertNull(PhevTripAnalysis.analyze(p.map { it.copy(rawJson=raw(fuel=10.0)) },null))
+        assertNull(PhevTripAnalysis.analyze(p.drop(1).dropLast(1),null))
+    }
+
 }

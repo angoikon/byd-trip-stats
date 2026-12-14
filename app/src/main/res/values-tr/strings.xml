@@ -266,6 +266,7 @@
     <string name="phev_fuel_consumption_ice_label">Yakıt tüketimi (motor km)</string>
     <string name="phev_fuel_consumption_combined_label">Yakıt tüketimi (tüm yolculuk)</string>
     <string name="phev_ev_consumption_label">Elektrik tüketimi (EV km)</string>
+    <string name="phev_ev_consumption_observed_label">Elektrik tüketimi (yalnızca kaydedilen EV bölümleri)</string>
     <string name="phev_breakdown_hint">Yolculuk sırasında kaydedilen aracın kendi EV/motor kilometre ve yakıt sayaçlarına göre ayrılır</string>
 
     <!-- Export dialog -->

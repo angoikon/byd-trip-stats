@@ -268,5 +268,6 @@ object TripReport {
         putNum("fuelLPer100TotalKm",  p.fuelLPer100TotalKm)
         putNum("evKwhPer100EvKm",     p.evKwhPer100EvKm)
         put("distanceEstimated",      p.distanceEstimated)
+        put("evEnergyPartial",       p.evEnergyPartial)
     }
 }

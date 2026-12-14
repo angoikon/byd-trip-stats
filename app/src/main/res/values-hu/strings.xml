@@ -263,6 +263,7 @@
     <string name="phev_fuel_consumption_ice_label">Üzemanyag-fogyasztás (motoros km)</string>
     <string name="phev_fuel_consumption_combined_label">Üzemanyag-fogyasztás (teljes út)</string>
     <string name="phev_ev_consumption_label">Áramfogyasztás (EV km)</string>
+    <string name="phev_ev_consumption_observed_label">Elektromos fogyasztás (csak rögzített EV-szakaszok)</string>
     <string name="phev_breakdown_hint">Az autó saját, az út során rögzített EV/motor kilométer- és üzemanyagszámlálói alapján felosztva</string>
 
     <!-- Export dialog -->

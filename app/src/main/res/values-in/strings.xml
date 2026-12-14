@@ -263,6 +263,7 @@
     <string name="phev_fuel_consumption_ice_label">Konsumsi bahan bakar (km mesin)</string>
     <string name="phev_fuel_consumption_combined_label">Konsumsi bahan bakar (seluruh perjalanan)</string>
     <string name="phev_ev_consumption_label">Konsumsi listrik (km EV)</string>
+    <string name="phev_ev_consumption_observed_label">Konsumsi listrik (hanya segmen EV yang tercatat)</string>
     <string name="phev_breakdown_hint">Dipisahkan dari penghitung jarak EV/mesin dan bahan bakar milik mobil yang dicatat selama perjalanan</string>
 
     <!-- Export dialog -->

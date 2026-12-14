@@ -266,6 +266,7 @@
     <string name="phev_fuel_consumption_ice_label">Brændstofforbrug (motor-km)</string>
     <string name="phev_fuel_consumption_combined_label">Brændstofforbrug (hele turen)</string>
     <string name="phev_ev_consumption_label">Strømforbrug (EV-km)</string>
+    <string name="phev_ev_consumption_observed_label">Elforbrug (kun registrerede EV-strækninger)</string>
     <string name="phev_breakdown_hint">Opdelt ud fra bilens egne EV-/motorkilometer- og brændstoftællere, der er registreret under turen</string>
 
     <!-- Export dialog -->

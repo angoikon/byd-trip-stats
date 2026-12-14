@@ -519,7 +519,7 @@ function renderReport(rep) {
       rRow('Fuel used',    rNum(p.fuelLiters, 2, 'L')),
       rRow('Fuel (ICE km)',   (p.distanceEstimated === true && p.fuelLPer100IceKm != null ? '≈ ' : '') + rNum(p.fuelLPer100IceKm, 1, 'L/100km')),
       rRow('Fuel (combined)', rNum(p.fuelLPer100TotalKm, 1, 'L/100km')),
-      rRow('EV consumption (estimate)',  rNum(p.evKwhPer100EvKm, 2, 'kWh/100km')),
+      rRow(p.evEnergyPartial === true ? 'EV consumption (observed intervals)' : 'EV consumption (estimate)',  rNum(p.evKwhPer100EvKm, 2, 'kWh/100km')),
     ], p.evSharePct == null ? 'Distance split unavailable; known fuel totals are shown independently.' : p.distanceEstimated === true ? 'Approximate distance split from coarse counters or driving mode and fuel signals.' : 'Derived from the trip’s fuel and ICE counters.', bar));
   }
 

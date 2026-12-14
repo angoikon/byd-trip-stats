@@ -353,7 +353,7 @@ fun TripOverviewTab(
                         } ?: "-"
                     )
                     DetailRow(
-                        stringResource(R.string.phev_ev_consumption_label),
+                        stringResource(if (phev.evEnergyPartial) R.string.phev_ev_consumption_observed_label else R.string.phev_ev_consumption_label),
                         phev.evKwhPer100EvKm?.let {
                             "≈ ${String.format("%.2f", unitSystem.convertEfficiency(it))} ${unitSystem.consumptionUnit}"
                         } ?: "-"

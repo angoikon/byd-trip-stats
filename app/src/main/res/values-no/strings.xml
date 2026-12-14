@@ -266,6 +266,7 @@
     <string name="phev_fuel_consumption_ice_label">Drivstofforbruk (motor-km)</string>
     <string name="phev_fuel_consumption_combined_label">Drivstofforbruk (hele turen)</string>
     <string name="phev_ev_consumption_label">Strømforbruk (EV-km)</string>
+    <string name="phev_ev_consumption_observed_label">Strømforbruk (kun registrerte EV-strekninger)</string>
     <string name="phev_breakdown_hint">Fordelt basert på bilens egne EV-/motorkilometer- og drivstofftellere som ble registrert under turen</string>
 
     <!-- Export dialog -->

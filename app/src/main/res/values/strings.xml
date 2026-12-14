@@ -268,6 +268,7 @@
     <string name="phev_fuel_consumption_ice_label">Fuel consumption (engine km)</string>
     <string name="phev_fuel_consumption_combined_label">Fuel consumption (whole trip)</string>
     <string name="phev_ev_consumption_label">Electric consumption (EV km)</string>
+    <string name="phev_ev_consumption_observed_label">Electric consumption (recorded EV intervals only)</string>
     <string name="phev_breakdown_hint">Split from the car\'s own EV/engine mileage and fuel counters recorded during the trip</string>
 
     <!-- Export dialog -->

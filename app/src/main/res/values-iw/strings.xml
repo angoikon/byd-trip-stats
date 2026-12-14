@@ -263,6 +263,7 @@
     <string name="phev_fuel_consumption_ice_label">צריכת דלק (ק״מ מנוע)</string>
     <string name="phev_fuel_consumption_combined_label">צריכת דלק (כל הנסיעה)</string>
     <string name="phev_ev_consumption_label">צריכת חשמל (ק״מ EV)</string>
+    <string name="phev_ev_consumption_observed_label">צריכת חשמל (מקטעי EV מתועדים בלבד)</string>
     <string name="phev_breakdown_hint">מחולק לפי מוני הק״מ של ה-EV/מנוע ומוני הדלק של הרכב עצמו שנרשמו במהלך הנסיעה</string>
 
     <!-- Export dialog -->

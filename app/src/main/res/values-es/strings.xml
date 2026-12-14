@@ -266,6 +266,7 @@
     <string name="phev_fuel_consumption_ice_label">Consumo de combustible (km con motor)</string>
     <string name="phev_fuel_consumption_combined_label">Consumo de combustible (todo el viaje)</string>
     <string name="phev_ev_consumption_label">Consumo eléctrico (km EV)</string>
+    <string name="phev_ev_consumption_observed_label">Consumo eléctrico (solo tramos EV registrados)</string>
     <string name="phev_breakdown_hint">Calculado a partir de los propios contadores de kilometraje EV/motor y de combustible del coche registrados durante el viaje</string>
 
     <!-- Export dialog -->
