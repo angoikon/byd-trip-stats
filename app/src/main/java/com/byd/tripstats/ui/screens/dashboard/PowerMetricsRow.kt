@@ -143,7 +143,7 @@ fun PowerMetricsRow(
     val selectedCar by prefs.selectedCarConfig.collectAsState(initial = prefs.getCachedSelectedCarConfig())
     val batteryRemainingKwh = remainingKwhForTile(
         rawKwh = vehicleSnapshot?.powerBatteryRemainPowerEV ?: telemetry.batteryRemainPowerEV,
-        socPercent = telemetry.socPanel.takeIf { it > 0 }?.toDouble() ?: telemetry.soc,
+        socPercent = com.byd.tripstats.data.config.BatteryEnergyPolicy.rangeSoc(telemetry.soc, telemetry.socPanel.toDouble(), selectedCar?.isPhev == true) ?: Double.NaN,
         car = selectedCar,
     )
     val (batteryValue, batteryUnit) = batteryReadoutValueUnit(
