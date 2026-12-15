@@ -1149,7 +1149,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             // practice — the live/restore tiers all resolve to a positive rate) → 0 rather than
             // NaN/Infinity.
             projectionWhPerKm(whPerKm, baselineWhPerKm, isPhev, referenceWhPerKm)
-                ?.let { (remainingEnergyWh / it).coerceAtLeast(0.0) }
+                ?.let { rate -> (remainingEnergyWh / rate).takeIf { it.isFinite() && it >= 0.0 } }
                 ?: 0.0
 
         /**
@@ -1168,6 +1168,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             // ICE-gated upstream, so a genuinely-below-rated EV rate is real and may project
             // above the SoC-scaled catalog figure; the fractional floor only catches the
             // residual dilution on trips/firmware without fuel signals.
+            if (!whPerKm.isFinite() || (isPhev && !baselineWhPerKm.isFinite())) return null
             val phevFloored =
                 if (isPhev) maxOf(whPerKm, baselineWhPerKm * PHEV_BASELINE_FLOOR_FRACTION)
                 else whPerKm
@@ -1179,7 +1180,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             // the reference (a climb) is left alone, so the pessimistic "burning faster than
             // rated" signal is never dampened. Absent a reference it's a no-op.
             val optimismFloored =
-                if (referenceWhPerKm != null && referenceWhPerKm > 0.0)
+                if (referenceWhPerKm != null && referenceWhPerKm.isFinite() && referenceWhPerKm > 0.0)
                     maxOf(phevFloored, OPTIMISM_CAP * referenceWhPerKm)
                 else phevFloored
             // Sanity floor against a *small-positive* rate exploding the quotient. totalDischarge
@@ -1224,15 +1225,9 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             packKwh: Double? = null,
             evReserveSocPct: Double? = null,
         ): Double {
-            if (isPhev && bmsRemainingEvKwh != null &&
-                bmsRemainingEvKwh > 0.0 && bmsRemainingEvKwh <= batteryKwh
-            ) {
-                return bmsRemainingEvKwh * 1000.0
-            }
-            if (isPhev && packKwh != null && evReserveSocPct != null) {
-                return (packKwh * 1000.0 * ((socPercent - evReserveSocPct) / 100.0)).coerceAtLeast(0.0)
-            }
-            return (batteryKwh * 1000.0 * (socPercent / 100.0)).coerceAtLeast(0.0)
+            return (com.byd.tripstats.data.config.BatteryEnergyPolicy.projectionKwh(
+                batteryKwh, socPercent, bmsRemainingEvKwh, isPhev, packKwh, evReserveSocPct
+            ) ?: 0.0) * 1000.0
         }
 
         /**
@@ -1723,7 +1718,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
         val baselineWhPerKm = car?.referenceConsumptionKwhPer100km
             ?.times(10.0)
             ?: FALLBACK_BASELINE_WH_PER_KM
-        val effectiveSoc = telemetry.soc.takeIf { it > 0 } ?: telemetry.socPanel.toDouble()
+        val effectiveSoc = com.byd.tripstats.data.config.BatteryEnergyPolicy.rangeSoc(telemetry.soc, telemetry.socPanel.toDouble(), car?.isPhev == true) ?: Double.NaN
         val isPhev = car?.isPhev == true
         // For PHEVs prefer the BMS's own remaining-EV-energy reading over
         // capacity × SoC, which overstates EV-usable energy near the
@@ -2567,7 +2562,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                         energySamples.removeAt(0)
                     }
 
-                    val effectiveSoc = telemetry.soc.takeIf { it > 0 } ?: telemetry.socPanel.toDouble()
+                    val effectiveSoc = com.byd.tripstats.data.config.BatteryEnergyPolicy.rangeSoc(telemetry.soc, telemetry.socPanel.toDouble(), currentCarConfig()?.isPhev == true) ?: 0.0
                     val (projectedRange, projectionWhPerKm, model) = projectRange(telemetry)
 
                     _tripDataPoints.value = _tripDataPoints.value + RangeDataPoint(
@@ -3019,7 +3014,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                     val rate = emaStep(replayedWhPerKm, pointRate.whPerKm)
                     replayedWhPerKm = rate
                     lastModel = pointRate.model
-                    val pointSoc = dp.soc.takeIf { it > 0 } ?: dp.socPanel.toDouble()
+                    val pointSoc = com.byd.tripstats.data.config.BatteryEnergyPolicy.rangeSoc(dp.soc, dp.socPanel.toDouble(), isPhevCar) ?: Double.NaN
                     // Match the live path's numerator exactly: for PHEVs prefer the BMS's own
                     // remaining-EV-energy reading (persisted per point since DB v10), which nets
                     // out the charge-sustaining reserve, over capacity × SoC. Pre-v10 / BEV /
@@ -3039,7 +3034,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                         else null
                     RangeDataPoint(
                         distanceKm             = dKm,
-                        soc                    = pointSoc,
+                        soc                    = pointSoc.takeIf { it.isFinite() } ?: 0.0,
                         electricDrivingRangeKm = dp.electricDrivingRangeKm,
                         projectedRangeKm       = projected,
                         isStabilised           = pointRate.model != RangeModel.BASELINE,

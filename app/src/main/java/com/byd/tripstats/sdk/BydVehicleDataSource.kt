@@ -567,15 +567,21 @@ data class VehicleTelemetrySnapshot(
     val wifiSsid: String = "",
 ) {
     private fun estimateSohFromBodyworkCapacity(carConfig: CarConfig?): Double? {
+        // These corrected pack profiles have no verified cell count. Keep the legacy count
+        // for existing displays, but do not derive SOH from it.
+        if (carConfig?.id in setOf(
+                "BYD_SEAL_U_DM_I_COMFORT", "BYD_SEALION_5_DMI_COMFORT", "BYD_SEALION_5_DMI_DESIGN"
+            )) return null
         val capacityAh = bodyworkBatteryCapacity?.toDouble()?.takeIf { it > 0.0 } ?: return null
         val batteryKwh = carConfig?.batteryKwh?.takeIf { it > 0.0 } ?: return null
         val cellCount = carConfig.cellCount.takeIf { it > 0 } ?: return null
         val nominalCapacityAh = (batteryKwh * 1000.0) / (cellCount * BYD_BLADE_REFERENCE_CELL_VOLTAGE)
-        return ((capacityAh / nominalCapacityAh) * 100.0)
-            .coerceIn(50.0, 100.0)
+        return com.byd.tripstats.data.config.BatteryEnergyPolicy.estimatedSoh((capacityAh / nominalCapacityAh) * 100.0)
     }
 
     private fun estimateSohFromRemainingEnergy(carConfig: CarConfig?): Double? {
+        // PHEV remaining EV energy excludes reserve: it cannot establish full-pack SOH.
+        if (carConfig?.isPhev == true) return null
         val remainingKwh = powerBatteryRemainPowerEV?.takeIf { it > 0.0 } ?: return null
         val batteryKwh = carConfig?.batteryKwh?.takeIf { it > 0.0 } ?: return null
         val socPercent = statisticSocBms
@@ -586,8 +592,7 @@ data class VehicleTelemetrySnapshot(
             ?.takeIf { it in 1.0..100.0 }
             ?.div(100.0)
             ?: return null
-        return ((remainingKwh / normalizedSoc) / batteryKwh * 100.0)
-            .coerceIn(50.0, 100.0)
+        return com.byd.tripstats.data.config.BatteryEnergyPolicy.estimatedSoh((remainingKwh / normalizedSoc) / batteryKwh * 100.0)
     }
 
     fun asSchemaMap(): Map<String, Any?> {
@@ -625,18 +630,19 @@ data class VehicleTelemetrySnapshot(
 
     fun toTelemetry(carConfig: CarConfig? = null): VehicleTelemetry {
         val batteryKwh = carConfig?.batteryKwh ?: 0.0
-        val fallbackSoh = statisticBatterySoh
-            ?: estimateSohFromBodyworkCapacity(carConfig)
-            ?: estimateSohFromRemainingEnergy(carConfig)
-        val inferredSoh = (batterySoh ?: fallbackSoh?.toInt())?.coerceIn(0, 100)
-        val inferredSohEstimated = sohEstimated ||
-            (batterySoh == null && statisticBatterySoh == null && fallbackSoh != null)
+        val directSoh = batterySoh?.takeIf { it in 1..100 }
+        val statisticSoh = statisticBatterySoh?.takeIf { it.isFinite() && it in 1.0..100.0 }
+        val estimatedSoh = if (directSoh == null && statisticSoh == null)
+            estimateSohFromBodyworkCapacity(carConfig) ?: estimateSohFromRemainingEnergy(carConfig)
+            else null
+        val inferredSoh = directSoh ?: statisticSoh?.toInt() ?: estimatedSoh?.toInt()
+        val inferredSohEstimated = inferredSoh != null && (sohEstimated || estimatedSoh != null)
         val panelSoc = statisticElecPercentageValue
             ?.takeIf { it in 0.0..100.0 }
             ?: instrumentBatteryPercent?.takeIf { it in 0.0..100.0 }
             ?: statisticSocBatteryPct?.takeIf { it in 0.0..100.0 }
         val derivedBmsSoc = powerBatteryRemainPowerEV
-            ?.takeIf { batteryKwh > 0.0 }
+            ?.takeIf { carConfig?.isPhev != true && batteryKwh.isFinite() && batteryKwh > 0.0 && it.isFinite() && it > 0.0 }
             ?.let { (it / batteryKwh) * 100.0 }
             ?.takeIf { it in 0.0..100.0 }
         val directBmsSoc = statisticSocBms
@@ -831,7 +837,7 @@ data class VehicleTelemetrySnapshot(
             statisticCellTempMin = statisticCellTempMin,
             statisticCellTempMax = statisticCellTempMax,
             statisticCellTempAvg = statisticCellTempAvg,
-            statisticBatterySoh = (statisticBatterySoh ?: fallbackSoh)?.coerceIn(0.0, 100.0),
+            statisticBatterySoh = statisticSoh ?: directSoh?.toDouble() ?: estimatedSoh,
             statisticSocBms = effectiveBmsSoc ?: statisticSocBms,
             statisticAvailPower = statisticAvailPower,
             probeValues = probeValues,
