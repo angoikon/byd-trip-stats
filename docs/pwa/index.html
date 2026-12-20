@@ -2036,7 +2036,21 @@ function normCharge(s) {
     odo: +s.startOdometer > 0 ? +s.startOdometer : null,
     fav: !!+s.isFavourite,
     dc: +s.peakKw > 22,
+    // What the car measured arriving; null when it couldn't say (a Reconstructed charge, say).
+    received: s.energyReceivedKwh != null ? +s.energyReceivedKwh : null,
+    ...chargeCost(s),
   };
+}
+
+/**
+ * A charge's cost as the app's charge card shows it: the price entered on the charge, or else its
+ * kWh added at the global tariff, an estimate. The car works both out (/api/charges). A backup has
+ * the entered prices but no settings, so no tariff: there a charge without a price has no cost.
+ */
+function chargeCost(s) {
+  if (s.cost !== undefined) return { cost: s.cost != null ? +s.cost : null, costEst: !!s.costEstimated };
+  const price = s.pricePerKwh != null ? +s.pricePerKwh : null;
+  return { cost: price != null ? price * (+s.kwhAdded || 0) : null, costEst: false };
 }
 
 // ── Charges taken inside a trip ─────────────────────────────────────────────────
@@ -2121,6 +2135,8 @@ const CHARGE_SQL = () => `
          ${col('charging_sessions', 'isFavourite')},
          ${col('charging_sessions', 'startOdometer', 'NULL')},
          ${col('charging_sessions', 'batteryTempEnd', 'NULL')},
+         ${col('charging_sessions', 'energyReceivedKwh', 'NULL')},
+         ${col('charging_sessions', 'pricePerKwh', 'NULL')},
          kwhAdded, peakKw, avgKw, batteryTempStart
   FROM charging_sessions
   WHERE isActive = 0 AND endTime IS NOT NULL
@@ -2795,10 +2811,12 @@ function tripsCsv(list) {
 function chargesCsv(list) {
   return csvText(
     ['sessionId', 'start', 'end', 'durationMin', 'addedKwh', 'avgPowerKw', 'peakPowerKw', 'type',
-     'startBatteryPercent', 'endBatteryPercent', 'odometerKm', 'favourite'],
+     'startBatteryPercent', 'endBatteryPercent', 'odometerKm', 'favourite',
+     'receivedKwh', 'cost', 'costEstimated'],
     list.map(c => [c.id, csvTime(c.start), csvTime(c.end), csvNum(c.durMs / 60000, 1), csvNum(c.kwh, 2),
       c.avg > 0 ? csvNum(c.avg, 1) : '', c.peak > 0 ? csvNum(c.peak, 1) : '', c.peak > 0 ? (c.dc ? 'DC' : 'AC') : '',
-      csvNum(c.socStart, 1), csvNum(c.socEnd, 1), csvNum(c.odo, 1), yesNo(c.fav)]));
+      csvNum(c.socStart, 1), csvNum(c.socEnd, 1), csvNum(c.odo, 1), yesNo(c.fav),
+      csvNum(c.received, 2), csvNum(c.cost, 2), c.cost != null ? yesNo(c.costEst) : '']));
 }
 /** "trips_2026-08-01_2026-08-31.csv": the days the list covers. */
 function downloadListCsv(kind) {

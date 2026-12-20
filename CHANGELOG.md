@@ -4,11 +4,15 @@
 >
 > **On Essentials, the trip can now sit on the right of the top card, with the picture of your car on the left**, so on a right-hand-drive car the range and the trip's figures are on the driver's side: *Settings → Preferences → Appearance → Trip side*.
 >
+> **The web companion's Charging CSV now has what each charge cost and the energy the car measured coming in**, for anyone who keeps their charging records in a spreadsheet.
+>
 > **The built-in Tailscale is updated to version 1.106.7**, with Tailscale's security fixes since 1.102.4, so the Tailscale admin console no longer marks the car *Security update available*. There is nothing to do: after the update the car switches to the new version by itself and keeps its name, its address and its HTTPS link.
 
 ### Added
 
 - **Essentials: the trip on the right, for a right-hand-drive car** — *Settings → Preferences → Appearance → Trip side* picks which side of the top card the trip takes, with its tabs, range, figures and controls: **Left**, as before, or **Right**. The picture of your car takes the other side, fading into the card as before, with its name in the outer top corner. On a right-hand-drive car, Right brings the range and the trip's figures to the driver's side, as Classic's *Range chart side* does for its chart. A driver in the UK asked for it. Inside the trip's side nothing moves: the range stays to the left of the figures. The picture isn't mirrored, as its badges and number plate would read backwards, so on the left the car faces the card's edge. The setting shows only while Essentials is the layout in use, and a settings backup carries it. Split screen, which shows no picture, is unchanged. In Hebrew, which reads right to left, the trip has always sat on the right, and it stays there until you choose.
+
+- **Web companion: the Charging CSV has each charge's cost and the energy the car received** — the **CSV** button on **Charging** saves three more columns, after the ones it had, so a spreadsheet built on the old layout still lines up. **receivedKwh** is the energy the car measured coming in, the charge's *kWh received* in the app, and stays empty where the car couldn't measure it, as on a *Reconstructed* charge. **cost** is the cost the charge's card in the app shows: the price you entered on the charge, or else its kWh added at your tariff. **costEstimated** says *yes* when the cost is that tariff estimate rather than a price you entered, so the charges still to be priced stand out. A backup opened with **Load DB** carries no settings, so there only the charges you entered a price on have a cost.
 
 ### Changed
 

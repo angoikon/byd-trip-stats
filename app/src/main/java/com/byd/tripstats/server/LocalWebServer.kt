@@ -646,11 +646,21 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
 
     // ── API — charging ─────────────────────────────────────────────────────────
 
+    /**
+     * Every completed charge. `cost` is the one the charge's card in the app shows
+     * (ChargingSessionCard): the price entered on the charge, or else its kWh added at the global
+     * tariff, which `costEstimated` marks; with neither there is no cost. The companion can't work
+     * out the estimate itself, since the tariff is a setting and a backup carries no settings.
+     */
     private fun serveCharges(): Response {
         val json = runBlocking(Dispatchers.IO) {
             val sessions = db.chargingSessionDao().getAllCompletedSessions()
+            val tariff = PreferencesManager(context).getCachedElectricityPrice()
             JSONArray().also { arr ->
                 for (s in sessions) arr.put(JSONObject().apply {
+                    val estimate = if (s.explicitCost == null && tariff > 0.0) (s.kwhAdded ?: 0.0) * tariff else null
+                    put("cost",            s.explicitCost ?: estimate ?: JSONObject.NULL)
+                    put("costEstimated",   estimate != null)
                     put("id",              s.id)
                     put("startTime",       s.startTime)
                     put("endTime",         s.endTime)
