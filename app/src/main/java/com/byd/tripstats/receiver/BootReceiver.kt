@@ -7,6 +7,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.byd.tripstats.BydStatsApplication
 import com.byd.tripstats.adb.AdbPermissionManager
+import com.byd.tripstats.sdk.DiLink5Platform
 import com.byd.tripstats.service.ServiceRestarterJobService
 import com.byd.tripstats.service.VehicleTelemetryService
 import com.byd.tripstats.util.DiagLog
@@ -145,7 +146,7 @@ class BootReceiver : BroadcastReceiver() {
 
             // ── ACC_OFF / POWER_DISCONNECTED: idle path, no restart re-arming ──
             // Schedule the 90-min off-state keepalive chain and send one MCU
-            // keepalive — but do NOT start the service or schedule any periodic
+            // keepalive (not on DiLink-5) — but do NOT start the service or schedule any periodic
             // restart sources. The existing service (if still running from the
             // trip) will detect carOff+notCharging and self-stop after 5 min.
             // Re-arming restart kicks here would defeat that self-stop and
@@ -154,7 +155,15 @@ class BootReceiver : BroadcastReceiver() {
                 action == "com.byd.accmode.ACC_MODE_CHANGED" ||
                 action == Intent.ACTION_POWER_DISCONNECTED
             if (isOffEvent) {
-                if (action == "com.byd.action.ACC_OFF" || action == "com.byd.accmode.ACC_MODE_CHANGED") {
+                val isAccOff = action == "com.byd.action.ACC_OFF" || action == "com.byd.accmode.ACC_MODE_CHANGED"
+                // Not on DiLink-5: the car owns the head unit's sleep there, and the app sends it no
+                // power commands. The MCU keepalive goes through the power device, never exercised on
+                // DiLink-5, and the chain's RTC_WAKEUP alarm would wake the sleeping unit at +90 min
+                // only for OffStateKeepaliveReceiver to cancel itself. Logged to see whether a
+                // DiLink-5 car delivers this broadcast at all.
+                if (isAccOff && DiLink5Platform.isDiLink5) {
+                    DiagLog.event(appContext, TAG, "DiLink-5 — no MCU keepalive or keepalive chain on $action")
+                } else if (isAccOff) {
                     val offStateMode = PreferencesManager(appContext).getCachedOffStateMode()
                     val pending = goAsync()
                     CoroutineScope(Dispatchers.IO).launch {

@@ -9,6 +9,8 @@
 > **Plug-in hybrid owners can now help make the app's hybrid figures right.** With *Enable compatibility probing* on (*Settings → App → Vehicle Compatibility*), trips on a DiLink-3 PHEV record whether the car is driving on electricity or with its engine, the engine's rpm and the EV/HEV mode as the car reports it, and `diag.log` notes them, so a few drives and one log show what a DM-i really reports. With probing off, as it is unless you turn it on, nothing is recorded. Nothing changes on screen yet.
 >
 > **The built-in Tailscale is updated to version 1.106.7**, with Tailscale's security fixes since 1.102.4, so the Tailscale admin console no longer marks the car *Security update available*. There is nothing to do: after the update the car switches to the new version by itself and keeps its name, its address and its HTTPS link. **Settings → Tailscale now shows the version the car is running**, to set beside what the admin console says.
+>
+> **On DiLink-5, the app no longer has any switch-off routine that asks the car to wake.** The one it had was meant for DiLink-3, and it probably never ran on a DiLink-5 car, but now it can't.
 
 ### Added
 
@@ -34,6 +36,10 @@
 - **Tailscale 1.102.4 → 1.106.7** — the Tailscale built into the app (for remote access to the web companion and ADB) is rebuilt from Tailscale's 1.106.7 release, with the same trimmed set of features as before. Tailscale has published security bulletins TS-2026-011 to TS-2026-019 since 1.102.4, and the admin console flags every machine still on an older version. Only one of them reached the app's build: **TS-2026-013**, eMudhra certificates whose private keys leaked and that were still trusted, fixed in the newer Go the daemon is now built with. That affects the daemon's own encrypted connections, such as the one that fetches the HTTPS certificate; the traffic between your devices was never at risk. The others don't apply: Tailscale SSH and the Kubernetes parts aren't in the app's build, the car is no subnet router, and the two `tailscale serve` issues need a set-up the app doesn't use.
   - After the update, the app replaces the daemon at its next start and restarts it once, so the car drops off your tailnet for a few seconds. If you are connected to the car over Tailscale at that moment, through the web companion or `adb connect`, reconnect.
   - The app is 0.17 MB larger.
+
+### Fixed
+
+- **DiLink-5: the app asks the car for nothing at switch-off** — when the car announces that it has been switched off, the app sends it one wake-up and sets a timer that checks on it every 90 minutes, a DiLink-3 routine that keeps the Wi-Fi up and catches a charge that starts with the car off. On DiLink-5 the car alone decides when the head unit sleeps, and the app sends it no power commands; this was the one path that still could. It now does neither there, and `diag.log` notes `DiLink-5 — no MCU keepalive or keepalive chain` instead. BYD stops the app within seconds of switch-off on DiLink-5, so the announcement may never have reached it, and nothing measurable is expected to change; the point is that the app gives a parked DiLink-5 car no reason to wake. A Sealion 7 owner's question about overnight battery drain prompted the check.
 
 ## [2.22.0] - 2026-Dec-14
 
