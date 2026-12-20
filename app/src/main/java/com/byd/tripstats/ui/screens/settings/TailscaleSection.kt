@@ -171,6 +171,16 @@ internal fun TailscaleSection(context: Context, scope: CoroutineScope) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        // The running daemon's release, to set beside the admin console's
+                        // "Update available": a daemon left over from before an app update shows here.
+                        status.version?.let { version ->
+                            Text(
+                                stringResource(R.string.tailscale_version, version),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
+                        }
                     }
                     TailscaleManager.State.NEEDS_ADB ->
                         StatusLine(Icons.Filled.Warning, stringResource(R.string.tailscale_needs_adb), MaterialTheme.colorScheme.error)

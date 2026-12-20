@@ -592,6 +592,7 @@
     <string name="tailscale_error">Something went wrong. Check the instructions below and try again.</string>
     <string name="tailscale_connected">Connected as %1$s</string>
     <string name="tailscale_reachable_hint">Web companion: http://%1$s:8888 · ADB: adb connect %1$s:5555</string>
+    <string name="tailscale_version" translatable="false">Tailscale %1$s</string>
     <string name="tailscale_needs_adb">Needs the one-time ADB authorisation first — the same one instant telemetry uses. Set that up in App Management, then come back.</string>
     <string name="tailscale_signin_phone">Sign in with your phone</string>
     <string name="tailscale_scan_instructions">Scan this with your phone\'s camera, then sign into Tailscale in the browser it opens. The car joins your network as soon as you approve it — nothing to type here.</string>

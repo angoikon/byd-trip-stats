@@ -78,6 +78,14 @@ internal fun isTailnetAddress(host: String): Boolean {
 }
 
 /**
+ * The release number in the daemon's `Version`, as the admin console shows it: `1.106.7` from our
+ * own build's `1.106.7-dev20261216-td2641f8fb-dirty`, or from an official `1.106.7-t…-g…`.
+ * Null when the daemon gave none.
+ */
+internal fun shortTailscaleVersion(raw: String?): String? =
+    raw?.trim()?.substringBefore('-')?.takeIf { it.isNotEmpty() }
+
+/**
  * Puts the head unit on the user's Tailscale network, so the web companion and ADB are reachable
  * from anywhere rather than only from the home Wi-Fi.
  *
@@ -242,6 +250,11 @@ object TailscaleManager {
         val dnsName: String? = null,
         /** `https://<dnsName>/` while the daemon is terminating TLS for the companion. */
         val httpsUrl: String? = null,
+        /**
+         * Release of the daemon that answered, e.g. `1.106.7`. The running one, not the file in
+         * the APK: a daemon left over from before an update shows its own, older number.
+         */
+        val version: String? = null,
     )
 
     private val _status = MutableStateFlow(Status(State.STOPPED))
@@ -338,7 +351,7 @@ object TailscaleManager {
         if (running != null && running.state != State.ERROR) {
             if (!replaced && launchCurrent) {
                 // Already up (the daemon outlives our process), so don't restart and drop the tailnet.
-                diag(context, "start: daemon already up, state=${running.state} ip=${running.ip}")
+                diag(context, "start: daemon already up, state=${running.state} ip=${running.ip} version=${running.version}")
                 return@withContext publish(running)
             }
             // The process in memory is still the previous build. The CLI on disk is the new one, so
@@ -347,7 +360,7 @@ object TailscaleManager {
             // Same for an older launch line: the daemon would carry on without what it now adds.
             diag(
                 context,
-                if (replaced) "start: daemon is the previous build — restarting it to pick up the update"
+                if (replaced) "start: daemon is the previous build (version=${running.version}) — restarting it to pick up the update"
                 else "start: daemon was launched by an older version — restarting it once for the new launch line",
             )
         }
@@ -389,7 +402,7 @@ object TailscaleManager {
             kotlinx.coroutines.delay(600)
             val s = queryStatus(context)
             if (s != null) {
-                diag(context, "start: daemon answered on poll ${attempt + 1}, state=${s.state}")
+                diag(context, "start: daemon answered on poll ${attempt + 1}, state=${s.state} version=${s.version}")
                 return@withContext publish(s)
             }
         }
@@ -896,6 +909,7 @@ object TailscaleManager {
             val httpsUrl = dnsName
                 ?.takeIf { backend == "Running" && isHttpsEnabled(context) }
                 ?.let { "https://$it/" }
+            val version = shortTailscaleVersion(o.optString("Version"))
             when (backend) {
                 "Running" -> Status(State.RUNNING, ip, host, dnsName = dnsName, httpsUrl = httpsUrl)
                 // An AuthURL while logged out means a browser sign-in is already in flight — the
@@ -906,7 +920,7 @@ object TailscaleManager {
                 "Starting" -> Status(State.STARTING, ip, host, dnsName = dnsName)
                 "Stopped" -> Status(State.STOPPED, ip, host, dnsName = dnsName)
                 else -> Status(State.ERROR, ip, host, detail = backend, dnsName = dnsName)
-            }
+            }.copy(version = version)
         } catch (e: Exception) {
             Log.w(TAG, "status parse failed: ${e.message}")
             null
