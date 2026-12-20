@@ -6,7 +6,7 @@
 >
 > **The web companion's Charging CSV now has what each charge cost and the energy the car measured coming in**, for anyone who keeps their charging records in a spreadsheet.
 >
-> **Plug-in hybrid owners can now help make the app's hybrid figures right.** On DiLink 3, trips record whether the car is driving on electricity or with its engine, the engine's rpm and the EV/HEV mode as the car reports it, and `diag.log` notes them, so a few drives and one log show what a DM-i really reports. Nothing changes on screen yet.
+> **Plug-in hybrid owners can now help make the app's hybrid figures right.** With *Enable compatibility probing* on (*Settings → App → Vehicle Compatibility*), trips on a DiLink-3 PHEV record whether the car is driving on electricity or with its engine, the engine's rpm and the EV/HEV mode as the car reports it, and `diag.log` notes them, so a few drives and one log show what a DM-i really reports. With probing off, as it is unless you turn it on, nothing is recorded. Nothing changes on screen yet.
 >
 > **The built-in Tailscale is updated to version 1.106.7**, with Tailscale's security fixes since 1.102.4, so the Tailscale admin console no longer marks the car *Security update available*. There is nothing to do: after the update the car switches to the new version by itself and keeps its name, its address and its HTTPS link. **Settings → Tailscale now shows the version the car is running**, to set beside what the admin console says.
 
@@ -16,16 +16,16 @@
 
 - **Web companion: the Charging CSV has each charge's cost and the energy the car received** — the **CSV** button on **Charging** saves three more columns, after the ones it had, so a spreadsheet built on the old layout still lines up. **receivedKwh** is the energy the car measured coming in, the charge's *kWh received* in the app, and stays empty where the car couldn't measure it, as on a *Reconstructed* charge. **cost** is the cost the charge's card in the app shows: the price you entered on the charge, or else its kWh added at your tariff. **costEstimated** says *yes* when the cost is that tariff estimate rather than a price you entered, so the charges still to be priced stand out. A backup opened with **Load DB** carries no settings, so there only the charges you entered a price on have a cost.
 
-- **Plug-in hybrids: trips record what the car reports about its engine and its EV/HEV mode** — on a PHEV with DiLink 3, the app now also reads, every second while it runs:
+- **Plug-in hybrids: trips record what the car reports about its engine and its EV/HEV mode** — with **Enable compatibility probing** on (*Settings → App → Vehicle Compatibility*), on a PHEV with DiLink 3, the app now also reads, every second while it runs:
   - the car's energy state, which reportedly tells driving on electricity from driving with the engine
   - the petrol engine's rpm
   - the EV and HEV lamps on the cluster, and the energy mode as the car reports it, before the app decodes it
   - whether the engine is charging the battery, and at how many kW
   - the car's stored EV/HEV preference
 
-  Each trip point keeps them. `diag.log` gets a `PHEV` line with them when the mode changes, when the car switches between electricity and engine (at most every 30 seconds, with a count of the switches in between), and every 5 minutes while driving or charging. Each line also carries the fuel and EV/engine mileage counters, the battery readings and the car's own EV and fuel range.
+  Each trip point keeps them, about 140 bytes more a point, roughly 0.2 MB per hour of driving. `diag.log` gets a `PHEV` line with them when the mode changes, when the car switches between electricity and engine (at most every 30 seconds, with a count of the switches in between), and every 5 minutes while driving or charging. Each line also carries the fuel and EV/engine mileage counters, the battery readings and the car's own EV and fuel range.
 
-  Nothing changes on screen yet. These readings are there to settle what a DM-i really reports before the hybrid trip breakdown and range rely on it. For one, no DM-i has yet shown that it numbers its EV and HEV modes the way the app assumes; a Shark 6 did. On DiLink 5 the app reads nothing new: trips keep the energy mode as the car reports it, and the `PHEV` lines show what DiLink 5 already reads. Battery-electric cars read and record nothing new.
+  Nothing changes on screen yet. These readings are there to settle what a DM-i really reports before the hybrid trip breakdown and range rely on it. For one, no DM-i has yet shown that it numbers its EV and HEV modes the way the app assumes; a Shark 6 did. On DiLink 5 the app reads nothing new: with probing on, trips keep the energy mode as the car reports it, and the `PHEV` lines show what DiLink 5 already reads. Probing is off unless you turn it on, and then a PHEV reads and records none of this; switching it off mid-drive stops it within a second. Battery-electric cars read and record nothing new.
 
 - **Settings → Tailscale shows the Tailscale version** — once the car is connected, a line under its address reads *Tailscale 1.106.7*: the version of Tailscale running on the car, the number the admin console shows on its Machines page. It comes from the running daemon, not from the copy inside the app, so a car still running an older daemon after an update shows the older number. `diag.log` records it too, on the `start:` lines (`version=1.106.7`), including the version a restart replaces.
 

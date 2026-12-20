@@ -135,8 +135,8 @@ data class VehicleTelemetry(
         /** 0=none, 1=AWD, 2=FWD, 3=RWD, 4=AWD-regen, 5=FWD-regen, 6=RWD-regen, 19=series-RWD */
         @SerialName("drivetrain_state") val drivetrainState: Int = 0,
         // ── PHEV diagnostics: raw readings, recorded so their meaning can be settled from DM-i
-        // owners' trips (see VehicleTelemetrySnapshot). Null on BEVs, and on DiLink 5 except
-        // energy_mode_raw. Written to trip points only when the selected car is a PHEV.
+        // owners' trips (see VehicleTelemetrySnapshot). Null on BEVs, with compatibility probing
+        // off, and on DiLink 5 except energy_mode_raw. Written to trip points only for a PHEV.
         @SerialName("energy_mode_raw") val energyModeRaw: Int? = null,
         @SerialName("energy_state") val energyStateRaw: Int? = null,
         @SerialName("ev_lamp") val evIndicatorLamp: Int? = null,

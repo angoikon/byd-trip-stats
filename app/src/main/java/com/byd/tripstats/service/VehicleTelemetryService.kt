@@ -393,7 +393,7 @@ class VehicleTelemetryService : Service() {
     }
 
     private fun pushCarConfigToProbe(config: CarConfig?) {
-        // PHEV cars on DiLink 3 also read the PHEV diagnostic getters (see phevDiagnostics).
+        // A PHEV with compatibility probing on also records the PHEV diagnostics (see phevDiagnostics).
         if (::vehicleDataSource.isInitialized) vehicleDataSource.phevDiagnostics = config?.isPhev == true
         VehicleCompatibilityProbe.setVehicleInfo(
             userModel            = config?.displayName,
@@ -529,8 +529,9 @@ class VehicleTelemetryService : Service() {
                 // known state — avoids one unnecessary fast poll on ON→OFF transition.
                 // null on first boot resolves to 0 ms (immediate first poll).
                 var lastTelemetry: VehicleTelemetry? = null
-                // Per loop, so a change of car starts with a fresh "start" line.
-                val phevSignalLog = PhevSignalLog()
+                // Made when the PHEV lines start (a PHEV with probing on) and dropped when they stop,
+                // so switching probing on again, or a change of car, starts with a fresh "start" line.
+                var phevSignalLog: PhevSignalLog? = null
                 var lastLoopTime = SystemClock.elapsedRealtime()
                 var lastChargingKeepaliveMs = 0L
                 // Tracks when the car was last confirmed on or charging.
@@ -589,10 +590,14 @@ class VehicleTelemetryService : Service() {
                         val telemetry = snapshot.toTelemetry(carConfig)
                         lastTelemetry = telemetry
                         // PHEV test drives: what the car reports for EV/HEV and the engine, throttled.
-                        if (carConfig?.isPhev == true) {
-                            phevSignalLog.lineFor(
+                        // Opt-in, with compatibility probing, like the readings these lines carry.
+                        if (carConfig?.isPhev == true && VehicleCompatibilityProbe.isEnabled.value) {
+                            val log = phevSignalLog ?: PhevSignalLog().also { phevSignalLog = it }
+                            log.lineFor(
                                 telemetry, snapshot.effectiveCarOn()?.let { it > 0 }, SystemClock.elapsedRealtime(),
                             )?.let { DiagLog.event(applicationContext, "PHEV", it) }
+                        } else {
+                            phevSignalLog = null
                         }
 
                         batteryVoltageHistoryRepository?.onTelemetry(telemetry)

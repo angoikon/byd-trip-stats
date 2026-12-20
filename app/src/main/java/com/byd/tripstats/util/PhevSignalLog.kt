@@ -8,8 +8,8 @@ import java.util.Locale
  * and for the engine next to the counters and battery readings that PHEV trip analysis and the
  * range projection rely on, so one log can settle what those readings mean on a DM-i.
  *
- * Pure: the caller (the telemetry loop, PHEV cars only) writes the line [lineFor] returns. A line
- * comes out
+ * Pure: the caller (the telemetry loop, for a PHEV with compatibility probing on) writes the line
+ * [lineFor] returns. A line comes out
  * - at the first reading, when the car comes on, and when the selection (mode register, cluster
  *   EV/HEV lamps, EV preference) changes, at most every [MODE_MIN_GAP_MS];
  * - when the drivetrain switches between idle, electric and engine (energy state, engine rpm), at

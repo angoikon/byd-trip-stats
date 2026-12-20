@@ -471,7 +471,7 @@ data class VehicleTelemetrySnapshot(
      * Used to zero engineSpeedFront when the front motor is confirmed off.
      */
     val drivetrainState: Int = 0,
-    // ── PHEV diagnostics (DiLink 3, PHEV cars only; raw, undecoded) ──────────────────
+    // ── PHEV diagnostics (PHEV cars with compatibility probing on; raw, undecoded) ───
     // Recorded so DM-i owners' trips can settle what these readings mean. The energy-mode
     // decode is unverified on DiLink 3: another app reads the register as 1 EV / 2 HEV /
     // 3 forced EV (BEVs read 3), not the SDK constants our energyMode assumes. A Shark 6
@@ -1451,15 +1451,21 @@ class BydVehicleDataSource(context: Context) {
     val energyMode:      StateFlow<Int>    = _energyMode.asStateFlow()
 
     /**
-     * Set by the service from the selected car: true when it is a PHEV. On DiLink 3 the poll then
-     * also reads the PHEV diagnostic getters (energy state, cluster EV/HEV lamps, engine rpm,
-     * power generation, EV preference) into the snapshot, so trip points can record them.
-     * BEVs and DiLink 5 never call them.
+     * Set by the service from the selected car: true when it is a PHEV. With compatibility probing
+     * on as well, the PHEV diagnostics are recorded: on DiLink 3 the poll also reads the PHEV
+     * diagnostic getters (energy state, cluster EV/HEV lamps, engine rpm, power generation, EV
+     * preference) into the snapshot, so trip points can record them; DiLink 5 keeps only the raw
+     * energy mode it already reads. BEVs, and PHEVs with probing off, record none of them.
      */
     @Volatile var phevDiagnostics: Boolean = false
 
+    /** Opt-in, for PHEV test drives: probing is off by default, so other installs pay nothing. */
+    private val recordPhevDiagnostics: Boolean
+        get() = phevDiagnostics && VehicleCompatibilityProbe.isEnabled.value
+
+    /** The DiLink-3 getters behind them. DiLink 5 never calls them. */
     private val readPhevDiagnostics: Boolean
-        get() = phevDiagnostics && !DiLink5Platform.isDiLink5
+        get() = recordPhevDiagnostics && !DiLink5Platform.isDiLink5
     val regenMode:       StateFlow<Int>    = _regenMode.asStateFlow()
     val vehicleSnapshot: StateFlow<VehicleTelemetrySnapshot> = _vehicleSnapshot.asStateFlow()
 
@@ -6096,7 +6102,7 @@ class BydVehicleDataSource(context: Context) {
         }
         // The register as read (0 and out-of-range values included), for the PHEV trip points:
         // its decode is unverified. No new SDK call — Dilink5Client already reads getEnergyMode.
-        if (energyMode != null && energyMode != snap.energyModeRaw) {
+        if (recordPhevDiagnostics && energyMode != null && energyMode != snap.energyModeRaw) {
             snap = snap.copy(energyModeRaw = energyMode); changed = true
         }
         if (fuelPercentage != null && fuelPercentage in 0..100 && fuelPercentage != snap.statisticFuelPercentageValue) {
@@ -6451,6 +6457,7 @@ class BydVehicleDataSource(context: Context) {
 
     private fun publishSnapshotNow() {
         val nowElapsedMs = SystemClock.elapsedRealtime()
+        val keepPhevDiagnostics = recordPhevDiagnostics
         val recentPackPower = hasFreshPackChargingPower(nowElapsedMs)
         val recentDirectPower = hasFreshDirectChargingPower(nowElapsedMs)
         val recentCapacityActivity = lastChargingActivityElapsedMs != 0L &&
@@ -6624,15 +6631,16 @@ class BydVehicleDataSource(context: Context) {
             statisticEvMileageValue = _vehicleSnapshot.value.statisticEvMileageValue,
             statisticHevMileageValue = _vehicleSnapshot.value.statisticHevMileageValue,
             // PHEV diagnostics are written with copy() by the energy/engine/instrument polls and
-            // applyDilink5Phev; carry them over, or every publish would blank them.
-            energyModeRaw = _vehicleSnapshot.value.energyModeRaw,
-            energyStateRaw = _vehicleSnapshot.value.energyStateRaw,
-            evIndicatorLamp = _vehicleSnapshot.value.evIndicatorLamp,
-            hevIndicatorLamp = _vehicleSnapshot.value.hevIndicatorLamp,
-            iceEngineRpm = _vehicleSnapshot.value.iceEngineRpm,
-            powerGenerationState = _vehicleSnapshot.value.powerGenerationState,
-            powerGenerationKw = _vehicleSnapshot.value.powerGenerationKw,
-            mandatoryElectricState = _vehicleSnapshot.value.mandatoryElectricState,
+            // applyDilink5Phev; carry them over, or every publish would blank them. Once probing
+            // is switched off they're dropped, so trip points don't keep the last values.
+            energyModeRaw = _vehicleSnapshot.value.energyModeRaw.takeIf { keepPhevDiagnostics },
+            energyStateRaw = _vehicleSnapshot.value.energyStateRaw.takeIf { keepPhevDiagnostics },
+            evIndicatorLamp = _vehicleSnapshot.value.evIndicatorLamp.takeIf { keepPhevDiagnostics },
+            hevIndicatorLamp = _vehicleSnapshot.value.hevIndicatorLamp.takeIf { keepPhevDiagnostics },
+            iceEngineRpm = _vehicleSnapshot.value.iceEngineRpm.takeIf { keepPhevDiagnostics },
+            powerGenerationState = _vehicleSnapshot.value.powerGenerationState.takeIf { keepPhevDiagnostics },
+            powerGenerationKw = _vehicleSnapshot.value.powerGenerationKw.takeIf { keepPhevDiagnostics },
+            mandatoryElectricState = _vehicleSnapshot.value.mandatoryElectricState.takeIf { keepPhevDiagnostics },
             statisticSocBatteryPct = _vehicleSnapshot.value.statisticSocBatteryPct,
             statisticBatteryCurrent = _statisticBatteryCurrent.value,
             statisticCellVoltageMin = _statisticCellVoltageMin.value,
