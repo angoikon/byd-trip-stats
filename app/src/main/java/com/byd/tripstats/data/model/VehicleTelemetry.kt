@@ -134,6 +134,17 @@ data class VehicleTelemetry(
         @SerialName("regen_mode") val regenMode: Int = 0,
         /** 0=none, 1=AWD, 2=FWD, 3=RWD, 4=AWD-regen, 5=FWD-regen, 6=RWD-regen, 19=series-RWD */
         @SerialName("drivetrain_state") val drivetrainState: Int = 0,
+        // ── PHEV diagnostics: raw readings, recorded so their meaning can be settled from DM-i
+        // owners' trips (see VehicleTelemetrySnapshot). Null on BEVs, and on DiLink 5 except
+        // energy_mode_raw. Written to trip points only when the selected car is a PHEV.
+        @SerialName("energy_mode_raw") val energyModeRaw: Int? = null,
+        @SerialName("energy_state") val energyStateRaw: Int? = null,
+        @SerialName("ev_lamp") val evIndicatorLamp: Int? = null,
+        @SerialName("hev_lamp") val hevIndicatorLamp: Int? = null,
+        @SerialName("ice_rpm") val iceEngineRpm: Int? = null,
+        @SerialName("power_gen_state") val powerGenerationState: Int? = null,
+        @SerialName("power_gen_kw") val powerGenerationKw: Int? = null,
+        @SerialName("mandatory_ev_state") val mandatoryElectricState: Int? = null,
         // ── HVAC fields ─────────────────────────────────────────────────────────
         /** 0 = off, non-zero = compressor running. Sourced from getAcCompressorMode(). */
         @SerialName("ac_compressor_mode") val acCompressorMode: Int? = null,
@@ -283,6 +294,14 @@ data class VehicleTelemetry(
                 evMileageKm?.let { add(""""ev_mileage_km":$it""") }
                 iceMileageKm?.let { add(""""ice_mileage_km":$it""") }
                 engineCoolantTemp?.let { add(""""engine_coolant_temp":$it""") }
+                energyModeRaw?.let { add(""""energy_mode_raw":$it""") }
+                energyStateRaw?.let { add(""""energy_state":$it""") }
+                evIndicatorLamp?.let { add(""""ev_lamp":$it""") }
+                hevIndicatorLamp?.let { add(""""hev_lamp":$it""") }
+                iceEngineRpm?.let { add(""""ice_rpm":$it""") }
+                powerGenerationState?.let { add(""""power_gen_state":$it""") }
+                powerGenerationKw?.let { add(""""power_gen_kw":$it""") }
+                mandatoryElectricState?.let { add(""""mandatory_ev_state":$it""") }
             }
             batteryRemainPowerEV?.let { add(""""battery_remain_power_ev":$it""") }
             speedAccelerateDeepness?.let { add(""""speed_accelerate_deepness":$it""") }
@@ -383,6 +402,14 @@ data class VehicleTelemetry(
                 evMileageKm?.let { add(""""ev_mileage_km":$it""") }
                 iceMileageKm?.let { add(""""ice_mileage_km":$it""") }
                 engineCoolantTemp?.let { add(""""engine_coolant_temp":$it""") }
+                energyModeRaw?.let { add(""""energy_mode_raw":$it""") }
+                energyStateRaw?.let { add(""""energy_state":$it""") }
+                evIndicatorLamp?.let { add(""""ev_lamp":$it""") }
+                hevIndicatorLamp?.let { add(""""hev_lamp":$it""") }
+                iceEngineRpm?.let { add(""""ice_rpm":$it""") }
+                powerGenerationState?.let { add(""""power_gen_state":$it""") }
+                powerGenerationKw?.let { add(""""power_gen_kw":$it""") }
+                mandatoryElectricState?.let { add(""""mandatory_ev_state":$it""") }
             }
             batteryRemainPowerEV?.let { add(""""battery_remain_power_ev":$it""") }
             speedAccelerateDeepness?.let { add(""""speed_accelerate_deepness":$it""") }

@@ -244,4 +244,31 @@ class VehicleTelemetryTest {
         // Both fields present — check comma-separated structure
         assertTrue(json.contains(","))
     }
+
+    // ── PHEV diagnostics in trip points (toSchemaJson) ────────────────────────────
+
+    private fun phevDiag() = telemetry().copy(
+        energyModeRaw = 2, energyStateRaw = 17, evIndicatorLamp = 0, hevIndicatorLamp = 1,
+        iceEngineRpm = 1450, powerGenerationState = 1, powerGenerationKw = 12, mandatoryElectricState = 1,
+    )
+
+    @Test fun `toSchemaJson writes the PHEV diagnostics for a PHEV`() {
+        val json = phevDiag().toSchemaJson(isPhev = true)
+        listOf(
+            "\"energy_mode_raw\":2", "\"energy_state\":17", "\"ev_lamp\":0", "\"hev_lamp\":1",
+            "\"ice_rpm\":1450", "\"power_gen_state\":1", "\"power_gen_kw\":12", "\"mandatory_ev_state\":1",
+        ).forEach { assertTrue("missing $it in $json", json.contains(it)) }
+    }
+
+    @Test fun `toSchemaJson leaves the PHEV diagnostics out for a BEV`() {
+        val json = phevDiag().toSchemaJson(isPhev = false)
+        listOf("energy_mode_raw", "energy_state", "ev_lamp", "hev_lamp", "ice_rpm", "power_gen", "mandatory_ev_state")
+            .forEach { assertFalse("unexpected $it in $json", json.contains(it)) }
+    }
+
+    @Test fun `toSchemaJson keeps a raw energy mode of 0`() {
+        val json = telemetry().copy(energyModeRaw = 0).toSchemaJson(isPhev = true)
+        assertTrue(json.contains("\"energy_mode_raw\":0"))
+        assertFalse(json.contains("\"energy_state\""))
+    }
 }

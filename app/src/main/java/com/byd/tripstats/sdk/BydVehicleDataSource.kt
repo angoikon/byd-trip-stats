@@ -471,6 +471,25 @@ data class VehicleTelemetrySnapshot(
      * Used to zero engineSpeedFront when the front motor is confirmed off.
      */
     val drivetrainState: Int = 0,
+    // ── PHEV diagnostics (DiLink 3, PHEV cars only; raw, undecoded) ──────────────────
+    // Recorded so DM-i owners' trips can settle what these readings mean. The energy-mode
+    // decode is unverified on DiLink 3: another app reads the register as 1 EV / 2 HEV /
+    // 3 forced EV (BEVs read 3), not the SDK constants our energyMode assumes. A Shark 6
+    // (DiLink 5) drive matched the SDK constants: the engine counter rose only in mode 3.
+    /** getEnergyMode() as returned, incl. 0 and values outside 1..5. DiLink 5 records it too. */
+    val energyModeRaw: Int? = null,
+    /** getEnergyState() as returned, incl. 0. Reportedly 0 idle, 1–6 electric only, 7–33 engine running. */
+    val energyStateRaw: Int? = null,
+    /** Cluster EV / HEV lamp registers (instrument getEVIndicatorState / getHEVIndicatorState). */
+    val evIndicatorLamp: Int? = null,
+    val hevIndicatorLamp: Int? = null,
+    /** Engine device getEngineSpeed() — the petrol engine's rpm on a PHEV, if the car reports it. */
+    val iceEngineRpm: Int? = null,
+    /** Energy device getPowerGenerationState() / getPowerGenerationValue() (kW): the engine charging the pack. */
+    val powerGenerationState: Int? = null,
+    val powerGenerationKw: Int? = null,
+    /** Energy device getMandatoryElectricState(): the car's stored EV/HEV preference. */
+    val mandatoryElectricState: Int? = null,
     val instrumentCurrentJourneyDriveTime: Double? = null,
     val instrumentBatteryPercent: Double? = null,
     val instrumentChargePercent: Double? = null,
@@ -772,6 +791,14 @@ data class VehicleTelemetrySnapshot(
             energyMode = energyMode,
             regenMode = regenMode,
             drivetrainState = drivetrainState,
+            energyModeRaw = energyModeRaw,
+            energyStateRaw = energyStateRaw,
+            evIndicatorLamp = evIndicatorLamp,
+            hevIndicatorLamp = hevIndicatorLamp,
+            iceEngineRpm = iceEngineRpm,
+            powerGenerationState = powerGenerationState,
+            powerGenerationKw = powerGenerationKw,
+            mandatoryElectricState = mandatoryElectricState,
             wifiSsid = wifiSsid,
             // Derive HV from live cell voltage × cell count if Battery Device is silent
             batteryTotalVoltage = inferredPackVoltage ?: 0,
@@ -1422,6 +1449,17 @@ class BydVehicleDataSource(context: Context) {
     val tyrePressureRRState: StateFlow<Int?> = _tyrePressureRRState.asStateFlow()
     val driveMode:       StateFlow<Int>    = _driveMode.asStateFlow()
     val energyMode:      StateFlow<Int>    = _energyMode.asStateFlow()
+
+    /**
+     * Set by the service from the selected car: true when it is a PHEV. On DiLink 3 the poll then
+     * also reads the PHEV diagnostic getters (energy state, cluster EV/HEV lamps, engine rpm,
+     * power generation, EV preference) into the snapshot, so trip points can record them.
+     * BEVs and DiLink 5 never call them.
+     */
+    @Volatile var phevDiagnostics: Boolean = false
+
+    private val readPhevDiagnostics: Boolean
+        get() = phevDiagnostics && !DiLink5Platform.isDiLink5
     val regenMode:       StateFlow<Int>    = _regenMode.asStateFlow()
     val vehicleSnapshot: StateFlow<VehicleTelemetrySnapshot> = _vehicleSnapshot.asStateFlow()
 
@@ -4021,6 +4059,12 @@ class BydVehicleDataSource(context: Context) {
             // oilLevel=255 (0xFF) is also a sentinel meaning "no sensor"
             val oilLevelRaw = invokeIntGetter(device, *m47["oil"].orEmpty().toTypedArray())
             val oilLevel = oilLevelRaw?.takeIf { it != 255 }
+            // PHEV diagnostics: the SDK's getEngineSpeed() (0–8000 r/min), raw. On a PHEV this
+            // should be the petrol engine's rpm; 8191 is reportedly its "engine off" value.
+            if (readPhevDiagnostics) {
+                val iceRpm = invokeIntGetter(device, "getEngineSpeed")
+                _vehicleSnapshot.update { it.copy(iceEngineRpm = iceRpm) }
+            }
 
             _vehicleSnapshot.value = _vehicleSnapshot.value.copy(
                 // Yield to a fresh daemon power push (instant ENGINE_POWER event) — keep its value
@@ -4675,6 +4719,20 @@ class BydVehicleDataSource(context: Context) {
                 is Number -> drivetrainRaw.toInt().takeIf { it > 0 }
                 else      -> null
             }
+            // PHEV diagnostics: keep the raw values (0 included) for the trip points. Only the
+            // EV-preference getter is a new call; the rest were read above anyway.
+            if (readPhevDiagnostics) {
+                val mandatoryElectric = invokeIntGetter(device, "getMandatoryElectricState")
+                _vehicleSnapshot.update { snap ->
+                    snap.copy(
+                        energyModeRaw = energyMode,
+                        energyStateRaw = (drivetrainRaw as? Number)?.toInt(),
+                        powerGenerationState = powerGenerationState,
+                        powerGenerationKw = powerGenerationValue,
+                        mandatoryElectricState = mandatoryElectric,
+                    )
+                }
+            }
             if (drivetrainState != null) {
                 val rwdOnly = drivetrainState in setOf(3, 6, 19)
                 _vehicleSnapshot.update { snap ->
@@ -5231,6 +5289,13 @@ class BydVehicleDataSource(context: Context) {
         try {
             dumpForCompatProbe("instrument", device)
             logModeStateSnapshot("instrument", device)
+
+            // PHEV diagnostics: the cluster's EV and HEV lamps, raw (1 lit; 0 or 2 off, reportedly).
+            if (readPhevDiagnostics) {
+                val evLamp = invokeIntGetter(device, "getEVIndicatorState")
+                val hevLamp = invokeIntGetter(device, "getHEVIndicatorState")
+                _vehicleSnapshot.update { it.copy(evIndicatorLamp = evLamp, hevIndicatorLamp = hevLamp) }
+            }
 
             val m53 = runtimeGroupMap("m53")
             val last50Km = invokeDoubleGetter(device, *m53["last50Km"].orEmpty().toTypedArray())
@@ -6029,6 +6094,11 @@ class BydVehicleDataSource(context: Context) {
         if (energyMode != null && energyMode in 1..5 && energyMode != snap.energyMode) {
             snap = snap.copy(energyMode = energyMode); changed = true
         }
+        // The register as read (0 and out-of-range values included), for the PHEV trip points:
+        // its decode is unverified. No new SDK call — Dilink5Client already reads getEnergyMode.
+        if (energyMode != null && energyMode != snap.energyModeRaw) {
+            snap = snap.copy(energyModeRaw = energyMode); changed = true
+        }
         if (fuelPercentage != null && fuelPercentage in 0..100 && fuelPercentage != snap.statisticFuelPercentageValue) {
             snap = snap.copy(statisticFuelPercentageValue = fuelPercentage); changed = true
         }
@@ -6553,6 +6623,16 @@ class BydVehicleDataSource(context: Context) {
             statisticTotalFuelConValue = _vehicleSnapshot.value.statisticTotalFuelConValue,
             statisticEvMileageValue = _vehicleSnapshot.value.statisticEvMileageValue,
             statisticHevMileageValue = _vehicleSnapshot.value.statisticHevMileageValue,
+            // PHEV diagnostics are written with copy() by the energy/engine/instrument polls and
+            // applyDilink5Phev; carry them over, or every publish would blank them.
+            energyModeRaw = _vehicleSnapshot.value.energyModeRaw,
+            energyStateRaw = _vehicleSnapshot.value.energyStateRaw,
+            evIndicatorLamp = _vehicleSnapshot.value.evIndicatorLamp,
+            hevIndicatorLamp = _vehicleSnapshot.value.hevIndicatorLamp,
+            iceEngineRpm = _vehicleSnapshot.value.iceEngineRpm,
+            powerGenerationState = _vehicleSnapshot.value.powerGenerationState,
+            powerGenerationKw = _vehicleSnapshot.value.powerGenerationKw,
+            mandatoryElectricState = _vehicleSnapshot.value.mandatoryElectricState,
             statisticSocBatteryPct = _vehicleSnapshot.value.statisticSocBatteryPct,
             statisticBatteryCurrent = _statisticBatteryCurrent.value,
             statisticCellVoltageMin = _statisticCellVoltageMin.value,

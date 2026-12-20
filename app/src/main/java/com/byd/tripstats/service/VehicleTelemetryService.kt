@@ -27,6 +27,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.byd.tripstats.util.DiagLog
 import com.byd.tripstats.util.McuWakeHelper
+import com.byd.tripstats.util.PhevSignalLog
 import com.byd.tripstats.util.ServiceIdleState
 import com.byd.tripstats.receiver.OffStateKeepaliveReceiver
 import com.byd.tripstats.worker.ServiceWatchdogWorker
@@ -392,6 +393,8 @@ class VehicleTelemetryService : Service() {
     }
 
     private fun pushCarConfigToProbe(config: CarConfig?) {
+        // PHEV cars on DiLink 3 also read the PHEV diagnostic getters (see phevDiagnostics).
+        if (::vehicleDataSource.isInitialized) vehicleDataSource.phevDiagnostics = config?.isPhev == true
         VehicleCompatibilityProbe.setVehicleInfo(
             userModel            = config?.displayName,
             userModelId          = config?.id,
@@ -526,6 +529,8 @@ class VehicleTelemetryService : Service() {
                 // known state — avoids one unnecessary fast poll on ON→OFF transition.
                 // null on first boot resolves to 0 ms (immediate first poll).
                 var lastTelemetry: VehicleTelemetry? = null
+                // Per loop, so a change of car starts with a fresh "start" line.
+                val phevSignalLog = PhevSignalLog()
                 var lastLoopTime = SystemClock.elapsedRealtime()
                 var lastChargingKeepaliveMs = 0L
                 // Tracks when the car was last confirmed on or charging.
@@ -583,6 +588,12 @@ class VehicleTelemetryService : Service() {
                         val snapshot = vehicleDataSource.vehicleSnapshot.value
                         val telemetry = snapshot.toTelemetry(carConfig)
                         lastTelemetry = telemetry
+                        // PHEV test drives: what the car reports for EV/HEV and the engine, throttled.
+                        if (carConfig?.isPhev == true) {
+                            phevSignalLog.lineFor(
+                                telemetry, snapshot.effectiveCarOn()?.let { it > 0 }, SystemClock.elapsedRealtime(),
+                            )?.let { DiagLog.event(applicationContext, "PHEV", it) }
+                        }
 
                         batteryVoltageHistoryRepository?.onTelemetry(telemetry)
                         // A dev replay (emulator only) owns the trip pipeline while it runs.
