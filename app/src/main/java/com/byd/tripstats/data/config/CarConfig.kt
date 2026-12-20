@@ -534,7 +534,8 @@ object CarCatalog {
         cellCount = 96,         // 18.3 kWh @ ~307V → 96S LFP
         cdA = 0.925,            // Cd 0.34 × A 2.72 m²
         isPhev = true,
-        phevUsableBatteryKwh = 15.2,
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV window, not a measured hard limit
+        phevUsableBatteryKwh = 14.64, // nominal 80% of gross
         fuelTankLiters = 60.0   // confirmed EU spec sheet
     )
 
@@ -542,17 +543,18 @@ object CarCatalog {
         id = "BYD_SEAL_U_DM_I_COMFORT",
         displayName = "Seal U DM-i Comfort",
         drivetrain = Drivetrain.FWD,
-        batteryKwh = 27.3,
+        batteryKwh = 26.6,
         estimatedKerbMassKg = 2210.0,
         wltpKm = 125,           // EV-only WLTP range
         referenceConsumptionKwhPer100km = 19.5,
         frontTyrePressureBar = 2.5,
         rearTyrePressureBar = 2.9,
         frontMotorRatedKw = 145,
-        cellCount = 144,        // 27.3 kWh @ ~461V → 144S LFP (estimate)
+        cellCount = 144,        // legacy estimate, not verified against the 26.6 kWh pack
         cdA = 0.925,            // Cd 0.34 × A 2.72 m² (same body as DM-i FWD)
         isPhev = true,
-        phevUsableBatteryKwh = 26.6,
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV window, not a measured hard limit
+        phevUsableBatteryKwh = 21.28, // nominal 80% of gross
         fuelTankLiters = 60.0   // confirmed EU spec sheet (shared body/tank)
     )
 
@@ -571,8 +573,25 @@ object CarCatalog {
         cellCount = 96,         // 18.3 kWh @ ~307V → 96S LFP (same pack as FWD)
         cdA = 0.870,            // Cd 0.32 × A 2.72 m²
         isPhev = true,
-        phevUsableBatteryKwh = 15.2,
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV window, not a measured hard limit
+        phevUsableBatteryKwh = 14.64, // nominal 80% of gross
         fuelTankLiters = 60.0   // confirmed EU spec sheet (shared body/tank)
+    )
+
+    // MY2027 published battery/range/motor figures. Other carried-over values are provisional.
+    val BYD_SEAL_U_DM_I_BOOST_MY2027 = BYD_SEAL_U_DM_I.copy(
+        id = "BYD_SEAL_U_DM_I_BOOST_MY2027", displayName = "Seal U DM-i Boost MY2027",
+        estimatedKerbMassKg = null, cellCount = 0, frontMotorRatedKw = 150,
+    )
+    val BYD_SEAL_U_DM_I_COMFORT_MY2027 = BYD_SEAL_U_DM_I_COMFORT.copy(
+        id = "BYD_SEAL_U_DM_I_COMFORT_MY2027", displayName = "Seal U DM-i Comfort MY2027",
+        estimatedKerbMassKg = null, cellCount = 0, wltpKm = 130, frontMotorRatedKw = 150,
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV operating window
+    )
+    val BYD_SEAL_U_DM_I_DESIGN_MY2027 = BYD_SEAL_U_DM_I_DESIGN_AWD.copy(
+        id = "BYD_SEAL_U_DM_I_DESIGN_MY2027", displayName = "Seal U DM-i Design AWD MY2027",
+        batteryKwh = 26.6, phevUsableBatteryKwh = 21.28, // nominal 80% EV portion
+        estimatedKerbMassKg = null, cellCount = 0, wltpKm = 114, rearMotorRatedKw = 150,
     )
 
     val BYD_SONG_PLUS_DM_I = CarConfig(
@@ -588,7 +607,8 @@ object CarCatalog {
         cellCount = 144,        // 18.3 kWh Blade pack — might be 144S configuration
         cdA = 0.774,            // Cd 0.29 × A 2.67 m²
         isPhev = true,
-        phevUsableBatteryKwh = 15.2,
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV window, not a measured hard limit
+        phevUsableBatteryKwh = 14.64, // nominal 80% of gross
         fuelTankLiters = 60.0   // shared Sealion 6 platform tank
     )
 
@@ -611,7 +631,8 @@ object CarCatalog {
                                 // 18.3 kWh @ 144S ≈ 39.7 Ah — same blade cell, shorter string
         cdA = 0.80,             // estimate — Cd ~0.30 × A ~2.65 m²; verify
         isPhev = true,
-        phevUsableBatteryKwh = 10.9 // 83% of gross, the same ratio as the 18.3 kWh pack
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV window, not a measured hard limit
+        phevUsableBatteryKwh = 10.48, // nominal 80% of gross
         // fuelTankLiters deliberately unset — the Brazilian tank size isn't confirmed, and the
         // field's contract is to stay null rather than guess: fuel range then comes from the car's
         // own reading instead of a wrong estimate. Fill in once the spec sheet is to hand.
@@ -631,7 +652,8 @@ object CarCatalog {
         cellCount = 144,        // same 18.3 kWh Blade pack as the Song Plus DM-i → 144S
         cdA = 0.80,             // estimate — Cd ~0.30 × A ~2.65 m²; verify
         isPhev = true,
-        phevUsableBatteryKwh = 15.2 // same pack as the Song Plus DM-i
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV window, not a measured hard limit
+        phevUsableBatteryKwh = 14.64, // nominal 80% of gross
         // fuelTankLiters — see the note on the GL above.
     )
 
@@ -679,7 +701,8 @@ object CarCatalog {
         cellCount = 168,        // 37.5 kWh @ ~537V → 168S LFP (estimate)
         cdA = 0.601,            // Cd 0.233 × A 2.58 m²
         isPhev = true,
-        phevUsableBatteryKwh = 34.0
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV window, not a measured hard limit
+        phevUsableBatteryKwh = 30.0, // nominal 80% of gross
     )
 
     val BYD_TANG_DM_I = CarConfig(
@@ -697,7 +720,8 @@ object CarCatalog {
         cellCount = 168,        // 49.0 kWh @ ~537V → 168S LFP (estimate)
         cdA = 0.827,            // Cd 0.29 × A 2.85 m²
         isPhev = true,
-        phevUsableBatteryKwh = 44.0
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV window, not a measured hard limit
+        phevUsableBatteryKwh = 39.2, // nominal 80% of gross
     )
 
     // ── BYD Sealion 6 — international branding of the Song Plus platform ──────
@@ -718,7 +742,8 @@ object CarCatalog {
         cellCount = 144,        // 18.3 kWh Blade pack — might be 144S configuration
         cdA = 0.774,            // Cd 0.29 × A 2.67 m² (shared Song Plus body)
         isPhev = true,
-        phevUsableBatteryKwh = 15.2,
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV window, not a measured hard limit
+        phevUsableBatteryKwh = 14.64, // nominal 80% of gross
         fuelTankLiters = 60.0   // confirmed AU spec sheet
     )
 
@@ -737,7 +762,8 @@ object CarCatalog {
         cellCount = 144,        // 18.3 kWh Blade pack — might be 144S configuration (shared with FWD)
         cdA = 0.774,            // Cd 0.29 × A 2.67 m²
         isPhev = true,
-        phevUsableBatteryKwh = 15.2,
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV window, not a measured hard limit
+        phevUsableBatteryKwh = 14.64, // nominal 80% of gross
         fuelTankLiters = 60.0   // confirmed AU spec sheet
     )
 
@@ -855,32 +881,34 @@ object CarCatalog {
         id = "BYD_SEALION_5_DMI_COMFORT",
         displayName = "Seal 5 / Sealion 5 DM-i Comfort",
         drivetrain = Drivetrain.FWD,
-        batteryKwh = 15.0,
+        batteryKwh = 12.96,
         estimatedKerbMassKg = 1700.0,
         wltpKm = 61,            // EV-only WLTP range
         referenceConsumptionKwhPer100km = 21.2,
         frontTyrePressureBar = 2.4,
         rearTyrePressureBar = 2.4,
-        cellCount = 80,         // 15.0 kWh @ ~258V → 80S LFP (estimate)
+        cellCount = 80,         // legacy estimate, unconfirmed
         cdA = 0.620,            // estimate — BYD has not published Cd for Sealion 5
         isPhev = true,
-        phevUsableBatteryKwh = 12.96
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV window, not a measured hard limit
+        phevUsableBatteryKwh = 10.368, // nominal 80% of gross
     )
 
     val BYD_SEALION_5_DMI_DESIGN = CarConfig(
         id = "BYD_SEALION_5_DMI_DESIGN",
         displayName = "Seal 5 / Sealion 5 DM-i Design",
         drivetrain = Drivetrain.FWD,
-        batteryKwh = 21.5,
+        batteryKwh = 18.3,
         estimatedKerbMassKg = 1785.0,
         wltpKm = 86,            // EV-only WLTP range
         referenceConsumptionKwhPer100km = 21.3,
         frontTyrePressureBar = 2.4,
         rearTyrePressureBar = 2.4,
-        cellCount = 112,        // 21.5 kWh @ ~361V → 112S LFP (estimate)
+        cellCount = 112,        // legacy estimate, unconfirmed
         cdA = 0.620,            // estimate — BYD has not published Cd for Sealion 5
         isPhev = true,
-        phevUsableBatteryKwh = 18.3
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV window, not a measured hard limit
+        phevUsableBatteryKwh = 14.64, // nominal 80% of gross
     )
 
     // BYD Seal 7 DM-i — the GCC/MENA nameplate of the Chinese Seal 07 DM-i (China Aug 2024;
@@ -913,8 +941,8 @@ object CarCatalog {
         cdA = 0.60,                             // estimate: Cd ~0.24 × A ~2.5 m². BYD has not published a
                                                 // Cd for this car; the Seal BEV saloon measures 0.568
         isPhev = true,
-        phevUsableBatteryKwh = 15.0,            // ~85% of gross — the ratio BYD's other DM-i packs show
-                                                // (Seal U DM-i is 18.3 → 15.2) — verify
+        phevEvReserveSocPct = 20.0, // nominal DM-i EV window, not a measured hard limit
+        phevUsableBatteryKwh = 14.08, // nominal 80% of gross
         fuelTankLiters = 50.0                   // confirmed spec sheet; with 75 km EV that lands on the
                                                 // ~850 km combined range BYD quotes for the region
     )
@@ -992,6 +1020,9 @@ object CarCatalog {
         BYD_SEAL_U_DM_I,
         BYD_SEAL_U_DM_I_COMFORT,
         BYD_SEAL_U_DM_I_DESIGN_AWD,
+        BYD_SEAL_U_DM_I_BOOST_MY2027,
+        BYD_SEAL_U_DM_I_COMFORT_MY2027,
+        BYD_SEAL_U_DM_I_DESIGN_MY2027,
         BYD_SONG_PLUS_DM_I,
         BYD_SONG_PRO_DM_I_GL,
         BYD_SONG_PRO_DM_I_GS,
@@ -1038,7 +1069,7 @@ object CarCatalog {
     )
 
     val groupedPhev: LinkedHashMap<String, List<CarConfig>> = linkedMapOf(
-        "BYD Seal U DM-i" to listOf(BYD_SEAL_U_DM_I, BYD_SEAL_U_DM_I_COMFORT, BYD_SEAL_U_DM_I_DESIGN_AWD),
+        "BYD Seal U DM-i" to listOf(BYD_SEAL_U_DM_I, BYD_SEAL_U_DM_I_COMFORT, BYD_SEAL_U_DM_I_DESIGN_AWD, BYD_SEAL_U_DM_I_BOOST_MY2027, BYD_SEAL_U_DM_I_COMFORT_MY2027, BYD_SEAL_U_DM_I_DESIGN_MY2027),
         "BYD Song Plus DM-i" to listOf(BYD_SONG_PLUS_DM_I),
         // Brazilian nameplate — the Sealion 5 DM-i group below holds the earlier generation.
         "BYD Song Pro DM-i" to listOf(BYD_SONG_PRO_DM_I_GL, BYD_SONG_PRO_DM_I_GS),

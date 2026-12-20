@@ -124,7 +124,7 @@ fun EnergyFlowDiagram(
         batteryMode, telemetry.socPanel, telemetry.soc,
         remainingKwhForTile(
             rawKwh = telemetry.batteryRemainPowerEV,
-            socPercent = telemetry.socPanel.takeIf { it > 0 }?.toDouble() ?: telemetry.soc,
+            socPercent = com.byd.tripstats.data.config.BatteryEnergyPolicy.rangeSoc(telemetry.soc, telemetry.socPanel.toDouble(), selectedCarForBattery?.isPhev == true) ?: Double.NaN,
             car = selectedCarForBattery,
         ),
     )
