@@ -36,6 +36,15 @@ enum class DashboardLayout {
 enum class ClassicChartSide { START, END }
 
 /**
+ * Which side of the [DashboardLayout.ESSENTIALS] trip card the trip takes (its tabs, range, figures
+ * and controls); the picture of the car takes the other. Stored by reading direction, as
+ * [ClassicChartSide] is: [START] is the left in a left-to-right language, so the default keeps every
+ * install where it was, and [END] brings the trip to the driver's side of a right-hand-drive car.
+ * Full width only: a narrow window stacks the card without the picture.
+ */
+enum class EssentialsTripSide { START, END }
+
+/**
  * How a full-width [DashboardLayout.CLASSIC] screen sets the vehicle cards beside the range chart:
  * [TWO] columns of larger cards (the default since 2.21), or [ONE] narrow column of compact cards,
  * as up to 2.20, which leaves the chart about 85 % of the width. Split screen and a phone always

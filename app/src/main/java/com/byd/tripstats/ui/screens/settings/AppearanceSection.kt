@@ -19,6 +19,7 @@ import com.byd.tripstats.data.entitlement.EntitlementManager
 import com.byd.tripstats.data.preferences.ClassicCardColumns
 import com.byd.tripstats.data.preferences.ClassicChartSide
 import com.byd.tripstats.data.preferences.DashboardLayout
+import com.byd.tripstats.data.preferences.EssentialsTripSide
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.preferences.ThemeMode
 import com.byd.tripstats.service.FloatingTripCardPrefs
@@ -27,8 +28,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Preferences → Appearance: theme, dashboard layout, Classic's chart side, card columns and
- * dashboard icons & animations, and Essentials' floating trip card: each layout's own settings
- * show only while it is the one in use.
+ * dashboard icons & animations, and Essentials' trip side and floating trip card: each layout's own
+ * settings show only while it is the one in use.
  */
 @Composable
 internal fun AppearanceSection(
@@ -50,6 +51,9 @@ internal fun AppearanceSection(
     )
     val classicCardColumns by preferencesManager.classicCardColumns.collectAsState(
         initial = preferencesManager.getCachedClassicCardColumns()
+    )
+    val essentialsTripSide by preferencesManager.essentialsTripSide.collectAsState(
+        initial = preferencesManager.getCachedEssentialsTripSide()
     )
     val isPro by EntitlementManager.isPro.collectAsState()
 
@@ -254,6 +258,42 @@ internal fun AppearanceSection(
                     ),
                     selected = classicCardColumns,
                     onSelect = { columns -> scope.launch { preferencesManager.saveClassicCardColumns(columns) } }
+                )
+            }
+        }
+    }
+
+    // Only while Essentials is the layout in use: which side of its trip card the trip takes, the car's
+    // picture taking the other, as Classic's chart side above. Left and Right as on the screen.
+    if (dashboardLayout.shownWith(isPro) == DashboardLayout.ESSENTIALS) {
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        val left = stringResource(R.string.chart_side_left)
+        val right = stringResource(R.string.chart_side_right)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    stringResource(R.string.pref_essentials_trip_side),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    stringResource(R.string.essentials_trip_side_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                ChoiceButtons(
+                    options = listOf(
+                        EssentialsTripSide.START to if (rtl) right else left,
+                        EssentialsTripSide.END to if (rtl) left else right,
+                    ),
+                    selected = essentialsTripSide,
+                    onSelect = { side -> scope.launch { preferencesManager.saveEssentialsTripSide(side) } }
                 )
             }
         }

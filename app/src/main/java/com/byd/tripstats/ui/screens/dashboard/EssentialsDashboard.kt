@@ -66,6 +66,7 @@ import com.byd.tripstats.data.local.entity.TripEntity
 import com.byd.tripstats.data.repository.JourneyRepository
 import com.byd.tripstats.data.repository.JourneyRules
 import com.byd.tripstats.data.model.VehicleTelemetry
+import com.byd.tripstats.data.preferences.EssentialsTripSide
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.preferences.RangeWindow
 import com.byd.tripstats.data.preferences.SocSource
@@ -169,7 +170,8 @@ fun rememberEssentialsData(viewModel: DashboardViewModel): EssentialsData {
  * car's condition, beside a picture of the chosen car.
  *
  * Full width: one card with the trip tabs, the range, the trip's figures and its controls on the
- * left and the car on the right, fading into the card; a row of five cards under it; a row of
+ * left and the car on the right, fading into the card (or the other way round, for a right-hand-drive
+ * car: [EssentialsTripSide]); a row of five cards under it; a row of
  * shortcuts at the bottom. A narrow window (split screen, or a phone) stacks them and drops the
  * picture.
  */
@@ -215,6 +217,8 @@ fun EssentialsDashboard(
     val selectedCar by prefs.selectedCarConfig.collectAsState(initial = prefs.getCachedSelectedCarConfig())
     // The row under the trip card: the driver's choice, in order (Edit shortcut).
     val shownCards by prefs.essentialsCards.collectAsState(initial = prefs.getCachedEssentialsCards())
+    // The trip card's side for the trip; the car's picture takes the other (Settings → Appearance).
+    val tripSide by prefs.essentialsTripSide.collectAsState(initial = prefs.getCachedEssentialsTripSide())
     var showCardsDialog by remember { mutableStateOf(false) }
     if (showCardsDialog) {
         EssentialsCardsDialog(
@@ -260,6 +264,7 @@ fun EssentialsDashboard(
             unitSystem = unitSystem,
             selectedCar = selectedCar,
             figuresWidth = figuresWidth,
+            tripAtStart = tripSide == EssentialsTripSide.START,
             onOpenRangeChart = { showRangeChart = true },
             onPickCar = onPickCar,
             modifier = m,
@@ -506,6 +511,11 @@ private fun TripCard(
     selectedCar: CarConfig?,
     /** The width the tabs, the range, the figures and the controls take; the car has the rest. Null: no car. */
     figuresWidth: Dp?,
+    /**
+     * The trip on the card's start side (the left, in a left-to-right language) and the car on its
+     * end, or the other way round ([EssentialsTripSide]); only matters with [figuresWidth].
+     */
+    tripAtStart: Boolean = true,
     onOpenRangeChart: () -> Unit,
     onPickCar: () -> Unit,
     modifier: Modifier = Modifier,
@@ -528,12 +538,16 @@ private fun TripCard(
                 CarHero(
                     carId = selectedCar?.id,
                     carName = selectedCar?.displayName,
+                    figuresAtStart = tripAtStart,
                     onPickCar = onPickCar,
-                    modifier = Modifier.fillMaxSize().padding(start = figuresWidth)
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(start = if (tripAtStart) figuresWidth else 0.dp, end = if (tripAtStart) 0.dp else figuresWidth)
                 )
             }
             Column(
                 modifier = Modifier
+                    .align(if (tripAtStart) Alignment.TopStart else Alignment.TopEnd)
                     .fillMaxHeight()
                     .then(if (figuresWidth != null) Modifier.width(figuresWidth) else Modifier.fillMaxWidth())
                     .padding(horizontal = TRIP_CARD_PADDING, vertical = 12.dp)
@@ -1982,8 +1996,9 @@ private fun StopJourneyDialog(name: String, onDismiss: () -> Unit, onStop: () ->
 // ── The car ──────────────────────────────────────────────────────────────────
 
 /**
- * The chosen car's picture, on the trip card's far side: flush with the card's edges there (the card
- * rounds its corners) and fading into the card towards the trip's figures, so the two read as one.
+ * The chosen car's picture, on the trip card's far side from the trip's figures ([figuresAtStart]:
+ * the figures on the start side, the picture on the end): flush with the card's edges there (the card
+ * rounds its corners) and fading into the card towards the figures, so the two read as one.
  * Setup can't finish without choosing a car, so there's always one; an id the catalog no longer has
  * leaves the space empty. Takes only the car, so the live updates don't redraw it. The car's name
  * sits in a corner with a ">", and a tap anywhere on the picture opens the car choice: the top bar
@@ -1993,6 +2008,7 @@ private fun StopJourneyDialog(name: String, onDismiss: () -> Unit, onStop: () ->
 private fun CarHero(
     carId: String?,
     carName: String?,
+    figuresAtStart: Boolean,
     onPickCar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -2000,8 +2016,8 @@ private fun CarHero(
     // The card's own colour (EssentialsSurface), so the fade ends in it in every theme.
     val card = MaterialTheme.colorScheme.primaryContainer
     val density = LocalDensity.current
-    val placement = remember(density) {
-        with(density) { CarPicturePlacement(CAR_GAP.toPx(), CAR_EDGE_GAP.toPx()) }
+    val placement = remember(density, figuresAtStart) {
+        with(density) { CarPicturePlacement(CAR_GAP.toPx(), CAR_EDGE_GAP.toPx(), figuresAtStart) }
     }
     if (imageRes != null) {
         val painter = painterResource(imageRes)
@@ -2043,7 +2059,7 @@ private fun CarHero(
             if (carName != null) {
                 Row(
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
+                        .align(if (figuresAtStart) Alignment.TopEnd else Alignment.TopStart)
                         .padding(12.dp)
                         .clip(RoundedCornerShape(50))
                         .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f))
@@ -2089,10 +2105,20 @@ internal const val CAR_TO = 0.88f
  * unless the car would then come nearer the trip's figures than [figuresSide] or the card's edge than
  * [edgeSide]; it is then made just small enough for the car to fit between the two. The car is
  * centred between them, the picture cut on the card-edge side, and the picture rests on the bottom
- * edge, so one made smaller leaves sky to fade above it. The figures are on the start side: the left,
- * or the right in a right-to-left language. The car isn't mirrored, as its number plate would be.
+ * edge, so one made smaller leaves sky to fade above it. The figures are on the start side
+ * ([figuresAtStart]: the left, or the right in a right-to-left language) or, chosen in Settings, on
+ * the end side. The car isn't mirrored, as its number plate would be, so with the figures on the
+ * right it faces away from them, as it does in a right-to-left language.
  */
-internal class CarPicturePlacement(private val figuresSide: Float, private val edgeSide: Float) : ContentScale, Alignment {
+internal class CarPicturePlacement(
+    private val figuresSide: Float,
+    private val edgeSide: Float,
+    private val figuresAtStart: Boolean = true,
+) : ContentScale, Alignment {
+
+    /** Whether the figures are on the left of the screen, which depends on the reading direction too. */
+    private fun figuresLeft(layoutDirection: LayoutDirection): Boolean =
+        (layoutDirection == LayoutDirection.Ltr) == figuresAtStart
 
     override fun computeScaleFactor(srcSize: Size, dstSize: Size): ScaleFactor {
         val fill = maxOf(dstSize.width / srcSize.width, dstSize.height / srcSize.height)
@@ -2103,13 +2129,13 @@ internal class CarPicturePlacement(private val figuresSide: Float, private val e
     }
 
     override fun align(size: IntSize, space: IntSize, layoutDirection: LayoutDirection): IntOffset {
-        val ltr = layoutDirection == LayoutDirection.Ltr
+        val figuresLeft = figuresLeft(layoutDirection)
         val pictureWidth = size.width.toFloat()
-        val leftRoom = if (ltr) figuresSide else edgeSide
-        val rightRoom = if (ltr) edgeSide else figuresSide
+        val leftRoom = if (figuresLeft) figuresSide else edgeSide
+        val rightRoom = if (figuresLeft) edgeSide else figuresSide
         val x = ((leftRoom + space.width - rightRoom) / 2f - pictureWidth * (CAR_FROM + CAR_TO) / 2f).let {
             // No strip of card at the card's edge; one on the figures' side is faded over (fadeSpan).
-            if (ltr) it.coerceAtLeast(space.width - pictureWidth) else it.coerceAtMost(0f)
+            if (figuresLeft) it.coerceAtLeast(space.width - pictureWidth) else it.coerceAtMost(0f)
         }
         return IntOffset(x.roundToInt(), space.height - size.height)
     }
@@ -2125,7 +2151,7 @@ internal class CarPicturePlacement(private val figuresSide: Float, private val e
         val drawn = IntSize((srcSize.width * scale).roundToInt(), (srcSize.height * scale).roundToInt())
         val space = IntSize(dstSize.width.roundToInt(), dstSize.height.roundToInt())
         val left = align(drawn, space, layoutDirection).x.toFloat()
-        return if (layoutDirection == LayoutDirection.Ltr) {
+        return if (figuresLeft(layoutDirection)) {
             left.coerceAtLeast(0f) to left + drawn.width * CAR_FROM
         } else {
             (left + drawn.width).coerceAtMost(dstSize.width) to left + drawn.width * CAR_TO

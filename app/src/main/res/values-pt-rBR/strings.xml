@@ -1087,7 +1087,7 @@
     <string name="diagnostics_live_off_status">Detalhes ao vivo desligados</string>
     <string name="performance_overlay_on_status">Sobreposição de desempenho ligada</string>
     <string name="pref_appearance_title">Aparência</string>
-    <string name="pref_appearance_desc">Tema, layout do painel, lado do gráfico de autonomia, colunas dos cartões do veículo, cartão da viagem flutuante, e ícones &amp; animações do painel.</string>
+    <string name="pref_appearance_desc">Tema, layout do painel, lado do gráfico de autonomia, lado da viagem, colunas dos cartões do veículo, cartão da viagem flutuante, e ícones &amp; animações do painel.</string>
     <string name="pref_language_units_title">Idioma &amp; unidades</string>
     <string name="pref_language_units_desc">O idioma do app, e unidades métricas ou imperiais.</string>
     <string name="pref_trip_recording_title">Registro de viagens</string>
@@ -1329,6 +1329,8 @@
     <string name="chart_side_desc">Layout clássico: o lado da tela ocupado pelo gráfico de autonomia e pelo Rastreamento de viagem. Os cartões do veículo preenchem o outro lado — útil em um carro com volante à direita.</string>
     <string name="chart_side_left">Esquerda</string>
     <string name="chart_side_right">Direita</string>
+    <string name="pref_essentials_trip_side">Lado da viagem</string>
+    <string name="essentials_trip_side_desc">Layout Essencial: o lado do cartão de cima ocupado pela autonomia e pelos números da viagem. A imagem do seu carro preenche o outro lado — útil em um carro com volante à direita. Só em tela cheia: a tela dividida não mostra a imagem.</string>
     <string name="pref_card_columns">Cartões do veículo</string>
     <string name="card_columns_desc">Layout clássico em largura total: os cartões do veículo em duas colunas, ou em uma coluna estreita que deixa mais espaço para o gráfico de autonomia. A tela dividida sempre usa uma coluna.</string>
     <string name="card_columns_one">Uma coluna</string>

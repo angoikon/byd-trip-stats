@@ -35,14 +35,14 @@ user's own private network so the web companion and ADB are reachable remotely. 
 a library's filename because Android only extracts files from `lib/` as executables; it is not
 linked into the app, and it is only run when the user supplies an auth key.
 
-- Upstream: <https://github.com/tailscale/tailscale>, tag `v1.102.4`
+- Upstream: <https://github.com/tailscale/tailscale>, tag `v1.106.7` (built with Go 1.27.4)
 - License: **BSD 3-Clause** — Copyright (c) 2020 Tailscale Inc & contributors
 - Full text: <https://github.com/tailscale/tailscale/blob/main/LICENSE>
 
 **How the shipped binary was produced** (reproducible — see `MD/TAILSCALE.md` for the reasoning):
 
 ```
-git clone --depth 1 --branch v1.102.4 https://github.com/tailscale/tailscale.git
+git clone --depth 1 --branch v1.106.7 https://github.com/tailscale/tailscale.git
 cd tailscale
 cp ../tailscale-patch/android_dns.go cmd/tailscaled/     # see "Local patch" below
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build \
@@ -58,15 +58,20 @@ ts_omit_syspolicy,ts_omit_tailnetlock,ts_omit_oauthkey" \
 upx --best --lzma libtailscale.so
 ```
 
-39.5 MB → 22.8 MB (omit tags) → **5.58 MB** (UPX). `ts_include_cli` keeps the CLI in the same
-binary, reached with `TS_BE_CLI=1`. `ts_omit_logtail` also means the daemon uploads no logs to
-Tailscale.
+23.1 MB with the omit tags → **5.75 MB** (UPX); at `v1.102.4` it was 39.5 MB → 22.8 MB → 5.58 MB.
+`ts_include_cli` keeps the CLI in the same binary, reached with `TS_BE_CLI=1`. `ts_omit_logtail`
+also means the daemon uploads no logs to Tailscale.
+
+Plain `go build` (with the default `GOTOOLCHAIN=auto`) fetches the Go version `go.mod` asks for, so
+the daemon carries that release's standard-library security fixes too; don't force `GOTOOLCHAIN=local`
+with an older Go. `go build` silently ignores a tag nothing uses, so before a bump check that each
+`ts_omit_*` tag still appears in `feature/featuretags/featuretags.go`.
 
 `ts_omit_serve` and `ts_omit_acme` were dropped in 2.17.0 so the daemon can terminate TLS for the
 web companion (`tailscale serve`, with a Let's Encrypt certificate for the node's MagicDNS name).
 That is the whole of the size difference: +1.2 MB unpacked, **+0.27 MB shipped**.
 
-SHA-256 of the shipped file: `ef57250f8c82c2be722981a1e8d6ea221d268d767ba5442c70b67fd47d39fd30`.
+SHA-256 of the shipped file: `1d42e7619adb9f7ffddbba03e6554e95f34a189c20349bcaa179572afef88a55`.
 
 ### Local patch: `tailscale-patch/android_dns.go`
 
@@ -121,3 +126,11 @@ routes and no `00000000` destination, so the ordinary gateway lookup finds nothi
 
 **Re-apply this on every version bump** — it is a plain copy, and if upstream ever gives the ACME
 client a tsdial-backed transport, drop it.
+
+**Upstream now covers the same ground (absent in v1.102.4, present in v1.106.7).** Tailscale added two default-on
+features for `GOOS=linux` binaries running on Android: `androiddns` (resolves through Android's own
+DNS daemon, `dnsproxyd`, over its socket) and `androidbin` (sets `SSL_CERT_DIR` to
+`/system/etc/security/cacerts` when it is unset). Our patch lives in package `main`, whose `init`
+runs after every imported package's, so our resolver replaces theirs and the daemon behaves exactly
+as the builds verified on the cars. Retiring the patch for upstream's is a separate change that
+needs its own on-car test of HTTPS serve (the certificate fetch) on Wi-Fi and on 4G.

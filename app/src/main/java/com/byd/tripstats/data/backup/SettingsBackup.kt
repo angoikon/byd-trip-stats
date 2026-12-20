@@ -13,6 +13,7 @@ import com.byd.tripstats.data.preferences.ClassicChartSide
 import com.byd.tripstats.data.preferences.DashboardCardId
 import com.byd.tripstats.data.preferences.DashboardLayout
 import com.byd.tripstats.data.preferences.EssentialsCardId
+import com.byd.tripstats.data.preferences.EssentialsTripSide
 import com.byd.tripstats.data.preferences.OffStateMode
 import com.byd.tripstats.data.preferences.PowerMetricId
 import com.byd.tripstats.data.preferences.PreferencesManager
@@ -128,6 +129,7 @@ object SettingsBackup {
                 put("dashboardHiddenCards",      JSONArray(pm.dashboardHiddenCards.first().map { it.name }))
                 put("dashboardPowerOrder",       JSONArray(pm.dashboardPowerOrder.first().map { it.name }))
                 put("essentialsCards",           JSONArray(pm.essentialsCards.first().map { it.name }))
+                put("essentialsTripSide",        pm.essentialsTripSide.first().name)
                 put("dashboardChartHidden",      pm.dashboardChartHidden.first())
                 put("dashboardShowRemainingKwh", pm.dashboardShowRemainingKwh.first())
                 put("dashboardShowDistanceSinceCharge", pm.dashboardShowDistanceSinceCharge.first())
@@ -389,6 +391,7 @@ object SettingsBackup {
         p.enumOrNull<DashboardLayout>("dashboardLayout")?.let { pm.saveDashboardLayout(it) }
         p.enumOrNull<ClassicChartSide>("classicChartSide")?.let { pm.saveClassicChartSide(it) }
         p.enumOrNull<ClassicCardColumns>("classicCardColumns")?.let { pm.saveClassicCardColumns(it) }
+        p.enumOrNull<EssentialsTripSide>("essentialsTripSide")?.let { pm.saveEssentialsTripSide(it) }
 
         if (p.has("dashboardAnimations")) pm.saveDashboardAnimationsEnabled(p.getBoolean("dashboardAnimations"))
         if (p.has("dashboardChartHidden")) pm.saveDashboardChartHidden(p.getBoolean("dashboardChartHidden"))

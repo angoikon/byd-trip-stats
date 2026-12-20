@@ -1,3 +1,21 @@
+## [2.22.1] - Unreleased
+
+> **What's new in a nutshell**
+>
+> **On Essentials, the trip can now sit on the right of the top card, with the picture of your car on the left**, so on a right-hand-drive car the range and the trip's figures are on the driver's side: *Settings → Preferences → Appearance → Trip side*.
+>
+> **The built-in Tailscale is updated to version 1.106.7**, with Tailscale's security fixes since 1.102.4, so the Tailscale admin console no longer marks the car *Security update available*. There is nothing to do: after the update the car switches to the new version by itself and keeps its name, its address and its HTTPS link.
+
+### Added
+
+- **Essentials: the trip on the right, for a right-hand-drive car** — *Settings → Preferences → Appearance → Trip side* picks which side of the top card the trip takes, with its tabs, range, figures and controls: **Left**, as before, or **Right**. The picture of your car takes the other side, fading into the card as before, with its name in the outer top corner. On a right-hand-drive car, Right brings the range and the trip's figures to the driver's side, as Classic's *Range chart side* does for its chart. A driver in the UK asked for it. Inside the trip's side nothing moves: the range stays to the left of the figures. The picture isn't mirrored, as its badges and number plate would read backwards, so on the left the car faces the card's edge. The setting shows only while Essentials is the layout in use, and a settings backup carries it. Split screen, which shows no picture, is unchanged. In Hebrew, which reads right to left, the trip has always sat on the right, and it stays there until you choose.
+
+### Changed
+
+- **Tailscale 1.102.4 → 1.106.7** — the Tailscale built into the app (for remote access to the web companion and ADB) is rebuilt from Tailscale's 1.106.7 release, with the same trimmed set of features as before. Tailscale has published security bulletins TS-2026-011 to TS-2026-019 since 1.102.4, and the admin console flags every machine still on an older version. Only one of them reached the app's build: **TS-2026-013**, eMudhra certificates whose private keys leaked and that were still trusted, fixed in the newer Go the daemon is now built with. That affects the daemon's own encrypted connections, such as the one that fetches the HTTPS certificate; the traffic between your devices was never at risk. The others don't apply: Tailscale SSH and the Kubernetes parts aren't in the app's build, the car is no subnet router, and the two `tailscale serve` issues need a set-up the app doesn't use.
+  - After the update, the app replaces the daemon at its next start and restarts it once, so the car drops off your tailnet for a few seconds. If you are connected to the car over Tailscale at that moment, through the web companion or `adb connect`, reconnect.
+  - The app is 0.17 MB larger.
+
 ## [2.22.0] - 2026-Dec-14
 
 > **What's new in a nutshell**

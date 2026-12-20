@@ -109,7 +109,7 @@ On DiLink 3, speed, gear, power and front-motor RPM update up to 10 times a seco
 
 **Settings → Preferences → Appearance → Dashboard Layout** → **Essentials** leaves out what the car's own display already shows, such as speed and power, and leads with what it doesn't:
 
-- **The trip card** — the projected range (tap it for the projection chart full-size; the chip under it picks 10, 100 or 500 km; the other two sit beside it), the current trip's figures, **Auto** and **Record** / **Stop**, and a picture of your car with its name: tap the picture to change the car (the top bar leaves the name out while the picture shows it). With no trip open it shows your last trip, dimmed.
+- **The trip card** — the projected range (tap it for the projection chart full-size; the chip under it picks 10, 100 or 500 km; the other two sit beside it), the current trip's figures, **Auto** and **Record** / **Stop**, and a picture of your car with its name: tap the picture to change the car (the top bar leaves the name out while the picture shows it). With no trip open it shows your last trip, dimmed. On a right-hand-drive car, *Settings → Preferences → Appearance* → **Trip side** → **Right** puts the trip on the right, nearer you, and the picture on the left.
 - **Trip 1 and Trip 2** — the tabs at the top of the card, for a weekend or a holiday. Tap **Start** as you set off and it adds up every drive from then on. The chip beside **Start** sets when it stops:
   - **Round trip** (the default) — when a drive ends within about 500 m of where you started, once you've been at least 2 km away. It ends with that drive, so a few minutes after you switch off. **Resume** carries on if you weren't done.
   - **Weekend** — at the end of the weekend's last day where you are.
@@ -334,7 +334,7 @@ no effect on local trip recording or the dashboard.
 
 | Card | What's inside |
 |---|---|
-| **Appearance** | Theme (System / Light / Dark / Neon *Pro*), dashboard layout (Classic / Cards *Pro* / Essentials *Pro*); then the chosen layout's own settings. Classic: range chart side (Left / Right), vehicle cards (full width: One column / Two columns), dashboard icons & animations — off moves the icons into the top bar and lowers CPU use on older firmware. Essentials: float the trip card over other apps |
+| **Appearance** | Theme (System / Light / Dark / Neon *Pro*), dashboard layout (Classic / Cards *Pro* / Essentials *Pro*); then the chosen layout's own settings. Classic: range chart side (Left / Right), vehicle cards (full width: One column / Two columns), dashboard icons & animations — off moves the icons into the top bar and lowers CPU use on older firmware. Essentials: trip side (Left / Right; the picture of your car takes the other side), float the trip card over other apps |
 | **Language & units** | App language (overrides the head unit's for this app only), metric or imperial |
 | **Trip recording** | Engine-off trip timeout (default 3 minutes), ask before auto-stopping, minimum trip distance (shorter trips are discarded; 0 keeps every trip) |
 | **Battery and range estimate** | SoC source (dashboard **Panel** percentage or the **BMS** reading), the **range estimate** window (last 10 / 100 / 500 km of driving), and the cell-imbalance alert *(Pro)* |

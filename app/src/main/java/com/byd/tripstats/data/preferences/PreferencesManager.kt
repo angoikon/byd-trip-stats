@@ -52,6 +52,7 @@ private val DASHBOARD_HIDDEN_CARDS       = stringPreferencesKey("dashboard_hidde
 private val DASHBOARD_CHART_HIDDEN       = booleanPreferencesKey("dashboard_chart_hidden")
 private val DASHBOARD_POWER_ORDER        = stringPreferencesKey("dashboard_power_order")
 private val ESSENTIALS_CARDS             = stringPreferencesKey("essentials_cards")
+private val ESSENTIALS_TRIP_SIDE         = stringPreferencesKey("essentials_trip_side")
 private val SOC_SOURCE                   = stringPreferencesKey("soc_source")
 private val RANGE_WINDOW                 = stringPreferencesKey("range_window")
 private val DASHBOARD_SHOW_REMAINING_KWH = booleanPreferencesKey("dashboard_show_remaining_kwh")
@@ -228,6 +229,26 @@ class PreferencesManager(private val context: Context) {
         val csv = EssentialsCardId.toCsv(EssentialsCardId.parseShown(EssentialsCardId.toCsv(cards)))
         context.dataStore.edit { it[ESSENTIALS_CARDS] = csv }
         cache.edit().putString("essentials_cards", csv).apply()
+    }
+
+    // ── Essentials layout: the trip card's side for the trip, the car's picture on the other ──
+    // Mirrored into the startup cache, as Classic's chart side is, for the first frame.
+
+    val essentialsTripSide: Flow<EssentialsTripSide> = context.dataStore.data
+        .map {
+            it[ESSENTIALS_TRIP_SIDE]?.let { name -> runCatching { EssentialsTripSide.valueOf(name) }.getOrNull() }
+                ?: EssentialsTripSide.START
+        }
+        .onEach { cache.edit().putString("essentials_trip_side", it.name).apply() }
+
+    fun getCachedEssentialsTripSide(): EssentialsTripSide =
+        cache.getString("essentials_trip_side", null)
+            ?.let { runCatching { EssentialsTripSide.valueOf(it) }.getOrNull() }
+            ?: EssentialsTripSide.START
+
+    suspend fun saveEssentialsTripSide(side: EssentialsTripSide) {
+        context.dataStore.edit { it[ESSENTIALS_TRIP_SIDE] = side.name }
+        cache.edit().putString("essentials_trip_side", side.name).apply()
     }
 
     /** Order of the always-visible power-metric tiles (CARDS layout). */

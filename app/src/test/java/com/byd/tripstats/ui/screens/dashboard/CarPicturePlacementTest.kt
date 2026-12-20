@@ -16,10 +16,13 @@ class CarPicturePlacementTest {
     private val edgeSide = 18f    // 12 dp
     private val placement = CarPicturePlacement(figuresSide, edgeSide)
 
+    /** The trip on the card's end side, for a right-hand-drive car (Settings → Appearance, EssentialsTripSide.END). */
+    private val tripAtEnd = CarPicturePlacement(figuresSide, edgeSide, figuresAtStart = false)
+
     /** The car's nose and tail, and the picture's edges, in the space's px. */
     private data class Placed(val nose: Float, val tail: Float, val left: Float, val right: Float, val top: Int)
 
-    private fun place(space: IntSize, direction: LayoutDirection): Placed {
+    private fun place(space: IntSize, direction: LayoutDirection, placement: CarPicturePlacement = this.placement): Placed {
         val scale = placement.computeScaleFactor(picture, space.toSize()).scaleX
         val drawn = IntSize((picture.width * scale).roundToInt(), (picture.height * scale).roundToInt())
         val at = placement.align(drawn, space, direction)
@@ -87,6 +90,36 @@ class CarPicturePlacementTest {
             assertEquals("$space: fade starts at the picture's edge", minOf(p.right, space.width.toFloat()), from, 0.5f)
             assertTrue("$space: fade runs leftwards", to < from)
             assertTrue("$space: fade ends at ${to}, before the tail ${p.tail}", to >= p.tail - 0.5f)
+        }
+    }
+
+    @Test fun `with the trip on the right, the car keeps its gaps and the picture starts at the left edge`() {
+        spaces.forEach { space ->
+            val p = place(space, LayoutDirection.Ltr, tripAtEnd)
+            assertTrue("$space: tail ${p.tail} nearer the figures", p.tail <= space.width - figuresSide + 1f)
+            assertTrue("$space: nose ${p.nose} nearer the edge", p.nose >= edgeSide - 1f)
+            assertTrue("$space: picture starts at ${p.left}", p.left <= 1f)
+            assertTrue("$space: picture top ${p.top} above the space", p.top >= 0)
+        }
+    }
+
+    @Test fun `with the trip on the right, the fade runs from the picture's right edge to the car's tail`() {
+        spaces.forEach { space ->
+            val p = place(space, LayoutDirection.Ltr, tripAtEnd)
+            val (from, to) = tripAtEnd.fadeSpan(picture, space.toSize(), LayoutDirection.Ltr)
+            assertEquals("$space: fade starts at the picture's edge", minOf(p.right, space.width.toFloat()), from, 0.5f)
+            assertTrue("$space: fade runs leftwards", to < from)
+            assertTrue("$space: fade ends at ${to}, before the tail ${p.tail}", to >= p.tail - 0.5f)
+        }
+    }
+
+    @Test fun `right to left with the trip on the end side, the car sits as it does left to right by default`() {
+        spaces.forEach { space ->
+            assertEquals(place(space, LayoutDirection.Ltr), place(space, LayoutDirection.Rtl, tripAtEnd))
+            assertEquals(
+                placement.fadeSpan(picture, space.toSize(), LayoutDirection.Ltr),
+                tripAtEnd.fadeSpan(picture, space.toSize(), LayoutDirection.Rtl)
+            )
         }
     }
 }
