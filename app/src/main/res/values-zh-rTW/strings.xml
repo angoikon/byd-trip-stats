@@ -266,6 +266,7 @@
     <string name="phev_fuel_consumption_ice_label">燃油消耗（引擎公里）</string>
     <string name="phev_fuel_consumption_combined_label">燃油消耗（整趟行程）</string>
     <string name="phev_ev_consumption_label">電耗（純電公里）</string>
+    <string name="phev_ev_consumption_observed_label">電耗（僅已記錄的純電行駛區間）</string>
     <string name="phev_breakdown_hint">根據行程中記錄的車輛自身 EV/引擎里程和燃油計數器拆分</string>
 
     <!-- Export dialog -->

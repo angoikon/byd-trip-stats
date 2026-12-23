@@ -241,6 +241,7 @@
     <string name="phev_fuel_consumption_ice_label">อัตราสิ้นเปลืองเชื้อเพลิง (กม. เครื่องยนต์)</string>
     <string name="phev_fuel_consumption_combined_label">อัตราสิ้นเปลืองเชื้อเพลิง (ทั้งทริป)</string>
     <string name="phev_ev_consumption_label">การใช้พลังงานไฟฟ้า (กม. EV)</string>
+    <string name="phev_ev_consumption_observed_label">อัตราการใช้พลังงานไฟฟ้า (เฉพาะช่วง EV ที่บันทึกไว้)</string>
     <string name="phev_breakdown_hint">แยกตามมาตรวัดระยะทาง EV/เครื่องยนต์ และมาตรวัดเชื้อเพลิงของรถที่บันทึกระหว่างการเดินทาง</string>
     <string name="export_title">ส่งออกข้อมูลการเดินทาง</string>
     <string name="export_copy_summary">คัดลอกสรุปไปยังคลิปบอร์ด</string>

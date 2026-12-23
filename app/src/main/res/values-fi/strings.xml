@@ -266,6 +266,7 @@
     <string name="phev_fuel_consumption_ice_label">Polttoaineenkulutus (moottori-km)</string>
     <string name="phev_fuel_consumption_combined_label">Polttoaineenkulutus (koko matka)</string>
     <string name="phev_ev_consumption_label">Sähkönkulutus (EV-km)</string>
+    <string name="phev_ev_consumption_observed_label">Sähkönkulutus (vain tallennetut EV-jaksot)</string>
     <string name="phev_breakdown_hint">Jaettu auton omien EV-/moottorikilometri- ja polttoainelaskurien perusteella, jotka on tallennettu matkan aikana</string>
 
     <!-- Export dialog -->

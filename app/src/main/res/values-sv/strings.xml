@@ -266,6 +266,7 @@
     <string name="phev_fuel_consumption_ice_label">Bränsleförbrukning (motor-km)</string>
     <string name="phev_fuel_consumption_combined_label">Bränsleförbrukning (hela resan)</string>
     <string name="phev_ev_consumption_label">Elförbrukning (EV-km)</string>
+    <string name="phev_ev_consumption_observed_label">Elförbrukning (endast registrerade EV-sträckor)</string>
     <string name="phev_breakdown_hint">Uppdelat utifrån bilens egna EV-/motormätare och bränslemätare som registrerats under resan</string>
 
     <!-- Export dialog -->

@@ -241,6 +241,7 @@
     <string name="phev_fuel_consumption_ice_label">연료 소비량 (엔진 km)</string>
     <string name="phev_fuel_consumption_combined_label">연료 소비량 (전체 주행)</string>
     <string name="phev_ev_consumption_label">전기 소비량 (EV km)</string>
+    <string name="phev_ev_consumption_observed_label">전기 소비율 (기록된 EV 구간만)</string>
     <string name="phev_breakdown_hint">주행 중 기록된 차량 자체의 EV/엔진 주행거리 및 연료 카운터에서 분리됨</string>
     <string name="export_title">주행 데이터 내보내기</string>
     <string name="export_copy_summary">요약을 클립보드에 복사</string>

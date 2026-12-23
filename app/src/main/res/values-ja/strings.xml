@@ -266,6 +266,7 @@
     <string name="phev_fuel_consumption_ice_label">燃料消費（エンジン走行km）</string>
     <string name="phev_fuel_consumption_combined_label">燃料消費（トリップ全体）</string>
     <string name="phev_ev_consumption_label">電力消費（EV走行km）</string>
+    <string name="phev_ev_consumption_observed_label">電力消費率（記録されたEV区間のみ）</string>
     <string name="phev_breakdown_hint">走行中に記録された車両自身のEV/エンジン走行距離と燃料カウンターから按分しています</string>
 
     <!-- Export dialog -->

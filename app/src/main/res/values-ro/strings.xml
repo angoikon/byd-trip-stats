@@ -263,6 +263,7 @@
     <string name="phev_fuel_consumption_ice_label">Consum de combustibil (km pe motor)</string>
     <string name="phev_fuel_consumption_combined_label">Consum de combustibil (întreaga cursă)</string>
     <string name="phev_ev_consumption_label">Consum electric (km EV)</string>
+    <string name="phev_ev_consumption_observed_label">Consum electric (numai segmentele EV înregistrate)</string>
     <string name="phev_breakdown_hint">Împărțit pe baza propriilor contoare de kilometraj EV/motor și de combustibil ale mașinii, înregistrate în timpul cursei</string>
 
     <!-- Export dialog -->
