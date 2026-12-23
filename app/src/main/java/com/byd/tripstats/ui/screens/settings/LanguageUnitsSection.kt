@@ -3,6 +3,9 @@ package com.byd.tripstats.ui.screens.settings
 import android.app.Activity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -49,7 +52,7 @@ internal fun LanguageUnitsSection(viewModel: DashboardViewModel) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                stringResource(R.string.current_language_label, LocaleHelper.displayNameForTag(currentLanguageTag)),
+                stringResource(R.string.current_language_label, languageName(currentLanguageTag)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -129,52 +132,52 @@ internal fun LanguageUnitsSection(viewModel: DashboardViewModel) {
 
     if (showLanguageDialog) {
         val activity = context as? Activity
+        val languages = LocaleHelper.supportedLanguages
+        fun choose(tag: String) {
+            showLanguageDialog = false
+            if (tag == currentLanguageTag) return
+            LocaleHelper.saveTag(context, tag)
+            currentLanguageTag = tag
+            activity?.recreate()
+        }
+        // Far more languages than fit the head unit's screen: the list scrolls, and opens with the
+        // chosen one in view, a couple of others above it.
+        val listState = rememberLazyListState(
+            initialFirstVisibleItemIndex = (languages.indexOfFirst { it.tag == currentLanguageTag } - 2).coerceAtLeast(0)
+        )
         AlertDialog(
             onDismissRequest = { showLanguageDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            title = { Text("Language", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(R.string.language_dialog_title), fontWeight = FontWeight.Bold) },
             text = {
-                Column {
-                    LocaleHelper.supportedLanguages.forEach { lang ->
-                        val selected = lang.tag == currentLanguageTag
+                LazyColumn(state = listState) {
+                    items(languages, key = { it.tag }) { lang ->
                         Row(
-                            modifier = Modifier.clickable {
-                                if (!selected) {
-                                    LocaleHelper.saveTag(context, lang.tag)
-                                    currentLanguageTag = lang.tag
-                                    showLanguageDialog = false
-                                    activity?.recreate()
-                                } else {
-                                    showLanguageDialog = false
-                                }
-                            }
+                            modifier = Modifier
+                                .clickable { choose(lang.tag) }
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioButton(
-                                selected = selected,
-                                onClick = {
-                                    if (!selected) {
-                                        LocaleHelper.saveTag(context, lang.tag)
-                                        currentLanguageTag = lang.tag
-                                        showLanguageDialog = false
-                                        activity?.recreate()
-                                    } else {
-                                        showLanguageDialog = false
-                                    }
-                                }
+                                selected = lang.tag == currentLanguageTag,
+                                onClick = { choose(lang.tag) }
                             )
                             Spacer(Modifier.width(8.dp))
-                            Text(lang.displayName, style = MaterialTheme.typography.bodyMedium)
+                            Text(languageName(lang.tag), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { showLanguageDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showLanguageDialog = false }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }
 }
+
+/** Each language by its own name; the head unit's by a translated one. */
+@Composable
+internal fun languageName(tag: String): String =
+    if (tag.isEmpty()) stringResource(R.string.language_system_default) else LocaleHelper.displayNameForTag(tag)

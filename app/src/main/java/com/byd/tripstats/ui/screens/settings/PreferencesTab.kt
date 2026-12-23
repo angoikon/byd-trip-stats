@@ -112,7 +112,7 @@ internal fun AppPreferencesTab(
                     icon = Icons.Filled.Translate,
                     title = stringResource(R.string.pref_language_units_title),
                     body = stringResource(R.string.pref_language_units_desc),
-                    statusLine = "${LocaleHelper.displayNameForTag(LocaleHelper.getSelectedTag(context))} • $unitsLabel"
+                    statusLine = "${languageName(LocaleHelper.getSelectedTag(context))} • $unitsLabel"
                 ),
                 SettingsHubCard(
                     key = PreferencesPage.TRIP_RECORDING,

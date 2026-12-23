@@ -6,6 +6,8 @@
 >
 > **On Essentials, the trip can now sit on the right of the top card, with the picture of your car on the left**, so on a right-hand-drive car the range and the trip's figures are on the driver's side: *Settings → Preferences → Appearance → Trip side*.
 >
+> **All of the app's languages can now be picked in Settings:** the list scrolls.
+>
 > **DC charging can now have its own price**, beside your home tariff: *Settings → Preferences → Costs*. **Every charge is marked AC or DC, and Charging history can show just one of them.**
 >
 > **The web companion's Charging CSV now has what each charge cost and the energy the car measured coming in**, for anyone who keeps their charging records in a spreadsheet.
@@ -56,6 +58,7 @@
 
 ### Fixed
 
+- **Every language can be chosen** — the list under *Settings → Preferences → Language & units → Change language* didn't scroll, so on the car's screen it ended after the first eight entries, at Nederlands. It now scrolls and opens at the language in use, and its title, **Cancel** and **System default** are translated.
 - **DiLink-5: the app asks the car for nothing at switch-off** — when the car announces that it has been switched off, the app sends it one wake-up and sets a timer that checks on it every 90 minutes, a DiLink-3 routine that keeps the Wi-Fi up and catches a charge that starts with the car off. That routine was never meant for DiLink-5. It now does neither there, and `diag.log` notes `DiLink-5 — no MCU keepalive or keepalive chain` instead. BYD stops the app within seconds of switch-off on DiLink-5, so the announcement may never have reached it, and nothing measurable is expected to change. A Sealion 7 owner's question about overnight battery drain prompted the check; that drain is still being looked into.
 
 ## [2.22.0] - 2026-Dec-14
