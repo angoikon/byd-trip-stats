@@ -156,9 +156,8 @@ class BootReceiver : BroadcastReceiver() {
                 action == Intent.ACTION_POWER_DISCONNECTED
             if (isOffEvent) {
                 val isAccOff = action == "com.byd.action.ACC_OFF" || action == "com.byd.accmode.ACC_MODE_CHANGED"
-                // Not on DiLink-5: the car owns the head unit's sleep there, and the app sends it no
-                // power commands. The MCU keepalive goes through the power device, never exercised on
-                // DiLink-5, and the chain's RTC_WAKEUP alarm would wake the sleeping unit at +90 min
+                // Not on DiLink-5: the MCU keepalive goes through the power device, never exercised
+                // there, and the chain's RTC_WAKEUP alarm would wake the sleeping unit at +90 min
                 // only for OffStateKeepaliveReceiver to cancel itself. Logged to see whether a
                 // DiLink-5 car delivers this broadcast at all.
                 if (isAccOff && DiLink5Platform.isDiLink5) {

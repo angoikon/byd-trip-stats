@@ -161,6 +161,7 @@
     <string name="no_favourite_trips">Nessun viaggio preferito ancora</string>
     <string name="no_matching_trips">Nessun viaggio corrisponde ai filtri</string>
     <string name="filter_by_date">Filtra per data</string>
+    <string name="filter_by_charge_type">Filtra per AC o DC</string>
     <string name="no_matching_sessions">Nessuna ricarica in questi giorni</string>
     <string name="start_driving_hint">Inizia a guidare per registrare il tuo primo viaggio!</string>
     <string name="mark_favourite_hint">Tocca ☆ su un viaggio per aggiungerlo ai preferiti</string>
@@ -1004,6 +1005,8 @@
     <string name="tariff_dialog_title">Tariffa elettrica</string>
     <string name="tariff_input_desc">Inserisci il tuo prezzo di ricarica domestica così i costi del viaggio possono usare la tua tariffa fissa come base.</string>
     <string name="price_per_kwh_label">Prezzo per kWh</string>
+    <string name="dc_price_per_kwh_label">Prezzo DC per kWh (facoltativo)</string>
+    <string name="dc_price_hint">Per le ricariche rapide DC, anche quelle passate senza un prezzo proprio. Lascia vuoto per usare il prezzo sopra.</string>
     <string name="currency_label">Valuta</string>
     <string name="currency_custom_option">Personalizzato…</string>
     <string name="currency_custom_label">Simbolo personalizzato</string>

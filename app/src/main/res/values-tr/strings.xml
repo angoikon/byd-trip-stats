@@ -161,6 +161,7 @@
     <string name="no_favourite_trips">Henüz favori seyahat yok</string>
     <string name="no_matching_trips">Filtrelere uyan seyahat bulunamadı</string>
     <string name="filter_by_date">Tarihe göre filtrele</string>
+    <string name="filter_by_charge_type">AC veya DC\'ye göre filtrele</string>
     <string name="no_matching_sessions">Bu günlerde şarj yok</string>
     <string name="start_driving_hint">İlk seyahatinizi kaydetmek için sürüşe başlayın!</string>
     <string name="mark_favourite_hint">Favoriye eklemek için seyahatteki ☆ simgesine dokunun</string>
@@ -1004,6 +1005,8 @@
     <string name="tariff_dialog_title">Elektrik tarifesi</string>
     <string name="tariff_input_desc">Seyahat maliyetlerinin sabit tarifinizi taban olarak kullanabilmesi için ev şarj fiyatınızı girin.</string>
     <string name="price_per_kwh_label">kWh başına fiyat</string>
+    <string name="dc_price_per_kwh_label">kWh başına DC fiyatı (isteğe bağlı)</string>
+    <string name="dc_price_hint">DC hızlı şarjlar için; kendi fiyatı olmayan geçmiş şarjlar da dahildir. Yukarıdaki fiyatı kullanmak için boş bırakın.</string>
     <string name="currency_label">Para birimi</string>
     <string name="currency_custom_option">Özel…</string>
     <string name="currency_custom_label">Özel sembol</string>

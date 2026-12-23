@@ -249,9 +249,14 @@ Five tabs:
 
 ### Charging Costs
 
-Trip details can account for:
-- **Fixed home tariff** — set once in Settings → Preferences → Costs → Electricity tariff
-- **Custom DC charging cost override** — enter the real amount paid for a public charging stop on any individual trip
+A charge is priced by the first of these that is set:
+1. **Its own price** — on the charge's Overview tab, tap the pencil on **Cost** and enter what you paid, per kWh or in total. 0 is free.
+2. **The DC price**, for a DC charge — optional, set in Settings → Preferences → Costs → Electricity tariff
+3. **The electricity tariff** — your home price, set in the same place
+
+A trip is priced from the charges its energy came from, oldest energy first, so there is nothing to enter on a trip. Changing the tariff or the DC price also changes the estimates of past charges that have no price of their own, and the trips that used their energy.
+
+Every charge is marked **AC** or **DC**, and the **AC/DC** button in Charging History's top bar shows only one kind, with the summary counting just those. The app goes by power: a charge that went above 12 kW is DC, since no BYD takes more than 11 kW of AC. A *Reconstructed* charge has no power readings, so its average is used instead. A DC charge that stayed at 12 kW or less is therefore marked AC, and so is a reconstructed one after which the car stayed parked for long; enter the price on the charge and its cost is right.
 
 A charge can show two energy figures. **kWh added** is what the battery ended up holding, worked out from the change in state of charge. **kWh received** is what the car measured arriving, worked out from the power readings recorded during the session, and it is the larger of the two by whatever was lost on the way in. It is the car's own measurement rather than a meter reading: on DC it comes close to what the charger charges you for, while on AC the car can only see what leaves its on-board charger, so the figure is below what a wallbox or a home meter would say. **Cost is calculated from kWh added**, as it always has been; for an exact amount, enter the total you paid against the session. A session reconstructed after charging with the car switched off has no power readings and shows no received figure at all.
 
@@ -338,7 +343,7 @@ no effect on local trip recording or the dashboard.
 | **Language & units** | App language (overrides the head unit's for this app only), metric or imperial |
 | **Trip recording** | Engine-off trip timeout (default 3 minutes), ask before auto-stopping, minimum trip distance (shorter trips are discarded; 0 keeps every trip) |
 | **Battery and range estimate** | SoC source (dashboard **Panel** percentage or the **BMS** reading), the **range estimate** window (last 10 / 100 / 500 km of driving), and the cell-imbalance alert *(Pro)* |
-| **Costs** | Electricity tariff (price per kWh and currency) |
+| **Costs** | Electricity tariff (price per kWh, an optional DC price, and currency) |
 | **Goals & personal bests** | Opens the Goals screen |
 
 ### Pro

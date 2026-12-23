@@ -158,6 +158,7 @@
     <string name="no_favourite_trips">אין נסיעות מועדפות עדיין</string>
     <string name="no_matching_trips">אין נסיעות התואמות למסננים</string>
     <string name="filter_by_date">סינון לפי תאריך</string>
+    <string name="filter_by_charge_type">סינון לפי AC או DC</string>
     <string name="no_matching_sessions">אין טעינות בימים אלה</string>
     <string name="start_driving_hint">התחילו לנהוג כדי להקליט את הנסיעה הראשונה!</string>
     <string name="mark_favourite_hint">הקישו על ☆ בנסיעה כדי לסמן אותה כמועדפת</string>
@@ -1001,6 +1002,8 @@
     <string name="tariff_dialog_title">תעריף חשמל</string>
     <string name="tariff_input_desc">הזינו את מחיר הטעינה הביתי כדי שעלויות הנסיעות ישתמשו בתעריף הקבוע שלכם כבסיס.</string>
     <string name="price_per_kwh_label">מחיר ל-kWh</string>
+    <string name="dc_price_per_kwh_label">מחיר DC ל-kWh (אופציונלי)</string>
+    <string name="dc_price_hint">לטעינות DC מהירות, כולל טעינות קודמות ללא מחיר משלהן. השאירו ריק כדי להשתמש במחיר שלמעלה.</string>
     <string name="currency_label">מטבע</string>
     <string name="currency_custom_option">מותאם אישית…</string>
     <string name="currency_custom_label">סמל מותאם אישית</string>

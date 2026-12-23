@@ -191,7 +191,7 @@ class TripChargesTest {
             session(2, 100 * min, 140 * min, 40.0, 90.0, kwh = 30.0, price = 0.50, capacity = 60.0),
         )
         val t = trip(soc0 = 100.0, soc1 = 30.0, energy = 72.0)
-        val rate = CostAttribution.blendedTripRates(listOf(t), sessions, tariff = 0.30).getValue(1)!!
+        val rate = CostAttribution.blendedTripRates(listOf(t), sessions, tariff = ElectricityTariff(0.30)).getValue(1)!!
         assertEquals((36 * 0.10 + 24 * 0.10 + 12 * 0.50) / 72.0, rate, 1e-9)
     }
 
@@ -205,7 +205,7 @@ class TripChargesTest {
                 .copy(endTime = 400 * min),   // past the trip's end: not inside it
         )
         val t = trip(soc0 = 100.0, soc1 = 30.0, energy = 72.0)
-        val rate = CostAttribution.blendedTripRates(listOf(t), sessions, tariff = 0.30).getValue(1)!!
+        val rate = CostAttribution.blendedTripRates(listOf(t), sessions, tariff = ElectricityTariff(0.30)).getValue(1)!!
         assertEquals((24 * 0.10 + 30 * 0.50 + 18 * 0.30) / 72.0, rate, 1e-9)
     }
 }

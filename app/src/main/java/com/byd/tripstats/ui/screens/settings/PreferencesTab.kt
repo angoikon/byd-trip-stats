@@ -73,7 +73,7 @@ internal fun AppPreferencesTab(
             )
             val isPro by EntitlementManager.isPro.collectAsState()
             val unitSystem by viewModel.unitSystem.collectAsState()
-            val electricityPrice by viewModel.electricityPricePerKwh.collectAsState()
+            val electricityTariff by viewModel.electricityTariff.collectAsState()
             val currencySymbol by viewModel.currencySymbol.collectAsState()
             val tripGoals by viewModel.tripGoals.collectAsState()
 
@@ -146,8 +146,8 @@ internal fun AppPreferencesTab(
                     icon = Icons.Filled.Payments,
                     title = stringResource(R.string.section_costs),
                     body = stringResource(R.string.pref_costs_desc),
-                    statusLine = if (electricityPrice > 0.0) {
-                        stringResource(R.string.current_rate_value, "%.4f".format(electricityPrice), currencySymbol)
+                    statusLine = if (electricityTariff.standard > 0.0) {
+                        tariffLine(electricityTariff, currencySymbol)
                     } else {
                         stringResource(R.string.not_set)
                     }

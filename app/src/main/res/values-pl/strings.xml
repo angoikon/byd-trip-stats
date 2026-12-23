@@ -158,6 +158,7 @@
     <string name="no_favourite_trips">Brak ulubionych podróży</string>
     <string name="no_matching_trips">Żadna podróż nie pasuje do filtrów</string>
     <string name="filter_by_date">Filtruj według daty</string>
+    <string name="filter_by_charge_type">Filtruj według AC lub DC</string>
     <string name="no_matching_sessions">Brak ładowań w tych dniach</string>
     <string name="start_driving_hint">Zacznij jeździć, aby zarejestrować pierwszą podróż!</string>
     <string name="mark_favourite_hint">Dotknij ☆ przy podróży, aby oznaczyć ją jako ulubioną</string>
@@ -1001,6 +1002,8 @@
     <string name="tariff_dialog_title">Taryfa energii elektrycznej</string>
     <string name="tariff_input_desc">Wpisz cenę ładowania w domu, aby koszty podróży używały Twojej stałej taryfy jako odniesienia.</string>
     <string name="price_per_kwh_label">Cena za kWh</string>
+    <string name="dc_price_per_kwh_label">Cena DC za kWh (opcjonalnie)</string>
+    <string name="dc_price_hint">Dla szybkich ładowań DC, także wcześniejszych bez własnej ceny. Pozostaw puste, aby użyć ceny powyżej.</string>
     <string name="currency_label">Waluta</string>
     <string name="currency_custom_option">Niestandardowy…</string>
     <string name="currency_custom_label">Symbol niestandardowy</string>

@@ -38,7 +38,7 @@ object CostAttribution {
      *     (oldest first) to `socStart × batteryKwh`, the pack's energy content at plug-in, because
      *     anything beyond that left the pack unrecorded (HVAC, idle, unlogged drives) — and then
      *     appends a lot of its kWh at its own price ([ChargingSessionEntity.pricePerKwh]),
-     *     or the global [tariff] when it has none — keyed at its `startTime`;
+     *     or the global [tariff]'s for its type (AC or DC) when it has none — keyed at its `startTime`;
      *   • a **trip** draws its energy from the front of the queue (oldest first), summing
      *     `kWh × lotPrice`, keyed at its **endTime**. A trip with charges inside it (the car left
      *     on through a DC stop, see [TripCharges]) draws leg by leg instead: each leg before a
@@ -46,7 +46,7 @@ object CostAttribution {
      *     energy the trip already used and doesn't evict it as unrecorded — and the last leg at
      *     endTime. The trip's energy is split across its legs by each leg's SoC drop.
      * Energy a trip needs beyond the recorded lots (e.g. the pack was already part-charged before
-     * any recorded session) is priced at the global [tariff].
+     * any recorded session) is priced at the standard [tariff].
      *
      * A trip's returned rate is `total cost ÷ energy`, so `energy × rate` reproduces the cost.
      * There is deliberately no per-trip price override — trip rates derive purely from
@@ -58,10 +58,10 @@ object CostAttribution {
     fun blendedTripRates(
         trips: List<TripEntity>,
         sessions: List<ChargingSessionEntity>,
-        tariff: Double
+        tariff: ElectricityTariff
     ): Map<Long, Double?> {
         // Without any price signal at all, costs stay hidden (fresh user, no tariff configured).
-        val anyPriceInfo = tariff > 0.0 || sessions.any { !it.isActive && it.pricePerKwh != null }
+        val anyPriceInfo = tariff.standard > 0.0 || sessions.any { !it.isActive && it.pricePerKwh != null }
 
         // time, order (charge=0 before trip=1 on ties), kWh, chargeRate, tripId (null for a charge),
         // and — charges only — the pack's physical energy content at plug-in (the trim target).
@@ -78,7 +78,7 @@ object CostAttribution {
             val packKwhAtPlugIn = if (s.socStart > 0.0 && s.batteryKwh > 0.0)
                 (s.socStart / 100.0).coerceAtMost(1.0) * s.batteryKwh
             else null
-            events += Event(s.startTime, 0, s.kwhAdded!!, s.pricePerKwh ?: tariff, null, packKwhAtPlugIn)
+            events += Event(s.startTime, 0, s.kwhAdded!!, s.pricePerKwh ?: tariff.estimateFor(s), null, packKwhAtPlugIn)
         }
         val stopsByTrip = TripCharges.forTrips(trips, sessions)
         trips.filter { !it.isActive && (it.energyConsumed ?: 0.0) > 0.0 }.forEach { trip ->
@@ -145,7 +145,7 @@ object CostAttribution {
                     if (lot.kwh <= 1e-9) queue.removeFirst()
                 }
                 // Energy beyond the recorded lots (pre-existing / under-recorded) → tariff.
-                cost += remaining * tariff
+                cost += remaining * tariff.standard
                 tripCost[e.tripId] = (tripCost[e.tripId] ?: 0.0) + cost
                 tripKwh[e.tripId] = (tripKwh[e.tripId] ?: 0.0) + e.kwh
                 tripFromLots[e.tripId] = (tripFromLots[e.tripId] ?: 0.0) + fromLots
@@ -153,7 +153,7 @@ object CostAttribution {
         }
         val result = HashMap<Long, Double?>()
         for ((tripId, kwh) in tripKwh) {
-            val resolvable = anyPriceInfo && ((tripFromLots[tripId] ?: 0.0) > 1e-9 || tariff > 0.0)
+            val resolvable = anyPriceInfo && ((tripFromLots[tripId] ?: 0.0) > 1e-9 || tariff.standard > 0.0)
             result[tripId] = if (resolvable && kwh > 0.0) (tripCost[tripId] ?: 0.0) / kwh else null
         }
         return result

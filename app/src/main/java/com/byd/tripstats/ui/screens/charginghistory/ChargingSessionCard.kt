@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.byd.tripstats.R
+import com.byd.tripstats.ui.components.ChargeTypeBadge
 import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.data.local.entity.ChargingSessionEntity
 import com.byd.tripstats.data.preferences.SocSource
@@ -272,6 +273,7 @@ internal fun ChargingSessionCard(
                         tint  = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+                session.chargeType?.let { ChargeTypeBadge(it) }
                 // Synthetic session badge — shown when no real-time data was captured
                 if (session.peakKw == 0.0 && session.avgKw == 0.0 && !isActive) {
                     Surface(

@@ -497,7 +497,7 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
         val blendedRate = runCatching {
             val trips    = db.tripDao().getCompletedTripsBefore(Long.MAX_VALUE)
             val sessions = db.chargingSessionDao().getAllCompletedSessions()
-            CostAttribution.blendedTripRates(trips, sessions, prefs.getCachedElectricityPrice())[trip.id]
+            CostAttribution.blendedTripRates(trips, sessions, prefs.getCachedElectricityTariff())[trip.id]
         }.getOrNull()
         val chargeStops = trip.endTime?.let { end ->
             runCatching {
@@ -649,16 +649,16 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
     /**
      * Every completed charge. `cost` is the one the charge's card in the app shows
      * (ChargingSessionCard): the price entered on the charge, or else its kWh added at the global
-     * tariff, which `costEstimated` marks; with neither there is no cost. The companion can't work
+     * tariff (its DC price for a DC charge), which `costEstimated` marks; with neither there is no cost. The companion can't work
      * out the estimate itself, since the tariff is a setting and a backup carries no settings.
      */
     private fun serveCharges(): Response {
         val json = runBlocking(Dispatchers.IO) {
             val sessions = db.chargingSessionDao().getAllCompletedSessions()
-            val tariff = PreferencesManager(context).getCachedElectricityPrice()
+            val tariff = PreferencesManager(context).getCachedElectricityTariff()
             JSONArray().also { arr ->
                 for (s in sessions) arr.put(JSONObject().apply {
-                    val estimate = if (s.explicitCost == null && tariff > 0.0) (s.kwhAdded ?: 0.0) * tariff else null
+                    val estimate = if (s.explicitCost == null) tariff.rateFor(s)?.let { (s.kwhAdded ?: 0.0) * it } else null
                     put("cost",            s.explicitCost ?: estimate ?: JSONObject.NULL)
                     put("costEstimated",   estimate != null)
                     put("id",              s.id)
@@ -814,7 +814,7 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
                 CostAttribution.blendedTripRates(
                     db.tripDao().getCompletedTripsBefore(Long.MAX_VALUE),
                     db.chargingSessionDao().getAllCompletedSessions(),
-                    prefs.getCachedElectricityPrice(),
+                    prefs.getCachedElectricityTariff(),
                 )
             }.getOrDefault(emptyMap())
             // A drive that used no energy (net regen down a hill) has no rate, and costs nothing.

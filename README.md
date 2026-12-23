@@ -304,7 +304,7 @@ Tap the Battery Health card on the dashboard to open a dedicated SoH-over-time v
 
 ### X. Cost Tracking *(v1.4.0)*
 
-Set your electricity tariff under Settings → Preferences → Costs. Trip cost appears inline in the energy consumed field (`4.40 kWh (€0.62)`) and in a collapsible monthly summary card showing up to 12 months of history.
+Set your electricity tariff under Settings → Preferences → Costs, with a separate price for DC charging if you like. Trip cost appears inline in the energy consumed field (`4.40 kWh (€0.62)`) and in a collapsible monthly summary card showing up to 12 months of history.
 
 ---
 

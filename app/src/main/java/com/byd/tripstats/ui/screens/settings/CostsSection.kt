@@ -1,7 +1,9 @@
 package com.byd.tripstats.ui.screens.settings
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -12,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.byd.tripstats.R
+import com.byd.tripstats.data.analysis.ElectricityTariff
 import com.byd.tripstats.ui.theme.BydElectricAzure
 import com.byd.tripstats.ui.viewmodel.DashboardViewModel
 
@@ -19,14 +22,28 @@ import com.byd.tripstats.ui.viewmodel.DashboardViewModel
 // (kr, zł, ₺, Fr, …) can be persisted and detected without waiting for it to be added officially.
 private const val CURRENCY_CUSTOM = "Custom"
 
+/** A typed price, with a comma or a full stop; 0 (not set) for a blank or anything that isn't one. */
+private fun parsePrice(input: String): Double =
+    input.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 } ?: 0.0
+
+/** "Current rate: 0.3000 € / kWh", with " • DC: 0.5500 € / kWh" when DC charges have their own price. */
+@Composable
+internal fun tariffLine(tariff: ElectricityTariff, currencySymbol: String): String =
+    stringResource(R.string.current_rate_value, "%.4f".format(tariff.standard), currencySymbol) +
+        tariff.dcInForce?.let { " • DC: %.4f %s / kWh".format(it, currencySymbol) }.orEmpty()
+
 /** Preferences → Costs: the electricity tariff and currency used to price trips and charges. */
 @Composable
 internal fun CostsSection(viewModel: DashboardViewModel) {
-    val electricityPrice by viewModel.electricityPricePerKwh.collectAsState()
+    val tariff by viewModel.electricityTariff.collectAsState()
+    val electricityPrice = tariff.standard
     val currencySymbol by viewModel.currencySymbol.collectAsState()
     var showTariffDialog by remember { mutableStateOf(false) }
     var priceInput by remember(electricityPrice) {
         mutableStateOf(if (electricityPrice > 0.0) "%.4f".format(electricityPrice) else "")
+    }
+    var dcPriceInput by remember(tariff.dc) {
+        mutableStateOf(if (tariff.dc > 0.0) "%.4f".format(tariff.dc) else "")
     }
     val currencyOptions = remember {
         listOf(
@@ -68,7 +85,7 @@ internal fun CostsSection(viewModel: DashboardViewModel) {
             )
             Text(
                 if (electricityPrice > 0.0) {
-                    stringResource(R.string.current_rate_value, "%.4f".format(electricityPrice), currencySymbol)
+                    tariffLine(tariff, currencySymbol)
                 } else {
                     stringResource(R.string.tariff_not_set_desc)
                 },
@@ -89,7 +106,11 @@ internal fun CostsSection(viewModel: DashboardViewModel) {
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
             title = { Text(stringResource(R.string.tariff_dialog_title), fontWeight = FontWeight.Bold) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Scrolls: with the DC price and a custom currency it is taller than a half-height window.
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     Text(
                         stringResource(R.string.tariff_input_desc),
                         style = MaterialTheme.typography.bodyMedium,
@@ -99,6 +120,16 @@ internal fun CostsSection(viewModel: DashboardViewModel) {
                         value = priceInput,
                         onValueChange = { priceInput = it },
                         label = { Text(stringResource(R.string.price_per_kwh_label)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                    )
+                    // Refines the price above, so it waits for one (see ElectricityTariff).
+                    OutlinedTextField(
+                        value = dcPriceInput,
+                        onValueChange = { dcPriceInput = it },
+                        label = { Text(stringResource(R.string.dc_price_per_kwh_label)) },
+                        supportingText = { Text(stringResource(R.string.dc_price_hint)) },
+                        enabled = parsePrice(priceInput) > 0.0,
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     )
@@ -170,10 +201,12 @@ internal fun CostsSection(viewModel: DashboardViewModel) {
             confirmButton = {
                 Button(
                     onClick = {
-                        val price = priceInput.replace(',', '.').toDoubleOrNull()
                         // Never persist an empty custom symbol — keep the previous one if left blank.
                         val symbol = selectedCurrency.first.ifBlank { currencySymbol }
-                        viewModel.saveElectricityPrice(price ?: 0.0, symbol)
+                        viewModel.saveElectricityTariff(
+                            ElectricityTariff(standard = parsePrice(priceInput), dc = parsePrice(dcPriceInput)),
+                            symbol
+                        )
                         showTariffDialog = false
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = BydElectricAzure)

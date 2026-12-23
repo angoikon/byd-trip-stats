@@ -2099,7 +2099,7 @@ class TripRepository private constructor(context: Context) {
         CostAttribution.blendedTripRates(
             trips = tripDao.getAllTripsSync(),
             sessions = database.chargingSessionDao().getAllSessionsSync(),
-            tariff = prefsManager.getCachedElectricityPrice(),
+            tariff = prefsManager.getCachedElectricityTariff(),
         )[tripId]
 
     private fun resetTripState() {

@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.byd.tripstats.data.analysis.ElectricityTariff
 import com.byd.tripstats.data.config.CarCatalog
 import com.byd.tripstats.data.config.CarConfig
 import com.byd.tripstats.sdk.DiLink5Platform
@@ -32,6 +33,7 @@ private val WIFI_KEEPALIVE_WHEN_OFF      = booleanPreferencesKey("wifi_keepalive
 private val OPEN_ON_SWITCH_ON           = booleanPreferencesKey("open_on_switch_on")
 private val OFF_STATE_MODE               = stringPreferencesKey("off_state_mode")
 private val ELECTRICITY_PRICE            = doublePreferencesKey("electricity_price_per_kwh")
+private val ELECTRICITY_PRICE_DC         = doublePreferencesKey("electricity_price_dc_per_kwh")
 private val CURRENCY_SYMBOL              = stringPreferencesKey("currency_symbol")
 // ISO currency code → the symbol used in the tariff currency picker (CostsSection.currencyOptions).
 // Used only to pre-select a sensible default from the device locale on a fresh install.
@@ -368,12 +370,21 @@ class PreferencesManager(private val context: Context) {
 
     // ── Electricity cost ──────────────────────────────────────────────────────
 
-    val electricityPricePerKwh: Flow<Double> = context.dataStore.data
-        .map { it[ELECTRICITY_PRICE] ?: 0.0 }
-        .onEach { cache.edit().putFloat("electricity_price", it.toFloat()).apply() }
+    val electricityTariff: Flow<ElectricityTariff> = context.dataStore.data
+        .map { ElectricityTariff(standard = it[ELECTRICITY_PRICE] ?: 0.0, dc = it[ELECTRICITY_PRICE_DC] ?: 0.0) }
+        .onEach { cacheTariff(it) }
 
-    fun getCachedElectricityPrice(): Double =
-        cache.getFloat("electricity_price", 0f).toDouble()
+    fun getCachedElectricityTariff(): ElectricityTariff = ElectricityTariff(
+        standard = cache.getFloat("electricity_price", 0f).toDouble(),
+        dc = cache.getFloat("electricity_price_dc", 0f).toDouble(),
+    )
+
+    private fun cacheTariff(tariff: ElectricityTariff) {
+        cache.edit()
+            .putFloat("electricity_price", tariff.standard.toFloat())
+            .putFloat("electricity_price_dc", tariff.dc.toFloat())
+            .apply()
+    }
 
     val currencySymbol: Flow<String> = context.dataStore.data
         .map { it[CURRENCY_SYMBOL] ?: localeDefaultCurrencySymbol() }
@@ -393,15 +404,14 @@ class PreferencesManager(private val context: Context) {
         LOCALE_CURRENCY_SYMBOLS[code]
     }.getOrNull() ?: "€"
 
-    suspend fun saveElectricityPrice(price: Double, symbol: String) {
+    suspend fun saveElectricityTariff(tariff: ElectricityTariff, symbol: String) {
         context.dataStore.edit {
-            it[ELECTRICITY_PRICE] = price
-            it[CURRENCY_SYMBOL]   = symbol
+            it[ELECTRICITY_PRICE]    = tariff.standard
+            it[ELECTRICITY_PRICE_DC] = tariff.dc
+            it[CURRENCY_SYMBOL]      = symbol
         }
-        cache.edit()
-            .putFloat("electricity_price", price.toFloat())
-            .putString("currency_symbol", symbol)
-            .apply()
+        cacheTariff(tariff)
+        cache.edit().putString("currency_symbol", symbol).apply()
     }
 
     // ── Version tracking ──────────────────────────────────────────────────────

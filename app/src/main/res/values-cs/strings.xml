@@ -158,6 +158,7 @@
     <string name="no_favourite_trips">Zatím žádné oblíbené jízdy</string>
     <string name="no_matching_trips">Filtrům neodpovídá žádná jízda</string>
     <string name="filter_by_date">Filtrovat podle data</string>
+    <string name="filter_by_charge_type">Filtrovat podle AC nebo DC</string>
     <string name="no_matching_sessions">V těchto dnech nejsou žádná nabíjení</string>
     <string name="start_driving_hint">Vyjeďte a zaznamenejte svou první jízdu!</string>
     <string name="mark_favourite_hint">Klepnutím na ☆ u jízdy ji označíte jako oblíbenou</string>
@@ -1001,6 +1002,8 @@
     <string name="tariff_dialog_title">Tarif elektřiny</string>
     <string name="tariff_input_desc">Zadejte cenu domácího nabíjení, aby náklady jízd používaly váš pevný tarif jako základ.</string>
     <string name="price_per_kwh_label">Cena za kWh</string>
+    <string name="dc_price_per_kwh_label">Cena DC za kWh (volitelné)</string>
+    <string name="dc_price_hint">Pro rychlé DC nabíjení, včetně dřívějších nabíjení bez vlastní ceny. Ponechte prázdné, chcete-li použít cenu výše.</string>
     <string name="currency_label">Měna</string>
     <string name="currency_custom_option">Vlastní…</string>
     <string name="currency_custom_label">Vlastní symbol</string>

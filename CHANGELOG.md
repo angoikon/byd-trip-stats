@@ -1,8 +1,10 @@
-## [2.22.1] - Unreleased
+## [2.23.0] - Unreleased
 
 > **What's new in a nutshell**
 >
 > **On Essentials, the trip can now sit on the right of the top card, with the picture of your car on the left**, so on a right-hand-drive car the range and the trip's figures are on the driver's side: *Settings → Preferences → Appearance → Trip side*.
+>
+> **DC charging can now have its own price**, beside your home tariff: *Settings → Preferences → Costs*. **Every charge is marked AC or DC, and Charging history can show just one of them.**
 >
 > **The web companion's Charging CSV now has what each charge cost and the energy the car measured coming in**, for anyone who keeps their charging records in a spreadsheet.
 >
@@ -15,6 +17,12 @@
 ### Added
 
 - **Essentials: the trip on the right, for a right-hand-drive car** — *Settings → Preferences → Appearance → Trip side* picks which side of the top card the trip takes, with its tabs, range, figures and controls: **Left**, as before, or **Right**. The picture of your car takes the other side, fading into the card as before, with its name in the outer top corner. On a right-hand-drive car, Right brings the range and the trip's figures to the driver's side, as Classic's *Range chart side* does for its chart. A driver in the UK asked for it. Inside the trip's side nothing moves: the range stays to the left of the figures. The picture isn't mirrored, as its badges and number plate would read backwards, so on the left the car faces the card's edge. The setting shows only while Essentials is the layout in use, and a settings backup carries it. Split screen, which shows no picture, is unchanged. In Hebrew, which reads right to left, the trip has always sat on the right, and it stays there until you choose.
+
+- **A separate price for DC charging, and AC or DC on every charge** ([#43](https://github.com/angoikon/byd-trip-stats/issues/43)) — *Settings → Preferences → Costs → Electricity tariff* has a second, optional field, **DC price per kWh**. With it set, a DC charge without a price of its own is estimated at the DC price instead of the home tariff, everywhere a cost shows: the charge, the trips that used its energy, Monthly Cost, Telegram, MQTT and the web companion. That includes past charges, as with the tariff itself; prices you entered on a charge stay. Left empty, nothing changes. A settings backup carries it. pama84-spec asked for it.
+  - **AC or DC** is marked on each charge in Charging history and on its Overview tab, and the **AC/DC** button in the history's top bar shows only one kind, with the summary counting just those.
+  - No car reports the type reliably, so the app goes by power: above 12 kW is DC, since no BYD takes more than 11 kW of AC. A *Reconstructed* charge has no power readings, so its average counts. A DC charge that never passed 12 kW, or a reconstructed one after which the car stayed parked for long, is marked AC; the price can still be entered on the charge.
+  - The web companion follows the same rule, so *Reconstructed* charges now have a type there too, in the list and in the CSV.
+  - *Trim database* used 25 kW to tell AC from DC and now uses the same 12 kW, so it keeps the readings of every charge marked DC.
 
 - **Web companion: the Charging CSV has each charge's cost and the energy the car received** — the **CSV** button on **Charging** saves three more columns, after the ones it had, so a spreadsheet built on the old layout still lines up. **receivedKwh** is the energy the car measured coming in, the charge's *kWh received* in the app, and stays empty where the car couldn't measure it, as on a *Reconstructed* charge. **cost** is the cost the charge's card in the app shows: the price you entered on the charge, or else its kWh added at your tariff. **costEstimated** says *yes* when the cost is that tariff estimate rather than a price you entered, so the charges still to be priced stand out. A backup opened with **Load DB** carries no settings, so there only the charges you entered a price on have a cost.
 
@@ -39,7 +47,7 @@
 
 ### Fixed
 
-- **DiLink-5: the app asks the car for nothing at switch-off** — when the car announces that it has been switched off, the app sends it one wake-up and sets a timer that checks on it every 90 minutes, a DiLink-3 routine that keeps the Wi-Fi up and catches a charge that starts with the car off. On DiLink-5 the car alone decides when the head unit sleeps, and the app sends it no power commands; this was the one path that still could. It now does neither there, and `diag.log` notes `DiLink-5 — no MCU keepalive or keepalive chain` instead. BYD stops the app within seconds of switch-off on DiLink-5, so the announcement may never have reached it, and nothing measurable is expected to change; the point is that the app gives a parked DiLink-5 car no reason to wake. A Sealion 7 owner's question about overnight battery drain prompted the check.
+- **DiLink-5: the app asks the car for nothing at switch-off** — when the car announces that it has been switched off, the app sends it one wake-up and sets a timer that checks on it every 90 minutes, a DiLink-3 routine that keeps the Wi-Fi up and catches a charge that starts with the car off. That routine was never meant for DiLink-5. It now does neither there, and `diag.log` notes `DiLink-5 — no MCU keepalive or keepalive chain` instead. BYD stops the app within seconds of switch-off on DiLink-5, so the announcement may never have reached it, and nothing measurable is expected to change. A Sealion 7 owner's question about overnight battery drain prompted the check; that drain is still being looked into.
 
 ## [2.22.0] - 2026-Dec-14
 

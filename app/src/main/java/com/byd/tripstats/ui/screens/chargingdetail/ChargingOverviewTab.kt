@@ -25,6 +25,7 @@ import com.byd.tripstats.data.preferences.SocSource
 import com.byd.tripstats.data.preferences.UnitSystem
 import com.byd.tripstats.data.preferences.convertDistance
 import com.byd.tripstats.data.preferences.distanceUnit
+import com.byd.tripstats.ui.components.ChargeTypeBadge
 import com.byd.tripstats.ui.theme.*
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -141,7 +142,7 @@ internal fun ChargingOverviewTab(
 
         // ── Cost ───────────────────────────────────────────────────────────────
         // Editable per-charge price (currency/kWh). Explicit price = real money paid;
-        // otherwise the global tariff is applied as an estimate. 0.00 = free charge.
+        // otherwise the global tariff (its DC price for a DC charge) is applied as an estimate. 0.00 = free charge.
         ChargingCostCard(
             session        = session,
             defaultTariff  = defaultTariff,
@@ -154,7 +155,13 @@ internal fun ChargingOverviewTab(
             colors   = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.tab_power), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(stringResource(R.string.tab_power), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    session.chargeType?.let { ChargeTypeBadge(it) }
+                }
                 if (displayPeakKw > 0.0) {
                     OverviewRow(stringResource(R.string.peak_power_label), "%.1f kW".format(displayPeakKw), valueColor = AccelerationOrange)
                 }

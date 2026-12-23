@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.byd.tripstats.data.analysis.ChargeType
 
 /**
  * One row per charging session.
@@ -85,7 +86,7 @@ data class ChargingSessionEntity(
 
     /**
      * User-set electricity price for THIS charge, in currency/kWh.
-     *   null → use the global tariff (the charge cost is an estimate).
+     *   null → use the global tariff, or its DC price for a DC charge (the cost is an estimate).
      *   0.0  → free charging (explicitly free, a valid value).
      *   >0.0 → the real price paid, entered directly or derived from a total.
      * Drives the real per-charge cost and, via the charge→trip interval link,
@@ -101,6 +102,10 @@ data class ChargingSessionEntity(
 
     val socPanelDelta: Double?
         get() = socEndPanel?.let { it - socStartPanel }
+
+    /** AC or DC, from the charge's power ([ChargeType.of]); null while there is none to go by. */
+    val chargeType: ChargeType?
+        get() = ChargeType.of(peakKw, kwhAdded, endTime?.let { it - startTime })
 
     /**
      * Explicit cost of this charge when a per-charge price is set (including 0.0

@@ -8,7 +8,9 @@ import com.byd.tripstats.adb.AdbPermissionManager
 import com.byd.tripstats.data.local.BydStatsDatabase
 import com.byd.tripstats.data.local.dao.TripSohSummary
 import com.byd.tripstats.data.analysis.AltitudeRise
+import com.byd.tripstats.data.analysis.ChargeType
 import com.byd.tripstats.data.analysis.CostAttribution
+import com.byd.tripstats.data.analysis.ElectricityTariff
 import com.byd.tripstats.data.analysis.TripChargeStop
 import com.byd.tripstats.data.analysis.TripCharges
 import com.byd.tripstats.data.analysis.InstantConsumptionEstimator
@@ -149,16 +151,16 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
 
     // ── Electricity cost ──────────────────────────────────────────────────────
 
-    val electricityPricePerKwh: StateFlow<Double> = preferencesManager.electricityPricePerKwh
+    val electricityTariff: StateFlow<ElectricityTariff> = preferencesManager.electricityTariff
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000),
-            preferencesManager.getCachedElectricityPrice())
+            preferencesManager.getCachedElectricityTariff())
 
     val currencySymbol: StateFlow<String> = preferencesManager.currencySymbol
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000),
             preferencesManager.getCachedCurrencySymbol())
 
-    fun saveElectricityPrice(price: Double, symbol: String) {
-        viewModelScope.launch { preferencesManager.saveElectricityPrice(price, symbol) }
+    fun saveElectricityTariff(tariff: ElectricityTariff, symbol: String) {
+        viewModelScope.launch { preferencesManager.saveElectricityTariff(tariff, symbol) }
     }
 
     // ── Unit system ───────────────────────────────────────────────────────────
@@ -294,11 +296,23 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     val chargingDateRange: StateFlow<UsageRange?> = _chargingDateRange.asStateFlow()
     fun setChargingDateRange(range: UsageRange?) { _chargingDateRange.value = range }
 
-    /** Charging sessions after the favourites-only toggle and the date filter; a session under way always shows. */
+    /** The Charging history's AC / DC filter, null for both. Not saved, like the date filter. */
+    private val _chargingTypeFilter = MutableStateFlow<ChargeType?>(null)
+    val chargingTypeFilter: StateFlow<ChargeType?> = _chargingTypeFilter.asStateFlow()
+    fun setChargingTypeFilter(type: ChargeType?) { _chargingTypeFilter.value = type }
+
+    /**
+     * Charging sessions after the favourites-only toggle and the date and AC / DC filters; the last
+     * two always let a session under way through.
+     */
     val displayedChargingSessions: StateFlow<List<ChargingSessionEntity>> =
-        combine(allChargingSessions, _chargingFavouritesOnly, _chargingDateRange) { sessions, favOnly, range ->
+        combine(
+            allChargingSessions, _chargingFavouritesOnly, _chargingDateRange, _chargingTypeFilter
+        ) { sessions, favOnly, range, type ->
             sessions.filter { s ->
-                (!favOnly || s.isFavourite) && (range == null || s.endTime == null || range.contains(s.startTime))
+                (!favOnly || s.isFavourite) &&
+                    (s.endTime == null ||
+                        ((range == null || range.contains(s.startTime)) && (type == null || s.chargeType == type)))
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -481,7 +495,7 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
      * Exposed so the trip-detail screen can show/edit a trip's rate without re-deriving the ledger.
      */
     val tripBlendedRates: StateFlow<Map<Long, Double?>> =
-        combine(allTrips, allChargingSessions, electricityPricePerKwh) { trips, sessions, tariff ->
+        combine(allTrips, allChargingSessions, electricityTariff) { trips, sessions, tariff ->
             CostAttribution.blendedTripRates(trips, sessions, tariff)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
@@ -798,9 +812,9 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     )
 
     val tripDisplayMetrics: StateFlow<Map<Long, TripDisplayMetrics>> =
-        combine(allTrips, allTripStats, allChargingSessions, electricityPricePerKwh) { trips, stats, sessions, pricePerKwh ->
+        combine(allTrips, allTripStats, allChargingSessions, electricityTariff) { trips, stats, sessions, tariff ->
             val statsById = stats.associateBy { it.tripId }
-            val blendedRates = CostAttribution.blendedTripRates(trips, sessions, pricePerKwh)
+            val blendedRates = CostAttribution.blendedTripRates(trips, sessions, tariff)
             trips.associate { trip ->
                 // Use the persisted trip-stat average so the history list matches the
                 // detail screen. TripRepository now stores this as distance / duration,
@@ -3572,8 +3586,8 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
     // overrides are reflected. No longer gated on the global tariff being > 0: a user who only
     // sets per-charge prices still gets a cost history.
     val monthlyCosts: StateFlow<List<MonthlyCost>> =
-        combine(allTrips, allChargingSessions, electricityPricePerKwh) { trips, sessions, pricePerKwh ->
-            val blendedRates = CostAttribution.blendedTripRates(trips, sessions, pricePerKwh)
+        combine(allTrips, allChargingSessions, electricityTariff) { trips, sessions, tariff ->
+            val blendedRates = CostAttribution.blendedTripRates(trips, sessions, tariff)
             val fmt = java.text.SimpleDateFormat("MMM yyyy", java.util.Locale.getDefault())
             val cal = java.util.Calendar.getInstance()
             fun monthStart(t: Long): Long {

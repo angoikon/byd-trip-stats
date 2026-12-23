@@ -593,10 +593,10 @@ class ChargingRepository private constructor(context: Context) {
 
     /**
      * The charging screen's own rule: the session's price when it has one (0.0 is a valid
-     * "free"), otherwise the global tariff, and no cost without either.
+     * "free"), otherwise the global tariff for its type (AC or DC), and no cost without either.
      */
     private fun ratePerKwh(row: ChargingSessionEntity): Double? =
-        row.pricePerKwh ?: PreferencesManager(appContext).getCachedElectricityPrice().takeIf { it > 0.0 }
+        PreferencesManager(appContext).getCachedElectricityTariff().rateFor(row)
 
     /**
      * After a near-full off-state session closes, the BMS keeps recomputing SoC upward for

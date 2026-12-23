@@ -158,6 +158,7 @@
     <string name="no_favourite_trips">Belum ada perjalanan favorit</string>
     <string name="no_matching_trips">Tidak ada perjalanan yang cocok dengan filter</string>
     <string name="filter_by_date">Filter menurut tanggal</string>
+    <string name="filter_by_charge_type">Filter menurut AC atau DC</string>
     <string name="no_matching_sessions">Tidak ada sesi pengisian pada hari-hari ini</string>
     <string name="start_driving_hint">Mulai berkendara untuk merekam perjalanan pertama Anda!</string>
     <string name="mark_favourite_hint">Ketuk ☆ pada perjalanan untuk menandainya favorit</string>
@@ -1001,6 +1002,8 @@
     <string name="tariff_dialog_title">Tarif listrik</string>
     <string name="tariff_input_desc">Masukkan harga pengisian rumah Anda agar biaya perjalanan menggunakan tarif tetap Anda sebagai dasar.</string>
     <string name="price_per_kwh_label">Harga per kWh</string>
+    <string name="dc_price_per_kwh_label">Harga DC per kWh (opsional)</string>
+    <string name="dc_price_hint">Untuk pengisian cepat DC, termasuk yang sebelumnya tanpa harga sendiri. Kosongkan untuk memakai harga di atas.</string>
     <string name="currency_label">Mata uang</string>
     <string name="currency_custom_option">Kustom…</string>
     <string name="currency_custom_label">Simbol kustom</string>

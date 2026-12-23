@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.byd.tripstats.R
+import com.byd.tripstats.ui.components.ChargeTypeFilterButton
 import com.byd.tripstats.ui.components.DateFilterBar
 import com.byd.tripstats.ui.components.DateFilterButton
 import com.byd.tripstats.ui.components.DayRangeSheet
@@ -41,9 +42,10 @@ fun ChargingHistoryScreen(
     val socSource by viewModel.socSource.collectAsState()
     val chargingDistances by viewModel.chargingDistances.collectAsState()
     val currencySymbol by viewModel.currencySymbol.collectAsState()
-    val electricityPrice by viewModel.electricityPricePerKwh.collectAsState()
+    val electricityTariff by viewModel.electricityTariff.collectAsState()
     val unitSystem by viewModel.unitSystem.collectAsState()
     val dateRange by viewModel.chargingDateRange.collectAsState()
+    val typeFilter by viewModel.chargingTypeFilter.collectAsState()
     var showDateSheet by remember { mutableStateOf(false) }
     // The car's lifetime energy out, as the dashboard's Total Discharge card shows it: the live
     // counter, else where the last trip ended while it isn't read (0 is "not read").
@@ -137,6 +139,7 @@ fun ChargingHistoryScreen(
                                 modifier = Modifier.size(22.dp)
                             )
                         }
+                        ChargeTypeFilterButton(selected = typeFilter, onSelect = viewModel::setChargingTypeFilter)
                         DateFilterButton(active = dateRange != null, onClick = { showDateSheet = true })
                     }
                 },
@@ -168,7 +171,7 @@ fun ChargingHistoryScreen(
                     Spacer(Modifier.height(16.dp))
                     Text(
                         when {
-                            dateRange != null -> stringResource(R.string.no_matching_sessions)
+                            dateRange != null || typeFilter != null -> stringResource(R.string.no_matching_sessions)
                             favouritesOnly -> stringResource(R.string.no_favourite_sessions)
                             else -> stringResource(R.string.no_charging_sessions)
                         },
@@ -178,7 +181,7 @@ fun ChargingHistoryScreen(
                     Spacer(Modifier.height(8.dp))
                     Text(
                         when {
-                            dateRange != null -> stringResource(R.string.adjust_filters_hint)
+                            dateRange != null || typeFilter != null -> stringResource(R.string.adjust_filters_hint)
                             favouritesOnly -> stringResource(R.string.mark_session_favourite_hint)
                             else -> stringResource(R.string.sessions_reconstructed_note)
                         },
@@ -240,7 +243,7 @@ fun ChargingHistoryScreen(
                         socSource = socSource,
                         distanceSinceLastCharge = chargingDistances[session.id],
                         currencySymbol = currencySymbol,
-                        defaultTariff = electricityPrice,
+                        defaultTariff = electricityTariff.estimateFor(session),
                         unitSystem = unitSystem,
                         onClick = {
                             if (selectionMode) {

@@ -3,6 +3,7 @@ package com.byd.tripstats.worker
 import android.content.Context
 import android.util.Log
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.byd.tripstats.data.analysis.ChargeType
 import com.byd.tripstats.data.backup.DbSnapshot
 import com.byd.tripstats.data.local.BydStatsDatabase
 import com.byd.tripstats.sdk.DiLink5Platform
@@ -21,7 +22,7 @@ import kotlinx.serialization.json.jsonObject
  *   A — strip redundant fields from rawJson (every row).
  *   B — clear rawJson to '{}' for trip/charging points older than 45 days.
  *   C — downsample trip_data_points older than 60 days to 1 row/minute.
- *   D — delete charging_data_points belonging to AC sessions (peakKw < 25 kW)
+ *   D — delete charging_data_points belonging to AC sessions (peakKw < 12 kW, [ChargeType.AC_MAX_KW])
  *       older than 45 days; DC sessions are preserved entirely.
  *   E — wal_checkpoint + VACUUM (best-effort).
  *
@@ -53,7 +54,7 @@ object DatabaseTrimmer {
     private const val DAY_MS                  = 24L * 60 * 60 * 1000
     private const val RAWJSON_DROP_AFTER_DAYS = 45
     private const val DOWNSAMPLE_AFTER_DAYS   = 60
-    private const val AC_PEAK_KW_THRESHOLD    = 25.0
+    private const val AC_PEAK_KW_THRESHOLD    = ChargeType.AC_MAX_KW
     private const val DOWNSAMPLE_BUCKET_MS    = 60_000L
 
     private val json = Json { ignoreUnknownKeys = true }

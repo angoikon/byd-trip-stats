@@ -142,6 +142,7 @@
     <string name="no_favourite_trips">ยังไม่มีการเดินทางที่ชื่นชอบ</string>
     <string name="no_matching_trips">ไม่มีการเดินทางที่ตรงกับตัวกรองของคุณ</string>
     <string name="filter_by_date">กรองตามวันที่</string>
+    <string name="filter_by_charge_type">กรองตาม AC หรือ DC</string>
     <string name="no_matching_sessions">ไม่มีการชาร์จในช่วงวันที่นี้</string>
     <string name="start_driving_hint">เริ่มขับเพื่อบันทึกการเดินทางครั้งแรกของคุณ!</string>
     <string name="mark_favourite_hint">กด ☆ บนการเดินทางเพื่อทำเครื่องหมายเป็นที่ชื่นชอบ</string>
@@ -927,6 +928,8 @@
     <string name="tariff_dialog_title">อัตราค่าไฟฟ้า</string>
     <string name="tariff_input_desc">ใส่ราคาการชาร์จที่บ้านเพื่อให้ค่าใช้จ่ายการเดินทางใช้อัตราคงที่ของคุณเป็นค่าอ้างอิง</string>
     <string name="price_per_kwh_label">ราคาต่อ kWh</string>
+    <string name="dc_price_per_kwh_label">ราคา DC ต่อ kWh (ไม่บังคับ)</string>
+    <string name="dc_price_hint">สำหรับการชาร์จเร็ว DC รวมถึงครั้งก่อนหน้าที่ไม่ได้ตั้งราคาไว้ เว้นว่างไว้เพื่อใช้ราคาด้านบน</string>
     <string name="currency_label">สกุลเงิน</string>
     <string name="currency_custom_option">กำหนดเอง…</string>
     <string name="currency_custom_label">สัญลักษณ์ที่กำหนดเอง</string>

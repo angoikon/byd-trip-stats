@@ -142,6 +142,7 @@
     <string name="no_favourite_trips">Noch keine Lieblingsfahrten</string>
     <string name="no_matching_trips">Keine Fahrten entsprechen Ihren Filtern</string>
     <string name="filter_by_date">Nach Datum filtern</string>
+    <string name="filter_by_charge_type">Nach AC oder DC filtern</string>
     <string name="no_matching_sessions">Keine Ladevorgänge an diesen Tagen</string>
     <string name="start_driving_hint">Fahren Sie los, um Ihre erste Fahrt aufzuzeichnen!</string>
     <string name="mark_favourite_hint">Tippen Sie auf ☆ bei einer Fahrt, um sie als Favorit zu markieren</string>
@@ -927,6 +928,8 @@
     <string name="tariff_dialog_title">Stromtarif</string>
     <string name="tariff_input_desc">Geben Sie Ihren Heimladepreis ein, damit Fahrtkosten Ihren festen Tarif als Basis verwenden.</string>
     <string name="price_per_kwh_label">Preis pro kWh</string>
+    <string name="dc_price_per_kwh_label">DC-Preis pro kWh (optional)</string>
+    <string name="dc_price_hint">Für DC-Schnellladungen, auch frühere ohne eigenen Preis. Leer lassen, um den Preis oben zu verwenden.</string>
     <string name="currency_label">Währung</string>
     <string name="currency_custom_option">Benutzerdefiniert…</string>
     <string name="currency_custom_label">Eigenes Symbol</string>

@@ -5,6 +5,7 @@ import android.util.Log
 import com.byd.tripstats.BuildConfig
 import com.byd.tripstats.connections.AbrpConnectionStore
 import com.byd.tripstats.connections.MqttConnectionStore
+import com.byd.tripstats.data.analysis.ElectricityTariff
 import com.byd.tripstats.data.config.CarCatalog
 import com.byd.tripstats.data.entitlement.EntitlementManager
 import com.byd.tripstats.data.notify.TelegramNotifier
@@ -135,7 +136,10 @@ object SettingsBackup {
                 put("dashboardShowDistanceSinceCharge", pm.dashboardShowDistanceSinceCharge.first())
                 put("dashboardShowInstantConsumption", pm.dashboardShowInstantConsumption.first())
                 put("dashboardShowAltitude",     pm.dashboardShowAltitude.first())
-                put("electricityPricePerKwh",    pm.electricityPricePerKwh.first())
+                pm.electricityTariff.first().let { tariff ->
+                    put("electricityPricePerKwh",   tariff.standard)
+                    put("electricityPriceDcPerKwh", tariff.dc)
+                }
                 put("currencySymbol",            pm.currencySymbol.first())
                 put("carOffTimeoutMinutes",      pm.carOffTimeoutMinutes.first())
                 put("confirmBeforeAutoStop",     pm.confirmBeforeAutoStop.first())
@@ -410,9 +414,14 @@ object SettingsBackup {
         p.csv("dashboardPowerOrder")?.let { pm.saveDashboardPowerOrder(PowerMetricId.parseOrder(it)) }
         p.csv("essentialsCards")?.let { pm.saveEssentialsCards(EssentialsCardId.parseShown(it)) }
 
-        if (p.has("electricityPricePerKwh") || p.has("currencySymbol")) {
-            pm.saveElectricityPrice(
-                price  = p.optDouble("electricityPricePerKwh", pm.electricityPricePerKwh.first()),
+        if (p.has("electricityPricePerKwh") || p.has("electricityPriceDcPerKwh") || p.has("currencySymbol")) {
+            // A backup from before the DC price has none: the one set now stays, like every absent key.
+            val current = pm.electricityTariff.first()
+            pm.saveElectricityTariff(
+                tariff = ElectricityTariff(
+                    standard = p.optDouble("electricityPricePerKwh", current.standard),
+                    dc       = p.optDouble("electricityPriceDcPerKwh", current.dc),
+                ),
                 symbol = p.optString("currencySymbol", pm.currencySymbol.first()),
             )
         }

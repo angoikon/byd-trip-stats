@@ -161,6 +161,7 @@
     <string name="no_favourite_trips">尚無收藏行程</string>
     <string name="no_matching_trips">沒有符合篩選條件的行程</string>
     <string name="filter_by_date">依日期篩選</string>
+    <string name="filter_by_charge_type">依 AC 或 DC 篩選</string>
     <string name="no_matching_sessions">這些日期內沒有充電紀錄</string>
     <string name="start_driving_hint">開始駕車以記錄您的第一次行程！</string>
     <string name="mark_favourite_hint">點擊行程上的 ☆ 將其標記為收藏</string>
@@ -1004,6 +1005,8 @@
     <string name="tariff_dialog_title">電費費率</string>
     <string name="tariff_input_desc">輸入您的家用充電價格，以便將其作為行程費用估算的基準費率。</string>
     <string name="price_per_kwh_label">每 kWh 價格</string>
+    <string name="dc_price_per_kwh_label">直流（DC）每 kWh 價格（選填）</string>
+    <string name="dc_price_hint">適用於直流快充，包括以往未單獨設定價格的充電。留空則使用上方的價格。</string>
     <string name="currency_label">貨幣</string>
     <string name="currency_custom_option">自訂…</string>
     <string name="currency_custom_label">自訂符號</string>

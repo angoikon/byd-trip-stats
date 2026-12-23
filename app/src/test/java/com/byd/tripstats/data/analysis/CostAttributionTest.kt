@@ -58,7 +58,7 @@ class CostAttributionTest {
             charge(2, start = 200, kwh = 18.0, price = 0.40),
         )
         val trips = listOf(trip(10, start = 300, energy = 25.0))
-        assertEquals(0.135, CostAttribution.blendedTripRates(trips, sessions, tariff = 0.30)[10]!!, 1e-9)
+        assertEquals(0.135, CostAttribution.blendedTripRates(trips, sessions, tariff = ElectricityTariff(0.30))[10]!!, 1e-9)
     }
 
     @Test fun fifoSpillsIntoNewerLotOnceOlderRunsOut() {
@@ -69,25 +69,25 @@ class CostAttributionTest {
         )
         val trips = listOf(trip(10, start = 300, energy = 40.0))
         val expected = (36 * 0.135 + 4 * 0.40) / 40.0  // 6.46 / 40 = 0.1615
-        assertEquals(expected, CostAttribution.blendedTripRates(trips, sessions, tariff = 0.30)[10]!!, 1e-9)
+        assertEquals(expected, CostAttribution.blendedTripRates(trips, sessions, tariff = ElectricityTariff(0.30))[10]!!, 1e-9)
     }
 
     @Test fun singleChargeInheritsItsExactPrice() {
         val sessions = listOf(charge(1, start = 100, kwh = 30.0, price = 0.30))
         val trips = listOf(trip(10, start = 200, energy = 10.0))
-        assertEquals(0.30, CostAttribution.blendedTripRates(trips, sessions, tariff = 0.50)[10]!!, 1e-9)
+        assertEquals(0.30, CostAttribution.blendedTripRates(trips, sessions, tariff = ElectricityTariff(0.50))[10]!!, 1e-9)
     }
 
     @Test fun freeChargeMakesTripFree() {
         val sessions = listOf(charge(1, start = 100, kwh = 20.0, price = 0.0))
         val trips = listOf(trip(10, start = 200, energy = 5.0))
-        assertEquals(0.0, CostAttribution.blendedTripRates(trips, sessions, tariff = 0.30)[10]!!, 1e-9)
+        assertEquals(0.0, CostAttribution.blendedTripRates(trips, sessions, tariff = ElectricityTariff(0.30))[10]!!, 1e-9)
     }
 
     @Test fun chargeWithoutPriceUsesGlobalTariff() {
         val sessions = listOf(charge(1, start = 100, kwh = 20.0, price = null))
         val trips = listOf(trip(10, start = 200, energy = 5.0))
-        assertEquals(0.30, CostAttribution.blendedTripRates(trips, sessions, tariff = 0.30)[10]!!, 1e-9)
+        assertEquals(0.30, CostAttribution.blendedTripRates(trips, sessions, tariff = ElectricityTariff(0.30))[10]!!, 1e-9)
     }
 
     @Test fun fifoCarriesRemainingLotsAcrossTrips() {
@@ -101,7 +101,7 @@ class CostAttributionTest {
             trip(10, start = 150, energy = 5.0),
             trip(20, start = 250, energy = 10.0),
         )
-        val rates = CostAttribution.blendedTripRates(trips, sessions, tariff = 0.0)
+        val rates = CostAttribution.blendedTripRates(trips, sessions, tariff = ElectricityTariff(0.0))
         assertEquals(0.10, rates[10]!!, 1e-9)
         assertEquals(0.20, rates[20]!!, 1e-9)
     }
@@ -115,33 +115,33 @@ class CostAttributionTest {
             charge(2, start = 200, kwh = 30.0, price = 0.40),   // starts during the trip
         )
         val trips = listOf(trip(10, start = 100, endTime = 400, energy = 50.0))
-        assertEquals(0.22, CostAttribution.blendedTripRates(trips, sessions, tariff = 0.30)[10]!!, 1e-9)
+        assertEquals(0.22, CostAttribution.blendedTripRates(trips, sessions, tariff = ElectricityTariff(0.30))[10]!!, 1e-9)
     }
 
     @Test fun energyBeforeAnyChargeIsPricedAtTariff() {
         // A trip before any recorded charge draws entirely from the (unknown) pre-existing charge.
         val trips = listOf(trip(10, start = 100, energy = 10.0))
-        assertEquals(0.25, CostAttribution.blendedTripRates(trips, emptyList(), tariff = 0.25)[10]!!, 1e-9)
+        assertEquals(0.25, CostAttribution.blendedTripRates(trips, emptyList(), tariff = ElectricityTariff(0.25))[10]!!, 1e-9)
     }
 
     @Test fun partialDeficitBlendsLotsAndTariff() {
         // Lot holds 4 kWh @0.10; a 10 kWh trip takes 4 from it + 6 deficit @tariff 0.20.
         val sessions = listOf(charge(1, start = 100, kwh = 4.0, price = 0.10))
         val trips = listOf(trip(10, start = 200, energy = 10.0))
-        val rate = CostAttribution.blendedTripRates(trips, sessions, tariff = 0.20)[10]!!
+        val rate = CostAttribution.blendedTripRates(trips, sessions, tariff = ElectricityTariff(0.20))[10]!!
         assertEquals((4 * 0.10 + 6 * 0.20) / 10.0, rate, 1e-9)  // 1.6/10 = 0.16
     }
 
     @Test fun unresolvableWithoutTariffOrAnyPrice() {
         val trips = listOf(trip(10, start = 100, energy = 10.0))
-        assertNull(CostAttribution.blendedTripRates(trips, emptyList(), tariff = 0.0)[10])
+        assertNull(CostAttribution.blendedTripRates(trips, emptyList(), tariff = ElectricityTariff(0.0))[10])
     }
 
     @Test fun activeChargeIsExcludedFromTheQueue() {
         val sessions = listOf(charge(1, start = 100, kwh = 20.0, price = 0.10, active = true))
         val trips = listOf(trip(10, start = 200, energy = 5.0))
         // The only charge is still in progress → trip falls back to tariff.
-        assertEquals(0.30, CostAttribution.blendedTripRates(trips, sessions, tariff = 0.30)[10]!!, 1e-9)
+        assertEquals(0.30, CostAttribution.blendedTripRates(trips, sessions, tariff = ElectricityTariff(0.30))[10]!!, 1e-9)
     }
 
     // ── SOC reconciliation at charge events ──────────────────────────────────
@@ -160,7 +160,7 @@ class CostAttributionTest {
             trip(10, start = 150, endTime = 200, energy = 10.0),
             trip(20, start = 400, endTime = 450, energy = 10.0),
         )
-        val rates = CostAttribution.blendedTripRates(trips, sessions, tariff = 0.10)
+        val rates = CostAttribution.blendedTripRates(trips, sessions, tariff = ElectricityTariff(0.10))
         assertEquals(0.10, rates[10]!!, 1e-9)
         // 3 kWh survive @0.10, the remaining 7 come from the new @0.40 lot.
         assertEquals((3 * 0.10 + 7 * 0.40) / 10.0, rates[20]!!, 1e-9)  // 0.31
@@ -175,7 +175,7 @@ class CostAttributionTest {
             charge(2, start = 300, kwh = 27.0, price = 0.50, soc = 8.3, capacity = 30.0),
         )
         val trips = listOf(trip(10, start = 400, endTime = 450, energy = 20.0))
-        val rate = CostAttribution.blendedTripRates(trips, sessions, tariff = 0.135)[10]!!
+        val rate = CostAttribution.blendedTripRates(trips, sessions, tariff = ElectricityTariff(0.135))[10]!!
         assertEquals((2.49 * 0.135 + 17.51 * 0.50) / 20.0, rate, 1e-9)  // ≈ 0.4546
     }
 
@@ -188,7 +188,7 @@ class CostAttributionTest {
             charge(3, start = 300, kwh = 10.0, price = 0.40, soc = 40.0, capacity = 30.0),
         )
         val trips = listOf(trip(10, start = 400, endTime = 450, energy = 4.0))
-        val rate = CostAttribution.blendedTripRates(trips, sessions, tariff = 0.0)[10]!!
+        val rate = CostAttribution.blendedTripRates(trips, sessions, tariff = ElectricityTariff(0.0))[10]!!
         assertEquals((2 * 0.10 + 2 * 0.20) / 4.0, rate, 1e-9)  // 0.15
     }
 
@@ -199,7 +199,7 @@ class CostAttributionTest {
             charge(2, start = 200, kwh = 5.0, price = 0.40, soc = 80.0, capacity = 30.0),
         )
         val trips = listOf(trip(10, start = 300, endTime = 350, energy = 10.0))
-        assertEquals(0.10, CostAttribution.blendedTripRates(trips, sessions, tariff = 0.0)[10]!!, 1e-9)
+        assertEquals(0.10, CostAttribution.blendedTripRates(trips, sessions, tariff = ElectricityTariff(0.0))[10]!!, 1e-9)
     }
 
     @Test fun staleZeroSocOrMissingCapacitySkipsReconciliation() {
@@ -214,8 +214,8 @@ class CostAttributionTest {
             charge(2, start = 200, kwh = 5.0, price = 0.40, soc = 50.0, capacity = 0.0),
         )
         val trips = listOf(trip(10, start = 300, endTime = 350, energy = 10.0))
-        assertEquals(0.135, CostAttribution.blendedTripRates(trips, zeroSoc, tariff = 0.0)[10]!!, 1e-9)
-        assertEquals(0.135, CostAttribution.blendedTripRates(trips, noCapacity, tariff = 0.0)[10]!!, 1e-9)
+        assertEquals(0.135, CostAttribution.blendedTripRates(trips, zeroSoc, tariff = ElectricityTariff(0.0))[10]!!, 1e-9)
+        assertEquals(0.135, CostAttribution.blendedTripRates(trips, noCapacity, tariff = ElectricityTariff(0.0))[10]!!, 1e-9)
     }
 
     // ── distancesSincePreviousCharge ──────────────────────────────────────────

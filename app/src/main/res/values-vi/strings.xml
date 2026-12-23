@@ -158,6 +158,7 @@
     <string name="no_favourite_trips">Chưa có chuyến đi yêu thích</string>
     <string name="no_matching_trips">Không có chuyến đi khớp với bộ lọc</string>
     <string name="filter_by_date">Lọc theo ngày</string>
+    <string name="filter_by_charge_type">Lọc theo AC hoặc DC</string>
     <string name="no_matching_sessions">Không có lần sạc nào trong những ngày này</string>
     <string name="start_driving_hint">Bắt đầu lái để ghi chuyến đi đầu tiên!</string>
     <string name="mark_favourite_hint">Chạm ☆ trên chuyến đi để đánh dấu yêu thích</string>
@@ -1001,6 +1002,8 @@
     <string name="tariff_dialog_title">Biểu giá điện</string>
     <string name="tariff_input_desc">Nhập giá sạc tại nhà để chi phí chuyến đi dùng biểu giá cố định của bạn làm cơ sở.</string>
     <string name="price_per_kwh_label">Giá mỗi kWh</string>
+    <string name="dc_price_per_kwh_label">Giá DC mỗi kWh (tùy chọn)</string>
+    <string name="dc_price_hint">Dành cho các lần sạc nhanh DC, kể cả những lần trước chưa có giá riêng. Để trống để dùng giá ở trên.</string>
     <string name="currency_label">Tiền tệ</string>
     <string name="currency_custom_option">Tùy chỉnh…</string>
     <string name="currency_custom_label">Ký hiệu tùy chỉnh</string>

@@ -161,6 +161,7 @@
     <string name="no_favourite_trips">Ei suosikkimatkoja vielä</string>
     <string name="no_matching_trips">Mikään matka ei vastaa suodattimia</string>
     <string name="filter_by_date">Suodata päivämäärän mukaan</string>
+    <string name="filter_by_charge_type">Suodata AC- tai DC-latauksen mukaan</string>
     <string name="no_matching_sessions">Ei latauksia näinä päivinä</string>
     <string name="start_driving_hint">Aloita ajaminen tallentaaksesi ensimmäisen matkasi!</string>
     <string name="mark_favourite_hint">Napauta ☆ matkalla merkitäksesi sen suosikiksi</string>
@@ -1004,6 +1005,8 @@
     <string name="tariff_dialog_title">Sähkötariffi</string>
     <string name="tariff_input_desc">Syötä kotilatauksesi hinta jotta matkan kustannukset voivat käyttää kiinteää tariffiasi perustana.</string>
     <string name="price_per_kwh_label">Hinta per kWh</string>
+    <string name="dc_price_per_kwh_label">DC-hinta per kWh (valinnainen)</string>
+    <string name="dc_price_hint">DC-pikalatauksille, myös aiemmille, joilla ei ole omaa hintaa. Jätä tyhjäksi, jos haluat käyttää yllä olevaa hintaa.</string>
     <string name="currency_label">Valuutta</string>
     <string name="currency_custom_option">Mukautettu…</string>
     <string name="currency_custom_label">Mukautettu symboli</string>

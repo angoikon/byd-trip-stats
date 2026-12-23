@@ -2035,7 +2035,7 @@ function normCharge(s) {
     tempEnd:   s.batteryTempEnd   ? +s.batteryTempEnd   : null,
     odo: +s.startOdometer > 0 ? +s.startOdometer : null,
     fav: !!+s.isFavourite,
-    dc: +s.peakKw > 22,
+    type: chargeType(s),
     // What the car measured arriving; null when it couldn't say (a Reconstructed charge, say).
     received: s.energyReceivedKwh != null ? +s.energyReceivedKwh : null,
     ...chargeCost(s),
@@ -2043,8 +2043,19 @@ function normCharge(s) {
 }
 
 /**
+ * 'AC' or 'DC', by the app's rule (ChargeType.of in ElectricityTariff.kt): above 12 kW is DC, as no
+ * BYD takes more than 11 kW of AC. The peak decides; a Reconstructed charge has none, so its average
+ * does (kWh added over its duration). Null when there is neither.
+ */
+function chargeType(s) {
+  const hours = s.endTime ? (+s.endTime - +s.startTime) / 3600000 : 0;
+  const kw = +s.peakKw > 0 ? +s.peakKw : hours > 0 && +s.kwhAdded > 0 ? +s.kwhAdded / hours : 0;
+  return kw > 0 ? (kw > 12 ? 'DC' : 'AC') : null;
+}
+
+/**
  * A charge's cost as the app's charge card shows it: the price entered on the charge, or else its
- * kWh added at the global tariff, an estimate. The car works both out (/api/charges). A backup has
+ * kWh added at the global tariff (its DC price for a DC charge), an estimate. The car works both out (/api/charges). A backup has
  * the entered prices but no settings, so no tariff: there a charge without a price has no cost.
  */
 function chargeCost(s) {
@@ -2579,7 +2590,7 @@ function tripRowHtml(t, avg, flat) {
 }
 
 function typeChip(s) {
-  return s.peak > 0 ? `<span class="chip${s.dc ? ' dc' : ''}">${s.dc ? 'DC' : 'AC'}</span>` : DASH;
+  return s.type ? `<span class="chip${s.type === 'DC' ? ' dc' : ''}">${s.type}</span>` : DASH;
 }
 
 function chargeRowHtml(s, flat) {
@@ -2814,7 +2825,7 @@ function chargesCsv(list) {
      'startBatteryPercent', 'endBatteryPercent', 'odometerKm', 'favourite',
      'receivedKwh', 'cost', 'costEstimated'],
     list.map(c => [c.id, csvTime(c.start), csvTime(c.end), csvNum(c.durMs / 60000, 1), csvNum(c.kwh, 2),
-      c.avg > 0 ? csvNum(c.avg, 1) : '', c.peak > 0 ? csvNum(c.peak, 1) : '', c.peak > 0 ? (c.dc ? 'DC' : 'AC') : '',
+      c.avg > 0 ? csvNum(c.avg, 1) : '', c.peak > 0 ? csvNum(c.peak, 1) : '', c.type || '',
       csvNum(c.socStart, 1), csvNum(c.socEnd, 1), csvNum(c.odo, 1), yesNo(c.fav),
       csvNum(c.received, 2), csvNum(c.cost, 2), c.cost != null ? yesNo(c.costEst) : '']));
 }

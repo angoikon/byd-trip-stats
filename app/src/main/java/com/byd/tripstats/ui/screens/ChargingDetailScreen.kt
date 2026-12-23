@@ -40,7 +40,7 @@ fun ChargingDetailScreen(
     val liveTelemetry by viewModel.displayTelemetry.collectAsState()
     val socSource by viewModel.socSource.collectAsState()
     val chargingDistances by viewModel.chargingDistances.collectAsState()
-    val electricityPrice by viewModel.electricityPricePerKwh.collectAsState()
+    val electricityTariff by viewModel.electricityTariff.collectAsState()
     val currencySymbol by viewModel.currencySymbol.collectAsState()
     val unitSystem by viewModel.unitSystem.collectAsState()
 
@@ -148,7 +148,7 @@ fun ChargingDetailScreen(
                     powerSummary = powerSummary,
                     socSource = socSource,
                     distanceSinceLastCharge = chargingDistances[session!!.id],
-                    defaultTariff = electricityPrice,
+                    defaultTariff = electricityTariff.estimateFor(session!!),
                     currencySymbol = currencySymbol,
                     unitSystem = unitSystem,
                     onSavePrice = { rate -> viewModel.saveChargingSessionPrice(session!!.id, rate) }

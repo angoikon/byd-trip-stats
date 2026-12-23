@@ -161,6 +161,7 @@
     <string name="no_favourite_trips">Nog geen favoriete ritten</string>
     <string name="no_matching_trips">Geen ritten komen overeen met je filters</string>
     <string name="filter_by_date">Filteren op datum</string>
+    <string name="filter_by_charge_type">Filteren op AC of DC</string>
     <string name="no_matching_sessions">Geen laadbeurten op deze dagen</string>
     <string name="start_driving_hint">Begin te rijden om je eerste rit op te nemen!</string>
     <string name="mark_favourite_hint">Tik op de ☆ bij een rit om deze als favoriet te markeren</string>
@@ -1004,6 +1005,8 @@
     <string name="tariff_dialog_title">Elektriciteitstarief</string>
     <string name="tariff_input_desc">Voer je thuislaadprijs in zodat ritkosten je vaste tarief als basislijn kunnen gebruiken.</string>
     <string name="price_per_kwh_label">Prijs per kWh</string>
+    <string name="dc_price_per_kwh_label">DC-prijs per kWh (optioneel)</string>
+    <string name="dc_price_hint">Voor DC-snelladen, ook eerdere sessies zonder eigen prijs. Laat leeg om de prijs hierboven te gebruiken.</string>
     <string name="currency_label">Valuta</string>
     <string name="currency_custom_option">Aangepast…</string>
     <string name="currency_custom_label">Aangepast symbool</string>
