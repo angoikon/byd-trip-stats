@@ -88,6 +88,8 @@ object MusicControls {
     private const val TAG = "Music"
     private const val BROWSER_ACTION = "android.media.browse.MediaBrowserService"
     private const val COVER_PX = 512
+    /** How long a track stays shown while the player reports none: a seek takes Spotify about half a second. */
+    private const val GAP_MS = 3_000L
     private const val COVER_MAX_BYTES = 8 * 1024 * 1024
 
     private val main = Handler(Looper.getMainLooper())
@@ -104,6 +106,13 @@ object MusicControls {
     private var current: MediaController? = null
     private var followed: String? = null
     private var lastRoute: String? = null
+
+    /** A track was read since [start], so the one in [state] isn't left over from an earlier visit. */
+    private var trackSeen = false
+    private var gapJob: Job? = null
+    private var gapOver = false
+    private var gapSinceMs = 0L
+    private var gapLogged = false
 
     private var coverKey: Any? = null
     private var cover: ImageBitmap? = null
@@ -127,6 +136,7 @@ object MusicControls {
         disconnectSpotify()
         follow(emptyList())
         current = null
+        trackSeen = false
         coverJob?.cancel()
         // One that was still loading is asked for again next time.
         if (cover == null) coverKey = null
@@ -216,6 +226,7 @@ object MusicControls {
     }
 
     private fun disconnectSpotify() {
+        endGap()
         browser?.let { b -> runCatching { b.disconnect() } }
         browser = null
     }
@@ -294,8 +305,25 @@ object MusicControls {
             },
             followed,
         )
+        val shown = (_state.value as? MusicState.Track)?.takeIf { trackSeen }
+        val gap = shown != null && (
+            index == null || read[index].let { (c, _, m) ->
+                c.packageName == shown.packageName && isGap(
+                    shown.title, shown.durationMs,
+                    m?.let(::titleOf), m?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L,
+                )
+            }
+        )
+        if (gap && holdThroughGap()) return
+        if (gapJob != null && !gapOver && !gapLogged) {
+            // Once per run, so a tester's diag.log shows how long their player needs.
+            gapLogged = true
+            DiagLog.event(ctx, TAG, "the player had no track for ${SystemClock.elapsedRealtime() - gapSinceMs} ms")
+        }
+        endGap()
         if (index == null) {
             current = null
+            trackSeen = false
             _state.value = if (spotifyLauncher(ctx) != null) MusicState.Idle else MusicState.Hidden
             return
         }
@@ -306,6 +334,7 @@ object MusicControls {
         val duration = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.coerceAtLeast(0) ?: 0L
         val actions = playerActions(playback?.actions ?: 0L, playing, duration)
         loadCover(ctx, metadata)
+        trackSeen = true
         _state.value = MusicState.Track(
             packageName = controller.packageName,
             appName = appName(ctx, controller.packageName),
@@ -322,6 +351,30 @@ object MusicControls {
             reportedAtMs = playback?.lastPositionUpdateTime ?: 0L,
             speed = playback?.playbackSpeed ?: 1f,
         )
+    }
+
+    /**
+     * The player has nothing complete to say about the track shown: true while that may still be a
+     * seek or a change of track. What is shown stays, and with it the larger view and its lyrics,
+     * which would close without a track.
+     */
+    private fun holdThroughGap(): Boolean {
+        if (gapOver) return false
+        if (gapJob == null) {
+            gapSinceMs = SystemClock.elapsedRealtime()
+            gapJob = scope.launch {
+                delay(GAP_MS)
+                gapOver = true
+                refresh()
+            }
+        }
+        return true
+    }
+
+    private fun endGap() {
+        gapJob?.cancel()
+        gapJob = null
+        gapOver = false
     }
 
     private val appNames = HashMap<String, String>()

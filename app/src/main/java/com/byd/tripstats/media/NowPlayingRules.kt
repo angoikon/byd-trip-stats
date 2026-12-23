@@ -38,6 +38,14 @@ internal fun pickSession(candidates: List<SessionCandidate>, followed: String?):
         ?: first { it.hasTitle && it.packageName == SPOTIFY_PACKAGE }
 }
 
+/**
+ * Whether what the player reports now is the track shown with something missing, rather than another
+ * one: its title gone, or its length. Spotify reloads the track on every seek (dev Seal, 2026-12-23)
+ * and says nothing complete about it for about half a second.
+ */
+internal fun isGap(shownTitle: String?, shownDurationMs: Long, title: String?, durationMs: Long): Boolean =
+    shownTitle != null && (title == null || (title == shownTitle && shownDurationMs > 0 && durationMs <= 0))
+
 /** What the player says it accepts right now. */
 internal data class PlayerActions(
     val playPause: Boolean,

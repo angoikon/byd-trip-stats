@@ -90,6 +90,9 @@ internal const val MUSIC_IN_TOP_BAR_FROM_DP = 1100
 /** From this width of the title slot the track's texts get more room, with enough left for the car's longest names. */
 private val WIDE_TEXT_FROM: Dp = 800.dp
 
+/** Larger than the icons beside them: a skip or pause symbol fills only half of its icon. */
+private val BAR_ICON_SIZE: Dp = 42.dp
+
 /**
  * The top bar's title slot at full width, the same in all three layouts: [name] (the car's), and at
  * its end what's playing with previous, play/pause and next, set apart from the icons after it. The
@@ -159,7 +162,7 @@ internal fun MusicSecondBar(asCard: Boolean = false) {
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             ) {
-                SecondBarRow(state, buttonGap = 0.dp, onOpen = { showDialog = true })
+                SecondBarRow(state, buttonWidth = 52.dp, onOpen = { showDialog = true })
             }
         } else {
             Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primaryContainer)) {
@@ -168,7 +171,7 @@ internal fun MusicSecondBar(asCard: Boolean = false) {
                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f)
                 )
                 CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onPrimaryContainer) {
-                    SecondBarRow(state, buttonGap = 8.dp, onOpen = { showDialog = true })
+                    SecondBarRow(state, buttonWidth = 60.dp, onOpen = { showDialog = true })
                 }
             }
         }
@@ -192,19 +195,20 @@ internal fun floatingMusicTrack(): MusicState.Track? {
 @Composable
 internal fun FloatingMusicRow(track: MusicState.Track, endPadding: Dp, onOpenApp: () -> Unit) {
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onPrimaryContainer) {
-        SecondBarRow(track, buttonGap = 8.dp, onOpen = onOpenApp, endPadding = endPadding)
+        SecondBarRow(track, buttonWidth = 60.dp, onOpen = onOpenApp, endPadding = endPadding)
     }
 }
 
 @Composable
-private fun SecondBarRow(track: MusicState.Track, buttonGap: Dp, onOpen: () -> Unit, endPadding: Dp = 8.dp) {
+private fun SecondBarRow(track: MusicState.Track, buttonWidth: Dp, onOpen: () -> Unit, endPadding: Dp = 8.dp) {
     Row(
         modifier = Modifier.fillMaxWidth().height(48.dp).padding(start = 8.dp, end = endPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
         TrackLabel(track, coverSize = 38.dp, onOpen = onOpen, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(8.dp))
-        TransportButtons(track, buttonSize = 48.dp, iconSize = 30.dp, gap = buttonGap)
+        // As tall as the bar, which has no height to spare in split screen, and wider than that.
+        TransportButtons(track, buttonSize = buttonWidth, iconSize = BAR_ICON_SIZE, gap = 0.dp)
     }
 }
 
@@ -252,7 +256,7 @@ private fun TrackControls(track: MusicState.Track, textWidth: Dp, onOpen: () -> 
     Row(verticalAlignment = Alignment.CenterVertically) {
         TrackLabel(track, coverSize = 44.dp, onOpen = onOpen, textModifier = Modifier.widthIn(max = textWidth))
         Spacer(Modifier.width(4.dp))
-        TransportButtons(track, buttonSize = 48.dp, iconSize = 30.dp, gap = 0.dp)
+        TransportButtons(track, buttonSize = 56.dp, iconSize = BAR_ICON_SIZE, gap = 0.dp)
     }
 }
 

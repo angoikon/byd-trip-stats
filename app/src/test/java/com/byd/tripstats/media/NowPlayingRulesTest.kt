@@ -99,4 +99,16 @@ class NowPlayingRulesTest {
         assertEquals("2:00", formatTrackTime(120_014))
         assertEquals("1:02:45", formatTrackTime(3_765_000))
     }
+
+    @Test fun `a track whose title or length is missing for a moment is still the same one`() {
+        assertTrue(isGap("Song", 200_000, title = null, durationMs = 0))
+        assertTrue(isGap("Song", 200_000, title = "Song", durationMs = 0))
+    }
+
+    @Test fun `another track, a complete one, or a station without a length isn't a gap`() {
+        assertFalse(isGap("Song", 200_000, title = "Song", durationMs = 200_000))
+        assertFalse(isGap("Song", 200_000, title = "Next", durationMs = 0))
+        assertFalse(isGap("Station", 0, title = "Station", durationMs = 0))
+        assertFalse(isGap(null, 0, title = null, durationMs = 0))
+    }
 }
