@@ -1368,4 +1368,23 @@
     <string name="trip_soc_by_leg_label">SoC ανά σκέλος</string>
     <string name="trip_soc_used_label">SoC που καταναλώθηκε στην οδήγηση</string>
     <string name="trip_soc_charged_label">SoC που φορτίστηκε</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Χειριστήρια μουσικής</string>
+    <string name="music_controls_desc">Δείχνει το κομμάτι που παίζει στην επάνω γραμμή του πίνακα, με προηγούμενο, αναπαραγωγή/παύση και επόμενο. Πατήστε το εξώφυλλο για μεγαλύτερη προβολή με μεγαλύτερα κουμπιά. Τα έχει και η πλήρης αιωρούμενη κάρτα διαδρομής.</string>
+    <string name="music_now_playing">Παίζει τώρα</string>
+    <string name="music_previous">Προηγούμενο κομμάτι</string>
+    <string name="music_play">Αναπαραγωγή</string>
+    <string name="music_pause">Παύση</string>
+    <string name="music_next">Επόμενο κομμάτι</string>
+    <string name="music_open_app">Άνοιγμα %1$s</string>
+    <string name="music_position">Θέση στο κομμάτι</string>
+    <string name="music_lyrics">Στίχοι</string>
+    <string name="music_lyrics_hide">Απόκρυψη στίχων</string>
+    <string name="music_lyrics_desc">Προσθέτει τους στίχους στη μεγαλύτερη προβολή. Ο τίτλος, ο καλλιτέχνης και η διάρκεια στέλνονται στο LRCLIB, μια δωρεάν υπηρεσία της κοινότητας, μόνο όσο έχετε ανοιχτούς τους στίχους.</string>
+    <string name="music_lyrics_consent">Για να βρει στίχους, η εφαρμογή στέλνει τον τίτλο, τον καλλιτέχνη και τη διάρκεια του κομματιού στο LRCLIB, μια δωρεάν υπηρεσία της κοινότητας. Δεν στέλνονται δεδομένα διαδρομών ή αυτοκινήτου. Μπορείτε να το απενεργοποιήσετε στις Προτιμήσεις → Εμφάνιση.</string>
+    <string name="music_lyrics_none">Δεν βρέθηκαν στίχοι για αυτό το κομμάτι</string>
+    <string name="music_lyrics_instrumental">Ορχηστρικό</string>
+    <string name="music_lyrics_failed">Η υπηρεσία στίχων δεν είναι προσβάσιμη. Ελέγξτε τη σύνδεση στο διαδίκτυο.</string>
+    <string name="music_lyrics_untimed">Αυτοί οι στίχοι δεν ακολουθούν τη μουσική</string>
 </resources>

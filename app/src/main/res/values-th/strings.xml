@@ -1367,4 +1367,23 @@
     <string name="trip_soc_by_leg_label">SoC แต่ละช่วง</string>
     <string name="trip_soc_used_label">SoC ที่ใช้ขับขี่</string>
     <string name="trip_soc_charged_label">SoC ที่ชาร์จ</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">ปุ่มควบคุมเพลง</string>
+    <string name="music_controls_desc">แสดงเพลงที่กำลังเล่นในแถบด้านบนของแดชบอร์ด พร้อมปุ่มก่อนหน้า เล่น/หยุดชั่วคราว และถัดไป แตะปกเพลงเพื่อเปิดมุมมองขนาดใหญ่ที่มีปุ่มใหญ่ขึ้น มีบนการ์ดการเดินทางแบบลอยขนาดเต็มด้วย</string>
+    <string name="music_now_playing">กำลังเล่น</string>
+    <string name="music_previous">เพลงก่อนหน้า</string>
+    <string name="music_play">เล่น</string>
+    <string name="music_pause">หยุดชั่วคราว</string>
+    <string name="music_next">เพลงถัดไป</string>
+    <string name="music_open_app">เปิด %1$s</string>
+    <string name="music_position">ตำแหน่งในเพลง</string>
+    <string name="music_lyrics">เนื้อเพลง</string>
+    <string name="music_lyrics_hide">ซ่อนเนื้อเพลง</string>
+    <string name="music_lyrics_desc">เพิ่มเนื้อเพลงในมุมมองขนาดใหญ่ ชื่อเพลง ศิลปิน และความยาวจะถูกส่งไปยัง LRCLIB บริการฟรีของชุมชน เฉพาะเมื่อเปิดเนื้อเพลงอยู่</string>
+    <string name="music_lyrics_consent">เพื่อค้นหาเนื้อเพลง แอปจะส่งชื่อเพลง ศิลปิน และความยาวไปยัง LRCLIB บริการฟรีของชุมชน ไม่มีการส่งข้อมูลการเดินทางหรือข้อมูลรถ ปิดได้ที่ การตั้งค่า → รูปลักษณ์</string>
+    <string name="music_lyrics_none">ไม่พบเนื้อเพลงของเพลงนี้</string>
+    <string name="music_lyrics_instrumental">เพลงบรรเลง</string>
+    <string name="music_lyrics_failed">เชื่อมต่อบริการเนื้อเพลงไม่ได้ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ต</string>
+    <string name="music_lyrics_untimed">เนื้อเพลงนี้ไม่เลื่อนตามเพลง</string>
 </resources>

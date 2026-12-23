@@ -1467,4 +1467,23 @@
     <string name="trip_soc_by_leg_label">SoC po úsecích</string>
     <string name="trip_soc_used_label">SoC spotřebované jízdou</string>
     <string name="trip_soc_charged_label">SoC dobito</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Ovládání hudby</string>
+    <string name="music_controls_desc">Zobrazuje přehrávanou skladbu v horní liště palubní desky s tlačítky předchozí, přehrát/pozastavit a další. Klepnutím na obal otevřete větší zobrazení s většími tlačítky. Má je i plná plovoucí karta jízdy.</string>
+    <string name="music_now_playing">Právě hraje</string>
+    <string name="music_previous">Předchozí skladba</string>
+    <string name="music_play">Přehrát</string>
+    <string name="music_pause">Pozastavit</string>
+    <string name="music_next">Další skladba</string>
+    <string name="music_open_app">Otevřít %1$s</string>
+    <string name="music_position">Pozice ve skladbě</string>
+    <string name="music_lyrics">Text písně</string>
+    <string name="music_lyrics_hide">Skrýt text</string>
+    <string name="music_lyrics_desc">Přidá do většího zobrazení text písně. Název skladby, interpret a délka se odesílají do LRCLIB, bezplatné komunitní služby, jen když máte text otevřený.</string>
+    <string name="music_lyrics_consent">K vyhledání textu aplikace odešle název skladby, interpreta a délku do LRCLIB, bezplatné komunitní služby. Žádná data o jízdách ani o voze se neodesílají. Vypnout to můžete v Předvolby → Vzhled.</string>
+    <string name="music_lyrics_none">Pro tuto skladbu nebyl nalezen text</string>
+    <string name="music_lyrics_instrumental">Instrumentální</string>
+    <string name="music_lyrics_failed">Služba s texty není dostupná. Zkontrolujte připojení k internetu.</string>
+    <string name="music_lyrics_untimed">Tento text nesleduje hudbu</string>
 </resources>

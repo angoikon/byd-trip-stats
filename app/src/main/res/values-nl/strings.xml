@@ -1469,4 +1469,23 @@
     <string name="trip_soc_by_leg_label">SoC per etappe</string>
     <string name="trip_soc_used_label">SoC verbruikt met rijden</string>
     <string name="trip_soc_charged_label">SoC geladen</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Muziekbediening</string>
+    <string name="music_controls_desc">Toont het nummer dat speelt in de bovenbalk van het dashboard, met vorige, afspelen/pauzeren en volgende. Tik op de hoes voor een grotere weergave met grotere knoppen. Ze staan ook op de volledige zwevende ritkaart.</string>
+    <string name="music_now_playing">Nu aan het spelen</string>
+    <string name="music_previous">Vorig nummer</string>
+    <string name="music_play">Afspelen</string>
+    <string name="music_pause">Pauzeren</string>
+    <string name="music_next">Volgend nummer</string>
+    <string name="music_open_app">%1$s openen</string>
+    <string name="music_position">Positie in het nummer</string>
+    <string name="music_lyrics">Songtekst</string>
+    <string name="music_lyrics_hide">Songtekst verbergen</string>
+    <string name="music_lyrics_desc">Voegt de songtekst toe aan de grotere weergave. Titel, artiest en duur gaan naar LRCLIB, een gratis communitydienst, alleen zolang de songtekst open is.</string>
+    <string name="music_lyrics_consent">Om songteksten te vinden stuurt de app de titel, artiest en duur van het nummer naar LRCLIB, een gratis communitydienst. Er worden geen rit- of autogegevens verstuurd. Uitzetten kan via Voorkeuren → Weergave.</string>
+    <string name="music_lyrics_none">Geen songtekst gevonden voor dit nummer</string>
+    <string name="music_lyrics_instrumental">Instrumentaal</string>
+    <string name="music_lyrics_failed">De songtekstdienst is niet bereikbaar. Controleer de internetverbinding.</string>
+    <string name="music_lyrics_untimed">Deze songtekst loopt niet mee met de muziek</string>
 </resources>

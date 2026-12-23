@@ -1469,4 +1469,23 @@
     <string name="trip_soc_by_leg_label">SoC per etappe</string>
     <string name="trip_soc_used_label">SoC brukt på kjøring</string>
     <string name="trip_soc_charged_label">SoC ladet</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Musikkontroller</string>
+    <string name="music_controls_desc">Viser sporet som spilles, i dashbordets topplinje, med forrige, spill/pause og neste. Trykk på omslaget for en større visning med større knapper. Det fulle flytende turkortet har dem også.</string>
+    <string name="music_now_playing">Spilles nå</string>
+    <string name="music_previous">Forrige spor</string>
+    <string name="music_play">Spill</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_next">Neste spor</string>
+    <string name="music_open_app">Åpne %1$s</string>
+    <string name="music_position">Posisjon i sporet</string>
+    <string name="music_lyrics">Sangtekst</string>
+    <string name="music_lyrics_hide">Skjul sangtekst</string>
+    <string name="music_lyrics_desc">Legger sangteksten til i den større visningen. Sporets tittel, artist og lengde sendes til LRCLIB, en gratis fellesskapstjeneste, bare mens du har sangteksten åpen.</string>
+    <string name="music_lyrics_consent">For å finne sangtekster sender appen sporets tittel, artist og lengde til LRCLIB, en gratis fellesskapstjeneste. Ingen tur- eller bildata sendes. Du kan slå det av i Preferanser → Utseende.</string>
+    <string name="music_lyrics_none">Fant ingen sangtekst til dette sporet</string>
+    <string name="music_lyrics_instrumental">Instrumental</string>
+    <string name="music_lyrics_failed">Fikk ikke kontakt med sangteksttjenesten. Sjekk internettforbindelsen.</string>
+    <string name="music_lyrics_untimed">Denne sangteksten følger ikke musikken</string>
 </resources>

@@ -1464,4 +1464,23 @@
     <string name="trip_soc_by_leg_label">SoC theo chặng</string>
     <string name="trip_soc_used_label">SoC dùng khi lái</string>
     <string name="trip_soc_charged_label">SoC đã sạc</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Điều khiển nhạc</string>
+    <string name="music_controls_desc">Hiển thị bài đang phát trên thanh trên cùng của bảng điều khiển, với các nút trước, phát/tạm dừng và tiếp theo. Chạm vào ảnh bìa để mở chế độ xem lớn với các nút to hơn. Thẻ chuyến đi nổi đầy đủ cũng có các nút này.</string>
+    <string name="music_now_playing">Đang phát</string>
+    <string name="music_previous">Bài trước</string>
+    <string name="music_play">Phát</string>
+    <string name="music_pause">Tạm dừng</string>
+    <string name="music_next">Bài tiếp theo</string>
+    <string name="music_open_app">Mở %1$s</string>
+    <string name="music_position">Vị trí trong bài</string>
+    <string name="music_lyrics">Lời bài hát</string>
+    <string name="music_lyrics_hide">Ẩn lời</string>
+    <string name="music_lyrics_desc">Thêm lời bài hát vào chế độ xem lớn. Tên bài, nghệ sĩ và thời lượng chỉ được gửi đến LRCLIB, một dịch vụ cộng đồng miễn phí, khi bạn đang mở lời bài hát.</string>
+    <string name="music_lyrics_consent">Để tìm lời bài hát, ứng dụng gửi tên bài, nghệ sĩ và thời lượng đến LRCLIB, một dịch vụ cộng đồng miễn phí. Không gửi dữ liệu chuyến đi hay dữ liệu xe. Bạn có thể tắt trong Tùy chọn → Hiển thị.</string>
+    <string name="music_lyrics_none">Không tìm thấy lời cho bài này</string>
+    <string name="music_lyrics_instrumental">Nhạc không lời</string>
+    <string name="music_lyrics_failed">Không kết nối được dịch vụ lời bài hát. Hãy kiểm tra kết nối internet.</string>
+    <string name="music_lyrics_untimed">Lời này không chạy theo nhạc</string>
 </resources>

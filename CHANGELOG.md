@@ -2,6 +2,8 @@
 
 > **What's new in a nutshell**
 >
+> **What's playing now shows in the dashboard's top bar, with previous, play/pause and next**, in all three layouts and free for everyone, so the passenger can change the track without leaving the app. Tap the cover for a larger view with bigger buttons and, if you allow it, **the lyrics, moving with the music**. On Essentials, **the full floating trip card has the buttons too**, so they are there over your navigation.
+>
 > **On Essentials, the trip can now sit on the right of the top card, with the picture of your car on the left**, so on a right-hand-drive car the range and the trip's figures are on the driver's side: *Settings → Preferences → Appearance → Trip side*.
 >
 > **DC charging can now have its own price**, beside your home tariff: *Settings → Preferences → Costs*. **Every charge is marked AC or DC, and Charging history can show just one of them.**
@@ -15,6 +17,13 @@
 > **On DiLink-5, the app no longer has any switch-off routine that asks the car to wake.** The one it had was meant for DiLink-3, and it probably never ran on a DiLink-5 car, but now it can't.
 
 ### Added
+
+- **Music controls in the top bar** — the dashboard's top bar shows the track that's playing, with its cover, title and artist, and **previous**, **play/pause** and **next**. It is the same in Classic, Cards and Essentials, and free. Tap the cover or the title for a larger view, made for the passenger: a large cover, big buttons, the position in the track, which you can drag, and a button that opens the player. In split screen, where the top bar has no room, they get a slim bar of their own under it, or above the range chart in Classic, only while there is a track. At full width with nothing playing, a music note opens Spotify.
+  - It controls the **Spotify** app that comes with the car, and plays nothing itself. On DiLink 3 in *Always On* it follows any player that reports what it plays, such as Tidal, Bluetooth audio or the car's own radio.
+  - **Over your navigation too** (Essentials): while something plays, the full floating trip card has a strip under it with the cover, title, artist and the three buttons, and the card grows by just that strip. A tap on the title opens the app. The compact card stays as it is.
+  - **Lyrics** in the larger view: the line being sung stands out and the list moves with the music; scroll it to look ahead, or tap a line to play from there. Where only untimed lyrics exist, they show as plain text. They come from [LRCLIB](https://lrclib.net), a free community service, so not every track has them.
+  - Lyrics are off until you allow them. While you have them open, the track's title, artist and length go to LRCLIB, with the app's name and version, and no trip or car data. Everything else stays in the car: title, artist and cover come from the player on the head unit.
+  - *Settings → Preferences → Appearance* has a switch for the music controls and one for the lyrics. A settings backup carries both.
 
 - **Essentials: the trip on the right, for a right-hand-drive car** — *Settings → Preferences → Appearance → Trip side* picks which side of the top card the trip takes, with its tabs, range, figures and controls: **Left**, as before, or **Right**. The picture of your car takes the other side, fading into the card as before, with its name in the outer top corner. On a right-hand-drive car, Right brings the range and the trip's figures to the driver's side, as Classic's *Range chart side* does for its chart. A driver in the UK asked for it. Inside the trip's side nothing moves: the range stays to the left of the figures. The picture isn't mirrored, as its badges and number plate would read backwards, so on the left the car faces the card's edge. The setting shows only while Essentials is the layout in use, and a settings backup carries it. Split screen, which shows no picture, is unchanged. In Hebrew, which reads right to left, the trip has always sat on the right, and it stays there until you choose.
 

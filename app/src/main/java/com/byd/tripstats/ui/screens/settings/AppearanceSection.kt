@@ -55,6 +55,12 @@ internal fun AppearanceSection(
     val essentialsTripSide by preferencesManager.essentialsTripSide.collectAsState(
         initial = preferencesManager.getCachedEssentialsTripSide()
     )
+    val musicControlsShown by preferencesManager.musicControlsShown.collectAsState(
+        initial = preferencesManager.getCachedMusicControlsShown()
+    )
+    val lyricsAllowed by preferencesManager.lyricsAllowed.collectAsState(
+        initial = preferencesManager.getCachedLyricsAllowed()
+    )
     val isPro by EntitlementManager.isPro.collectAsState()
 
     SectionHeader(icon = Icons.Filled.Palette, title = stringResource(R.string.pref_appearance_title))
@@ -201,6 +207,33 @@ internal fun AppearanceSection(
                         Text(label, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                 }
+            }
+        }
+    }
+
+    // Every layout: the top bar is the same one.
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            SwitchRow(
+                title = stringResource(R.string.pref_music_controls),
+                description = stringResource(R.string.music_controls_desc),
+                checked = musicControlsShown,
+                onCheckedChange = { shown -> scope.launch { preferencesManager.saveMusicControlsShown(shown) } },
+            )
+            // Part of the controls' larger view, so there is nothing to choose without them.
+            if (musicControlsShown) {
+                SwitchRow(
+                    title = stringResource(R.string.music_lyrics),
+                    description = stringResource(R.string.music_lyrics_desc),
+                    checked = lyricsAllowed,
+                    onCheckedChange = { allowed -> scope.launch { preferencesManager.saveLyricsAllowed(allowed) } },
+                )
             }
         }
     }
@@ -422,5 +455,28 @@ private fun <T> ChoiceButtons(options: List<Pair<T, String>>, selected: T, onSel
                 Text(label, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(
+                description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        BrandSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

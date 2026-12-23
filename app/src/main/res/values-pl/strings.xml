@@ -1467,4 +1467,23 @@
     <string name="trip_soc_by_leg_label">SoC na odcinkach</string>
     <string name="trip_soc_used_label">SoC zużyte na jazdę</string>
     <string name="trip_soc_charged_label">SoC doładowane</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Sterowanie muzyką</string>
+    <string name="music_controls_desc">Pokazuje odtwarzany utwór na górnym pasku pulpitu, z przyciskami poprzedni, odtwórz/wstrzymaj i następny. Dotknij okładki, aby otworzyć większy widok z większymi przyciskami. Ma je też pełna pływająca karta jazdy.</string>
+    <string name="music_now_playing">Teraz odtwarzane</string>
+    <string name="music_previous">Poprzedni utwór</string>
+    <string name="music_play">Odtwórz</string>
+    <string name="music_pause">Wstrzymaj</string>
+    <string name="music_next">Następny utwór</string>
+    <string name="music_open_app">Otwórz %1$s</string>
+    <string name="music_position">Pozycja w utworze</string>
+    <string name="music_lyrics">Tekst utworu</string>
+    <string name="music_lyrics_hide">Ukryj tekst</string>
+    <string name="music_lyrics_desc">Dodaje tekst utworu do większego widoku. Tytuł, wykonawca i długość są wysyłane do LRCLIB, bezpłatnej usługi społecznościowej, tylko gdy tekst jest otwarty.</string>
+    <string name="music_lyrics_consent">Aby znaleźć tekst, aplikacja wysyła tytuł, wykonawcę i długość utworu do LRCLIB, bezpłatnej usługi społecznościowej. Nie są wysyłane żadne dane o podróżach ani o samochodzie. Możesz to wyłączyć w Preferencje → Wygląd.</string>
+    <string name="music_lyrics_none">Nie znaleziono tekstu tego utworu</string>
+    <string name="music_lyrics_instrumental">Utwór instrumentalny</string>
+    <string name="music_lyrics_failed">Nie można połączyć się z usługą tekstów. Sprawdź połączenie z internetem.</string>
+    <string name="music_lyrics_untimed">Ten tekst nie podąża za muzyką</string>
 </resources>

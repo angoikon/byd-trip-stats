@@ -1368,4 +1368,23 @@
     <string name="trip_soc_by_leg_label">SoC je Etappe</string>
     <string name="trip_soc_used_label">SoC verbraucht (Fahrt)</string>
     <string name="trip_soc_charged_label">SoC geladen</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Musiksteuerung</string>
+    <string name="music_controls_desc">Zeigt den laufenden Titel in der oberen Leiste des Dashboards, mit Zurück, Wiedergabe/Pause und Weiter. Tippen Sie auf das Cover für eine größere Ansicht mit größeren Tasten. Auch die große schwebende Fahrtenkarte hat sie.</string>
+    <string name="music_now_playing">Aktuelle Wiedergabe</string>
+    <string name="music_previous">Vorheriger Titel</string>
+    <string name="music_play">Wiedergabe</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_next">Nächster Titel</string>
+    <string name="music_open_app">%1$s öffnen</string>
+    <string name="music_position">Position im Titel</string>
+    <string name="music_lyrics">Songtext</string>
+    <string name="music_lyrics_hide">Songtext ausblenden</string>
+    <string name="music_lyrics_desc">Zeigt den Songtext in der größeren Ansicht. Titel, Interpret und Länge werden nur bei geöffnetem Songtext an LRCLIB gesendet, einen kostenlosen Community-Dienst.</string>
+    <string name="music_lyrics_consent">Um Songtexte zu finden, sendet die App Titel, Interpret und Länge an LRCLIB, einen kostenlosen Community-Dienst. Es werden keine Fahrt- oder Fahrzeugdaten gesendet. Abschalten können Sie das unter Einstellungen → Darstellung.</string>
+    <string name="music_lyrics_none">Kein Songtext zu diesem Titel gefunden</string>
+    <string name="music_lyrics_instrumental">Instrumental</string>
+    <string name="music_lyrics_failed">Der Songtext-Dienst ist nicht erreichbar. Prüfen Sie die Internetverbindung.</string>
+    <string name="music_lyrics_untimed">Dieser Songtext läuft nicht mit der Musik mit</string>
 </resources>

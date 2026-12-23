@@ -1497,4 +1497,23 @@
     <string name="trip_soc_by_leg_label">SoC by leg</string>
     <string name="trip_soc_used_label">SoC used driving</string>
     <string name="trip_soc_charged_label">SoC charged</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Music controls</string>
+    <string name="music_controls_desc">Shows the track that\'s playing in the dashboard\'s top bar, with previous, play/pause and next. Tap the cover for a larger view with bigger buttons. The full floating trip card has them too.</string>
+    <string name="music_now_playing">Now playing</string>
+    <string name="music_previous">Previous track</string>
+    <string name="music_play">Play</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_next">Next track</string>
+    <string name="music_open_app">Open %1$s</string>
+    <string name="music_position">Position in the track</string>
+    <string name="music_lyrics">Lyrics</string>
+    <string name="music_lyrics_hide">Hide lyrics</string>
+    <string name="music_lyrics_desc">Adds the lyrics to the larger view. The track\'s title, artist and length are sent to LRCLIB, a free community service, only while you have the lyrics open.</string>
+    <string name="music_lyrics_consent">To find lyrics, the app sends the track\'s title, artist and length to LRCLIB, a free community service. No trip or car data is sent. You can turn this off in Preferences → Appearance.</string>
+    <string name="music_lyrics_none">No lyrics found for this track</string>
+    <string name="music_lyrics_instrumental">Instrumental</string>
+    <string name="music_lyrics_failed">Couldn\'t reach the lyrics service. Check the internet connection.</string>
+    <string name="music_lyrics_untimed">These lyrics don\'t follow the music</string>
 </resources>

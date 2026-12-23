@@ -1368,4 +1368,23 @@
     <string name="trip_soc_by_leg_label">चरण अनुसार SoC</string>
     <string name="trip_soc_used_label">ड्राइविंग में उपयोग SoC</string>
     <string name="trip_soc_charged_label">चार्ज हुआ SoC</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">संगीत नियंत्रण</string>
+    <string name="music_controls_desc">डैशबोर्ड की ऊपरी पट्टी में चल रहा गाना दिखाता है, साथ में पिछला, चलाएँ/रोकें और अगला बटन। बड़े बटनों वाले बड़े दृश्य के लिए कवर पर टैप करें। ये पूरे तैरते यात्रा कार्ड पर भी हैं।</string>
+    <string name="music_now_playing">अभी चल रहा है</string>
+    <string name="music_previous">पिछला गाना</string>
+    <string name="music_play">चलाएँ</string>
+    <string name="music_pause">रोकें</string>
+    <string name="music_next">अगला गाना</string>
+    <string name="music_open_app">%1$s खोलें</string>
+    <string name="music_position">गाने में स्थिति</string>
+    <string name="music_lyrics">गीत के बोल</string>
+    <string name="music_lyrics_hide">बोल छिपाएँ</string>
+    <string name="music_lyrics_desc">बड़े दृश्य में गाने के बोल जोड़ता है। गाने का शीर्षक, कलाकार और अवधि LRCLIB नाम की मुफ़्त सामुदायिक सेवा को केवल तब भेजे जाते हैं जब बोल खुले हों।</string>
+    <string name="music_lyrics_consent">बोल ढूँढने के लिए ऐप गाने का शीर्षक, कलाकार और अवधि LRCLIB नाम की मुफ़्त सामुदायिक सेवा को भेजता है। यात्रा या कार का कोई डेटा नहीं भेजा जाता। आप इसे प्राथमिकताएं → रूप-रंग में बंद कर सकते हैं।</string>
+    <string name="music_lyrics_none">इस गाने के बोल नहीं मिले</string>
+    <string name="music_lyrics_instrumental">केवल संगीत</string>
+    <string name="music_lyrics_failed">बोल की सेवा से संपर्क नहीं हो सका। इंटरनेट कनेक्शन जाँचें।</string>
+    <string name="music_lyrics_untimed">ये बोल संगीत के साथ नहीं चलते</string>
 </resources>

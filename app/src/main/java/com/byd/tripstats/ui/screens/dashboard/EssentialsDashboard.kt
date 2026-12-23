@@ -324,16 +324,23 @@ fun EssentialsDashboard(
             // Two by two takes three rows with Edit.
             val shortcutsHeight = if (shortcutArrangement == ShortcutArrangement.ROW_COMPACT) 52.dp else 190.dp
             val cardRows = (shownCards.size + 1) / 2
-            val cardsHeight = NARROW_CARD_HEIGHT * cardRows + NARROW_GAP * (cardRows - 1)
             val tripMin = if (stackedCard) STACKED_TRIP_CARD_MIN else TRIP_CARD_MIN
-            val fits = maxHeight - 24.dp - NARROW_GAP * 2 - cardsHeight - shortcutsHeight >= tripMin
+            // The trip card, the card rows and the shortcuts, with a gap between each two.
+            fun leftForTrip(gap: Dp, edge: Dp) =
+                maxHeight - edge * 2 - gap * (cardRows + 1) - NARROW_CARD_HEIGHT * cardRows - shortcutsHeight
+            // The music bar under the top bar takes about 50 dp: closer together, everything still
+            // fits on the car without scrolling.
+            val tight = leftForTrip(NARROW_GAP, NARROW_EDGE) < tripMin
+            val gap = if (tight) NARROW_GAP_TIGHT else NARROW_GAP
+            val edge = if (tight) NARROW_EDGE_TIGHT else NARROW_EDGE
+            val fits = leftForTrip(gap, edge) >= tripMin
             val scroll = rememberScrollState()
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .then(if (fits) Modifier else Modifier.verticalScroll(scroll))
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(NARROW_GAP)
+                    .padding(horizontal = 12.dp, vertical = edge),
+                verticalArrangement = Arrangement.spacedBy(gap)
             ) {
                 tripCard(
                     Modifier.fillMaxWidth().then(if (fits) Modifier.weight(1f) else Modifier.height(tripMin + 40.dp)),
@@ -408,6 +415,11 @@ private val STACKED_TRIP_CARD_MIN: Dp = 480.dp
 /** A narrow window's card rows, and its gaps. */
 private val NARROW_CARD_HEIGHT: Dp = 42.dp
 private val NARROW_GAP: Dp = 8.dp
+private val NARROW_GAP_TIGHT: Dp = 6.dp
+
+/** A narrow window's margin above and below. */
+private val NARROW_EDGE: Dp = 12.dp
+private val NARROW_EDGE_TIGHT: Dp = 6.dp
 
 /** From this width a narrow window has room for the shortcuts in one row, without their chevrons. */
 private val SHORTCUTS_IN_ONE_ROW: Dp = 560.dp
@@ -667,9 +679,14 @@ internal fun FloatingTripCardWindow(
     onMinimise: () -> Unit,
     onClose: () -> Unit,
     onToggleCompact: () -> Unit,
+    /** The full card's music row came or went: the window has to grow or shrink with it. */
+    onMusicRow: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val prefs = remember { PreferencesManager(context.applicationContext) }
+    // The compact strip has no room for it, and is left as small as it is.
+    val music = if (compact) null else floatingMusicTrack()
+    LaunchedEffect(music != null) { onMusicRow(music != null) }
     FloatingWindowTheme(scale = scale.value) {
         val telemetry by viewModel.displayTelemetry.collectAsState()
         val isInTrip by viewModel.isInTrip.collectAsState()
@@ -708,40 +725,51 @@ internal fun FloatingTripCardWindow(
                         },
                     )
                 } else {
-                    TripCard(
-                        telemetry = shown,
-                        vehicleSnapshot = null,
-                        data = data,
-                        tripDataPoints = tripDataPoints,
-                        isInTrip = isInTrip,
-                        autoTripDetection = false,
-                        onStartTrip = {},
-                        onEndTrip = {},
-                        onToggleAutoDetection = {},
-                        tripDistanceKm = liveDistanceKm,
-                        distanceSinceChargeKm = distanceSinceChargeKm,
-                        liveSessionStartMs = liveSessionStartMs,
-                        liveOffStateMs = liveOffStateMs,
-                        liveOdometerDistanceKm = liveOdometerDistanceKm,
-                        liveAccumulatedKwh = liveAccumulatedKwh,
-                        unitSystem = unitSystem,
-                        selectedCar = selectedCar,
-                        figuresWidth = null,
-                        onOpenRangeChart = {},
-                        onPickCar = {},
-                        modifier = Modifier.size(FLOATING_CARD_WIDTH, FLOATING_CARD_HEIGHT),
-                        floating = true,
-                        onOpenApp = onOpenApp,
-                        windowButtons = {
-                            FloatingWindowButtons(
-                                compact = false,
-                                size = TAB_HEIGHT,
-                                onToggleCompact = onToggleCompact,
-                                onMinimise = onMinimise,
-                                onClose = onClose,
-                            )
-                        },
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(FLOATING_MUSIC_GAP)) {
+                        TripCard(
+                            telemetry = shown,
+                            vehicleSnapshot = null,
+                            data = data,
+                            tripDataPoints = tripDataPoints,
+                            isInTrip = isInTrip,
+                            autoTripDetection = false,
+                            onStartTrip = {},
+                            onEndTrip = {},
+                            onToggleAutoDetection = {},
+                            tripDistanceKm = liveDistanceKm,
+                            distanceSinceChargeKm = distanceSinceChargeKm,
+                            liveSessionStartMs = liveSessionStartMs,
+                            liveOffStateMs = liveOffStateMs,
+                            liveOdometerDistanceKm = liveOdometerDistanceKm,
+                            liveAccumulatedKwh = liveAccumulatedKwh,
+                            unitSystem = unitSystem,
+                            selectedCar = selectedCar,
+                            figuresWidth = null,
+                            onOpenRangeChart = {},
+                            onPickCar = {},
+                            modifier = Modifier.size(FLOATING_CARD_WIDTH, FLOATING_CARD_HEIGHT),
+                            floating = true,
+                            onOpenApp = onOpenApp,
+                            windowButtons = {
+                                FloatingWindowButtons(
+                                    compact = false,
+                                    size = TAB_HEIGHT,
+                                    onToggleCompact = onToggleCompact,
+                                    onMinimise = onMinimise,
+                                    onClose = onClose,
+                                )
+                            },
+                        )
+                        if (music != null) {
+                            EssentialsSurface(
+                                modifier = Modifier.size(FLOATING_CARD_WIDTH, FLOATING_MUSIC_HEIGHT)
+                            ) {
+                                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    FloatingMusicRow(music, endPadding = FLOATING_MUSIC_END, onOpenApp = onOpenApp)
+                                }
+                            }
+                        }
+                    }
                 }
                 // Drawn only: the window takes a drag that starts on it (FloatingTripCard.DragFrame).
                 Icon(
@@ -888,9 +916,13 @@ private fun FloatingWindowTheme(scale: Float, content: @Composable () -> Unit) {
  * (times the scale). A window left to wrap its content is measured first at Android's preferred
  * dialog width and doesn't grow past it for a Compose view, which squeezed a card drawn larger.
  */
-internal fun floatingTripCardWindowSize(compact: Boolean): DpSize =
+internal fun floatingTripCardWindowSize(compact: Boolean, musicRow: Boolean): DpSize =
     if (compact) DpSize(COMPACT_CARD_WIDTH + FLOATING_CARD_MARGIN * 2, COMPACT_CARD_HEIGHT + FLOATING_CARD_MARGIN * 2)
-    else DpSize(FLOATING_CARD_WIDTH + FLOATING_CARD_MARGIN * 2, FLOATING_CARD_HEIGHT + FLOATING_CARD_MARGIN * 2)
+    else DpSize(
+        FLOATING_CARD_WIDTH + FLOATING_CARD_MARGIN * 2,
+        FLOATING_CARD_HEIGHT + FLOATING_CARD_MARGIN * 2 +
+            if (musicRow) FLOATING_MUSIC_GAP + FLOATING_MUSIC_HEIGHT else 0.dp
+    )
 
 /** The bubble's window: the bubble and the same margin, for its shadow. */
 internal fun floatingTripBubbleWindowSize(): DpSize =
@@ -903,6 +935,15 @@ internal fun floatingTripBubbleWindowSize(): DpSize =
 private val FLOATING_CARD_WIDTH: Dp = 608.dp
 private val FLOATING_CARD_HEIGHT: Dp = 250.dp
 private val FLOATING_CARD_MARGIN: Dp = 8.dp
+
+/**
+ * What's playing, in a strip of its own under the full floating card, only while there is a track.
+ * Its buttons end before the corner arrow's touch area (HANDLE_TOUCH_DP in FloatingTripCard, 44 dp
+ * from the window's corner), where a tap would be taken for the start of a resize.
+ */
+private val FLOATING_MUSIC_HEIGHT: Dp = 54.dp
+private val FLOATING_MUSIC_GAP: Dp = 6.dp
+private val FLOATING_MUSIC_END: Dp = 40.dp
 private val BUBBLE_SIZE: Dp = 56.dp
 private val RESIZE_ARROW_SIZE: Dp = 18.dp
 private val COMPACT_BUTTON_SIZE: Dp = 26.dp

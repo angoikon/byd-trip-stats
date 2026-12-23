@@ -1465,4 +1465,23 @@
     <string name="trip_soc_by_leg_label">SoC szakaszonként</string>
     <string name="trip_soc_used_label">Vezetéssel felhasznált SoC</string>
     <string name="trip_soc_charged_label">Töltött SoC</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Zenevezérlők</string>
+    <string name="music_controls_desc">A lejátszott számot mutatja az irányítópult felső sávjában, előző, lejátszás/szünet és következő gombbal. Koppintson a borítóra a nagyobb nézethez és gombokhoz. A teljes lebegő útkártyán is megjelennek.</string>
+    <string name="music_now_playing">Most szól</string>
+    <string name="music_previous">Előző szám</string>
+    <string name="music_play">Lejátszás</string>
+    <string name="music_pause">Szünet</string>
+    <string name="music_next">Következő szám</string>
+    <string name="music_open_app">%1$s megnyitása</string>
+    <string name="music_position">Pozíció a számban</string>
+    <string name="music_lyrics">Dalszöveg</string>
+    <string name="music_lyrics_hide">Dalszöveg elrejtése</string>
+    <string name="music_lyrics_desc">A dalszöveget is megjeleníti a nagyobb nézetben. A szám címét, előadóját és hosszát csak akkor küldi el a LRCLIB ingyenes közösségi szolgáltatásnak, amikor a dalszöveg nyitva van.</string>
+    <string name="music_lyrics_consent">A dalszöveg kereséséhez az alkalmazás elküldi a szám címét, előadóját és hosszát a LRCLIB ingyenes közösségi szolgáltatásnak. Út- vagy autóadatokat nem küld. Kikapcsolható itt: Beállítások → Megjelenés.</string>
+    <string name="music_lyrics_none">Ehhez a számhoz nem található dalszöveg</string>
+    <string name="music_lyrics_instrumental">Instrumentális</string>
+    <string name="music_lyrics_failed">A dalszöveg-szolgáltatás nem érhető el. Ellenőrizze az internetkapcsolatot.</string>
+    <string name="music_lyrics_untimed">Ez a dalszöveg nem követi a zenét</string>
 </resources>

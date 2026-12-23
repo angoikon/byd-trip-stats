@@ -25,6 +25,9 @@ import kotlinx.coroutines.flow.first
  * stay dark — so leaving Always On withdraws it (a stored Minimal runs as Deep Sleep). Only on DiLink-3 proper (not DiLink-5, which
  * doesn't ship the listener, nor a newer Android such as DiLink-100, which has no QuickBoot).
  *
+ * The dashboard's music controls (`media/MusicControls`) also rest on this access where it is held:
+ * Android lists the media sessions only to an app with an enabled listener.
+ *
  * Idempotent and cheap when nothing needs changing: the current state is read locally and the shell
  * is used only to change it. Never throws; a channel that isn't up yet is retried by the next caller
  * (app start, the 15-minute watchdog, a mode change).

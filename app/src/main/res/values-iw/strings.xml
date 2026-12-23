@@ -1467,4 +1467,23 @@
     <string name="trip_soc_by_leg_label">SoC לפי מקטע</string>
     <string name="trip_soc_used_label">SoC שנוצל בנסיעה</string>
     <string name="trip_soc_charged_label">SoC שנטען</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">פקדי מוזיקה</string>
+    <string name="music_controls_desc">מציג את השיר המתנגן בסרגל העליון של לוח המחוונים, עם הקודם, נגן/השהה והבא. הקישו על העטיפה לתצוגה גדולה יותר עם כפתורים גדולים יותר. הם מופיעים גם בכרטיס הנסיעה הצף המלא.</string>
+    <string name="music_now_playing">מתנגן כעת</string>
+    <string name="music_previous">השיר הקודם</string>
+    <string name="music_play">נגן</string>
+    <string name="music_pause">השהה</string>
+    <string name="music_next">השיר הבא</string>
+    <string name="music_open_app">פתח את %1$s</string>
+    <string name="music_position">מיקום בשיר</string>
+    <string name="music_lyrics">מילות השיר</string>
+    <string name="music_lyrics_hide">הסתר מילים</string>
+    <string name="music_lyrics_desc">מוסיף את מילות השיר לתצוגה הגדולה. שם השיר, האמן והאורך נשלחים אל LRCLIB, שירות קהילתי חינמי, רק כשהמילים פתוחות.</string>
+    <string name="music_lyrics_consent">כדי למצוא את מילות השיר, האפליקציה שולחת את שם השיר, האמן והאורך אל LRCLIB, שירות קהילתי חינמי. לא נשלחים נתוני נסיעות או רכב. אפשר לכבות זאת בהעדפות → מראה.</string>
+    <string name="music_lyrics_none">לא נמצאו מילים לשיר הזה</string>
+    <string name="music_lyrics_instrumental">אינסטרומנטלי</string>
+    <string name="music_lyrics_failed">לא ניתן להגיע לשירות המילים. בדקו את החיבור לאינטרנט.</string>
+    <string name="music_lyrics_untimed">המילים האלה אינן עוקבות אחר המוזיקה</string>
 </resources>

@@ -1367,4 +1367,23 @@
     <string name="trip_soc_by_leg_label">구간별 SoC</string>
     <string name="trip_soc_used_label">주행에 사용한 SoC</string>
     <string name="trip_soc_charged_label">충전한 SoC</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">음악 컨트롤</string>
+    <string name="music_controls_desc">재생 중인 곡을 대시보드 상단 바에 이전, 재생/일시정지, 다음 버튼과 함께 표시합니다. 커버를 누르면 버튼이 더 큰 확대 화면이 열립니다. 전체 크기의 플로팅 주행 카드에도 표시됩니다.</string>
+    <string name="music_now_playing">지금 재생 중</string>
+    <string name="music_previous">이전 곡</string>
+    <string name="music_play">재생</string>
+    <string name="music_pause">일시정지</string>
+    <string name="music_next">다음 곡</string>
+    <string name="music_open_app">%1$s 열기</string>
+    <string name="music_position">곡 재생 위치</string>
+    <string name="music_lyrics">가사</string>
+    <string name="music_lyrics_hide">가사 숨기기</string>
+    <string name="music_lyrics_desc">확대 화면에 가사를 추가합니다. 곡 제목, 아티스트, 길이는 가사를 열어 둔 동안에만 무료 커뮤니티 서비스인 LRCLIB로 전송됩니다.</string>
+    <string name="music_lyrics_consent">가사를 찾기 위해 앱이 곡 제목, 아티스트, 길이를 무료 커뮤니티 서비스인 LRCLIB로 보냅니다. 주행이나 차량 데이터는 보내지 않습니다. 환경설정 → 모양에서 끌 수 있습니다.</string>
+    <string name="music_lyrics_none">이 곡의 가사를 찾지 못했습니다</string>
+    <string name="music_lyrics_instrumental">연주곡</string>
+    <string name="music_lyrics_failed">가사 서비스에 연결할 수 없습니다. 인터넷 연결을 확인하세요.</string>
+    <string name="music_lyrics_untimed">이 가사는 음악을 따라가지 않습니다</string>
 </resources>

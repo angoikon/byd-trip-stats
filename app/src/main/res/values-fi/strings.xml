@@ -1469,4 +1469,23 @@
     <string name="trip_soc_by_leg_label">SoC osuuksittain</string>
     <string name="trip_soc_used_label">Ajossa kulunut SoC</string>
     <string name="trip_soc_charged_label">Ladattu SoC</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Musiikin ohjaus</string>
+    <string name="music_controls_desc">Näyttää soivan kappaleen kojetaulun yläpalkissa sekä painikkeet edellinen, toista/tauko ja seuraava. Napauta kansikuvaa, niin saat suuremman näkymän ja isommat painikkeet. Ne ovat myös täydessä kelluvassa matkakortissa.</string>
+    <string name="music_now_playing">Nyt soi</string>
+    <string name="music_previous">Edellinen kappale</string>
+    <string name="music_play">Toista</string>
+    <string name="music_pause">Tauko</string>
+    <string name="music_next">Seuraava kappale</string>
+    <string name="music_open_app">Avaa %1$s</string>
+    <string name="music_position">Kohta kappaleessa</string>
+    <string name="music_lyrics">Sanoitukset</string>
+    <string name="music_lyrics_hide">Piilota sanoitukset</string>
+    <string name="music_lyrics_desc">Lisää sanoitukset suurempaan näkymään. Kappaleen nimi, esittäjä ja kesto lähetetään LRCLIBiin, ilmaiseen yhteisöpalveluun, vain kun sanoitukset ovat auki.</string>
+    <string name="music_lyrics_consent">Sanoitusten hakemiseksi sovellus lähettää kappaleen nimen, esittäjän ja keston LRCLIBiin, ilmaiseen yhteisöpalveluun. Matka- tai autotietoja ei lähetetä. Voit poistaa tämän käytöstä kohdassa Asetukset → Ulkoasu.</string>
+    <string name="music_lyrics_none">Tälle kappaleelle ei löytynyt sanoituksia</string>
+    <string name="music_lyrics_instrumental">Instrumentaali</string>
+    <string name="music_lyrics_failed">Sanoituspalveluun ei saatu yhteyttä. Tarkista internetyhteys.</string>
+    <string name="music_lyrics_untimed">Nämä sanoitukset eivät seuraa musiikkia</string>
 </resources>

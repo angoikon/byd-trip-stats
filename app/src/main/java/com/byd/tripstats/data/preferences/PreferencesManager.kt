@@ -55,6 +55,8 @@ private val DASHBOARD_CHART_HIDDEN       = booleanPreferencesKey("dashboard_char
 private val DASHBOARD_POWER_ORDER        = stringPreferencesKey("dashboard_power_order")
 private val ESSENTIALS_CARDS             = stringPreferencesKey("essentials_cards")
 private val ESSENTIALS_TRIP_SIDE         = stringPreferencesKey("essentials_trip_side")
+private val MUSIC_CONTROLS_SHOWN         = booleanPreferencesKey("music_controls_shown")
+private val LYRICS_ALLOWED               = booleanPreferencesKey("lyrics_allowed")
 private val SOC_SOURCE                   = stringPreferencesKey("soc_source")
 private val RANGE_WINDOW                 = stringPreferencesKey("range_window")
 private val DASHBOARD_SHOW_REMAINING_KWH = booleanPreferencesKey("dashboard_show_remaining_kwh")
@@ -125,6 +127,32 @@ class PreferencesManager(private val context: Context) {
     suspend fun saveDashboardAnimationsEnabled(enabled: Boolean) {
         context.dataStore.edit { it[DASHBOARD_ANIMATIONS_ENABLED] = enabled }
         cache.edit().putBoolean("animations_enabled", enabled).apply()
+    }
+
+    // ── Music controls ────────────────────────────────────────────────────────
+
+    /** What's playing and its buttons, in the dashboard's top bar (media/MusicControls). */
+    val musicControlsShown: Flow<Boolean> = context.dataStore.data
+        .map { it[MUSIC_CONTROLS_SHOWN] ?: true }
+        .onEach { cache.edit().putBoolean("music_controls_shown", it).apply() }
+
+    fun getCachedMusicControlsShown(): Boolean = cache.getBoolean("music_controls_shown", true)
+
+    suspend fun saveMusicControlsShown(shown: Boolean) {
+        context.dataStore.edit { it[MUSIC_CONTROLS_SHOWN] = shown }
+        cache.edit().putBoolean("music_controls_shown", shown).apply()
+    }
+
+    /** Whether lyrics may be looked up online (media/LyricsFinder): off until the user allows it. */
+    val lyricsAllowed: Flow<Boolean> = context.dataStore.data
+        .map { it[LYRICS_ALLOWED] ?: false }
+        .onEach { cache.edit().putBoolean("lyrics_allowed", it).apply() }
+
+    fun getCachedLyricsAllowed(): Boolean = cache.getBoolean("lyrics_allowed", false)
+
+    suspend fun saveLyricsAllowed(allowed: Boolean) {
+        context.dataStore.edit { it[LYRICS_ALLOWED] = allowed }
+        cache.edit().putBoolean("lyrics_allowed", allowed).apply()
     }
 
     // ── Dashboard layout (Pro) ────────────────────────────────────────────────

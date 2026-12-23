@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.byd.tripstats.R
@@ -88,6 +89,8 @@ fun DashboardScreen(
         .collectAsState(initial = prefs.getCachedAnimationsEnabled())
     val socSource by prefs.socSource.collectAsState(initial = prefs.getCachedSocSource())
 
+    val musicControlsShown by prefs.musicControlsShown.collectAsState(initial = prefs.getCachedMusicControlsShown())
+
     val isPro by com.byd.tripstats.data.entitlement.EntitlementManager.isPro.collectAsState()
     val dashboardLayout by prefs.dashboardLayout.collectAsState(initial = prefs.getCachedDashboardLayout())
     val shownLayout = dashboardLayout.shownWith(isPro)
@@ -108,6 +111,11 @@ fun DashboardScreen(
     }
     var cardsEditMode by remember { mutableStateOf(false) }
     LaunchedEffect(useCardsLayout, isSplitNarrow) { if (!useCardsLayout || isSplitNarrow) cardsEditMode = false }
+    val musicShown = musicControlsShown && !cardsEditMode
+    val musicInTopBar = configuration.screenWidthDp >= MUSIC_IN_TOP_BAR_FROM_DP
+    // Classic in split screen: above its chart instead of under the top bar (see MusicSecondBar).
+    val musicOverChart = !musicInTopBar && shownLayout == DashboardLayout.CLASSIC &&
+        widthSizeClass == WindowWidthSizeClass.Medium
     // Essentials at full width: the car's picture names the car and opens its choice.
     val carOnPicture = useEssentialsLayout && !isSplitNarrow
 
@@ -144,130 +152,138 @@ fun DashboardScreen(
     Box(modifier = Modifier.fillMaxSize()) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                modifier = Modifier.shadow(elevation = 8.dp),
-                title = {
-                    // Essentials at full width shows the car's picture, which opens the car choice
-                    // instead; in split screen it has no picture, so the name stays here.
-                    selectedCar?.takeIf { !carOnPicture }?.let { car ->
-                        Text(
-                            text = car.displayName.uppercase(),
-                            color = MaterialTheme.colorScheme.secondary,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            modifier = Modifier.clickable { showCarSelectionDialog = true }
-                        )
-                    }
-                },
-                navigationIcon = { BrandNavigationBar(showTrailingDivider = selectedCar != null && !carOnPicture) },
-                actions = {
-                    if (SHOW_MOCK_BUTTON) {
-                        IconButton(onClick = { viewModel.startMockDrive() }) {
-                            Icon(
-                                imageVector = if (isMockModeActive) Icons.Filled.Stop else Icons.Filled.PlayArrow,
-                                contentDescription = if (isMockModeActive) "Stop Mock Drive" else "Mock Drive",
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(28.dp)
-                            )
+            // One shadow under both bars.
+            Column(modifier = Modifier.shadow(elevation = 8.dp)) {
+                TopAppBar(
+                    title = {
+                        // Essentials at full width shows the car's picture, which opens the car choice
+                        // instead; in split screen it has no picture, so the name stays here.
+                        // The music controls take the end of the slot, and the name what they leave; a
+                        // narrow window has them in a bar of their own below.
+                        MusicTopBarSlot(shown = musicShown && musicInTopBar) {
+                            selectedCar?.takeIf { !carOnPicture }?.let { car ->
+                                Text(
+                                    text = car.displayName.uppercase(),
+                                    color = MaterialTheme.colorScheme.secondary,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.clickable { showCarSelectionDialog = true }
+                                )
+                            }
                         }
-                        // Dev tool: replay Download/BydTripStats/replay.json through the
-                        // real telemetry pipeline (records a trip!). English-only on
-                        // purpose — never visible with the flag off.
-                        val isReplayActive by viewModel.isReplayActive.collectAsState()
-                        IconButton(onClick = { viewModel.startTripReplay() }) {
-                            Icon(
-                                imageVector = if (isReplayActive) Icons.Filled.Stop else Icons.Filled.Refresh,
-                                contentDescription = if (isReplayActive) "Stop Trip Replay" else "Replay Trip JSON",
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
-                    }
-
-                    // The battery + consumption shortcuts normally live inside the
-                    // animated Classic diagram, so the top bar only shows them when
-                    // animations are off. The CARDS layout has no such host, so it must
-                    // always show them (except while editing cards). Essentials shows the
-                    // battery only: its Reports and History tiles stand for the other two.
-                    if ((!dashboardIconsEnabled || useCardsLayout || useEssentialsLayout) && !cardsEditMode) {
-                        IconButton(onClick = onNavigateToCharging) {
-                            CompactBattery(
-                                soc = (if (socSource == SocSource.PANEL) telemetry?.socPanel?.toFloat() else telemetry?.soc?.toFloat()) ?: 0f,
-                                isCharging = telemetry?.isCharging ?: false
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        if (!useEssentialsLayout) {
-                            IconButton(onClick = { consumptionExpanded = true }) {
+                    },
+                    navigationIcon = { BrandNavigationBar(showTrailingDivider = selectedCar != null && !carOnPicture) },
+                    actions = {
+                        if (SHOW_MOCK_BUTTON) {
+                            IconButton(onClick = { viewModel.startMockDrive() }) {
                                 Icon(
-                                    imageVector = Icons.Filled.BarChart,
-                                    contentDescription = "Consumption Charts",
-                                    tint = RegenGreen,
-                                    modifier = Modifier.size(26.dp)
+                                    imageVector = if (isMockModeActive) Icons.Filled.Stop else Icons.Filled.PlayArrow,
+                                    contentDescription = if (isMockModeActive) "Stop Mock Drive" else "Mock Drive",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                            // Dev tool: replay Download/BydTripStats/replay.json through the
+                            // real telemetry pipeline (records a trip!). English-only on
+                            // purpose — never visible with the flag off.
+                            val isReplayActive by viewModel.isReplayActive.collectAsState()
+                            IconButton(onClick = { viewModel.startTripReplay() }) {
+                                Icon(
+                                    imageVector = if (isReplayActive) Icons.Filled.Stop else Icons.Filled.Refresh,
+                                    contentDescription = if (isReplayActive) "Stop Trip Replay" else "Replay Trip JSON",
+                                    tint = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                        }
+
+                        // The battery + consumption shortcuts normally live inside the
+                        // animated Classic diagram, so the top bar only shows them when
+                        // animations are off. The CARDS layout has no such host, so it must
+                        // always show them (except while editing cards). Essentials shows the
+                        // battery only: its Reports and History tiles stand for the other two.
+                        if ((!dashboardIconsEnabled || useCardsLayout || useEssentialsLayout) && !cardsEditMode) {
+                            IconButton(onClick = onNavigateToCharging) {
+                                CompactBattery(
+                                    soc = (if (socSource == SocSource.PANEL) telemetry?.socPanel?.toFloat() else telemetry?.soc?.toFloat()) ?: 0f,
+                                    isCharging = telemetry?.isCharging ?: false
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(12.dp))
+
+                            if (!useEssentialsLayout) {
+                                IconButton(onClick = { consumptionExpanded = true }) {
+                                    Icon(
+                                        imageVector = Icons.Filled.BarChart,
+                                        contentDescription = "Consumption Charts",
+                                        tint = RegenGreen,
+                                        modifier = Modifier.size(26.dp)
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.width(12.dp))
+                            }
+                        }
+
+                        if (!cardsEditMode && !useEssentialsLayout) {
+                            IconButton(onClick = onNavigateToHistory) {
+                                Icon(
+                                    imageVector = Icons.Filled.History,
+                                    contentDescription = "Trip History",
+                                    tint = BatteryBlue,
+                                    modifier = Modifier.size(28.dp)
                                 )
                             }
 
                             Spacer(modifier = Modifier.width(12.dp))
                         }
-                    }
 
-                    if (!cardsEditMode && !useEssentialsLayout) {
-                        IconButton(onClick = onNavigateToHistory) {
-                            Icon(
-                                imageVector = Icons.Filled.History,
-                                contentDescription = "Trip History",
-                                tint = BatteryBlue,
-                                modifier = Modifier.size(28.dp)
-                            )
+                        if (useCardsLayout && !isSplitNarrow) {
+                            IconButton(onClick = { cardsEditMode = !cardsEditMode }) {
+                                Icon(
+                                    imageVector = if (cardsEditMode) Icons.Filled.Done else Icons.Filled.Edit,
+                                    contentDescription = if (cardsEditMode) "Done editing" else "Edit dashboard cards",
+                                    tint = if (cardsEditMode) RegenGreen else MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.width(12.dp))
                         }
 
-                        Spacer(modifier = Modifier.width(12.dp))
-                    }
-
-                    if (useCardsLayout && !isSplitNarrow) {
-                        IconButton(onClick = { cardsEditMode = !cardsEditMode }) {
-                            Icon(
-                                imageVector = if (cardsEditMode) Icons.Filled.Done else Icons.Filled.Edit,
-                                contentDescription = if (cardsEditMode) "Done editing" else "Edit dashboard cards",
-                                tint = if (cardsEditMode) RegenGreen else MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-                    }
-
-                    BadgedBox(
-                        modifier = Modifier.padding(end = 8.dp),
-                        badge = {
-                            if (updateInfo != null) {
-                                Badge(containerColor = AccelerationOrange) {
-                                    Text(
-                                        text = "1",
-                                        color = Color.White,
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.Bold
-                                    )
+                        BadgedBox(
+                            modifier = Modifier.padding(end = 8.dp),
+                            badge = {
+                                if (updateInfo != null) {
+                                    Badge(containerColor = AccelerationOrange) {
+                                        Text(
+                                            text = "1",
+                                            color = Color.White,
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
                                 }
                             }
+                        ) {
+                            IconButton(onClick = onNavigateToSettings) {
+                                Icon(
+                                    imageVector = Icons.Filled.Settings,
+                                    contentDescription = "Settings",
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
                         }
-                    ) {
-                        IconButton(onClick = onNavigateToSettings) {
-                            Icon(
-                                imageVector = Icons.Filled.Settings,
-                                contentDescription = "Settings",
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer
+                    )
                 )
-            )
+                if (musicShown && !musicInTopBar && !musicOverChart) MusicSecondBar()
+            }
         }
     ) { paddingValues ->
         val currentTelemetry = telemetry
@@ -322,6 +338,7 @@ fun DashboardScreen(
                 onNavigateToHistory = onNavigateToHistory,
                 onShowElevation = { showElevationChart = true },
                 onPickCar = { showCarSelectionDialog = true },
+                musicOverChart = musicShown && musicOverChart,
                 modifier = Modifier.padding(paddingValues)
             )
             if (currentTelemetry.speedGetterWedged) {
@@ -562,6 +579,8 @@ fun DashboardContent(
     onShowElevation: () -> Unit = {},
     onPickCar: () -> Unit = {},
     onNavigateToHistory: () -> Unit = {},
+    /** Classic in split screen: the music bar sits above the chart. */
+    musicOverChart: Boolean = false,
 ) {
     val context = LocalContext.current
     val prefs = remember { PreferencesManager(context.applicationContext) }
@@ -737,6 +756,7 @@ fun DashboardContent(
                     modifier = columnModifier.fillMaxHeight(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    if (musicOverChart) MusicSecondBar(asCard = true)
                     EnergyFlowDiagram(
                         telemetry = telemetry,
                         liveSpeedKmh = vehicleSnapshot?.directSpeedKmh,

@@ -1467,4 +1467,23 @@
     <string name="trip_soc_by_leg_label">SoC по участкам</string>
     <string name="trip_soc_used_label">SoC, израсходованный на езду</string>
     <string name="trip_soc_charged_label">SoC заряжено</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Управление музыкой</string>
+    <string name="music_controls_desc">Показывает играющий трек в верхней панели приборной доски с кнопками «предыдущий», «воспроизведение/пауза» и «следующий». Нажмите на обложку, чтобы открыть крупный вид с большими кнопками. Они есть и на полной плавающей карточке поездки.</string>
+    <string name="music_now_playing">Сейчас играет</string>
+    <string name="music_previous">Предыдущий трек</string>
+    <string name="music_play">Воспроизвести</string>
+    <string name="music_pause">Пауза</string>
+    <string name="music_next">Следующий трек</string>
+    <string name="music_open_app">Открыть %1$s</string>
+    <string name="music_position">Позиция в треке</string>
+    <string name="music_lyrics">Текст песни</string>
+    <string name="music_lyrics_hide">Скрыть текст</string>
+    <string name="music_lyrics_desc">Добавляет текст песни в крупный вид. Название, исполнитель и длительность отправляются в LRCLIB, бесплатный сервис сообщества, только пока текст открыт.</string>
+    <string name="music_lyrics_consent">Чтобы найти текст, приложение отправляет название, исполнителя и длительность трека в LRCLIB, бесплатный сервис сообщества. Данные о поездках и автомобиле не отправляются. Отключить это можно в разделе Параметры → Оформление.</string>
+    <string name="music_lyrics_none">Текст для этого трека не найден</string>
+    <string name="music_lyrics_instrumental">Инструментальная композиция</string>
+    <string name="music_lyrics_failed">Сервис текстов недоступен. Проверьте подключение к интернету.</string>
+    <string name="music_lyrics_untimed">Этот текст не следует за музыкой</string>
 </resources>

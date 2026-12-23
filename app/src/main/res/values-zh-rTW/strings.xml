@@ -1468,4 +1468,23 @@
     <string name="trip_soc_by_leg_label">分段 SoC</string>
     <string name="trip_soc_used_label">行駛消耗 SoC</string>
     <string name="trip_soc_charged_label">充入 SoC</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">音樂控制</string>
+    <string name="music_controls_desc">在儀表板頂部列顯示正在播放的曲目，並提供上一首、播放/暫停和下一首按鈕。輕觸封面可開啟按鈕更大的大型檢視。完整的浮動行程卡片上也有。</string>
+    <string name="music_now_playing">正在播放</string>
+    <string name="music_previous">上一首</string>
+    <string name="music_play">播放</string>
+    <string name="music_pause">暫停</string>
+    <string name="music_next">下一首</string>
+    <string name="music_open_app">開啟 %1$s</string>
+    <string name="music_position">曲目播放位置</string>
+    <string name="music_lyrics">歌詞</string>
+    <string name="music_lyrics_hide">隱藏歌詞</string>
+    <string name="music_lyrics_desc">在大型檢視中加入歌詞。僅在歌詞開啟時，曲名、演出者和長度會傳送給免費的社群服務 LRCLIB。</string>
+    <string name="music_lyrics_consent">為尋找歌詞，應用程式會將曲名、演出者和長度傳送給免費的社群服務 LRCLIB。不會傳送任何行程或車輛資料。可在 偏好設定 → 外觀 中關閉。</string>
+    <string name="music_lyrics_none">找不到這首歌的歌詞</string>
+    <string name="music_lyrics_instrumental">純音樂</string>
+    <string name="music_lyrics_failed">無法連線至歌詞服務，請檢查網路連線。</string>
+    <string name="music_lyrics_untimed">此歌詞不會隨音樂捲動</string>
 </resources>

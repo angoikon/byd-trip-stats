@@ -143,6 +143,8 @@ object SettingsBackup {
                 put("currencySymbol",            pm.currencySymbol.first())
                 put("carOffTimeoutMinutes",      pm.carOffTimeoutMinutes.first())
                 put("confirmBeforeAutoStop",     pm.confirmBeforeAutoStop.first())
+                put("musicControlsShown",        pm.musicControlsShown.first())
+                put("lyricsAllowed",             pm.lyricsAllowed.first())
                 put("openOnSwitchOn",            pm.openOnSwitchOn.first())
                 put("minTripDistanceKm",         pm.minTripDistanceKm.first())
                 put("cellImbalanceAlertEnabled", pm.cellImbalanceAlertEnabled.first())
@@ -427,6 +429,8 @@ object SettingsBackup {
         }
         if (p.has("carOffTimeoutMinutes")) pm.saveCarOffTimeoutMinutes(p.getInt("carOffTimeoutMinutes"))
         if (p.has("confirmBeforeAutoStop")) pm.saveConfirmBeforeAutoStop(p.getBoolean("confirmBeforeAutoStop"))
+        if (p.has("musicControlsShown")) pm.saveMusicControlsShown(p.getBoolean("musicControlsShown"))
+        if (p.has("lyricsAllowed")) pm.saveLyricsAllowed(p.getBoolean("lyricsAllowed"))
         if (p.has("openOnSwitchOn")) pm.saveOpenOnSwitchOn(p.getBoolean("openOnSwitchOn"))
         if (p.has("minTripDistanceKm")) pm.saveMinTripDistanceKm(p.getDouble("minTripDistanceKm"))
         if (p.has("cellImbalanceAlertEnabled")) pm.saveCellImbalanceAlertEnabled(p.getBoolean("cellImbalanceAlertEnabled"))

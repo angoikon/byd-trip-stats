@@ -1469,4 +1469,23 @@
     <string name="trip_soc_by_leg_label">SoC per etapp</string>
     <string name="trip_soc_used_label">SoC förbrukat vid körning</string>
     <string name="trip_soc_charged_label">SoC laddat</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Musikkontroller</string>
+    <string name="music_controls_desc">Visar låten som spelas i instrumentpanelens övre fält, med föregående, spela/pausa och nästa. Tryck på omslaget för en större vy med större knappar. De finns också på det fullständiga svävande resekortet.</string>
+    <string name="music_now_playing">Spelas nu</string>
+    <string name="music_previous">Föregående låt</string>
+    <string name="music_play">Spela</string>
+    <string name="music_pause">Pausa</string>
+    <string name="music_next">Nästa låt</string>
+    <string name="music_open_app">Öppna %1$s</string>
+    <string name="music_position">Position i låten</string>
+    <string name="music_lyrics">Låttext</string>
+    <string name="music_lyrics_hide">Dölj låttext</string>
+    <string name="music_lyrics_desc">Lägger till låttexten i den större vyn. Låtens titel, artist och längd skickas till LRCLIB, en gratis gemenskapstjänst, bara medan låttexten är öppen.</string>
+    <string name="music_lyrics_consent">För att hitta låttexter skickar appen låtens titel, artist och längd till LRCLIB, en gratis gemenskapstjänst. Inga rese- eller bildata skickas. Du kan stänga av det i Inställningar → Utseende.</string>
+    <string name="music_lyrics_none">Ingen låttext hittades för låten</string>
+    <string name="music_lyrics_instrumental">Instrumental</string>
+    <string name="music_lyrics_failed">Det gick inte att nå låttexttjänsten. Kontrollera internetanslutningen.</string>
+    <string name="music_lyrics_untimed">Den här låttexten följer inte musiken</string>
 </resources>

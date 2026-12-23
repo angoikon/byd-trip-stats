@@ -1469,4 +1469,23 @@
     <string name="trip_soc_by_leg_label">SoC pr. etape</string>
     <string name="trip_soc_used_label">SoC brugt på kørsel</string>
     <string name="trip_soc_charged_label">SoC opladet</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Musikstyring</string>
+    <string name="music_controls_desc">Viser det nummer, der afspilles, i dashboardets topbjælke med forrige, afspil/pause og næste. Tryk på coveret for en større visning med større knapper. Det fulde svævende turkort har dem også.</string>
+    <string name="music_now_playing">Afspilles nu</string>
+    <string name="music_previous">Forrige nummer</string>
+    <string name="music_play">Afspil</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_next">Næste nummer</string>
+    <string name="music_open_app">Åbn %1$s</string>
+    <string name="music_position">Position i nummeret</string>
+    <string name="music_lyrics">Sangtekst</string>
+    <string name="music_lyrics_hide">Skjul sangtekst</string>
+    <string name="music_lyrics_desc">Føjer sangteksten til den større visning. Nummerets titel, kunstner og længde sendes til LRCLIB, en gratis fællesskabstjeneste, kun mens du har sangteksten åben.</string>
+    <string name="music_lyrics_consent">For at finde sangtekster sender appen nummerets titel, kunstner og længde til LRCLIB, en gratis fællesskabstjeneste. Ingen tur- eller bildata sendes. Du kan slå det fra i Præferencer → Udseende.</string>
+    <string name="music_lyrics_none">Ingen sangtekst fundet til dette nummer</string>
+    <string name="music_lyrics_instrumental">Instrumental</string>
+    <string name="music_lyrics_failed">Kunne ikke nå sangteksttjenesten. Tjek internetforbindelsen.</string>
+    <string name="music_lyrics_untimed">Denne sangtekst følger ikke musikken</string>
 </resources>

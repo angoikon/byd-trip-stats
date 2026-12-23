@@ -274,7 +274,8 @@ internal class CardDismissal(private val offMs: Long) {
  * card keeps its own size), its trips switch, _ turns it into a bubble at the right, above the
  * launcher's widgets (a tap brings the card back), × closes it until the car is next switched off
  * or the app is opened, the button left of _ swaps the full card for the compact one and back, and
- * a tap elsewhere opens the app.
+ * a tap elsewhere opens the app. While something plays, the full card has a strip under it with the
+ * track and its buttons (MusicControls), and the window grows by just that.
  *
  * Off unless the driver turned it on: the pop-out button at the end of the dashboard trip card's
  * tabs ([popOut]), which also moves the app aside, or its switch in Settings → Preferences →
@@ -314,6 +315,10 @@ class FloatingTripCard(
     private var resizeStartHeight = 0
     /** What is up, and how large the card is drawn (the card's composition reads it). */
     private var shown: Mode? = null
+    /** The full card has its music row up, and the window the height for it. */
+    private var musicRow = false
+    /** A finger moves or resizes the card: a music row that comes or goes meanwhile doesn't move it. */
+    private var held = false
     private val scale = mutableFloatStateOf(1f)
 
     private val cameraWatch = CameraScreenWatch(appContext)
@@ -475,6 +480,8 @@ class FloatingTripCard(
                 (size.width.value * density).roundToInt() to (size.height.value * density).roundToInt()
             } else {
                 scale.floatValue = FloatingTripCardPrefs.scale(appContext, compact)
+                // The composition asks for the row's height once it knows there is a track.
+                musicRow = false
                 windowSizePx(ctx, compact, scale.floatValue)
             }
             frame.addView(ComposeView(ctx).apply {
@@ -491,12 +498,13 @@ class FloatingTripCard(
                             onMinimise = ::minimise,
                             onClose = ::close,
                             onToggleCompact = ::toggleCompact,
+                            onMusicRow = ::setMusicRow,
                         )
                     }
                 }
             })
             val metrics = ctx.resources.displayMetrics
-            val saved = FloatingTripCardPrefs.position(appContext, bubble)
+            val saved = FloatingTripCardPrefs.position(appContext, bubble = true)
             val lp = WindowManager.LayoutParams(
                 width,
                 height,
@@ -505,12 +513,15 @@ class FloatingTripCard(
                 PixelFormat.TRANSLUCENT,
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
-                // First time: the card at the top left, below the status bar; the bubble at the
-                // right, above the launcher's row of widgets.
-                x = saved?.first ?: if (bubble) metrics.widthPixels - width - (BUBBLE_EDGE_DP * density).roundToInt()
-                    else (DEFAULT_LEFT_DP * density).roundToInt()
-                y = saved?.second ?: if (bubble) metrics.heightPixels - height - (BUBBLE_BOTTOM_DP * density).roundToInt()
-                    else (DEFAULT_TOP_DP * density).roundToInt()
+                if (bubble) {
+                    // First time: at the right, above the launcher's row of widgets.
+                    x = saved?.first ?: (metrics.widthPixels - width - (BUBBLE_EDGE_DP * density).roundToInt())
+                    y = saved?.second ?: (metrics.heightPixels - height - (BUBBLE_BOTTOM_DP * density).roundToInt())
+                } else {
+                    val (left, top) = cardPosition(ctx)
+                    x = left
+                    y = top
+                }
                 title = if (bubble) "BYD Trip Stats trip card bubble" else "BYD Trip Stats trip card"
             }
             // Put up larger than where it was left, or on a smaller screen: still all on screen.
@@ -542,11 +553,40 @@ class FloatingTripCard(
         owner = null
         params = null
         shown = null
+        held = false
         if (Build.VERSION.SDK_INT >= 30) FloatingTripCardPrefs.clearUp(appContext)
+    }
+
+    /** Where the driver left the card's top-left corner; first time, the top left below the status bar. */
+    private fun cardPosition(ctx: Context): Pair<Int, Int> = FloatingTripCardPrefs.position(appContext) ?: run {
+        val density = ctx.resources.displayMetrics.density
+        (DEFAULT_LEFT_DP * density).roundToInt() to (DEFAULT_TOP_DP * density).roundToInt()
+    }
+
+    /**
+     * The full card's music row came or went: the window grows downwards for it, or up where the
+     * screen ends, and goes back to where the driver left it once the row is gone.
+     */
+    private fun setMusicRow(on: Boolean) {
+        val lp = params ?: return
+        val frame = root ?: return
+        if (shown != Mode.FULL || on == musicRow) return
+        musicRow = on
+        val (width, height) = windowSizePx(frame.context, compact = false, scale.floatValue)
+        lp.width = width
+        lp.height = height
+        if (!held) {
+            val (left, top) = cardPosition(frame.context)
+            lp.x = left
+            lp.y = top
+        }
+        clampOnScreen(frame.context, lp)
+        runCatching { windowManager?.updateViewLayout(frame, lp) }.onFailure { logFailureOnce("music row", it) }
     }
 
     private fun onDragStart() {
         val lp = params ?: return
+        held = true
         dragStartX = lp.x
         dragStartY = lp.y
     }
@@ -563,12 +603,14 @@ class FloatingTripCard(
     }
 
     private fun onDragEnd() {
+        held = false
         val lp = params ?: return
         FloatingTripCardPrefs.savePosition(appContext, lp.x, lp.y, bubble = shown == Mode.BUBBLE)
     }
 
     private fun onResizeStart() {
         val lp = params ?: return
+        held = true
         resizeStartScale = scale.floatValue
         resizeStartWidth = lp.width
         resizeStartHeight = lp.height
@@ -589,6 +631,7 @@ class FloatingTripCard(
     }
 
     private fun onResizeEnd() {
+        held = false
         FloatingTripCardPrefs.saveScale(appContext, shown == Mode.COMPACT, scale.floatValue)
         // Growing near an edge may have moved it back onto the screen.
         params?.let { FloatingTripCardPrefs.savePosition(appContext, it.x, it.y) }
@@ -596,7 +639,7 @@ class FloatingTripCard(
 
     /** The window's size in pixels: the card's ([floatingTripCardWindowSize]) times [scale]. */
     private fun windowSizePx(ctx: Context, compact: Boolean, scale: Float): Pair<Int, Int> {
-        val size = floatingTripCardWindowSize(compact)
+        val size = floatingTripCardWindowSize(compact, musicRow)
         val px = ctx.resources.displayMetrics.density * scale
         return (size.width.value * px).roundToInt() to (size.height.value * px).roundToInt()
     }

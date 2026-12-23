@@ -1469,4 +1469,23 @@
     <string name="trip_soc_by_leg_label">SoC por troço</string>
     <string name="trip_soc_used_label">SoC gasto a conduzir</string>
     <string name="trip_soc_charged_label">SoC carregado</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Controlos de música</string>
+    <string name="music_controls_desc">Mostra a faixa em reprodução na barra superior do painel, com anterior, reproduzir/pausar e seguinte. Toque na capa para uma vista maior com botões maiores. Também estão no cartão da viagem flutuante completo.</string>
+    <string name="music_now_playing">A reproduzir</string>
+    <string name="music_previous">Faixa anterior</string>
+    <string name="music_play">Reproduzir</string>
+    <string name="music_pause">Pausar</string>
+    <string name="music_next">Faixa seguinte</string>
+    <string name="music_open_app">Abrir %1$s</string>
+    <string name="music_position">Posição na faixa</string>
+    <string name="music_lyrics">Letra</string>
+    <string name="music_lyrics_hide">Ocultar letra</string>
+    <string name="music_lyrics_desc">Adiciona a letra à vista maior. O título, o artista e a duração são enviados para o LRCLIB, um serviço comunitário gratuito, apenas enquanto a letra estiver aberta.</string>
+    <string name="music_lyrics_consent">Para encontrar a letra, a aplicação envia o título, o artista e a duração da faixa para o LRCLIB, um serviço comunitário gratuito. Não são enviados dados de viagens nem do carro. Pode desativar isto em Preferências → Aspeto.</string>
+    <string name="music_lyrics_none">Nenhuma letra encontrada para esta faixa</string>
+    <string name="music_lyrics_instrumental">Instrumental</string>
+    <string name="music_lyrics_failed">Não foi possível contactar o serviço de letras. Verifique a ligação à internet.</string>
+    <string name="music_lyrics_untimed">Esta letra não acompanha a música</string>
 </resources>

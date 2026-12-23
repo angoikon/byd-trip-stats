@@ -1466,4 +1466,23 @@
     <string name="trip_soc_by_leg_label">SoC pe etape</string>
     <string name="trip_soc_used_label">SoC consumat la condus</string>
     <string name="trip_soc_charged_label">SoC încărcat</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Comenzi pentru muzică</string>
+    <string name="music_controls_desc">Afișează piesa redată în bara de sus a panoului, cu anterioara, redare/pauză și următoarea. Atingeți coperta pentru o vedere mai mare, cu butoane mai mari. Apar și pe cardul de călătorie plutitor complet.</string>
+    <string name="music_now_playing">Se redă acum</string>
+    <string name="music_previous">Piesa anterioară</string>
+    <string name="music_play">Redare</string>
+    <string name="music_pause">Pauză</string>
+    <string name="music_next">Piesa următoare</string>
+    <string name="music_open_app">Deschide %1$s</string>
+    <string name="music_position">Poziția în piesă</string>
+    <string name="music_lyrics">Versuri</string>
+    <string name="music_lyrics_hide">Ascunde versurile</string>
+    <string name="music_lyrics_desc">Adaugă versurile în vederea mai mare. Titlul, artistul și durata piesei sunt trimise către LRCLIB, un serviciu comunitar gratuit, doar cât timp versurile sunt deschise.</string>
+    <string name="music_lyrics_consent">Pentru a găsi versurile, aplicația trimite titlul, artistul și durata piesei către LRCLIB, un serviciu comunitar gratuit. Nu se trimit date despre călătorii sau mașină. Puteți dezactiva asta în Preferințe → Afișare.</string>
+    <string name="music_lyrics_none">Nu s-au găsit versuri pentru această piesă</string>
+    <string name="music_lyrics_instrumental">Instrumental</string>
+    <string name="music_lyrics_failed">Serviciul de versuri nu poate fi accesat. Verificați conexiunea la internet.</string>
+    <string name="music_lyrics_untimed">Aceste versuri nu urmăresc muzica</string>
 </resources>

@@ -1469,4 +1469,23 @@
     <string name="trip_soc_by_leg_label">Etap bazında SoC</string>
     <string name="trip_soc_used_label">Sürüşte kullanılan SoC</string>
     <string name="trip_soc_charged_label">Şarj edilen SoC</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Müzik kontrolleri</string>
+    <string name="music_controls_desc">Çalan parçayı gösterge panelinin üst çubuğunda önceki, oynat/duraklat ve sonraki düğmeleriyle gösterir. Daha büyük düğmeli geniş görünüm için kapağa dokunun. Tam boy kayan yolculuk kartında da bulunurlar.</string>
+    <string name="music_now_playing">Şimdi çalıyor</string>
+    <string name="music_previous">Önceki parça</string>
+    <string name="music_play">Oynat</string>
+    <string name="music_pause">Duraklat</string>
+    <string name="music_next">Sonraki parça</string>
+    <string name="music_open_app">%1$s uygulamasını aç</string>
+    <string name="music_position">Parçadaki konum</string>
+    <string name="music_lyrics">Şarkı sözleri</string>
+    <string name="music_lyrics_hide">Sözleri gizle</string>
+    <string name="music_lyrics_desc">Geniş görünüme şarkı sözlerini ekler. Parçanın adı, sanatçısı ve süresi, ücretsiz bir topluluk hizmeti olan LRCLIB\'e yalnızca sözler açıkken gönderilir.</string>
+    <string name="music_lyrics_consent">Sözleri bulmak için uygulama parçanın adını, sanatçısını ve süresini ücretsiz bir topluluk hizmeti olan LRCLIB\'e gönderir. Yolculuk veya araç verisi gönderilmez. Bunu Tercihler → Görünüm bölümünden kapatabilirsiniz.</string>
+    <string name="music_lyrics_none">Bu parça için söz bulunamadı</string>
+    <string name="music_lyrics_instrumental">Enstrümantal</string>
+    <string name="music_lyrics_failed">Şarkı sözü hizmetine ulaşılamadı. İnternet bağlantısını kontrol edin.</string>
+    <string name="music_lyrics_untimed">Bu sözler müziği takip etmez</string>
 </resources>

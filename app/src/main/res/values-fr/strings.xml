@@ -1368,4 +1368,23 @@
     <string name="trip_soc_by_leg_label">SoC par étape</string>
     <string name="trip_soc_used_label">SoC consommé en roulant</string>
     <string name="trip_soc_charged_label">SoC rechargé</string>
+
+    <!-- Music controls in the dashboard's top bar -->
+    <string name="pref_music_controls">Commandes de musique</string>
+    <string name="music_controls_desc">Affiche le titre en cours dans la barre supérieure du tableau de bord, avec précédent, lecture/pause et suivant. Touchez la pochette pour une vue plus grande avec de plus gros boutons. La carte du trajet flottante complète les affiche aussi.</string>
+    <string name="music_now_playing">En cours de lecture</string>
+    <string name="music_previous">Titre précédent</string>
+    <string name="music_play">Lecture</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_next">Titre suivant</string>
+    <string name="music_open_app">Ouvrir %1$s</string>
+    <string name="music_position">Position dans le titre</string>
+    <string name="music_lyrics">Paroles</string>
+    <string name="music_lyrics_hide">Masquer les paroles</string>
+    <string name="music_lyrics_desc">Ajoute les paroles à la vue agrandie. Le titre, l\'artiste et la durée sont envoyés à LRCLIB, un service communautaire gratuit, uniquement lorsque les paroles sont ouvertes.</string>
+    <string name="music_lyrics_consent">Pour trouver les paroles, l\'application envoie le titre, l\'artiste et la durée du morceau à LRCLIB, un service communautaire gratuit. Aucune donnée de trajet ou du véhicule n\'est envoyée. Vous pouvez désactiver cela dans Préférences → Apparence.</string>
+    <string name="music_lyrics_none">Aucune parole trouvée pour ce titre</string>
+    <string name="music_lyrics_instrumental">Instrumental</string>
+    <string name="music_lyrics_failed">Service de paroles injoignable. Vérifiez la connexion internet.</string>
+    <string name="music_lyrics_untimed">Ces paroles ne suivent pas la musique</string>
 </resources>
