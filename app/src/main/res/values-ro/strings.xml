@@ -1469,7 +1469,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Comenzi pentru muzică</string>
-    <string name="music_controls_desc">Afișează piesa redată în bara de sus a panoului, cu anterioara, redare/pauză și următoarea. Atingeți coperta pentru o vedere mai mare, cu butoane mai mari. Apar și pe cardul de călătorie plutitor complet.</string>
+    <string name="music_controls_desc">Afișează piesa redată în bara de sus a panoului, cu anterioara, redare/pauză și următoarea. Atingeți coperta pentru o vedere mai mare, cu butoane mai mari.</string>
     <string name="music_now_playing">Se redă acum</string>
     <string name="music_previous">Piesa anterioară</string>
     <string name="music_play">Redare</string>

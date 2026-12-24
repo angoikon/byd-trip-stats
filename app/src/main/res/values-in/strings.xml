@@ -1467,7 +1467,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Kontrol musik</string>
-    <string name="music_controls_desc">Menampilkan lagu yang sedang diputar di bilah atas dasbor, dengan tombol sebelumnya, putar/jeda, dan berikutnya. Ketuk sampul untuk tampilan lebih besar dengan tombol lebih besar. Tersedia juga di kartu perjalanan mengambang versi penuh.</string>
+    <string name="music_controls_desc">Menampilkan lagu yang sedang diputar di bilah atas dasbor, dengan tombol sebelumnya, putar/jeda, dan berikutnya. Ketuk sampul untuk tampilan lebih besar dengan tombol lebih besar.</string>
     <string name="music_now_playing">Sedang diputar</string>
     <string name="music_previous">Lagu sebelumnya</string>
     <string name="music_play">Putar</string>

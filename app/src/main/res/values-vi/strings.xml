@@ -1467,7 +1467,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Điều khiển nhạc</string>
-    <string name="music_controls_desc">Hiển thị bài đang phát trên thanh trên cùng của bảng điều khiển, với các nút trước, phát/tạm dừng và tiếp theo. Chạm vào ảnh bìa để mở chế độ xem lớn với các nút to hơn. Thẻ chuyến đi nổi đầy đủ cũng có các nút này.</string>
+    <string name="music_controls_desc">Hiển thị bài đang phát trên thanh trên cùng của bảng điều khiển, với các nút trước, phát/tạm dừng và tiếp theo. Chạm vào ảnh bìa để mở chế độ xem lớn với các nút to hơn.</string>
     <string name="music_now_playing">Đang phát</string>
     <string name="music_previous">Bài trước</string>
     <string name="music_play">Phát</string>

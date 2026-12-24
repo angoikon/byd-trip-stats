@@ -1472,7 +1472,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Musikstyring</string>
-    <string name="music_controls_desc">Viser det nummer, der afspilles, i dashboardets topbjælke med forrige, afspil/pause og næste. Tryk på coveret for en større visning med større knapper. Det fulde svævende turkort har dem også.</string>
+    <string name="music_controls_desc">Viser det nummer, der afspilles, i dashboardets topbjælke med forrige, afspil/pause og næste. Tryk på coveret for en større visning med større knapper.</string>
     <string name="music_now_playing">Afspilles nu</string>
     <string name="music_previous">Forrige nummer</string>
     <string name="music_play">Afspil</string>

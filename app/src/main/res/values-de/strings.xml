@@ -1371,7 +1371,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Musiksteuerung</string>
-    <string name="music_controls_desc">Zeigt den laufenden Titel in der oberen Leiste des Dashboards, mit Zurück, Wiedergabe/Pause und Weiter. Tippen Sie auf das Cover für eine größere Ansicht mit größeren Tasten. Auch die große schwebende Fahrtenkarte hat sie.</string>
+    <string name="music_controls_desc">Zeigt den laufenden Titel in der oberen Leiste des Dashboards, mit Zurück, Wiedergabe/Pause und Weiter. Tippen Sie auf das Cover für eine größere Ansicht mit größeren Tasten.</string>
     <string name="music_now_playing">Aktuelle Wiedergabe</string>
     <string name="music_previous">Vorheriger Titel</string>
     <string name="music_play">Wiedergabe</string>

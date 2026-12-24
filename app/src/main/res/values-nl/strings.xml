@@ -1472,7 +1472,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Muziekbediening</string>
-    <string name="music_controls_desc">Toont het nummer dat speelt in de bovenbalk van het dashboard, met vorige, afspelen/pauzeren en volgende. Tik op de hoes voor een grotere weergave met grotere knoppen. Ze staan ook op de volledige zwevende ritkaart.</string>
+    <string name="music_controls_desc">Toont het nummer dat speelt in de bovenbalk van het dashboard, met vorige, afspelen/pauzeren en volgende. Tik op de hoes voor een grotere weergave met grotere knoppen.</string>
     <string name="music_now_playing">Nu aan het spelen</string>
     <string name="music_previous">Vorig nummer</string>
     <string name="music_play">Afspelen</string>

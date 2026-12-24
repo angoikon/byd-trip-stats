@@ -1472,7 +1472,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Musikkontroller</string>
-    <string name="music_controls_desc">Viser sporet som spilles, i dashbordets topplinje, med forrige, spill/pause og neste. Trykk på omslaget for en større visning med større knapper. Det fulle flytende turkortet har dem også.</string>
+    <string name="music_controls_desc">Viser sporet som spilles, i dashbordets topplinje, med forrige, spill/pause og neste. Trykk på omslaget for en større visning med større knapper.</string>
     <string name="music_now_playing">Spilles nå</string>
     <string name="music_previous">Forrige spor</string>
     <string name="music_play">Spill</string>

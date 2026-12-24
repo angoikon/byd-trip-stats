@@ -1471,7 +1471,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">音楽コントロール</string>
-    <string name="music_controls_desc">再生中の曲をダッシュボードの上部バーに表示し、前へ・再生/一時停止・次へのボタンを付けます。ジャケットをタップすると、大きなボタンの拡大表示が開きます。フルサイズのフローティング走行カードにも表示されます。</string>
+    <string name="music_controls_desc">再生中の曲をダッシュボードの上部バーに表示し、前へ・再生/一時停止・次へのボタンを付けます。ジャケットをタップすると、大きなボタンの拡大表示が開きます。</string>
     <string name="music_now_playing">再生中</string>
     <string name="music_previous">前の曲</string>
     <string name="music_play">再生</string>

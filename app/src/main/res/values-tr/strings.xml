@@ -1472,7 +1472,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Müzik kontrolleri</string>
-    <string name="music_controls_desc">Çalan parçayı gösterge panelinin üst çubuğunda önceki, oynat/duraklat ve sonraki düğmeleriyle gösterir. Daha büyük düğmeli geniş görünüm için kapağa dokunun. Tam boy kayan yolculuk kartında da bulunurlar.</string>
+    <string name="music_controls_desc">Çalan parçayı gösterge panelinin üst çubuğunda önceki, oynat/duraklat ve sonraki düğmeleriyle gösterir. Daha büyük düğmeli geniş görünüm için kapağa dokunun.</string>
     <string name="music_now_playing">Şimdi çalıyor</string>
     <string name="music_previous">Önceki parça</string>
     <string name="music_play">Oynat</string>

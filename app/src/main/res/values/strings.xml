@@ -1500,7 +1500,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Music controls</string>
-    <string name="music_controls_desc">Shows the track that\'s playing in the dashboard\'s top bar, with previous, play/pause and next. Tap the cover for a larger view with bigger buttons. The full floating trip card has them too.</string>
+    <string name="music_controls_desc">Shows the track that\'s playing in the dashboard\'s top bar, with previous, play/pause and next. Tap the cover for a larger view with bigger buttons.</string>
     <string name="music_now_playing">Now playing</string>
     <string name="music_previous">Previous track</string>
     <string name="music_play">Play</string>

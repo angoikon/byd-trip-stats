@@ -1470,7 +1470,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Ovládání hudby</string>
-    <string name="music_controls_desc">Zobrazuje přehrávanou skladbu v horní liště palubní desky s tlačítky předchozí, přehrát/pozastavit a další. Klepnutím na obal otevřete větší zobrazení s většími tlačítky. Má je i plná plovoucí karta jízdy.</string>
+    <string name="music_controls_desc">Zobrazuje přehrávanou skladbu v horní liště palubní desky s tlačítky předchozí, přehrát/pozastavit a další. Klepnutím na obal otevřete větší zobrazení s většími tlačítky.</string>
     <string name="music_now_playing">Právě hraje</string>
     <string name="music_previous">Předchozí skladba</string>
     <string name="music_play">Přehrát</string>

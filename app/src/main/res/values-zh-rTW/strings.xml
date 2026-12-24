@@ -1471,7 +1471,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">音樂控制</string>
-    <string name="music_controls_desc">在儀表板頂部列顯示正在播放的曲目，並提供上一首、播放/暫停和下一首按鈕。輕觸封面可開啟按鈕更大的大型檢視。完整的浮動行程卡片上也有。</string>
+    <string name="music_controls_desc">在儀表板頂部列顯示正在播放的曲目，並提供上一首、播放/暫停和下一首按鈕。輕觸封面可開啟按鈕更大的大型檢視。</string>
     <string name="music_now_playing">正在播放</string>
     <string name="music_previous">上一首</string>
     <string name="music_play">播放</string>

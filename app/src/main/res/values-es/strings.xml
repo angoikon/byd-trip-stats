@@ -1472,7 +1472,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Controles de música</string>
-    <string name="music_controls_desc">Muestra la canción que suena en la barra superior del panel, con anterior, reproducir/pausar y siguiente. Toque la portada para una vista más grande con botones mayores. También están en la tarjeta de viaje flotante completa.</string>
+    <string name="music_controls_desc">Muestra la canción que suena en la barra superior del panel, con anterior, reproducir/pausar y siguiente. Toque la portada para una vista más grande con botones mayores.</string>
     <string name="music_now_playing">En reproducción</string>
     <string name="music_previous">Canción anterior</string>
     <string name="music_play">Reproducir</string>

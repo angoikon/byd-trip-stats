@@ -1470,7 +1470,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">פקדי מוזיקה</string>
-    <string name="music_controls_desc">מציג את השיר המתנגן בסרגל העליון של לוח המחוונים, עם הקודם, נגן/השהה והבא. הקישו על העטיפה לתצוגה גדולה יותר עם כפתורים גדולים יותר. הם מופיעים גם בכרטיס הנסיעה הצף המלא.</string>
+    <string name="music_controls_desc">מציג את השיר המתנגן בסרגל העליון של לוח המחוונים, עם הקודם, נגן/השהה והבא. הקישו על העטיפה לתצוגה גדולה יותר עם כפתורים גדולים יותר.</string>
     <string name="music_now_playing">מתנגן כעת</string>
     <string name="music_previous">השיר הקודם</string>
     <string name="music_play">נגן</string>

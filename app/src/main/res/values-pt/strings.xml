@@ -1472,7 +1472,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Controlos de música</string>
-    <string name="music_controls_desc">Mostra a faixa em reprodução na barra superior do painel, com anterior, reproduzir/pausar e seguinte. Toque na capa para uma vista maior com botões maiores. Também estão no cartão da viagem flutuante completo.</string>
+    <string name="music_controls_desc">Mostra a faixa em reprodução na barra superior do painel, com anterior, reproduzir/pausar e seguinte. Toque na capa para uma vista maior com botões maiores.</string>
     <string name="music_now_playing">A reproduzir</string>
     <string name="music_previous">Faixa anterior</string>
     <string name="music_play">Reproduzir</string>

@@ -1472,7 +1472,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Musiikin ohjaus</string>
-    <string name="music_controls_desc">Näyttää soivan kappaleen kojetaulun yläpalkissa sekä painikkeet edellinen, toista/tauko ja seuraava. Napauta kansikuvaa, niin saat suuremman näkymän ja isommat painikkeet. Ne ovat myös täydessä kelluvassa matkakortissa.</string>
+    <string name="music_controls_desc">Näyttää soivan kappaleen kojetaulun yläpalkissa sekä painikkeet edellinen, toista/tauko ja seuraava. Napauta kansikuvaa, niin saat suuremman näkymän ja isommat painikkeet.</string>
     <string name="music_now_playing">Nyt soi</string>
     <string name="music_previous">Edellinen kappale</string>
     <string name="music_play">Toista</string>

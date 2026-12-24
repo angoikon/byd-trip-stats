@@ -1371,7 +1371,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">संगीत नियंत्रण</string>
-    <string name="music_controls_desc">डैशबोर्ड की ऊपरी पट्टी में चल रहा गाना दिखाता है, साथ में पिछला, चलाएँ/रोकें और अगला बटन। बड़े बटनों वाले बड़े दृश्य के लिए कवर पर टैप करें। ये पूरे तैरते यात्रा कार्ड पर भी हैं।</string>
+    <string name="music_controls_desc">डैशबोर्ड की ऊपरी पट्टी में चल रहा गाना दिखाता है, साथ में पिछला, चलाएँ/रोकें और अगला बटन। बड़े बटनों वाले बड़े दृश्य के लिए कवर पर टैप करें।</string>
     <string name="music_now_playing">अभी चल रहा है</string>
     <string name="music_previous">पिछला गाना</string>
     <string name="music_play">चलाएँ</string>

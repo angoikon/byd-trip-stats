@@ -1370,7 +1370,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">음악 컨트롤</string>
-    <string name="music_controls_desc">재생 중인 곡을 대시보드 상단 바에 이전, 재생/일시정지, 다음 버튼과 함께 표시합니다. 커버를 누르면 버튼이 더 큰 확대 화면이 열립니다. 전체 크기의 플로팅 주행 카드에도 표시됩니다.</string>
+    <string name="music_controls_desc">재생 중인 곡을 대시보드 상단 바에 이전, 재생/일시정지, 다음 버튼과 함께 표시합니다. 커버를 누르면 버튼이 더 큰 확대 화면이 열립니다.</string>
     <string name="music_now_playing">지금 재생 중</string>
     <string name="music_previous">이전 곡</string>
     <string name="music_play">재생</string>

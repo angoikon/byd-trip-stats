@@ -1470,7 +1470,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Sterowanie muzyką</string>
-    <string name="music_controls_desc">Pokazuje odtwarzany utwór na górnym pasku pulpitu, z przyciskami poprzedni, odtwórz/wstrzymaj i następny. Dotknij okładki, aby otworzyć większy widok z większymi przyciskami. Ma je też pełna pływająca karta jazdy.</string>
+    <string name="music_controls_desc">Pokazuje odtwarzany utwór na górnym pasku pulpitu, z przyciskami poprzedni, odtwórz/wstrzymaj i następny. Dotknij okładki, aby otworzyć większy widok z większymi przyciskami.</string>
     <string name="music_now_playing">Teraz odtwarzane</string>
     <string name="music_previous">Poprzedni utwór</string>
     <string name="music_play">Odtwórz</string>

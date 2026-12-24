@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** What the dashboard's top bar and the floating trip card show. */
+/** What the dashboard's music controls show. */
 sealed interface MusicState {
     /** No player to show or open. */
     object Hidden : MusicState
@@ -64,8 +64,7 @@ sealed interface MusicState {
 }
 
 /**
- * What's playing on the head unit, and its previous, play/pause and next, for the dashboard's top bar
- * and the floating trip card.
+ * What's playing on the head unit, and its previous, play/pause and next, for the dashboard's top bar.
  * It drives whichever app plays; it plays nothing itself.
  *
  * Two ways in:
@@ -76,7 +75,7 @@ sealed interface MusicState {
  *    leaves the listener out for the same reason (a relaunch racing the SDK injection); on DiLink 100.
  *    Spotify only, and Spotify decides whether to let the app in.
  *
- * Watches only while the dashboard or the full floating card is on screen ([start], [stop]), so
+ * Watches only while the dashboard is on screen ([start], [stop]), so
  * nothing runs or stays bound otherwise. Plain Android calls, no BYD SDK. Nothing may throw out of
  * here: [start] runs with the dashboard's first composition, and on DiLink 5 a crash there is a
  * relaunch loop.

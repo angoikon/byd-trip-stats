@@ -1472,7 +1472,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Musikkontroller</string>
-    <string name="music_controls_desc">Visar låten som spelas i instrumentpanelens övre fält, med föregående, spela/pausa och nästa. Tryck på omslaget för en större vy med större knappar. De finns också på det fullständiga svävande resekortet.</string>
+    <string name="music_controls_desc">Visar låten som spelas i instrumentpanelens övre fält, med föregående, spela/pausa och nästa. Tryck på omslaget för en större vy med större knappar.</string>
     <string name="music_now_playing">Spelas nu</string>
     <string name="music_previous">Föregående låt</string>
     <string name="music_play">Spela</string>

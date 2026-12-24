@@ -1371,7 +1371,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Χειριστήρια μουσικής</string>
-    <string name="music_controls_desc">Δείχνει το κομμάτι που παίζει στην επάνω γραμμή του πίνακα, με προηγούμενο, αναπαραγωγή/παύση και επόμενο. Πατήστε το εξώφυλλο για μεγαλύτερη προβολή με μεγαλύτερα κουμπιά. Τα έχει και η πλήρης αιωρούμενη κάρτα διαδρομής.</string>
+    <string name="music_controls_desc">Δείχνει το κομμάτι που παίζει στην επάνω γραμμή του πίνακα, με προηγούμενο, αναπαραγωγή/παύση και επόμενο. Πατήστε το εξώφυλλο για μεγαλύτερη προβολή με μεγαλύτερα κουμπιά.</string>
     <string name="music_now_playing">Παίζει τώρα</string>
     <string name="music_previous">Προηγούμενο κομμάτι</string>
     <string name="music_play">Αναπαραγωγή</string>

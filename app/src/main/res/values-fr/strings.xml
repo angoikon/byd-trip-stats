@@ -1371,7 +1371,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Commandes de musique</string>
-    <string name="music_controls_desc">Affiche le titre en cours dans la barre supérieure du tableau de bord, avec précédent, lecture/pause et suivant. Touchez la pochette pour une vue plus grande avec de plus gros boutons. La carte du trajet flottante complète les affiche aussi.</string>
+    <string name="music_controls_desc">Affiche le titre en cours dans la barre supérieure du tableau de bord, avec précédent, lecture/pause et suivant. Touchez la pochette pour une vue plus grande avec de plus gros boutons.</string>
     <string name="music_now_playing">En cours de lecture</string>
     <string name="music_previous">Titre précédent</string>
     <string name="music_play">Lecture</string>

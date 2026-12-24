@@ -73,7 +73,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.byd.tripstats.R
-import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.media.LyricsQuery
 import com.byd.tripstats.media.MusicControls
 import com.byd.tripstats.media.MusicState
@@ -179,30 +178,10 @@ internal fun MusicSecondBar(asCard: Boolean = false) {
     MusicDialogHost(state, showDialog, onDismiss = { showDialog = false })
 }
 
-/**
- * The track for the full floating trip card's music row, or null for no row: controls hidden in
- * Settings, or nothing playing. The player is watched only while the caller is composed.
- */
 @Composable
-internal fun floatingMusicTrack(): MusicState.Track? {
-    val context = LocalContext.current
-    val prefs = remember { PreferencesManager(context.applicationContext) }
-    val shown by prefs.musicControlsShown.collectAsState(initial = prefs.getCachedMusicControlsShown())
-    return if (shown) watchedPlayer() as? MusicState.Track else null
-}
-
-/** The floating card's music row; [endPadding] keeps "next" clear of the window's corner arrow. */
-@Composable
-internal fun FloatingMusicRow(track: MusicState.Track, endPadding: Dp, onOpenApp: () -> Unit) {
-    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onPrimaryContainer) {
-        SecondBarRow(track, buttonWidth = 60.dp, onOpen = onOpenApp, endPadding = endPadding)
-    }
-}
-
-@Composable
-private fun SecondBarRow(track: MusicState.Track, buttonWidth: Dp, onOpen: () -> Unit, endPadding: Dp = 8.dp) {
+private fun SecondBarRow(track: MusicState.Track, buttonWidth: Dp, onOpen: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().height(48.dp).padding(start = 8.dp, end = endPadding),
+        modifier = Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         TrackLabel(track, coverSize = 38.dp, onOpen = onOpen, modifier = Modifier.weight(1f))

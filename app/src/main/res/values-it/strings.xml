@@ -1472,7 +1472,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Controlli musica</string>
-    <string name="music_controls_desc">Mostra il brano in riproduzione nella barra superiore della dashboard, con precedente, riproduci/pausa e successivo. Tocca la copertina per una vista più grande con pulsanti più grandi. Sono anche nella scheda del viaggio fluttuante completa.</string>
+    <string name="music_controls_desc">Mostra il brano in riproduzione nella barra superiore della dashboard, con precedente, riproduci/pausa e successivo. Tocca la copertina per una vista più grande con pulsanti più grandi.</string>
     <string name="music_now_playing">In riproduzione</string>
     <string name="music_previous">Brano precedente</string>
     <string name="music_play">Riproduci</string>

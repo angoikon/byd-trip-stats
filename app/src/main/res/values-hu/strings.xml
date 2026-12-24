@@ -1468,7 +1468,7 @@
 
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Zenevezérlők</string>
-    <string name="music_controls_desc">A lejátszott számot mutatja az irányítópult felső sávjában, előző, lejátszás/szünet és következő gombbal. Koppintson a borítóra a nagyobb nézethez és gombokhoz. A teljes lebegő útkártyán is megjelennek.</string>
+    <string name="music_controls_desc">A lejátszott számot mutatja az irányítópult felső sávjában, előző, lejátszás/szünet és következő gombbal. Koppintson a borítóra a nagyobb nézethez és gombokhoz.</string>
     <string name="music_now_playing">Most szól</string>
     <string name="music_previous">Előző szám</string>
     <string name="music_play">Lejátszás</string>
