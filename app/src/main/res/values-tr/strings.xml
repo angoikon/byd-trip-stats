@@ -1479,6 +1479,8 @@
     <string name="music_pause">Duraklat</string>
     <string name="music_next">Sonraki parça</string>
     <string name="music_open_app">%1$s uygulamasını aç</string>
+    <string name="music_source">Müzik kaynağı</string>
+    <string name="music_source_radio">Radyo</string>
     <string name="music_position">Parçadaki konum</string>
     <string name="music_lyrics">Şarkı sözleri</string>
     <string name="music_lyrics_hide">Sözleri gizle</string>

@@ -1478,6 +1478,8 @@
     <string name="music_pause">一時停止</string>
     <string name="music_next">次の曲</string>
     <string name="music_open_app">%1$s を開く</string>
+    <string name="music_source">音楽ソース</string>
+    <string name="music_source_radio">ラジオ</string>
     <string name="music_position">曲の再生位置</string>
     <string name="music_lyrics">歌詞</string>
     <string name="music_lyrics_hide">歌詞を隠す</string>

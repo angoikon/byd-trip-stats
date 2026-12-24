@@ -1378,6 +1378,8 @@
     <string name="music_pause">Παύση</string>
     <string name="music_next">Επόμενο κομμάτι</string>
     <string name="music_open_app">Άνοιγμα %1$s</string>
+    <string name="music_source">Πηγή μουσικής</string>
+    <string name="music_source_radio">Ραδιόφωνο</string>
     <string name="music_position">Θέση στο κομμάτι</string>
     <string name="music_lyrics">Στίχοι</string>
     <string name="music_lyrics_hide">Απόκρυψη στίχων</string>

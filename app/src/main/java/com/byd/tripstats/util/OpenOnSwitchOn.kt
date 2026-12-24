@@ -58,7 +58,8 @@ object OpenOnSwitchOn {
         scope.launch { DiagLog.event(context, TAG, "switch-on: ${bringToFront(context)}") }
     }
 
-    private suspend fun bringToFront(context: Context): String {
+    /** Also how the app comes back after BYD's media screen (MusicControls). */
+    internal suspend fun bringToFront(context: Context): String {
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
             ?: return "not opened — no launch intent"
         if (Settings.canDrawOverlays(context)) {

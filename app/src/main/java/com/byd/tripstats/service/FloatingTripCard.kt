@@ -34,6 +34,7 @@ import com.byd.tripstats.data.entitlement.EntitlementManager
 import com.byd.tripstats.data.preferences.DashboardLayout
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.repository.TripRepository
+import com.byd.tripstats.media.MusicControls
 import com.byd.tripstats.data.repository.carOnForDisplay
 import com.byd.tripstats.sdk.DiLink5Platform
 import com.byd.tripstats.sdk.VehicleTelemetrySnapshot
@@ -364,7 +365,8 @@ class FloatingTripCard(
             powerLevel = vehicle.bodyworkPowerLevel,
             standstillHeld = tripRepository.di5StandstillHeld.value,
         )
-        val appOnScreen = tripRepository.isUiVisible
+        // BYD's media screen covers the app for a moment while the driver changes the source.
+        val appOnScreen = tripRepository.isUiVisible || MusicControls.switching
         dismissal.update(carOn, appOnScreen, SystemClock.elapsedRealtime())?.let {
             DiagLog.event(appContext, TAG, "🪟 floating trip card: forgot the driver's $it")
         }

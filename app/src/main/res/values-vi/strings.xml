@@ -1474,6 +1474,8 @@
     <string name="music_pause">Tạm dừng</string>
     <string name="music_next">Bài tiếp theo</string>
     <string name="music_open_app">Mở %1$s</string>
+    <string name="music_source">Nguồn nhạc</string>
+    <string name="music_source_radio">Radio</string>
     <string name="music_position">Vị trí trong bài</string>
     <string name="music_lyrics">Lời bài hát</string>
     <string name="music_lyrics_hide">Ẩn lời</string>

@@ -23,14 +23,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lyrics
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,10 +62,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,8 +81,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.byd.tripstats.R
+import com.byd.tripstats.media.BydSource
 import com.byd.tripstats.media.LyricsQuery
 import com.byd.tripstats.media.MusicControls
+import com.byd.tripstats.media.MusicSource
 import com.byd.tripstats.media.MusicState
 import com.byd.tripstats.media.formatTrackTime
 import com.byd.tripstats.media.lyricsQuery
@@ -117,12 +127,20 @@ internal fun MusicTopBarSlot(shown: Boolean, name: @Composable () -> Unit) {
                 Spacer(Modifier.width(12.dp))
                 when (state) {
                     is MusicState.Track -> TrackControls(state, textWidth, onOpen = { showDialog = true })
-                    else -> IconButton(onClick = { MusicControls.openPlayer(context) }) {
-                        Icon(
-                            imageVector = Icons.Filled.MusicNote,
-                            contentDescription = stringResource(R.string.music_open_app, "Spotify"),
-                            modifier = Modifier.size(28.dp)
-                        )
+                    else -> Box {
+                        val sources = offeredSources()
+                        var showSources by remember { mutableStateOf(false) }
+                        IconButton(
+                            onClick = { if (sources.isEmpty()) MusicControls.openPlayer(context) else showSources = true }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.MusicNote,
+                                contentDescription = if (sources.isEmpty()) stringResource(R.string.music_open_app, "Spotify")
+                                else stringResource(R.string.music_source),
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+                        SourceMenu(showSources, sources, onDismiss = { showSources = false })
                     }
                 }
                 // The brand's own divider, so the music reads as a group and not as the first icon.
@@ -376,14 +394,17 @@ private fun MusicDialog(track: MusicState.Track, onDismiss: () -> Unit) {
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = stringResource(R.string.music_now_playing),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
+                    SourceButton(onAppOpened = onDismiss)
                     TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -404,6 +425,89 @@ private fun MusicDialog(track: MusicState.Track, onDismiss: () -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * The sources to offer. In split screen, only those that switch without BYD's screen: it would take
+ * the place of the app beside this one, the driver's navigation say.
+ */
+@Composable
+private fun offeredSources(): List<MusicSource> {
+    val sources by MusicControls.sources.collectAsState()
+    LocalConfiguration.current // Read again when the window goes in or out of split screen.
+    val split = LocalContext.current.findActivity()?.isInMultiWindowMode == true
+    return if (split) sources.filter { !it.needsScreen } else sources
+}
+
+@Composable
+private fun MusicSource.label(): String = when (byd) {
+    BydSource.RADIO -> stringResource(R.string.music_source_radio)
+    BydSource.BLUETOOTH -> "Bluetooth"
+    null -> appName
+}
+
+private val MusicSource.icon: ImageVector
+    get() = when (byd) {
+        BydSource.RADIO -> Icons.Filled.Radio
+        BydSource.BLUETOOTH -> Icons.Filled.Bluetooth
+        null -> Icons.Filled.MusicNote
+    }
+
+/** The larger view's source: what plays now, and a tap for the others. Not there with nothing to choose. */
+@Composable
+private fun SourceButton(onAppOpened: () -> Unit) {
+    val sources = offeredSources()
+    if (sources.none { !it.current }) return
+    val current = sources.firstOrNull { it.current }
+    var expanded by remember { mutableStateOf(false) }
+    val label = stringResource(R.string.music_source)
+    Box {
+        TextButton(onClick = { expanded = true }) {
+            Icon(current?.icon ?: Icons.Filled.MusicNote, contentDescription = label, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(current?.label() ?: label, maxLines = 1)
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = null, modifier = Modifier.size(20.dp))
+        }
+        SourceMenu(expanded, sources, onDismiss = { expanded = false }, onAppOpened = onAppOpened)
+    }
+}
+
+@Composable
+private fun SourceMenu(
+    expanded: Boolean,
+    sources: List<MusicSource>,
+    onDismiss: () -> Unit,
+    onAppOpened: () -> Unit = {},
+) {
+    val context = LocalContext.current
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        tonalElevation = 0.dp
+    ) {
+        sources.forEach { source ->
+            val color = if (source.current) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+            DropdownMenuItem(
+                text = {
+                    Text(
+                        text = source.label(),
+                        fontWeight = if (source.current) FontWeight.Bold else FontWeight.Normal,
+                        color = color
+                    )
+                },
+                leadingIcon = { Icon(source.icon, contentDescription = null, tint = color) },
+                trailingIcon = if (source.current) {
+                    { Icon(Icons.Filled.Check, contentDescription = null, tint = color) }
+                } else null,
+                onClick = {
+                    onDismiss()
+                    if (MusicControls.select(context, source)) onAppOpened()
+                },
+                modifier = Modifier.height(56.dp).semantics { selected = source.current }
+            )
         }
     }
 }

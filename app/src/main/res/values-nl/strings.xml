@@ -1479,6 +1479,8 @@
     <string name="music_pause">Pauzeren</string>
     <string name="music_next">Volgend nummer</string>
     <string name="music_open_app">%1$s openen</string>
+    <string name="music_source">Muziekbron</string>
+    <string name="music_source_radio">Radio</string>
     <string name="music_position">Positie in het nummer</string>
     <string name="music_lyrics">Songtekst</string>
     <string name="music_lyrics_hide">Songtekst verbergen</string>

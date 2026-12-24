@@ -1477,6 +1477,8 @@
     <string name="music_pause">Pozastavit</string>
     <string name="music_next">Další skladba</string>
     <string name="music_open_app">Otevřít %1$s</string>
+    <string name="music_source">Zdroj hudby</string>
+    <string name="music_source_radio">Rádio</string>
     <string name="music_position">Pozice ve skladbě</string>
     <string name="music_lyrics">Text písně</string>
     <string name="music_lyrics_hide">Skrýt text</string>

@@ -44,5 +44,19 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <!-- Switched off on purpose, and never to be enabled: its approval lets the music controls see
+             the media sessions, and an enabled listener would restart the app in Deep Sleep. See
+             util/MusicAccess. -->
+        <service
+            android:name="com.byd.tripstats.service.MusicAccessListenerService"
+            android:enabled="false"
+            android:label="@string/app_name"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

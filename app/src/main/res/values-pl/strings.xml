@@ -1477,6 +1477,8 @@
     <string name="music_pause">Wstrzymaj</string>
     <string name="music_next">Następny utwór</string>
     <string name="music_open_app">Otwórz %1$s</string>
+    <string name="music_source">Źródło muzyki</string>
+    <string name="music_source_radio">Radio</string>
     <string name="music_position">Pozycja w utworze</string>
     <string name="music_lyrics">Tekst utworu</string>
     <string name="music_lyrics_hide">Ukryj tekst</string>

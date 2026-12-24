@@ -825,7 +825,7 @@ private suspend fun popOutTripCard(context: Context) {
     Toast.makeText(context, R.string.essentials_trip_card_pop_out_later, Toast.LENGTH_LONG).show()
 }
 
-private tailrec fun Context.findActivity(): Activity? = when (this) {
+internal tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null

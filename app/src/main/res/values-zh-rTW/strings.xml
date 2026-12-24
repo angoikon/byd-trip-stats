@@ -1478,6 +1478,8 @@
     <string name="music_pause">暫停</string>
     <string name="music_next">下一首</string>
     <string name="music_open_app">開啟 %1$s</string>
+    <string name="music_source">音樂來源</string>
+    <string name="music_source_radio">收音機</string>
     <string name="music_position">曲目播放位置</string>
     <string name="music_lyrics">歌詞</string>
     <string name="music_lyrics_hide">隱藏歌詞</string>

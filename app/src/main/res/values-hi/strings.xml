@@ -1378,6 +1378,8 @@
     <string name="music_pause">रोकें</string>
     <string name="music_next">अगला गाना</string>
     <string name="music_open_app">%1$s खोलें</string>
+    <string name="music_source">संगीत का स्रोत</string>
+    <string name="music_source_radio">रेडियो</string>
     <string name="music_position">गाने में स्थिति</string>
     <string name="music_lyrics">गीत के बोल</string>
     <string name="music_lyrics_hide">बोल छिपाएँ</string>

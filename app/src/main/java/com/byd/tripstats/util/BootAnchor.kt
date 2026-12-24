@@ -3,11 +3,14 @@ package com.byd.tripstats.util
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import com.byd.tripstats.adb.AdbPermissionManager
 import com.byd.tripstats.data.preferences.OffStateMode
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.sdk.DiLink5Platform
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Keeps notification access for the boot listener (`service/BootAnchorListenerService`, dilink3
@@ -25,8 +28,7 @@ import kotlinx.coroutines.flow.first
  * stay dark — so leaving Always On withdraws it (a stored Minimal runs as Deep Sleep). Only on DiLink-3 proper (not DiLink-5, which
  * doesn't ship the listener, nor a newer Android such as DiLink-100, which has no QuickBoot).
  *
- * The dashboard's music controls (`media/MusicControls`) also rest on this access where it is held:
- * Android lists the media sessions only to an app with an enabled listener.
+ * [sync] also keeps [MusicAccess] in step, which has a listener of its own and holds in Deep Sleep too.
  *
  * Idempotent and cheap when nothing needs changing: the current state is read locally and the shell
  * is used only to change it. Never throws; a channel that isn't up yet is retried by the next caller
@@ -43,27 +45,36 @@ object BootAnchor {
     suspend fun sync(context: Context) {
         runCatching { syncInternal(context.applicationContext) }
             .onFailure { DiagLog.event(context.applicationContext, TAG, "sync failed: ${it.javaClass.simpleName}: ${it.message}") }
+        MusicAccess.sync(context)
     }
 
     private suspend fun syncInternal(app: Context) {
-        val cn = ComponentName.unflattenFromString(COMPONENT) ?: return
-        // Not in this build (dilink5): never touch the setting.
-        val present = runCatching { app.packageManager.getServiceInfo(cn, 0); true }.getOrDefault(false)
-        if (!present) return
         val classic = !DiLink5Platform.isDiLink5 && !DiLink5Platform.isPostDiLink3
-        val want = shouldHoldAccess(classic, PreferencesManager(app).offStateMode.first())
-        val nm = app.getSystemService(NotificationManager::class.java) ?: return
+        setAccess(app, COMPONENT, shouldHoldAccess(classic, PreferencesManager(app).offStateMode.first()), "the boot listener")
+    }
+
+    private val accessLock = Mutex()
+
+    /** Grants or withdraws notification access for one of the app's listeners. True when it is held afterwards. */
+    internal suspend fun setAccess(app: Context, component: String, want: Boolean, what: String): Boolean = accessLock.withLock {
+        val cn = ComponentName.unflattenFromString(component) ?: return@withLock false
+        // Not in this build (dilink5): never touch the setting.
+        val present = runCatching {
+            app.packageManager.getServiceInfo(cn, PackageManager.MATCH_DISABLED_COMPONENTS); true
+        }.getOrDefault(false)
+        if (!present) return@withLock false
+        val nm = app.getSystemService(NotificationManager::class.java) ?: return@withLock false
         val have = nm.isNotificationListenerAccessGranted(cn)
-        if (want == have) return
-        if (!AdbPermissionManager.isSetupComplete(app)) return
+        if (want == have || !AdbPermissionManager.isSetupComplete(app)) return@withLock have
         val verb = if (want) "allow_listener" else "disallow_listener"
-        val r = AdbPermissionManager.runShellBatch(app, listOf("cmd notification $verb $COMPONENT"), perCommandTimeoutMs = 5_000L)
+        val r = AdbPermissionManager.runShellBatch(app, listOf("cmd notification $verb $component"), perCommandTimeoutMs = 5_000L)
             .firstOrNull()
         val after = nm.isNotificationListenerAccessGranted(cn)
         DiagLog.event(
             app, TAG,
-            "notification access for the boot listener ${if (want) "granted" else "withdrawn"}: " +
+            "notification access for $what ${if (want) "granted" else "withdrawn"}: " +
                 if (after == want) "ok" else "FAILED (exit=${r?.exitCode ?: "no channel"})",
         )
+        after
     }
 }

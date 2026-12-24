@@ -23,6 +23,13 @@ internal fun isActivelyPlaying(state: Int): Boolean = when (state) {
 }
 
 /**
+ * Connecting without a track is a player that never got going: Spotify sat like that for minutes
+ * after the dev Seal woke with another source chosen (2026-12-24).
+ */
+private fun playsNow(session: SessionCandidate): Boolean =
+    isActivelyPlaying(session.state) && (session.hasTitle || session.state != PlaybackState.STATE_CONNECTING)
+
+/**
  * Which session the controls follow: the index in [candidates], or null when there is nothing to show.
  *
  * Several stay listed at once: on the dev Seal, BYD's radio sits there paused while Spotify plays
@@ -32,8 +39,8 @@ internal fun isActivelyPlaying(state: Int): Boolean = when (state) {
  */
 internal fun pickSession(candidates: List<SessionCandidate>, followed: String?): Int? {
     fun first(match: (SessionCandidate) -> Boolean): Int? = candidates.indexOfFirst(match).takeIf { it >= 0 }
-    return first { isActivelyPlaying(it.state) && it.packageName == followed }
-        ?: first { isActivelyPlaying(it.state) }
+    return first { playsNow(it) && it.packageName == followed }
+        ?: first { playsNow(it) }
         ?: first { it.hasTitle && it.packageName == followed }
         ?: first { it.hasTitle && it.packageName == SPOTIFY_PACKAGE }
 }

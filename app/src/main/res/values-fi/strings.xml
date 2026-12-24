@@ -1479,6 +1479,8 @@
     <string name="music_pause">Tauko</string>
     <string name="music_next">Seuraava kappale</string>
     <string name="music_open_app">Avaa %1$s</string>
+    <string name="music_source">Musiikin lähde</string>
+    <string name="music_source_radio">Radio</string>
     <string name="music_position">Kohta kappaleessa</string>
     <string name="music_lyrics">Sanoitukset</string>
     <string name="music_lyrics_hide">Piilota sanoitukset</string>

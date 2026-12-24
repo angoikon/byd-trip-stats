@@ -1,5 +1,6 @@
 package com.byd.tripstats.media
 
+import android.app.Application
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
@@ -20,25 +21,33 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import com.byd.tripstats.BuildConfig
+import com.byd.tripstats.sdk.DiLink5Platform
+import com.byd.tripstats.service.CameraScreenWatch
+import com.byd.tripstats.ui.viewmodel.AppViewModels
 import com.byd.tripstats.util.BootAnchor
 import com.byd.tripstats.util.DiagLog
+import com.byd.tripstats.util.MusicAccess
+import com.byd.tripstats.util.OpenOnSwitchOn
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** What the dashboard's music controls show. */
 sealed interface MusicState {
     /** No player to show or open. */
     object Hidden : MusicState
 
-    /** Nothing playing; the car has Spotify, which a tap opens. */
+    /** Nothing playing; a tap offers the sources, or opens Spotify where there is no list of them. */
     object Idle : MusicState
 
     @Immutable
@@ -68,12 +77,12 @@ sealed interface MusicState {
  * It drives whichever app plays; it plays nothing itself.
  *
  * Two ways in:
- *  - **Android's list of media sessions**, which takes notification access: on DiLink 3 in Always On
- *    the boot listener holds it already ([BootAnchor]). It covers every player.
- *  - **Spotify's own media service**, everywhere that access is missing: in Deep Sleep, which gives it
- *    up because the listener would restart the app after every switch-off; on DiLink 5, whose build
- *    leaves the listener out for the same reason (a relaunch racing the SDK injection); on DiLink 100.
- *    Spotify only, and Spotify decides whether to let the app in.
+ *  - **Android's list of media sessions**, which takes notification access: on DiLink 3 the app
+ *    approves a listener for it over the adb channel ([MusicAccess]), in either background mode. It
+ *    covers every player.
+ *  - **Spotify's own media service**, everywhere that access is missing: on DiLink 5, whose build has
+ *    no listener (a relaunch racing the SDK injection), on DiLink 100, and on DiLink 3 until the
+ *    access is granted. Spotify only, and Spotify decides whether to let the app in.
  *
  * Watches only while the dashboard is on screen ([start], [stop]), so
  * nothing runs or stays bound otherwise. Plain Android calls, no BYD SDK. Nothing may throw out of
@@ -113,6 +122,18 @@ object MusicControls {
     private var gapSinceMs = 0L
     private var gapLogged = false
 
+    private val _sources = MutableStateFlow<List<MusicSource>>(emptyList())
+
+    /** What the car can play, for the source list; empty where the app can't switch (see [select]). */
+    val sources: StateFlow<List<MusicSource>> = _sources.asStateFlow()
+    private var bydSwitchable = false
+    private var spotifyHere = false
+    private var switchJob: Job? = null
+
+    /** BYD's screen covers the dashboard only while the source changes: the floating trip card stays down. */
+    @Volatile var switching = false
+        private set
+
     private var coverKey: Any? = null
     private var cover: ImageBitmap? = null
     private var coverJob: Job? = null
@@ -124,7 +145,18 @@ object MusicControls {
         if (watchers++ > 0) return
         val ctx = context.applicationContext
         app = ctx
-        guarded("start") { if (!watchSessions(ctx)) connectSpotify(ctx) }
+        guarded("start") {
+            if (watchSessions(ctx)) return
+            connectSpotify(ctx)
+            // Not granted yet (first start, or the adb channel was down): asked for now, and used at once.
+            scope.launch {
+                if (!MusicAccess.sync(ctx) || watchers == 0 || sessionManager != null) return@launch
+                guarded("access") {
+                    disconnectSpotify()
+                    if (!watchSessions(ctx)) connectSpotify(ctx)
+                }
+            }
+        }
     }
 
     @MainThread
@@ -135,6 +167,8 @@ object MusicControls {
         disconnectSpotify()
         follow(emptyList())
         current = null
+        bydSwitchable = false
+        _sources.value = emptyList()
         trackSeen = false
         coverJob?.cancel()
         // One that was still loading is asked for again next time.
@@ -155,22 +189,25 @@ object MusicControls {
         }
     }
 
-    /** Every player, through the boot listener's notification access; false where that isn't held. */
+    /** Every player, through notification access; false where none is held. */
     private fun watchSessions(ctx: Context): Boolean {
-        val listener = ComponentName.unflattenFromString(BootAnchor.COMPONENT) ?: return false
         return runCatching {
-            val nm = ctx.getSystemService(NotificationManager::class.java)
-            if (nm?.isNotificationListenerAccessGranted(listener) != true) return false
+            val nm = ctx.getSystemService(NotificationManager::class.java) ?: return false
+            val listener = listOf(MusicAccess.COMPONENT, BootAnchor.COMPONENT)
+                .mapNotNull(ComponentName::unflattenFromString)
+                .firstOrNull(nm::isNotificationListenerAccessGranted) ?: return false
             val msm = ctx.getSystemService(MediaSessionManager::class.java) ?: return false
             val now = msm.getActiveSessions(listener)
             msm.addOnActiveSessionsChangedListener(sessionsChanged, listener, main)
             sessionManager = msm
+            bydSwitchable = !DiLink5Platform.isDiLink5 && bydScreenIsOpen(ctx)
+            spotifyHere = spotifyLauncher(ctx) != null
             follow(now)
             logRoute(ctx, "every player, through the media sessions")
             refresh()
             testSpotifyDirectOnce(ctx)
         }.onFailure {
-            // Access withdrawn between the check and the call (a switch to Deep Sleep).
+            // Access withdrawn between the check and the call.
             DiagLog.event(ctx, TAG, "media sessions not readable: ${it.javaClass.simpleName}")
         }.isSuccess
     }
@@ -251,8 +288,8 @@ object MusicControls {
 
     /**
      * Betas only, once per version: whether Spotify also lets the app in directly, noted in `diag.log`.
-     * That decides whether the controls can work in Deep Sleep, where the media sessions are out of
-     * reach. Asked only while Spotify is running, so it starts nothing.
+     * That decides whether the controls can work where the media sessions are out of reach (DiLink 5,
+     * DiLink 100). Asked only while Spotify is running, so it starts nothing.
      */
     private fun testSpotifyDirectOnce(ctx: Context) {
         if (!BuildConfig.VERSION_NAME.contains("beta")) return
@@ -291,7 +328,10 @@ object MusicControls {
     private fun refresh() {
         val ctx = app ?: return
         if (watchers == 0) return
-        runCatching { publish(ctx) }.onFailure {
+        runCatching {
+            publish(ctx)
+            _sources.value = if (bydSwitchable) sourcesNow(ctx) else emptyList()
+        }.onFailure {
             DiagLog.event(ctx, TAG, "couldn't read the player: ${it.javaClass.simpleName}")
         }
     }
@@ -323,7 +363,7 @@ object MusicControls {
         if (index == null) {
             current = null
             trackSeen = false
-            _state.value = if (spotifyLauncher(ctx) != null) MusicState.Idle else MusicState.Hidden
+            _state.value = if (bydSwitchable || spotifyLauncher(ctx) != null) MusicState.Idle else MusicState.Hidden
             return
         }
         val (controller, playback, metadata) = read[index]
@@ -464,6 +504,160 @@ object MusicControls {
         }
     }
 
+    // ── Choosing the source ───────────────────────────────────────────────────
+    //
+    // DiLink 3 only: it takes the list of media sessions, and BYD's screen as the dev
+    // Seal has it (2026-12-24). BYD's own switching service is closed to other apps. Its screen isn't:
+    // it takes a source by number, but comes to the front. So a source that is already loaded is just
+    // told to play, and BYD's screen is opened only for a change it alone can make, and left again as
+    // soon as the source plays (0.6 s there and back on the Seal, about a second the first time).
+
+    /** BYD's screen, where it is there and open to other apps. */
+    private fun bydScreenIsOpen(ctx: Context): Boolean = runCatching {
+        ctx.packageManager.getActivityInfo(BYD_SCREEN, 0).let { it.exported && it.permission == null }
+    }.getOrDefault(false)
+
+    private fun bydScreenIntent(source: BydSource): Intent = Intent(BYD_START_MEDIA).setComponent(BYD_SCREEN)
+        .putExtra("MediaMode", source.mediaMode)
+        .putExtra("MediaAction", 1) // play
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    private fun isOnBydSource(controller: MediaController, wanted: BydSource): Boolean? {
+        val m = controller.metadata
+        fun number(key: String) = m?.takeIf { it.containsKey(key) }?.getLong(key)
+        return isBydSource(wanted, number(BYD_META_MODE), number(BYD_META_SOURCE))
+    }
+
+    /** The one shown, if it's this player's: a restarted player can leave its old session listed. */
+    private fun controllerOf(packageName: String): MediaController? =
+        current?.takeIf { it.packageName == packageName } ?: controllers.firstOrNull { it.packageName == packageName }
+
+    private fun sourcesNow(ctx: Context): List<MusicSource> {
+        val shown = (_state.value as? MusicState.Track)?.packageName
+        val byd = controllerOf(BYD_MEDIA_PACKAGE)
+        fun player(packageName: String) = MusicSource(
+            packageName, byd = null, appName(ctx, packageName),
+            current = packageName == shown, needsScreen = false,
+        )
+        return buildList {
+            BydSource.values().forEach { source ->
+                val loaded = byd != null && isOnBydSource(byd, source) == true
+                add(
+                    MusicSource(
+                        BYD_MEDIA_PACKAGE, source, appName = "",
+                        current = (shown == BYD_MEDIA_PACKAGE && loaded) ||
+                            (shown == ANDROID_BLUETOOTH_PACKAGE && source == BydSource.BLUETOOTH),
+                        needsScreen = !loaded,
+                    )
+                )
+            }
+            if (spotifyHere) add(player(SPOTIFY_PACKAGE))
+            otherPlayers(controllers.map(::candidate), ctx.packageName).forEach { add(player(it)) }
+        }
+    }
+
+    private fun candidate(c: MediaController) = SessionCandidate(
+        c.packageName.orEmpty(), c.playbackState?.state ?: PlaybackState.STATE_NONE, c.metadata?.let(::titleOf) != null,
+    )
+
+    /**
+     * Switches to [source]. True when its app opens to stay, for someone to choose what to play, so
+     * the larger view can close behind it.
+     */
+    @MainThread
+    fun select(context: Context, source: MusicSource): Boolean {
+        val ctx = context.applicationContext
+        if (source.current && (_state.value as? MusicState.Track)?.playing == true) return false
+        val hasTrack = controllerOf(source.packageName)?.let { candidate(it).hasTitle } == true
+        val step = switchStep(source.byd != null, source.needsScreen, hasTrack)
+        val before = switchJob
+        switchJob = scope.launch {
+            before?.cancelAndJoin()
+            // Keeps the sessions watched while BYD's screen covers the dashboard.
+            start(ctx)
+            try {
+                val name = source.byd?.name?.lowercase() ?: source.packageName
+                DiagLog.event(ctx, TAG, "source $name: ${switchTo(ctx, source, step)}")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                DiagLog.event(ctx, TAG, "source change failed: ${e.javaClass.simpleName}")
+            } finally {
+                switching = false
+                stop()
+            }
+        }
+        return step == SwitchStep.OPEN_APP
+    }
+
+    /** The dashboard watches too, beside the change of source itself. */
+    private val dashboardOnScreen get() = watchers > 1
+
+    private suspend fun switchTo(ctx: Context, source: MusicSource, step: SwitchStep): String = when (step) {
+        SwitchStep.OPEN_APP -> {
+            openApp(ctx, source.packageName)
+            "nothing loaded, app opened"
+        }
+        SwitchStep.BYD_SCREEN -> throughBydScreen(ctx, source)
+        SwitchStep.PLAY -> {
+            controllerOf(source.packageName)?.transportControls?.play()
+            when {
+                waitUntilPlaying(source, atLeastMs = 0) -> "plays"
+                !dashboardOnScreen -> "didn't answer play"
+                source.byd != null -> "didn't answer play; ${throughBydScreen(ctx, source)}"
+                else -> {
+                    openApp(ctx, source.packageName)
+                    "didn't answer play, app opened"
+                }
+            }
+        }
+    }
+
+    private suspend fun throughBydScreen(ctx: Context, source: MusicSource): String {
+        val from = SystemClock.elapsedRealtime()
+        fun took() = "${SystemClock.elapsedRealtime() - from} ms"
+        switching = true
+        ctx.startActivity(bydScreenIntent(source.byd ?: return "not one of BYD's"))
+        // No phone connected, say: BYD's screen shows why, and has the buttons for it.
+        if (!waitUntilPlaying(source, atLeastMs = BYD_SCREEN_MIN_MS)) return "not playing after ${took()}, BYD's screen left open"
+        val screen = withContext(Dispatchers.Default) { CameraScreenWatch(ctx).run { look(); screenInFront } }
+        val gear = AppViewModels.dashboard(ctx as Application).vehicleSnapshot.value?.gear
+        if (!mayComeBack(gear, screen, ctx.packageName)) return "plays after ${took()}, not come back (gear $gear, $screen in front)"
+        val how = OpenOnSwitchOn.bringToFront(ctx)
+        withTimeoutOrNull(COME_BACK_MS) { while (!dashboardOnScreen) delay(POLL_MS) }
+        return "plays, back after ${took()}: $how"
+    }
+
+    private suspend fun waitUntilPlaying(source: MusicSource, atLeastMs: Long): Boolean {
+        val from = SystemClock.elapsedRealtime()
+        while (true) {
+            delay(POLL_MS)
+            val waited = SystemClock.elapsedRealtime() - from
+            if (waited >= atLeastMs && isPlaying(source)) return true
+            if (waited >= SWITCH_WAIT_MS) return false
+        }
+    }
+
+    private fun isPlaying(source: MusicSource): Boolean = controllers.any { c ->
+        val state = c.playbackState?.state
+        (state == PlaybackState.STATE_PLAYING || state == PlaybackState.STATE_BUFFERING) && when {
+            source.byd == null -> c.packageName == source.packageName
+            c.packageName == ANDROID_BLUETOOTH_PACKAGE -> source.byd == BydSource.BLUETOOTH
+            // One that doesn't say what it plays: believed once its screen has taken over.
+            c.packageName == BYD_MEDIA_PACKAGE -> isOnBydSource(c, source.byd) ?: !dashboardOnScreen
+            else -> false
+        }
+    }
+
+    private const val BYD_START_MEDIA = "byd.intent.action.START_MEDIA"
+    private const val BYD_META_MODE = "com.byd.mediacenter.metadata.MEDIA_MODE"
+    private const val BYD_META_SOURCE = "com.byd.mediacenter.metadata.MEDIA_SOURCE"
+    private val BYD_SCREEN = ComponentName(BYD_MEDIA_PACKAGE, "com.byd.mediacenter.main.MediaActivity")
+    private const val POLL_MS = 100L
+    private const val SWITCH_WAIT_MS = 4_000L
+    private const val BYD_SCREEN_MIN_MS = 300L
+    private const val COME_BACK_MS = 1_500L
+
     // ── Opening the player ────────────────────────────────────────────────────
 
     /** On the car Spotify's icon belongs to BYD's app in front of it; the player itself has none. */
@@ -473,10 +667,13 @@ object MusicControls {
 
     /** Opens the app that plays, or Spotify when nothing does. */
     fun openPlayer(context: Context) {
-        val packageName = (_state.value as? MusicState.Track)?.packageName ?: SPOTIFY_PACKAGE
+        // The screen the player names for itself; Spotify on the car names none.
+        current?.sessionActivity?.let { if (runCatching { it.send() }.isSuccess) return }
+        openApp(context, (_state.value as? MusicState.Track)?.packageName ?: SPOTIFY_PACKAGE)
+    }
+
+    private fun openApp(context: Context, packageName: String) {
         runCatching {
-            // The screen the player names for itself; Spotify on the car names none.
-            current?.sessionActivity?.let { it.send(); return }
             val intent = if (packageName == SPOTIFY_PACKAGE) spotifyLauncher(context)
             else context.packageManager.getLaunchIntentForPackage(packageName)
             intent?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

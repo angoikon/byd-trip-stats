@@ -1507,6 +1507,8 @@
     <string name="music_pause">Pause</string>
     <string name="music_next">Next track</string>
     <string name="music_open_app">Open %1$s</string>
+    <string name="music_source">Music source</string>
+    <string name="music_source_radio">Radio</string>
     <string name="music_position">Position in the track</string>
     <string name="music_lyrics">Lyrics</string>
     <string name="music_lyrics_hide">Hide lyrics</string>

@@ -24,6 +24,7 @@ import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.preferences.ThemeMode
 import com.byd.tripstats.service.FloatingTripCardPrefs
 import com.byd.tripstats.ui.components.BrandSwitch
+import com.byd.tripstats.util.MusicAccess
 import kotlinx.coroutines.launch
 
 /**
@@ -37,6 +38,7 @@ internal fun AppearanceSection(
     onNavigateToProTab: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val dashboardIconsEnabled by preferencesManager.dashboardAnimationsEnabled.collectAsState(
         initial = preferencesManager.getCachedAnimationsEnabled()
     )
@@ -224,7 +226,12 @@ internal fun AppearanceSection(
                 title = stringResource(R.string.pref_music_controls),
                 description = stringResource(R.string.music_controls_desc),
                 checked = musicControlsShown,
-                onCheckedChange = { shown -> scope.launch { preferencesManager.saveMusicControlsShown(shown) } },
+                onCheckedChange = { shown ->
+                    scope.launch {
+                        preferencesManager.saveMusicControlsShown(shown)
+                        MusicAccess.sync(context)
+                    }
+                },
             )
             // Part of the controls' larger view, so there is nothing to choose without them.
             if (musicControlsShown) {
@@ -336,7 +343,6 @@ internal fun AppearanceSection(
     // button on that card turns it on; here it goes off again. Full or compact is the card's own
     // button. The telemetry service reads it on its next tick, and asks for the permission.
     if (dashboardLayout.shownWith(isPro) == DashboardLayout.ESSENTIALS) {
-        val context = LocalContext.current
         var floatingOn by remember { mutableStateOf(FloatingTripCardPrefs.isEnabled(context)) }
         // The card turned itself off after the app crashed while it was up (FloatingTripCard's guard).
         val turnedOffAfterCrash = remember { FloatingTripCardPrefs.turnedOffAfterCrash(context) }

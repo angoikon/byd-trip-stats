@@ -1475,6 +1475,8 @@
     <string name="music_pause">Szünet</string>
     <string name="music_next">Következő szám</string>
     <string name="music_open_app">%1$s megnyitása</string>
+    <string name="music_source">Zeneforrás</string>
+    <string name="music_source_radio">Rádió</string>
     <string name="music_position">Pozíció a számban</string>
     <string name="music_lyrics">Dalszöveg</string>
     <string name="music_lyrics_hide">Dalszöveg elrejtése</string>

@@ -1378,6 +1378,8 @@
     <string name="music_pause">Pause</string>
     <string name="music_next">Titre suivant</string>
     <string name="music_open_app">Ouvrir %1$s</string>
+    <string name="music_source">Source audio</string>
+    <string name="music_source_radio">Radio</string>
     <string name="music_position">Position dans le titre</string>
     <string name="music_lyrics">Paroles</string>
     <string name="music_lyrics_hide">Masquer les paroles</string>

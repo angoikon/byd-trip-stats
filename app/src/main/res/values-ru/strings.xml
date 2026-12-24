@@ -1477,6 +1477,8 @@
     <string name="music_pause">Пауза</string>
     <string name="music_next">Следующий трек</string>
     <string name="music_open_app">Открыть %1$s</string>
+    <string name="music_source">Источник музыки</string>
+    <string name="music_source_radio">Радио</string>
     <string name="music_position">Позиция в треке</string>
     <string name="music_lyrics">Текст песни</string>
     <string name="music_lyrics_hide">Скрыть текст</string>
