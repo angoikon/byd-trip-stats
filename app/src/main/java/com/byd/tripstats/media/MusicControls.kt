@@ -20,7 +20,6 @@ import androidx.annotation.MainThread
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import com.byd.tripstats.BuildConfig
 import com.byd.tripstats.sdk.DiLink5Platform
 import com.byd.tripstats.service.CameraScreenWatch
 import com.byd.tripstats.ui.viewmodel.AppViewModels
@@ -185,7 +184,6 @@ object MusicControls {
         if (watchers > 0) guarded("session change") {
             follow(list.orEmpty())
             refresh()
-            app?.let(::testSpotifyDirectOnce)
         }
     }
 
@@ -205,7 +203,6 @@ object MusicControls {
             follow(now)
             logRoute(ctx, "every player, through the media sessions")
             refresh()
-            testSpotifyDirectOnce(ctx)
         }.onFailure {
             // Access withdrawn between the check and the call.
             DiagLog.event(ctx, TAG, "media sessions not readable: ${it.javaClass.simpleName}")
@@ -284,28 +281,6 @@ object MusicControls {
             made = MediaBrowser(ctx, service, connection, null).also(keep)
             made?.connect()
         }.onFailure { onResult(null) }
-    }
-
-    /**
-     * Betas only, once per version: whether Spotify also lets the app in directly, noted in `diag.log`.
-     * That decides whether the controls can work where the media sessions are out of reach (DiLink 5,
-     * DiLink 100). Asked only while Spotify is running, so it starts nothing.
-     */
-    private fun testSpotifyDirectOnce(ctx: Context) {
-        if (!BuildConfig.VERSION_NAME.contains("beta")) return
-        if (controllers.none { it.packageName == SPOTIFY_PACKAGE }) return
-        val prefs = ctx.getSharedPreferences("music_controls", Context.MODE_PRIVATE)
-        if (prefs.getInt("direct_test_version", 0) == BuildConfig.VERSION_CODE) return
-        val service = spotifyService(ctx) ?: return
-        prefs.edit().putInt("direct_test_version", BuildConfig.VERSION_CODE).apply()
-        openBrowser(ctx, service, keep = {}) { mb ->
-            val outcome = if (mb == null) "refused" else runCatching {
-                val c = MediaController(ctx, mb.sessionToken)
-                "accepted (title=${c.metadata?.let(::titleOf) != null}, actions=${c.playbackState?.actions ?: 0})"
-            }.getOrElse { "connected, but no session: ${it.javaClass.simpleName}" }
-            DiagLog.event(ctx, TAG, "test: direct connection to Spotify $outcome")
-            mb?.let { runCatching { it.disconnect() } }
-        }
     }
 
     private fun logRoute(ctx: Context, route: String) {
