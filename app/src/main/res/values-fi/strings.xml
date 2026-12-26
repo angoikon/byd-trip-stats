@@ -1050,7 +1050,7 @@
     <string name="web_companion_desc">Selaa matkoja &amp; latauksia mistä tahansa samaan WiFiin yhdistetystä laitteesta.</string>
     <string name="web_companion_disabled_desc">Käynnistä paikallinen palvelin avataksesi matkahistorian selaimessa.</string>
     <string name="web_companion_wifi_info">Tarjoillaan paikallisen WiFin kautta, joten se on saavutettavissa auton ollessa päällä ja telemetriapalvelun ollessa toiminnassa. Pysäköinnin jälkeen suurin osa BYD:n yksiköistä katkaisee WiFin ~15 min auton sammumisen jälkeen — sen jälkeen companion ei ole saavutettavissa (paikalliselle palvelimelle ei ole mobiiliverkkofallbackia) kunnes auto käynnistyy, missä tahansa taustatoimintatilassa.</string>
-    <string name="web_companion_files_info">Companionissa on myös Tiedostot-välilehti: lataa tietokantavarmuuskopiot, viennit ja diagnostiikkaloki suoraan puhelimeesi tai kannettavaan ja lähetä varmuuskopio autoon liittämättä mitään. Se näyttää vain sovelluksen omat kansiot, ei koko pääyksikköä.</string>
+    <string name="web_companion_files_info">Companionissa on myös Tiedostot-välilehti: lataa tietokantavarmuuskopiot, viennit ja diagnostiikkaloki suoraan puhelimeesi tai kannettavaan ja lähetä varmuuskopio autoon liittämättä mitään. Se näyttää vain sovelluksen omat kansiot, kuvakaappaukset ja auton kojelautakameran tallenteet, ei koko pääyksikköä.</string>
     <string name="port_field_label">Portti</string>
     <string name="port_hint_text">Kokeile 8081, 8888, 9090 jos portti on estetty. Muutokset käynnistävät palvelimen uudelleen.</string>
     <string name="access_pin_label">Pääsy-PIN</string>

@@ -41,6 +41,18 @@ object FileBrowser {
     /** The head unit's own screenshot folder, under the shared Download directory. */
     private const val SCREENSHOTS_SUBFOLDER = "Screenshots"
 
+    /**
+     * Where BYD's dashcam app (com.byd.cdr) records, at the top of the SD card and of internal
+     * storage. Loop recording needs the card; without one only emergency-braking and airbag clips
+     * are kept, on internal storage.
+     */
+    private const val DASHCAM_FOLDER = "Recorder"
+    private const val DASHCAM_CARD_ID = "dashcam"
+    private const val DASHCAM_INTERNAL_ID = "dashcam_internal"
+
+    /** The date in a dashcam file name: 2026-12-26-11-31-18.mp4, LOCK-AEB-2026-06-27-17-57-52.mp4. */
+    private val DASHCAM_DATE = Regex("""\d{4}(-\d{2}){5}""")
+
     /** Extensions we are willing to render in the browser instead of downloading. */
     private val TEXT_EXTENSIONS = setOf("log", "txt", "json", "csv", "md", "xml", "html", "htm")
 
@@ -115,6 +127,19 @@ object FileBrowser {
             ?.takeIf { it.isDirectory }
             ?.let { list += root("sdcard", "Backups (SD card)", "The card's BydTripStats folder", it, allowWrites = true) }
 
+        runCatching { LocalBackupManager.getInstance(context).removableFolder(DASHCAM_FOLDER) }
+            .onFailure { Log.w(TAG, "Dashcam folder lookup failed: ${it.message}") }
+            .getOrNull()
+            ?.let { list += root(DASHCAM_CARD_ID, "Dashcam (SD card)", "Recordings, newest first", it, allowWrites = true) }
+
+        val dashcamInternal = File(Environment.getExternalStorageDirectory(), DASHCAM_FOLDER)
+        if (dashcamInternal.isDirectory) {
+            list += root(
+                DASHCAM_INTERNAL_ID, "Dashcam (internal)", "Emergency-braking and airbag clips",
+                dashcamInternal, allowWrites = true
+            )
+        }
+
         val auto = File(context.filesDir, LocalBackupManager.PRIVATE_BACKUP_DIR)
         if (auto.isDirectory) {
             // Read-only: these are the app's own rolling copies and it prunes them itself.
@@ -158,6 +183,32 @@ object FileBrowser {
         val path = runCatching { file.canonicalFile.path }.getOrNull() ?: file.path
         val rel = if (path == base) "" else path.removePrefix(base + File.separator)
         return if (rel.isEmpty()) root.id else "${root.id}/$rel"
+    }
+
+    private fun isDashcam(rootId: String): Boolean =
+        rootId == DASHCAM_CARD_ID || rootId == DASHCAM_INTERNAL_ID
+
+    /**
+     * True for a file the dashcam is still writing: the clip itself, "<date>.mp4.cpy", and its
+     * index in Copy/, "<date>.mp4_index", which the car also uses to repair a clip cut short by a
+     * power loss. Deleting either would break the recording in progress.
+     */
+    fun isRecording(rootId: String, file: File): Boolean =
+        isDashcam(rootId) && (file.name.endsWith(".mp4.cpy") || file.name.endsWith(".mp4_index"))
+
+    /**
+     * Folders first, then files by name. Dashcam files go newest first instead: a card holds
+     * hundreds of clips and the latest is the one wanted. By the date in the name, as the car
+     * copies event clips to a new card and their modified time is then the copy's.
+     */
+    fun sortForListing(rootId: String, files: List<File>): List<File> {
+        val (dirs, plain) = files.partition { it.isDirectory }
+        val sortedFiles = if (isDashcam(rootId)) {
+            plain.sortedByDescending { DASHCAM_DATE.find(it.name)?.value.orEmpty() }
+        } else {
+            plain.sortedBy { it.name.lowercase() }
+        }
+        return dirs.sortedBy { it.name.lowercase() } + sortedFiles
     }
 
     fun isViewable(file: File): Boolean = viewKind(file) != null
@@ -255,9 +306,7 @@ object FileBrowser {
         // Empty parent means "back to the root list" rather than "no parent".
         json.put("parent", if (dir.canonicalPath == root.dir.canonicalPath) "" else wirePath(root, dir.parentFile ?: root.dir))
 
-        val children = dir.listFiles()
-            ?.sortedWith(compareByDescending<File> { it.isDirectory }.thenBy { it.name.lowercase() })
-            .orEmpty()
+        val children = sortForListing(root.id, dir.listFiles()?.toList().orEmpty())
 
         json.put("entries", JSONArray().apply {
             children.forEach { file ->
@@ -269,6 +318,7 @@ object FileBrowser {
                     put("modified", file.lastModified())
                     put("viewable", isViewable(file))
                     put("viewKind", viewKind(file) ?: "")
+                    put("recording", isRecording(root.id, file))
                 })
             }
         })

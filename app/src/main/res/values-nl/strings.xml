@@ -1050,7 +1050,7 @@
     <string name="web_companion_desc">Bekijk ritten &amp; opladen vanaf elk apparaat op hetzelfde WiFi-netwerk.</string>
     <string name="web_companion_disabled_desc">Start een lokale server zodat je ritgeschiedenis in een browser kunt openen.</string>
     <string name="web_companion_wifi_info">Bediend via je lokale WiFi, dus bereikbaar terwijl de auto aan is en de telemetrieservice actief is. Eenmaal geparkeerd snijden de meeste BYD-eenheden WiFi ~15 min nadat de auto uit is af — daarna is de companion onbereikbaar (er is geen mobiele-data-fallback voor een lokale server) totdat de auto inschakelt, in elke achtergrondactiviteitsmodus.</string>
-    <string name="web_companion_files_info">De companion heeft ook een tabblad Bestanden: download databaseback-ups, exports en het diagnoselogboek rechtstreeks naar je telefoon of laptop, en upload een back-up naar de auto zonder iets aan te sluiten. Het toont alleen de eigen mappen van de app, niet de hele head-unit.</string>
+    <string name="web_companion_files_info">De companion heeft ook een tabblad Bestanden: download databaseback-ups, exports en het diagnoselogboek rechtstreeks naar je telefoon of laptop, en upload een back-up naar de auto zonder iets aan te sluiten. Het toont alleen de eigen mappen van de app, screenshots en de dashcamopnamen van de auto, niet de hele head-unit.</string>
     <string name="port_field_label">Poort</string>
     <string name="port_hint_text">Probeer 8081, 8888, 9090 als een poort geblokkeerd is. Wijzigingen herstarten de server.</string>
     <string name="access_pin_label">Toegangs-PIN</string>

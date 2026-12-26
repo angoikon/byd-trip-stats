@@ -1533,8 +1533,8 @@ function rows(sql, params = []) {
 function one(sql, params = []) { return rows(sql, params)[0] ?? null; }
 
 // ── Files (live mode only) ─────────────────────────────────────────────────────
-// A small browser over the folders the car is willing to show — app files, backups on
-// internal storage and the SD card. Deliberately not the whole filesystem: the server
+// A small browser over the folders the car is willing to show — app files, backups and dashcam
+// recordings on internal storage and the SD card. Deliberately not the whole filesystem: the server
 // decides the roots, this only renders what it returns. Wider access lives in ADB.
 let fileState = { roots: [], path: '', label: '', writable: false };
 
@@ -1586,7 +1586,7 @@ function renderFiles() {
   blocked.hidden = !blocked.textContent;
 
   if (atRoot) {
-    $('file-summary').textContent = 'Backups, exports and the diagnostics log on the car';
+    $('file-summary').textContent = 'Backups, exports, dashcam recordings and the diagnostics log on the car';
     listEl.innerHTML = (fileState.roots || []).map(r => `
       <div class="file-row">
         <div class="file-icon dir">${icon('folder')}</div>
@@ -1609,12 +1609,13 @@ function renderFiles() {
     const name = e.dir
       ? `<div class="file-name link" onclick="navigate('files','${p}')">${esc(e.name)}</div>`
       : `<div class="file-name">${esc(e.name)}</div>`;
-    const meta = e.dir ? 'Folder' : `${fmtBytes(e.size)} · ${fmtDate(e.modified)}`;
+    const meta = e.dir ? 'Folder'
+      : `${fmtBytes(e.size)} · ${fmtDate(e.modified)}${e.recording ? ' · still recording' : ''}`;
     const actions = e.dir ? '' : `
       <div class="file-actions">
         ${e.viewable ? `<button class="btn btn-sm" onclick="viewFile('${p}')">${icon('eye')}View</button>` : ''}
         <a class="btn btn-sm" href="/files/download?p=${p}">${icon('download')}Download</a>
-        ${fileState.writable ? `<button class="btn btn-sm danger" onclick="deleteFile('${p}')">${icon('trash')}Delete</button>` : ''}
+        ${fileState.writable && !e.recording ? `<button class="btn btn-sm danger" onclick="deleteFile('${p}')">${icon('trash')}Delete</button>` : ''}
       </div>`;
     const ic = e.dir ? icon('folder') : icon(e.viewKind === 'image' ? 'image' : 'file');
     return `<div class="file-row">

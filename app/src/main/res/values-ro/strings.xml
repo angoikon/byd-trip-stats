@@ -1047,7 +1047,7 @@
     <string name="web_companion_desc">Răsfoiți călătoriile și încărcările de pe orice dispozitiv din aceeași rețea WiFi.</string>
     <string name="web_companion_disabled_desc">Porniți un server local ca să deschideți istoricul călătoriilor într-un browser.</string>
     <string name="web_companion_wifi_info">Servit prin WiFi-ul local, deci accesibil cât timp mașina e pornită și serviciul de telemetrie e activ. Odată parcat, majoritatea unităților BYD taie WiFi ~15 min după oprirea mașinii — apoi companion-ul e inaccesibil (nu există rezervă pe date mobile pentru un server local) până când mașina repornește, în orice mod de activitate în fundal.</string>
-    <string name="web_companion_files_info">Companion are și o filă Fișiere: descarcă copiile bazei de date, exporturile și jurnalul de diagnosticare direct pe telefon sau laptop și încarcă o copie de rezervă pe mașină fără să conectezi nimic. Afișează doar folderele proprii ale aplicației, nu întreaga unitate.</string>
+    <string name="web_companion_files_info">Companion are și o filă Fișiere: descarcă copiile bazei de date, exporturile și jurnalul de diagnosticare direct pe telefon sau laptop și încarcă o copie de rezervă pe mașină fără să conectezi nimic. Afișează folderele proprii ale aplicației, capturile de ecran și înregistrările camerei de bord a mașinii, nu întreaga unitate.</string>
     <string name="port_field_label">Port</string>
     <string name="port_hint_text">Încercați 8081, 8888, 9090 dacă un port e blocat. Modificările repornesc serverul.</string>
     <string name="access_pin_label">PIN de acces</string>

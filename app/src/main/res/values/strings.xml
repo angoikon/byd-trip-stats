@@ -1074,7 +1074,7 @@
     <string name="web_companion_desc">Browse trips &amp; charging from any device on the same WiFi.</string>
     <string name="web_companion_disabled_desc">Start a local server so you can open trip history in a browser.</string>
     <string name="web_companion_wifi_info">Served over your local WiFi, so it\'s reachable while the car is on and the telemetry service is alive. Once parked, most BYD units cut WiFi ~15 min after the car is off — after that the companion is unreachable (there\'s no mobile-data fallback for a local server) until the car powers on again, in every Background activity mode.</string>
-    <string name="web_companion_files_info">The companion also has a Files tab: download database backups, exports and the diagnostics log straight to your phone or laptop, and upload a backup to the car without plugging anything in. It shows the app\'s own folders only, not the whole head unit.</string>
+    <string name="web_companion_files_info">The companion also has a Files tab: download database backups, exports and the diagnostics log straight to your phone or laptop, and upload a backup to the car without plugging anything in. It shows the app\'s own folders, screenshots and the car\'s dashcam recordings, not the whole head unit.</string>
     <string name="port_field_label">Port</string>
     <string name="port_hint_text">Try 8081, 8888, 9090 if a port is blocked. Changes restart the server.</string>
     <string name="access_pin_label">Access PIN</string>

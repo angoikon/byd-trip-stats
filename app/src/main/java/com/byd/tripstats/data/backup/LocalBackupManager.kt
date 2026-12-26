@@ -239,18 +239,7 @@ class LocalBackupManager private constructor(private val context: Context) {
      */
     fun sdCardRoot(): File? {
         // 1) StorageManager — the reliable path: a removable, mounted volume → /storage/<uuid>.
-        runCatching {
-            val sm = context.getSystemService(StorageManager::class.java)
-            sm?.storageVolumes?.forEach { vol ->
-                if (vol.isRemovable && vol.state == Environment.MEDIA_MOUNTED) {
-                    val uuid = vol.uuid
-                    if (!uuid.isNullOrEmpty()) {
-                        val dir = File("/storage/$uuid")
-                        if (dir.isDirectory) return dir
-                    }
-                }
-            }
-        }.onFailure { Log.w(TAG, "SD detection (StorageManager) failed: ${it.message}") }
+        removableVolumes().firstOrNull()?.let { return it }
 
         // 2) getExternalFilesDirs — works on ROMs that expose the card's app-specific dir.
         runCatching {
@@ -276,6 +265,24 @@ class LocalBackupManager private constructor(private val context: Context) {
 
         return null
     }
+
+    /** Every removable volume that is mounted, as /storage/<uuid>: the SD card, and any USB stick. */
+    private fun removableVolumes(): List<File> = runCatching {
+        context.getSystemService(StorageManager::class.java)?.storageVolumes.orEmpty()
+            .filter { it.isRemovable && it.state == Environment.MEDIA_MOUNTED }
+            .mapNotNull { vol -> vol.uuid?.takeIf { it.isNotEmpty() }?.let { File("/storage/$it") } }
+            .filter { it.isDirectory }
+    }.onFailure { Log.w(TAG, "SD detection (StorageManager) failed: ${it.message}") }
+        .getOrDefault(emptyList())
+
+    /**
+     * [name] at the top of whichever removable volume has it, or null. Unlike [sdCardRoot], which
+     * takes the first volume, this can't settle on a USB stick when the folder is on the card.
+     */
+    fun removableFolder(name: String): File? =
+        (removableVolumes() + listOfNotNull(sdCardRoot()))
+            .map { File(it, name) }
+            .firstOrNull { it.isDirectory }
 
     /** The fixed SD-card backup folder (root/BydTripStats), or null if no card. */
     private fun sdBackupDir(): File? = sdCardRoot()?.let { File(it, SD_BACKUP_FOLDER) }

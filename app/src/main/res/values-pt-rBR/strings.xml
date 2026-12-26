@@ -1050,7 +1050,7 @@
     <string name="web_companion_desc">Consulte viagens &amp; carregamentos de qualquer dispositivo na mesma WiFi.</string>
     <string name="web_companion_disabled_desc">Inicie um servidor local para poder abrir o histórico de viagens em um navegador.</string>
     <string name="web_companion_wifi_info">Servido pela sua WiFi local, então acessível enquanto o carro está ligado e o serviço de telemetria está ativo. Uma vez estacionado, a maioria das unidades BYD corta o WiFi ~15 min após o carro desligar — depois disso o companion fica inacessível (sem fallback para dados móveis em um servidor local) até o carro ligar novamente, em todos os modos de atividade em segundo plano.</string>
-    <string name="web_companion_files_info">O companion também tem uma aba Arquivos: baixe backups do banco de dados, exportações e o log de diagnóstico direto para o seu celular ou notebook, e envie um backup para o carro sem conectar nada. Mostra apenas as pastas do próprio app, não a unidade inteira.</string>
+    <string name="web_companion_files_info">O companion também tem uma aba Arquivos: baixe backups do banco de dados, exportações e o log de diagnóstico direto para o seu celular ou notebook, e envie um backup para o carro sem conectar nada. Mostra apenas as pastas do próprio app, as capturas de tela e as gravações da dashcam do carro, não a unidade inteira.</string>
     <string name="port_field_label">Porta</string>
     <string name="port_hint_text">Tente 8081, 8888, 9090 se uma porta estiver bloqueada. Alterações reiniciam o servidor.</string>
     <string name="access_pin_label">PIN de acesso</string>

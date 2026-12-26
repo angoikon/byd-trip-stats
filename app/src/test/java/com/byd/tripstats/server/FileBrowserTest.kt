@@ -182,4 +182,45 @@ class FileBrowserTest {
         val small = File(root, "small.log").apply { writeText("one\ntwo\n") }
         assertEquals("one\ntwo\n", FileBrowser.readTail(small))
     }
+
+    // ── Dashcam ───────────────────────────────────────────────────────────────
+
+    @Test
+    fun `dashcam clips list newest first, by the date in the name`() {
+        val names = listOf(
+            "2026-11-22-18-20-36.mp4",
+            "LOCK-AEB-2026-06-27-17-57-52.mp4",
+            "2026-12-26-11-31-18.mp4",
+            "LOCK-2026-12-01-08-00-00.mp4"
+        )
+        val files = names.map { File(root, it).apply { writeText("v") } } + File(root, "sub")
+        assertEquals(
+            listOf(
+                "sub",
+                "2026-12-26-11-31-18.mp4",
+                "LOCK-2026-12-01-08-00-00.mp4",
+                "2026-11-22-18-20-36.mp4",
+                "LOCK-AEB-2026-06-27-17-57-52.mp4"
+            ),
+            FileBrowser.sortForListing("dashcam", files).map { it.name }
+        )
+    }
+
+    @Test
+    fun `other folders keep listing by name`() {
+        val files = listOf("b.log", "A.log", "2026-12-26-11-31-18.mp4")
+            .map { File(root, it).apply { writeText("v") } } + File(root, "sub")
+        assertEquals(
+            listOf("sub", "2026-12-26-11-31-18.mp4", "A.log", "b.log"),
+            FileBrowser.sortForListing("files", files).map { it.name }
+        )
+    }
+
+    @Test
+    fun `the clip being recorded and its index are protected, finished clips are not`() {
+        assertTrue(FileBrowser.isRecording("dashcam", File("2026-12-26-15-54-58.mp4.cpy")))
+        assertTrue(FileBrowser.isRecording("dashcam", File("2026-12-26-15-54-58.mp4_index")))
+        assertFalse(FileBrowser.isRecording("dashcam", File("2026-12-26-11-31-18.mp4")))
+        assertFalse(FileBrowser.isRecording("files", File("2026-12-26-15-54-58.mp4.cpy")))
+    }
 }

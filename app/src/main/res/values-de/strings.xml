@@ -969,7 +969,7 @@
     <string name="web_companion_desc">Fahrten &amp; Laden von jedem Gerät im gleichen WLAN durchsuchen.</string>
     <string name="web_companion_disabled_desc">Lokalen Server starten, um Fahrtenverlauf im Browser zu öffnen.</string>
     <string name="web_companion_wifi_info">Über lokales WLAN bereitgestellt — erreichbar, solange das Auto eingeschaltet und der Telemetriedienst aktiv ist. Nach dem Parken kappen die meisten BYD-Geräte das WLAN ca. 15 Min. nach dem Abschalten — danach ist der Companion nicht erreichbar (kein Mobilfunk-Fallback für einen lokalen Server), bis das Auto wieder eingeschaltet wird, in jedem Hintergrundaktivitätsmodus.</string>
-    <string name="web_companion_files_info">Der Begleiter hat außerdem einen Tab Dateien: Lade Datenbanksicherungen, Exporte und das Diagnoseprotokoll direkt auf dein Telefon oder deinen Laptop herunter und lade eine Sicherung ins Auto hoch, ohne etwas anzustecken. Er zeigt nur die eigenen Ordner der App, nicht die gesamte Head-Unit.</string>
+    <string name="web_companion_files_info">Der Begleiter hat außerdem einen Tab Dateien: Lade Datenbanksicherungen, Exporte und das Diagnoseprotokoll direkt auf dein Telefon oder deinen Laptop herunter und lade eine Sicherung ins Auto hoch, ohne etwas anzustecken. Er zeigt nur die eigenen Ordner der App, Screenshots und die Dashcam-Aufnahmen des Autos, nicht die gesamte Head-Unit.</string>
     <string name="port_field_label">Port</string>
     <string name="port_hint_text">8081, 8888, 9090 versuchen, wenn ein Port blockiert ist.</string>
     <string name="access_pin_label">Zugangs-PIN</string>

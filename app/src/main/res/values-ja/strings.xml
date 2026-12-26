@@ -1050,7 +1050,7 @@
     <string name="web_companion_desc">同じWiFi上の任意のデバイスから走行 &amp; 充電を閲覧。</string>
     <string name="web_companion_disabled_desc">ブラウザで走行履歴を開けるローカルサーバーを起動します。</string>
     <string name="web_companion_wifi_info">ローカルWiFi上で提供されるため、車がオンでテレメトリーサービスが動作している間はアクセス可能です。駐車後は、多くのBYDユニットが車がオフになった後約15分でWiFiを切断します — その後、コンパニオンはすべてのバックグラウンド動作モードで、車が再び電源オンになるまでアクセス不能です（ローカルサーバーにはモバイルデータのフォールバックがありません）。</string>
-    <string name="web_companion_files_info">companion には ファイル タブもあります：データベースのバックアップ、エクスポート、診断ログをスマートフォンやノートパソコンに直接ダウンロードでき、何も接続せずにバックアップを車にアップロードできます。表示されるのはアプリ自身のフォルダのみで、ヘッドユニット全体ではありません。</string>
+    <string name="web_companion_files_info">companion には ファイル タブもあります：データベースのバックアップ、エクスポート、診断ログをスマートフォンやノートパソコンに直接ダウンロードでき、何も接続せずにバックアップを車にアップロードできます。表示されるのはアプリ自身のフォルダ、スクリーンショット、車のドライブレコーダーの録画のみで、ヘッドユニット全体ではありません。</string>
     <string name="port_field_label">ポート</string>
     <string name="port_hint_text">ポートがブロックされている場合は8081、8888、9090をお試しください。変更するとサーバーが再起動します。</string>
     <string name="access_pin_label">アクセスPIN</string>

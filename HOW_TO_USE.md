@@ -451,7 +451,7 @@ The web companion has a **Files** tab, so backups, exports and the diagnostics l
 the head unit onto whatever device you are holding — no cable, no file manager on the car.
 
 Open the companion (**Settings → Connections → Web Companion** shows the address), enter the PIN, and
-pick **Files**. Four folders may be listed:
+pick **Files**. These folders may be listed:
 
 | Folder | What's in it |
 |---|---|
@@ -459,6 +459,8 @@ pick **Files**. Four folders may be listed:
 | **Backups (Download)** | What *Save to Download* writes — `Download/BydTripStats/` |
 | **Screenshots** | Screenshots taken on the head unit — `Download/Screenshots/` |
 | **Backups (SD card)** | The card's `BydTripStats/` folder, if a card is inserted |
+| **Dashcam (SD card)** | The car's dashcam recordings — the card's `Recorder/` folder, newest first |
+| **Dashcam (internal)** | Emergency-braking and airbag clips the car keeps on internal storage — `Recorder/` |
 | **Automatic backups** | The rolling copies the app keeps itself — **read-only** |
 
 - **Download** saves the file to your device.
@@ -467,7 +469,12 @@ pick **Files**. Four folders may be listed:
 - **Upload** copies a file from your device into the folder you're in: a database backup to restore,
   for example. It is not available in *Automatic backups*.
 - **Delete** removes a file after asking you to confirm. Files only, never folders, and not in
-  *Automatic backups* — the app prunes those itself.
+  *Automatic backups* — the app prunes those itself. The dashcam clip still being recorded can't be
+  deleted either.
+
+The car records its normal dashcam footage only with an SD card in. Without one, all it keeps is the
+last few emergency-braking and airbag clips. A five-minute recording is about 150–180 MB, so fetch it
+over Wi-Fi if you can. Recordings download; they don't play in the companion.
 
 Over [Tailscale](#remote-access-tailscale) this works from anywhere, which makes fetching a
 diagnostics log something you can do without going out to the car.

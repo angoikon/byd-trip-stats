@@ -1047,7 +1047,7 @@
     <string name="web_companion_desc">Jelajahi perjalanan &amp; pengisian dari perangkat apa pun di WiFi yang sama.</string>
     <string name="web_companion_disabled_desc">Mulai server lokal agar Anda dapat membuka riwayat perjalanan di peramban.</string>
     <string name="web_companion_wifi_info">Disajikan lewat WiFi lokal Anda, jadi dapat dijangkau selama mobil menyala dan layanan telemetri hidup. Setelah parkir, kebanyakan unit BYD memutus WiFi ~15 mnt setelah mobil mati — setelah itu companion tidak dapat dijangkau (tidak ada cadangan data seluler untuk server lokal) sampai mobil menyala lagi, di setiap mode aktivitas latar.</string>
-    <string name="web_companion_files_info">Companion juga memiliki tab Berkas: unduh cadangan basis data, ekspor, dan log diagnostik langsung ke ponsel atau laptop Anda, dan unggah cadangan ke mobil tanpa mencolokkan apa pun. Ini hanya menampilkan folder milik aplikasi, bukan seluruh unit kepala.</string>
+    <string name="web_companion_files_info">Companion juga memiliki tab Berkas: unduh cadangan basis data, ekspor, dan log diagnostik langsung ke ponsel atau laptop Anda, dan unggah cadangan ke mobil tanpa mencolokkan apa pun. Ini hanya menampilkan folder milik aplikasi, tangkapan layar, dan rekaman dashcam mobil, bukan seluruh unit kepala.</string>
     <string name="port_field_label">Port</string>
     <string name="port_hint_text">Coba 8081, 8888, 9090 jika port diblokir. Perubahan memulai ulang server.</string>
     <string name="access_pin_label">PIN Akses</string>

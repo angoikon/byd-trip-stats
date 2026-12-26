@@ -1050,7 +1050,7 @@
     <string name="web_companion_desc">在同一 WiFi 网络的任何设备上浏览行程 &amp; 充电记录。</string>
     <string name="web_companion_disabled_desc">启动本地服务器，在浏览器中查看行程历史。</string>
     <string name="web_companion_wifi_info">通过本地 WiFi 提供服务，因此在车辆开启且遥测服务运行时可访问。停车后，大多数比亚迪车型在关闭约 15 分钟后会断开 WiFi — 之后在任何后台活动模式下，伴侣均无法访问（本地服务器无移动数据回退），直到车辆再次开启。</string>
-    <string name="web_companion_files_info">companion 还有一个 文件 标签页：将数据库备份、导出和诊断日志直接下载到你的手机或笔记本，并在不插任何东西的情况下把备份上传到车。它只显示应用自己的文件夹，而非整个车机。</string>
+    <string name="web_companion_files_info">companion 还有一个 文件 标签页：将数据库备份、导出和诊断日志直接下载到你的手机或笔记本，并在不插任何东西的情况下把备份上传到车。它只显示应用自己的文件夹、屏幕截图和车辆的行车记录仪视频，而非整个车机。</string>
     <string name="port_field_label">端口</string>
     <string name="port_hint_text">如端口被封锁，请尝试 8081、8888、9090。更改端口将重启服务器。</string>
     <string name="access_pin_label">访问 PIN</string>

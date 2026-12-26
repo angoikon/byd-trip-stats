@@ -1050,7 +1050,7 @@
     <string name="web_companion_desc">Seyahatlere &amp; şarjlara aynı WiFi\'daki herhangi bir cihazdan göz atın.</string>
     <string name="web_companion_disabled_desc">Bir tarayıcıda seyahat geçmişini açmak için yerel bir sunucu başlatın.</string>
     <string name="web_companion_wifi_info">Yerel WiFi üzerinden sunulur, bu nedenle araç açıkken ve telemetri hizmeti etkinken erişilebilir. Park edildikten sonra çoğu BYD birimi araç kapandıktan ~15 dk sonra WiFi\'ı keser — bundan sonra arka plan etkinlik modundan bağımsız olarak araç yeniden açılana kadar arkadaşa erişilemez (yerel sunucu için mobil veri yedeklemesi yoktur).</string>
-    <string name="web_companion_files_info">Companion\'da ayrıca bir Dosyalar sekmesi var: veritabanı yedeklerini, dışa aktarımları ve tanılama günlüğünü doğrudan telefonunuza veya dizüstünüze indirin ve hiçbir şey bağlamadan araca bir yedek yükleyin. Yalnızca uygulamanın kendi klasörlerini gösterir, tüm ana üniteyi değil.</string>
+    <string name="web_companion_files_info">Companion\'da ayrıca bir Dosyalar sekmesi var: veritabanı yedeklerini, dışa aktarımları ve tanılama günlüğünü doğrudan telefonunuza veya dizüstünüze indirin ve hiçbir şey bağlamadan araca bir yedek yükleyin. Yalnızca uygulamanın kendi klasörlerini, ekran görüntülerini ve aracın araç kamerası kayıtlarını gösterir, tüm ana üniteyi değil.</string>
     <string name="port_field_label">Port</string>
     <string name="port_hint_text">Bir port engelliyse 8081, 8888, 9090\'ı deneyin. Değişiklikler sunucuyu yeniden başlatır.</string>
     <string name="access_pin_label">Erişim PIN</string>

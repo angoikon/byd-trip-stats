@@ -969,7 +969,7 @@
     <string name="web_companion_desc">같은 WiFi의 모든 기기에서 주행 &amp; 충전을 탐색하세요.</string>
     <string name="web_companion_disabled_desc">브라우저에서 주행 기록을 열려면 로컬 서버를 시작하세요.</string>
     <string name="web_companion_wifi_info">로컬 WiFi에서 제공됩니다 — 차량이 켜져 있고 텔레메트리 서비스가 활성화된 동안 접근 가능합니다. 주차 후 대부분의 BYD 유닛은 차량 꺼짐 후 약 15분에 WiFi를 차단합니다 — 그 이후 모든 백그라운드 활동 모드에서 차량이 다시 켜질 때까지 컴패니언에 접근할 수 없습니다(로컬 서버에는 모바일 데이터 폴백이 없습니다).</string>
-    <string name="web_companion_files_info">companion에는 파일 탭도 있습니다: 데이터베이스 백업, 내보내기, 진단 로그를 휴대폰이나 노트북으로 바로 다운로드하고, 아무것도 연결하지 않고 백업을 차량에 업로드할 수 있습니다. 앱 자체의 폴더만 표시하며, 헤드 유닛 전체는 표시하지 않습니다.</string>
+    <string name="web_companion_files_info">companion에는 파일 탭도 있습니다: 데이터베이스 백업, 내보내기, 진단 로그를 휴대폰이나 노트북으로 바로 다운로드하고, 아무것도 연결하지 않고 백업을 차량에 업로드할 수 있습니다. 앱 자체의 폴더, 스크린샷, 차량의 블랙박스 녹화 영상만 표시하며, 헤드 유닛 전체는 표시하지 않습니다.</string>
     <string name="port_field_label">포트</string>
     <string name="port_hint_text">포트가 차단된 경우 8081, 8888, 9090을 시도하세요.</string>
     <string name="access_pin_label">접속 PIN</string>

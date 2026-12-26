@@ -1047,7 +1047,7 @@
     <string name="web_companion_desc">Przeglądaj podróże i ładowania z dowolnego urządzenia w tej samej sieci WiFi.</string>
     <string name="web_companion_disabled_desc">Uruchom lokalny serwer, aby otwierać historię podróży w przeglądarce.</string>
     <string name="web_companion_wifi_info">Serwowany przez lokalne WiFi, więc jest osiągalny, gdy samochód jest włączony i usługa telemetrii działa. Po zaparkowaniu większość jednostek BYD odcina WiFi ~15 min po wyłączeniu auta — potem companion jest nieosiągalny (dla lokalnego serwera nie ma zapasowej łączności mobilnej) do ponownego włączenia auta, w każdym trybie aktywności w tle.</string>
-    <string name="web_companion_files_info">Companion ma też kartę Pliki: pobierz kopie zapasowe bazy danych, eksporty i dziennik diagnostyczny bezpośrednio na telefon lub laptop, a także wyślij kopię zapasową do samochodu bez podłączania czegokolwiek. Pokazuje tylko własne foldery aplikacji, nie całą jednostkę.</string>
+    <string name="web_companion_files_info">Companion ma też kartę Pliki: pobierz kopie zapasowe bazy danych, eksporty i dziennik diagnostyczny bezpośrednio na telefon lub laptop, a także wyślij kopię zapasową do samochodu bez podłączania czegokolwiek. Pokazuje tylko własne foldery aplikacji, zrzuty ekranu i nagrania z kamery samochodowej, nie całą jednostkę.</string>
     <string name="port_field_label">Port</string>
     <string name="port_hint_text">Wypróbuj 8081, 8888, 9090, jeśli port jest zablokowany. Zmiany restartują serwer.</string>
     <string name="access_pin_label">PIN dostępu</string>

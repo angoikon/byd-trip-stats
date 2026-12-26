@@ -1050,7 +1050,7 @@
     <string name="web_companion_desc">在相同 WiFi 網路的任何裝置上瀏覽行程 &amp; 充電紀錄。</string>
     <string name="web_companion_disabled_desc">啟動本機伺服器，在瀏覽器中查看行程歷史。</string>
     <string name="web_companion_wifi_info">透過本機 WiFi 提供服務，因此在車輛開啟且遙測服務執行時可存取。停車後，大多數比亞迪車款在關閉約 15 分鐘後會中斷 WiFi — 之後在任何背景活動模式下，伴侶均無法存取（本機伺服器無行動數據回退），直到車輛再次開啟。</string>
-    <string name="web_companion_files_info">companion 還有一個 檔案 分頁：將資料庫備份、匯出和診斷日誌直接下載到你的手機或筆電，並在不插任何東西的情況下把備份上傳到車。它只顯示應用自己的資料夾，而非整個車機。</string>
+    <string name="web_companion_files_info">companion 還有一個 檔案 分頁：將資料庫備份、匯出和診斷日誌直接下載到你的手機或筆電，並在不插任何東西的情況下把備份上傳到車。它只顯示應用自己的資料夾、螢幕截圖和車輛的行車記錄器影片，而非整個車機。</string>
     <string name="port_field_label">連接埠</string>
     <string name="port_hint_text">如連接埠被封鎖，請嘗試 8081、8888、9090。變更連接埠將重新啟動伺服器。</string>
     <string name="access_pin_label">存取 PIN</string>

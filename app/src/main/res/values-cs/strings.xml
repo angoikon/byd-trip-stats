@@ -1047,7 +1047,7 @@
     <string name="web_companion_desc">Procházejte jízdy a nabíjení z libovolného zařízení ve stejné WiFi.</string>
     <string name="web_companion_disabled_desc">Spusťte lokální server, abyste mohli otevřít historii jízd v prohlížeči.</string>
     <string name="web_companion_wifi_info">Běží přes vaši lokální WiFi, takže je dosažitelný, dokud je vůz zapnutý a telemetrická služba běží. Po zaparkování většina jednotek BYD odpojí WiFi ~15 min po vypnutí — poté je companion nedostupný (pro lokální server neexistuje záloha přes mobilní data), dokud se vůz znovu nezapne, a to v každém režimu aktivity na pozadí.</string>
-    <string name="web_companion_files_info">Companion má také kartu Soubory: stáhněte zálohy databáze, exporty a diagnostický protokol přímo do telefonu nebo notebooku a nahrajte zálohu do auta bez připojování čehokoli. Zobrazuje pouze vlastní složky aplikace, ne celou jednotku.</string>
+    <string name="web_companion_files_info">Companion má také kartu Soubory: stáhněte zálohy databáze, exporty a diagnostický protokol přímo do telefonu nebo notebooku a nahrajte zálohu do auta bez připojování čehokoli. Zobrazuje pouze vlastní složky aplikace, snímky obrazovky a záznamy palubní kamery auta, ne celou jednotku.</string>
     <string name="port_field_label">Port</string>
     <string name="port_hint_text">Zkuste 8081, 8888, 9090, pokud je port blokován. Změny restartují server.</string>
     <string name="access_pin_label">Přístupový PIN</string>

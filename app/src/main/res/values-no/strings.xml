@@ -1050,7 +1050,7 @@
     <string name="web_companion_desc">Bla gjennom turer &amp; lading fra en hvilken som helst enhet på samme WiFi.</string>
     <string name="web_companion_disabled_desc">Start en lokal server slik at du kan åpne turhistorikk i en nettleser.</string>
     <string name="web_companion_wifi_info">Serveres over ditt lokale WiFi, slik at det er tilgjengelig mens bilen er på og telemetritjenesten er aktiv. Når parkert kutter de fleste BYD-enheter WiFi ~15 min etter at bilen er av — etter det er følgesvennen utilgjengelig (det er ingen mobildata-reserve for en lokal server) inntil bilen slår seg på igjen, i alle bakgrunnsaktivitetsmodi.</string>
-    <string name="web_companion_files_info">Companion har også en fane Filer: last ned databasesikkerhetskopier, eksporter og diagnostikkloggen rett til telefonen eller den bærbare, og last opp en sikkerhetskopi til bilen uten å koble til noe. Den viser bare appens egne mapper, ikke hele hovedenheten.</string>
+    <string name="web_companion_files_info">Companion har også en fane Filer: last ned databasesikkerhetskopier, eksporter og diagnostikkloggen rett til telefonen eller den bærbare, og last opp en sikkerhetskopi til bilen uten å koble til noe. Den viser bare appens egne mapper, skjermbilder og bilens dashcam-opptak, ikke hele hovedenheten.</string>
     <string name="port_field_label">Port</string>
     <string name="port_hint_text">Prøv 8081, 8888, 9090 hvis en port er blokkert. Endringer starter serveren på nytt.</string>
     <string name="access_pin_label">Tilgangs-PIN</string>

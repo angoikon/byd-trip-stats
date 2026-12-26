@@ -1047,7 +1047,7 @@
     <string name="web_companion_desc">Böngéssze az utakat és töltéseket bármely, ugyanazon WiFi-n lévő eszközről.</string>
     <string name="web_companion_disabled_desc">Indítson helyi szervert, hogy az úttörténetet böngészőben nyithassa meg.</string>
     <string name="web_companion_wifi_info">A helyi WiFi-n keresztül szolgálja ki, így elérhető, amíg az autó be van kapcsolva és a telemetriaszolgáltatás él. Parkolás után a legtöbb BYD egység ~15 perccel a kikapcsolás után lekapcsolja a WiFi-t — ezután a companion elérhetetlen (helyi szervernél nincs mobiladat-tartalék), amíg az autó újra be nem kapcsol, minden háttértevékenységi módban.</string>
-    <string name="web_companion_files_info">A companionnak van egy Fájlok füle is: töltsd le az adatbázis-mentéseket, exportokat és a diagnosztikai naplót közvetlenül a telefonodra vagy laptopodra, és tölts fel egy mentést az autóra anélkül, hogy bármit csatlakoztatnál. Csak az alkalmazás saját mappáit mutatja, nem az egész fejegységet.</string>
+    <string name="web_companion_files_info">A companionnak van egy Fájlok füle is: töltsd le az adatbázis-mentéseket, exportokat és a diagnosztikai naplót közvetlenül a telefonodra vagy laptopodra, és tölts fel egy mentést az autóra anélkül, hogy bármit csatlakoztatnál. Csak az alkalmazás saját mappáit, a képernyőképeket és az autó fedélzeti kamerájának felvételeit mutatja, nem az egész fejegységet.</string>
     <string name="port_field_label">Port</string>
     <string name="port_hint_text">Próbálja a 8081, 8888, 9090 portokat, ha egy port blokkolt. A módosítások újraindítják a szervert.</string>
     <string name="access_pin_label">Hozzáférési PIN</string>

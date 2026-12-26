@@ -969,7 +969,7 @@
     <string name="web_companion_desc">Parcourez les trajets &amp; la charge depuis n\'importe quel appareil sur le même WiFi.</string>
     <string name="web_companion_disabled_desc">Démarrez un serveur local pour ouvrir l\'historique des trajets dans un navigateur.</string>
     <string name="web_companion_wifi_info">Servi sur votre WiFi local — accessible pendant que la voiture est allumée et le service de télémétrie actif. Une fois garé, la plupart des unités BYD coupent le WiFi ~15 min après l\'extinction — le companion devient alors inaccessible (pas de solution de repli en données mobiles pour un serveur local) jusqu\'à la remise en marche du véhicule, quel que soit le mode d\'activité en arrière-plan.</string>
-    <string name="web_companion_files_info">Le compagnon a aussi un onglet Fichiers : téléchargez les sauvegardes de la base de données, les exports et le journal de diagnostic directement sur votre téléphone ou ordinateur portable, et envoyez une sauvegarde vers la voiture sans rien brancher. Il n\'affiche que les propres dossiers de l\'application, pas toute l\'unité.</string>
+    <string name="web_companion_files_info">Le compagnon a aussi un onglet Fichiers : téléchargez les sauvegardes de la base de données, les exports et le journal de diagnostic directement sur votre téléphone ou ordinateur portable, et envoyez une sauvegarde vers la voiture sans rien brancher. Il n\'affiche que les propres dossiers de l\'application, les captures d\'écran et les enregistrements de la dashcam de la voiture, pas toute l\'unité.</string>
     <string name="port_field_label">Port</string>
     <string name="port_hint_text">Essayez 8081, 8888, 9090 si un port est bloqué.</string>
     <string name="access_pin_label">PIN d\'accès</string>

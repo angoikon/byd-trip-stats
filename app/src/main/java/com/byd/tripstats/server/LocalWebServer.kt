@@ -1036,6 +1036,9 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
         val (root, file) = resolved
         if (!root.writable) return fileError(readOnlyReason(root))
         if (!file.isFile) return fileError("Only files can be deleted.")
+        if (FileBrowser.isRecording(root.id, file)) {
+            return fileError("The dashcam is still recording ${file.name}.")
+        }
 
         val outcome = runCatching { file.delete() }
         if (outcome.getOrDefault(false)) {

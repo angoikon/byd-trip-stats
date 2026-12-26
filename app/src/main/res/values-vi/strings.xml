@@ -1047,7 +1047,7 @@
     <string name="web_companion_desc">Duyệt chuyến đi &amp; sạc từ bất kỳ thiết bị nào trên cùng WiFi.</string>
     <string name="web_companion_disabled_desc">Khởi động máy chủ cục bộ để bạn có thể mở lịch sử chuyến đi trong trình duyệt.</string>
     <string name="web_companion_wifi_info">Phục vụ qua WiFi cục bộ của bạn, nên truy cập được khi xe bật và dịch vụ đo từ xa còn hoạt động. Khi đã đỗ, hầu hết bộ BYD ngắt WiFi ~15 phút sau khi tắt xe — sau đó companion không truy cập được (không có dự phòng dữ liệu di động cho máy chủ cục bộ) cho đến khi xe bật lại, ở mọi chế độ hoạt động nền.</string>
-    <string name="web_companion_files_info">Companion cũng có tab Tệp: tải bản sao lưu cơ sở dữ liệu, các bản xuất và nhật ký chẩn đoán thẳng về điện thoại hoặc máy tính xách tay, và tải một bản sao lưu lên xe mà không cần cắm gì cả. Nó chỉ hiển thị các thư mục của riêng ứng dụng, không phải toàn bộ head unit.</string>
+    <string name="web_companion_files_info">Companion cũng có tab Tệp: tải bản sao lưu cơ sở dữ liệu, các bản xuất và nhật ký chẩn đoán thẳng về điện thoại hoặc máy tính xách tay, và tải một bản sao lưu lên xe mà không cần cắm gì cả. Nó chỉ hiển thị các thư mục của riêng ứng dụng, ảnh chụp màn hình và bản ghi camera hành trình của xe, không phải toàn bộ head unit.</string>
     <string name="port_field_label">Cổng</string>
     <string name="port_hint_text">Thử 8081, 8888, 9090 nếu một cổng bị chặn. Thay đổi sẽ khởi động lại máy chủ.</string>
     <string name="access_pin_label">PIN Truy cập</string>
