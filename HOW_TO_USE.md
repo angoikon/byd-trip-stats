@@ -463,6 +463,8 @@ pick **Files**. These folders may be listed:
 | **Dashcam (internal)** | Emergency-braking and airbag clips the car keeps on internal storage — `Recorder/` |
 | **Automatic backups** | The rolling copies the app keeps itself — **read-only** |
 
+Backups, screenshots and dashcam recordings list the newest first; *App files* lists by name.
+
 - **Download** saves the file to your device.
 - **View** opens text files — `diag.log` above all — in the browser without downloading first, and
   shows screenshots full-size.

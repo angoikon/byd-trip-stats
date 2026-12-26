@@ -12,7 +12,7 @@
 >
 > **The web companion's Charging CSV now has what each charge cost and the energy the car measured coming in**, for anyone who keeps their charging records in a spreadsheet.
 >
-> **The web companion's Files tab now has the car's dashcam recordings**, to download or delete without taking the SD card out.
+> **The web companion's Files tab now has the car's dashcam recordings**, to download or delete without taking the SD card out. Backups and screenshots there now list the newest first.
 >
 > **Plug-in hybrid owners can now help make the app's hybrid figures right.** With *Enable compatibility probing* on (*Settings → App → Vehicle Compatibility*), trips on a DiLink-3 PHEV record whether the car is driving on electricity or with its engine, the engine's rpm and the EV/HEV mode as the car reports it, and `diag.log` notes them, so a few drives and one log show what a DM-i really reports. With probing off, as it is unless you turn it on, nothing is recorded. Nothing changes on screen yet.
 >
@@ -40,6 +40,7 @@
 - **Web companion: the Charging CSV has each charge's cost and the energy the car received** — the **CSV** button on **Charging** saves three more columns, after the ones it had, so a spreadsheet built on the old layout still lines up. **receivedKwh** is the energy the car measured coming in, the charge's *kWh received* in the app, and stays empty where the car couldn't measure it, as on a *Reconstructed* charge. **cost** is the cost the charge's card in the app shows: the price you entered on the charge, or else its kWh added at your tariff. **costEstimated** says *yes* when the cost is that tariff estimate rather than a price you entered, so the charges still to be priced stand out. A backup opened with **Load DB** carries no settings, so there only the charges you entered a price on have a cost.
 
 - **Web companion: dashcam recordings in the Files tab** — **Files** now also lists **Dashcam (SD card)**, the card's `Recorder` folder with everything the car's own dashcam app keeps there, and **Dashcam (internal)**, the emergency-braking and airbag clips the car keeps on internal storage. Download a clip to your phone or laptop, or delete it after confirming, without taking the card out. The newest clips come first, as a card holds hundreds. The clip still being recorded says so and can't be deleted. The car records its normal footage only with an SD card in; without one, those emergency clips are all there is. A five-minute recording is about 150–180 MB, so over mobile data it takes a while and uses that much of the plan. Recordings download but don't play in the page. Like the rest of the companion, the folders sit behind its PIN. A user asked for it.
+  - **Backups** (Download and SD card), **Screenshots** and **Automatic backups** now list the newest file first too, instead of by name.
 
 - **Plug-in hybrids: trips record what the car reports about its engine and its EV/HEV mode** — with **Enable compatibility probing** on (*Settings → App → Vehicle Compatibility*), on a PHEV with DiLink 3, the app now also reads, every second while it runs:
   - the car's energy state, which reportedly tells driving on electricity from driving with the engine

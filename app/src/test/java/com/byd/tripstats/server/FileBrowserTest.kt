@@ -207,6 +207,20 @@ class FileBrowserTest {
     }
 
     @Test
+    fun `backups and screenshots list newest first, by modified time`() {
+        val files = listOf("a_old.db.gz" to 1_000_000L, "b_new.db.gz" to 3_000_000L, "c_mid.json" to 2_000_000L)
+            .map { (name, time) -> File(root, name).apply { writeText("v"); setLastModified(time) } } +
+            File(root, "sub")
+        for (id in listOf("download", "screenshots", "sdcard", "auto")) {
+            assertEquals(
+                id,
+                listOf("sub", "b_new.db.gz", "c_mid.json", "a_old.db.gz"),
+                FileBrowser.sortForListing(id, files).map { it.name }
+            )
+        }
+    }
+
+    @Test
     fun `other folders keep listing by name`() {
         val files = listOf("b.log", "A.log", "2026-12-26-11-31-18.mp4")
             .map { File(root, it).apply { writeText("v") } } + File(root, "sub")

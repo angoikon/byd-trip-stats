@@ -50,6 +50,9 @@ object FileBrowser {
     private const val DASHCAM_CARD_ID = "dashcam"
     private const val DASHCAM_INTERNAL_ID = "dashcam_internal"
 
+    /** Roots whose files pile up over time and where the latest is the one wanted. */
+    private val NEWEST_FIRST_IDS = setOf("download", "screenshots", "sdcard", "auto")
+
     /** The date in a dashcam file name: 2026-12-26-11-31-18.mp4, LOCK-AEB-2026-06-27-17-57-52.mp4. */
     private val DASHCAM_DATE = Regex("""\d{4}(-\d{2}){5}""")
 
@@ -197,16 +200,19 @@ object FileBrowser {
         isDashcam(rootId) && (file.name.endsWith(".mp4.cpy") || file.name.endsWith(".mp4_index"))
 
     /**
-     * Folders first, then files by name. Dashcam files go newest first instead: a card holds
-     * hundreds of clips and the latest is the one wanted. By the date in the name, as the car
-     * copies event clips to a new card and their modified time is then the copy's.
+     * Folders first, then files by name. Backups, screenshots and dashcam clips go newest first
+     * instead: by modified time, except for the dashcam, which goes by the date in the name, as the
+     * car copies event clips to a new card and their modified time is then the copy's.
      */
     fun sortForListing(rootId: String, files: List<File>): List<File> {
         val (dirs, plain) = files.partition { it.isDirectory }
-        val sortedFiles = if (isDashcam(rootId)) {
-            plain.sortedByDescending { DASHCAM_DATE.find(it.name)?.value.orEmpty() }
-        } else {
-            plain.sortedBy { it.name.lowercase() }
+        val sortedFiles = when {
+            isDashcam(rootId) ->
+                plain.sortedByDescending { DASHCAM_DATE.find(it.name)?.value.orEmpty() }
+            // Times are read once, up front: a file written to mid-sort would break the comparison.
+            rootId in NEWEST_FIRST_IDS ->
+                plain.map { it to it.lastModified() }.sortedByDescending { it.second }.map { it.first }
+            else -> plain.sortedBy { it.name.lowercase() }
         }
         return dirs.sortedBy { it.name.lowercase() } + sortedFiles
     }
