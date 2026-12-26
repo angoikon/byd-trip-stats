@@ -16,7 +16,7 @@
 >
 > **The built-in Tailscale is updated to version 1.106.7**, with Tailscale's security fixes since 1.102.4, so the Tailscale admin console no longer marks the car *Security update available*. There is nothing to do: after the update the car switches to the new version by itself and keeps its name, its address and its HTTPS link. **Settings → Tailscale now shows the version the car is running**, to set beside what the admin console says.
 >
-> **On DiLink-5, the app no longer has any switch-off routine that asks the car to wake.** The one it had was meant for DiLink-3, and it probably never ran on a DiLink-5 car, but now it can't.
+> **On DiLink-5, the app no longer has any switch-off routine that asks the car to wake.** The one it had was meant for DiLink-3, and it probably never ran on a DiLink-5 car, but now it can't. **A switch that doesn't apply, such as *Wi-Fi keepalive* outside *Always On*, now looks like the others, dimmed**, rather than like a different control.
 
 ### Added
 
@@ -59,6 +59,7 @@
 ### Fixed
 
 - **Every language can be chosen** — the list under *Settings → Preferences → Language & units → Change language* didn't scroll, so on the car's screen it ended after the first eight entries, at Nederlands. It now scrolls and opens at the language in use, and its title, **Cancel** and **System default** are translated.
+- **A switch that can't be used now looks like the others, dimmed** — a switch greyed out because it doesn't apply, such as *Wi-Fi keepalive* outside *Always On*, took Android's own grey and looked like a different kind of control from the silver switches beside it. It now keeps their look, faded, and still can't be tapped.
 - **DiLink-5: the app asks the car for nothing at switch-off** — when the car announces that it has been switched off, the app sends it one wake-up and sets a timer that checks on it every 90 minutes, a DiLink-3 routine that keeps the Wi-Fi up and catches a charge that starts with the car off. That routine was never meant for DiLink-5. It now does neither there, and `diag.log` notes `DiLink-5 — no MCU keepalive or keepalive chain` instead. BYD stops the app within seconds of switch-off on DiLink-5, so the announcement may never have reached it, and nothing measurable is expected to change. A Sealion 7 owner's question about overnight battery drain prompted the check; that drain is still being looked into.
 
 ## [2.22.0] - 2026-Dec-14
