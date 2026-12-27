@@ -1,9 +1,11 @@
 package com.byd.tripstats.ui.screens.dashboard
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,6 +35,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -66,6 +69,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -250,9 +254,19 @@ private fun WatchPlayerWhileVisible() {
 
 @Composable
 private fun TrackControls(track: MusicState.Track, textWidth: Dp, onOpen: () -> Unit) {
+    val context = LocalContext.current
+    val favourites = track.offersFavourites()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        TrackLabel(track, coverSize = 44.dp, onOpen = onOpen, textModifier = Modifier.widthIn(max = textWidth))
+        // The star takes its room from the texts, which are short for a station, and not from the car's name.
+        val room = if (favourites) textWidth - 56.dp else textWidth
+        TrackLabel(track, coverSize = 44.dp, onOpen = onOpen, textModifier = Modifier.widthIn(max = room))
         Spacer(Modifier.width(4.dp))
+        if (favourites) {
+            TransportButton(
+                Icons.Filled.Star, stringResource(R.string.music_radio_favourites),
+                enabled = true, buttonSize = 56.dp, iconSize = 30.dp, onClick = { MusicControls.openFavourites(context) }
+            )
+        }
         TransportButtons(track, buttonSize = 56.dp, iconSize = BAR_ICON_SIZE, gap = 0.dp)
     }
 }
@@ -329,6 +343,10 @@ private fun Cover(cover: ImageBitmap?, size: Dp, corner: Dp) {
     }
 }
 
+/** The radio's favourites open on BYD's screen, which in split screen would cover the app beside this one. */
+@Composable
+private fun MusicState.Track.offersFavourites(): Boolean = hasFavourites && !inSplitScreen()
+
 /** Previous, play/pause, next — in that order in every language, as on any player. */
 @Composable
 private fun TransportButtons(track: MusicState.Track, buttonSize: Dp, iconSize: Dp, gap: Dp) {
@@ -339,7 +357,8 @@ private fun TransportButtons(track: MusicState.Track, buttonSize: Dp, iconSize: 
         ) {
             TransportButton(
                 Icons.Filled.SkipPrevious, stringResource(R.string.music_previous),
-                track.canPrevious, buttonSize, iconSize, MusicControls::previous
+                track.canPrevious, buttonSize, iconSize, MusicControls::previous,
+                onHold = if (track.canSearchStations) ({ MusicControls.searchStation(up = false) }) else null
             )
             TransportButton(
                 if (track.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
@@ -348,12 +367,14 @@ private fun TransportButtons(track: MusicState.Track, buttonSize: Dp, iconSize: 
             )
             TransportButton(
                 Icons.Filled.SkipNext, stringResource(R.string.music_next),
-                track.canNext, buttonSize, iconSize, MusicControls::next
+                track.canNext, buttonSize, iconSize, MusicControls::next,
+                onHold = if (track.canSearchStations) ({ MusicControls.searchStation(up = true) }) else null
             )
         }
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TransportButton(
     icon: ImageVector,
@@ -362,7 +383,23 @@ private fun TransportButton(
     buttonSize: Dp,
     iconSize: Dp,
     onClick: () -> Unit,
+    onHold: (() -> Unit)? = null,
 ) {
+    if (onHold != null && enabled) {
+        // An IconButton takes no long press; this looks and measures the same.
+        Box(
+            modifier = Modifier.size(buttonSize).clip(CircleShape).combinedClickable(
+                role = Role.Button,
+                onLongClickLabel = stringResource(R.string.music_radio_search),
+                onLongClick = onHold,
+                onClick = onClick
+            ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(imageVector = icon, contentDescription = label, modifier = Modifier.size(iconSize))
+        }
+        return
+    }
     IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(buttonSize).clip(CircleShape)) {
         Icon(imageVector = icon, contentDescription = label, modifier = Modifier.size(iconSize))
     }
@@ -415,7 +452,12 @@ private fun MusicDialog(track: MusicState.Track, onDismiss: () -> Unit) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TextButton(onClick = { showLyrics = !showLyrics }, enabled = showLyrics || query != null) {
+                    // The radio has no lyrics to look up; its favourites take their place.
+                    if (!showLyrics && track.offersFavourites()) TextButton(onClick = { MusicControls.openFavourites(context) }) {
+                        Icon(Icons.Filled.Star, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.music_radio_favourites))
+                    } else TextButton(onClick = { showLyrics = !showLyrics }, enabled = showLyrics || query != null) {
                         Icon(Icons.Filled.Lyrics, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(if (showLyrics) R.string.music_lyrics_hide else R.string.music_lyrics))
@@ -436,9 +478,13 @@ private fun MusicDialog(track: MusicState.Track, onDismiss: () -> Unit) {
 @Composable
 private fun offeredSources(): List<MusicSource> {
     val sources by MusicControls.sources.collectAsState()
+    return if (inSplitScreen()) sources.filter { !it.needsScreen } else sources
+}
+
+@Composable
+private fun inSplitScreen(): Boolean {
     LocalConfiguration.current // Read again when the window goes in or out of split screen.
-    val split = LocalContext.current.findActivity()?.isInMultiWindowMode == true
-    return if (split) sources.filter { !it.needsScreen } else sources
+    return LocalContext.current.findActivity()?.isInMultiWindowMode == true
 }
 
 @Composable

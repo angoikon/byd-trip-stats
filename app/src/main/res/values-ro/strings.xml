@@ -1478,6 +1478,8 @@
     <string name="music_open_app">Deschide %1$s</string>
     <string name="music_source">Sursa muzicii</string>
     <string name="music_source_radio">Radio</string>
+    <string name="music_radio_favourites">Favorite</string>
+    <string name="music_radio_search">Caută un post</string>
     <string name="music_position">Poziția în piesă</string>
     <string name="music_lyrics">Versuri</string>
     <string name="music_lyrics_hide">Ascunde versurile</string>

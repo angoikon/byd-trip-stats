@@ -1479,6 +1479,8 @@
     <string name="music_open_app">פתח את %1$s</string>
     <string name="music_source">מקור המוזיקה</string>
     <string name="music_source_radio">רדיו</string>
+    <string name="music_radio_favourites">מועדפים</string>
+    <string name="music_radio_search">חיפוש תחנה</string>
     <string name="music_position">מיקום בשיר</string>
     <string name="music_lyrics">מילות השיר</string>
     <string name="music_lyrics_hide">הסתר מילים</string>

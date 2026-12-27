@@ -13,9 +13,11 @@ import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.net.Uri
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.KeyEvent
 import androidx.annotation.MainThread
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.ImageBitmap
@@ -61,6 +63,10 @@ sealed interface MusicState {
         val canPrevious: Boolean,
         val canNext: Boolean,
         val canSeek: Boolean,
+        /** Holding previous or next searches for a station ([searchStation]). */
+        val canSearchStations: Boolean,
+        /** The car's radio, with a list of favourites to open ([openFavourites]). */
+        val hasFavourites: Boolean,
         val durationMs: Long,
         val reportedPositionMs: Long,
         val reportedAtMs: Long,
@@ -347,6 +353,7 @@ object MusicControls {
         val playing = isActivelyPlaying(playback?.state ?: PlaybackState.STATE_NONE)
         val duration = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.coerceAtLeast(0) ?: 0L
         val actions = playerActions(playback?.actions ?: 0L, playing, duration)
+        val bydMode = if (bydSwitchable && controller.packageName == BYD_MEDIA_PACKAGE) metadata?.number(BYD_META_MODE) else null
         loadCover(ctx, metadata)
         trackSeen = true
         _state.value = MusicState.Track(
@@ -360,6 +367,8 @@ object MusicControls {
             canPrevious = actions.previous,
             canNext = actions.next,
             canSeek = actions.seek,
+            canSearchStations = searchesStations(bydMode),
+            hasFavourites = bydMode == 0L,
             durationMs = duration,
             reportedPositionMs = playback?.position?.coerceAtLeast(0) ?: 0L,
             reportedAtMs = playback?.lastPositionUpdateTime ?: 0L,
@@ -479,6 +488,22 @@ object MusicControls {
         }
     }
 
+    /**
+     * Searches up or down for the next frequency with a signal, on the car's radio: what holding the
+     * wheel's button does. That is a key of BYD's own, which its Android lets any app send to a player
+     * (read in the dev Seal's firmware, 2026-12-26). One key is one search; any command during it only
+     * stops it.
+     */
+    fun searchStation(up: Boolean) {
+        val controller = current ?: return
+        val ctx = app ?: return
+        runCatching {
+            controller.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_DOWN, if (up) BYD_KEY_NEXT_HELD else BYD_KEY_PREVIOUS_HELD))
+        }.onSuccess { taken ->
+            DiagLog.event(ctx, TAG, "station search ${if (up) "up" else "down"}: ${if (taken) "sent" else "refused"}")
+        }.onFailure { DiagLog.event(ctx, TAG, "station search failed: ${it.javaClass.simpleName}") }
+    }
+
     // ── Choosing the source ───────────────────────────────────────────────────
     //
     // DiLink 3 only: it takes the list of media sessions, and BYD's screen as the dev
@@ -492,16 +517,17 @@ object MusicControls {
         ctx.packageManager.getActivityInfo(BYD_SCREEN, 0).let { it.exported && it.permission == null }
     }.getOrDefault(false)
 
-    private fun bydScreenIntent(source: BydSource): Intent = Intent(BYD_START_MEDIA).setComponent(BYD_SCREEN)
+    private fun bydScreenIntent(source: BydSource, action: Int = BYD_PLAY): Intent = Intent(BYD_START_MEDIA).setComponent(BYD_SCREEN)
         .putExtra("MediaMode", source.mediaMode)
-        .putExtra("MediaAction", 1) // play
+        .putExtra("MediaAction", action)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     private fun isOnBydSource(controller: MediaController, wanted: BydSource): Boolean? {
         val m = controller.metadata
-        fun number(key: String) = m?.takeIf { it.containsKey(key) }?.getLong(key)
-        return isBydSource(wanted, number(BYD_META_MODE), number(BYD_META_SOURCE))
+        return isBydSource(wanted, m?.number(BYD_META_MODE), m?.number(BYD_META_SOURCE))
     }
+
+    private fun MediaMetadata.number(key: String): Long? = if (containsKey(key)) getLong(key) else null
 
     /** The one shown, if it's this player's: a restarted player can leave its old session listed. */
     private fun controllerOf(packageName: String): MediaController? =
@@ -545,24 +571,28 @@ object MusicControls {
         if (source.current && (_state.value as? MusicState.Track)?.playing == true) return false
         val hasTrack = controllerOf(source.packageName)?.let { candidate(it).hasTitle } == true
         val step = switchStep(source.byd != null, source.needsScreen, hasTrack)
+        onTheWay(ctx, "source ${source.byd?.name?.lowercase() ?: source.packageName}") { switchTo(ctx, source, step) }
+        return step == SwitchStep.OPEN_APP
+    }
+
+    /** Runs [block], one at a time, with the sessions watched throughout; its answer goes to `diag.log`. */
+    private fun onTheWay(ctx: Context, what: String, block: suspend () -> String) {
         val before = switchJob
         switchJob = scope.launch {
             before?.cancelAndJoin()
             // Keeps the sessions watched while BYD's screen covers the dashboard.
             start(ctx)
             try {
-                val name = source.byd?.name?.lowercase() ?: source.packageName
-                DiagLog.event(ctx, TAG, "source $name: ${switchTo(ctx, source, step)}")
+                DiagLog.event(ctx, TAG, "$what: ${block()}")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                DiagLog.event(ctx, TAG, "source change failed: ${e.javaClass.simpleName}")
+                DiagLog.event(ctx, TAG, "$what failed: ${e.javaClass.simpleName}")
             } finally {
                 switching = false
                 stop()
             }
         }
-        return step == SwitchStep.OPEN_APP
     }
 
     /** The dashboard watches too, beside the change of source itself. */
@@ -595,13 +625,70 @@ object MusicControls {
         ctx.startActivity(bydScreenIntent(source.byd ?: return "not one of BYD's"))
         // No phone connected, say: BYD's screen shows why, and has the buttons for it.
         if (!waitUntilPlaying(source, atLeastMs = BYD_SCREEN_MIN_MS)) return "not playing after ${took()}, BYD's screen left open"
-        val screen = withContext(Dispatchers.Default) { CameraScreenWatch(ctx).run { look(); screenInFront } }
+        return "plays, ${comeBack(ctx, CameraScreenWatch(ctx), ::took)}"
+    }
+
+    /** Back to the front after BYD's screen, unless something else took its place ([mayComeBack]). */
+    private suspend fun comeBack(ctx: Context, watch: CameraScreenWatch, took: () -> String): String {
+        val screen = inFront(watch)
         val gear = AppViewModels.dashboard(ctx as Application).vehicleSnapshot.value?.gear
-        if (!mayComeBack(gear, screen, ctx.packageName)) return "plays after ${took()}, not come back (gear $gear, $screen in front)"
+        if (!mayComeBack(gear, screen, ctx.packageName)) return "not come back after ${took()} (gear $gear, $screen in front)"
         val how = OpenOnSwitchOn.bringToFront(ctx)
         withTimeoutOrNull(COME_BACK_MS) { while (!dashboardOnScreen) delay(POLL_MS) }
-        return "plays, back after ${took()}: $how"
+        return "back after ${took()}: $how"
     }
+
+    private suspend fun inFront(watch: CameraScreenWatch): String? =
+        withContext(Dispatchers.Default) { watch.look(); watch.screenInFront }
+
+    /**
+     * Opens BYD's radio at its list of favourites, and comes back once another station plays. BYD keeps
+     * the list to itself, so it can't be shown here. Left alone for a minute, or for another app, its
+     * screen stays.
+     */
+    @MainThread
+    fun openFavourites(context: Context) {
+        val ctx = context.applicationContext
+        onTheWay(ctx, "radio favourites") { throughFavourites(ctx) }
+    }
+
+    private suspend fun throughFavourites(ctx: Context): String {
+        val from = SystemClock.elapsedRealtime()
+        fun waited() = SystemClock.elapsedRealtime() - from
+        fun took() = "${waited()} ms"
+        val before = station()
+        val watch = CameraScreenWatch(ctx)
+        var left = false
+        var nextLook = SCREEN_LOOK_MS
+        switching = true
+        ctx.startActivity(
+            bydScreenIntent(BydSource.RADIO, BYD_NAVIGATE)
+                .putExtra("MediaParams", Bundle().apply { putString("navigation_dest", "favorites") })
+        )
+        while (waited() < CHOOSE_WAIT_MS) {
+            delay(POLL_MS)
+            if (!dashboardOnScreen) left = true
+            else if (left) return "closed after ${took()}, no other station"
+            else if (waited() > SWITCH_WAIT_MS) return "BYD's screen didn't open"
+            val state = controllerOf(BYD_MEDIA_PACKAGE)?.playbackState
+            val playing = state?.state == PlaybackState.STATE_PLAYING
+            if (left && choseAnotherStation(before, station(), playing, searching = state?.extras?.getBoolean("is_search") == true)) {
+                // Long enough to see the choice taken.
+                delay(CHOSEN_SHOWN_MS)
+                return "chosen, ${comeBack(ctx, watch, ::took)}"
+            }
+            if (left && waited() >= nextLook) {
+                nextLook = waited() + SCREEN_LOOK_MS
+                val screen = inFront(watch)
+                if (screen != null && screen != BYD_MEDIA_PACKAGE && screen != ctx.packageName) return "left for $screen after ${took()}"
+            }
+        }
+        return "no other station after ${took()}, BYD's screen left open"
+    }
+
+    private fun station(): RadioStation? = controllerOf(BYD_MEDIA_PACKAGE)?.playbackState?.extras
+        ?.takeIf { it.containsKey("radiofreq") }
+        ?.let { RadioStation(it.getInt("band"), it.getInt("radiofreq")) }
 
     private suspend fun waitUntilPlaying(source: MusicSource, atLeastMs: Long): Boolean {
         val from = SystemClock.elapsedRealtime()
@@ -628,7 +715,16 @@ object MusicControls {
     private const val BYD_META_MODE = "com.byd.mediacenter.metadata.MEDIA_MODE"
     private const val BYD_META_SOURCE = "com.byd.mediacenter.metadata.MEDIA_SOURCE"
     private val BYD_SCREEN = ComponentName(BYD_MEDIA_PACKAGE, "com.byd.mediacenter.main.MediaActivity")
+    /** BYD's numbers for what its screen should do. */
+    private const val BYD_PLAY = 1
+    private const val BYD_NAVIGATE = 16
+    /** The wheel's next and previous held down: KEYCODE_AUTO_MEDIA_NEXT_LP and _PREVIOUS_LP in BYD's Android. */
+    private const val BYD_KEY_NEXT_HELD = 302
+    private const val BYD_KEY_PREVIOUS_HELD = 303
     private const val POLL_MS = 100L
+    private const val CHOOSE_WAIT_MS = 60_000L
+    private const val CHOSEN_SHOWN_MS = 400L
+    private const val SCREEN_LOOK_MS = 1_000L
     private const val SWITCH_WAIT_MS = 4_000L
     private const val BYD_SCREEN_MIN_MS = 300L
     private const val COME_BACK_MS = 1_500L

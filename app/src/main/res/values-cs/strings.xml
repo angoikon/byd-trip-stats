@@ -1479,6 +1479,8 @@
     <string name="music_open_app">Otevřít %1$s</string>
     <string name="music_source">Zdroj hudby</string>
     <string name="music_source_radio">Rádio</string>
+    <string name="music_radio_favourites">Oblíbené</string>
+    <string name="music_radio_search">Vyhledat stanici</string>
     <string name="music_position">Pozice ve skladbě</string>
     <string name="music_lyrics">Text písně</string>
     <string name="music_lyrics_hide">Skrýt text</string>

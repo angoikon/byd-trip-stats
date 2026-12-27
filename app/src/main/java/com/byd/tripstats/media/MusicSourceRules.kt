@@ -65,3 +65,16 @@ internal fun switchStep(byd: Boolean, needsScreen: Boolean, hasTrack: Boolean): 
  */
 internal fun mayComeBack(gear: String?, screenInFront: String?, ownPackage: String): Boolean =
     gear != "R" && (screenInFront == null || screenInFront == BYD_MEDIA_PACKAGE || screenInFront == ownPackage)
+
+/** The station BYD's radio is on, as it reports it beside its play state. */
+internal data class RadioStation(val band: Int, val frequency: Int)
+
+/** FM/AM and DAB, by the mode in BYD's metadata: what the wheel's long press searches a station on. */
+internal fun searchesStations(mode: Long?): Boolean = mode == 0L || mode == 9L
+
+/**
+ * Whether someone chose another station in BYD's list since [before]. A search still running passes
+ * over many. Choosing the one that already plays can't be told from doing nothing.
+ */
+internal fun choseAnotherStation(before: RadioStation?, now: RadioStation?, playing: Boolean, searching: Boolean): Boolean =
+    before != null && now != null && now != before && playing && !searching

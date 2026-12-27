@@ -1379,6 +1379,8 @@
     <string name="music_open_app">%1$s 열기</string>
     <string name="music_source">음악 소스</string>
     <string name="music_source_radio">라디오</string>
+    <string name="music_radio_favourites">즐겨찾기</string>
+    <string name="music_radio_search">방송국 검색</string>
     <string name="music_position">곡 재생 위치</string>
     <string name="music_lyrics">가사</string>
     <string name="music_lyrics_hide">가사 숨기기</string>

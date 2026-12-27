@@ -72,4 +72,25 @@ class MusicSourceRulesTest {
         val playing = SessionCandidate(BYD_MEDIA_PACKAGE, PlaybackState.STATE_PLAYING, hasTitle = true)
         assertEquals(1, pickSession(listOf(stuck, playing), followed = SPOTIFY_PACKAGE))
     }
+
+    @Test fun `only the radio and DAB search for stations`() {
+        for (mode in listOf(0L, 9L)) assertTrue(searchesStations(mode))
+        for (mode in listOf(null, 1L, 2L, 8L)) assertFalse(searchesStations(mode))
+    }
+
+    @Test fun `another station that plays means one was chosen`() {
+        val before = RadioStation(band = 1, frequency = 92_600)
+        val other = RadioStation(band = 1, frequency = 101_300)
+        assertTrue(choseAnotherStation(before, other, playing = true, searching = false))
+        assertTrue(choseAnotherStation(before, before.copy(band = 2), playing = true, searching = false))
+        assertFalse(choseAnotherStation(before, before, playing = true, searching = false))
+        assertFalse(choseAnotherStation(before, other, playing = false, searching = false))
+        assertFalse(choseAnotherStation(before, other, playing = true, searching = true))
+    }
+
+    @Test fun `a radio that doesn't name its station never brings the app back`() {
+        val station = RadioStation(band = 1, frequency = 92_600)
+        assertFalse(choseAnotherStation(null, station, playing = true, searching = false))
+        assertFalse(choseAnotherStation(station, null, playing = true, searching = false))
+    }
 }
