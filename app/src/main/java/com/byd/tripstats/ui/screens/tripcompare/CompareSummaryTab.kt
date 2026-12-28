@@ -21,12 +21,14 @@ import com.byd.tripstats.data.preferences.UnitSystem
 import com.byd.tripstats.data.preferences.consumptionUnit
 import com.byd.tripstats.data.preferences.convertDistance
 import com.byd.tripstats.data.preferences.convertEfficiency
+import com.byd.tripstats.data.preferences.convertSpeed
 import com.byd.tripstats.data.preferences.distanceUnit
 import com.byd.tripstats.data.preferences.speedUnit
 import com.byd.tripstats.data.analysis.TripChargeStop
 import com.byd.tripstats.data.analysis.TripCharges
 import com.byd.tripstats.ui.components.tripSocLegsLabel
 import com.byd.tripstats.ui.viewmodel.DashboardViewModel
+import kotlin.math.roundToInt
 
 @Composable
 internal fun CompareSummaryTab(
@@ -71,10 +73,10 @@ internal fun CompareSummaryTab(
             trips.map { "%.2f kWh".format(it.energyConsumed ?: 0.0) },
             bestIndices(trips.map { it.energyConsumed }, true)),
         MetricRow(stringResource(R.string.stat_max_speed),
-            trips.map { "${it.maxSpeed.toInt()} ${unitSystem.speedUnit}" },
+            trips.map { "${unitSystem.convertSpeed(it.maxSpeed).toInt()} ${unitSystem.speedUnit}" },
             bestIndices(trips.map { it.maxSpeed }, false)),
         MetricRow(stringResource(R.string.stat_avg_speed),
-            trips.map { displayMetrics[it.id]?.avgSpeedKmh?.let { v -> "$v ${unitSystem.speedUnit}" } ?: "—" },
+            trips.map { displayMetrics[it.id]?.avgSpeedKmh?.let { v -> "${unitSystem.convertSpeed(v.toDouble()).roundToInt()} ${unitSystem.speedUnit}" } ?: "—" },
             bestIndices(trips.map { displayMetrics[it.id]?.avgSpeedKmh?.toDouble() }, false)),
         MetricRow(
             if (socSource == SocSource.PANEL) stringResource(R.string.soc_start_end_panel) else stringResource(R.string.soc_start_end_bms),

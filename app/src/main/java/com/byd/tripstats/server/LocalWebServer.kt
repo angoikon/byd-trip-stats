@@ -563,7 +563,7 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
                 else -> {
                     val report = buildTripReport(trip, db.tripStatsDao().getStatsForTrip(trip.id), points)
                     if (format == "json") writeTripJson(out, trip, points, report)
-                    else writeTripEmbeddedHtml(out, readTripViewer(), trip, points, report)
+                    else writeTripEmbeddedHtml(out, readTripViewer(), trip, points, report, unitSystem)
                 }
             }
         }
@@ -595,7 +595,7 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
                 "json" -> writeJourneyJson(out, name, data, loadPoints)
                 "gpx"  -> writeJourneyGpx(out, name, data, unitSystem, loadPoints)
                 "kml"  -> writeJourneyKml(out, name, data, unitSystem, loadPoints)
-                else   -> writeJourneyHtml(out, readTripViewer(), name, data, loadPoints)
+                else   -> writeJourneyHtml(out, readTripViewer(), name, data, unitSystem, loadPoints)
             }
         }
     }
@@ -734,13 +734,15 @@ code{background:#20242d;padding:2px 8px;border-radius:6px;font-size:13px;color:#
      */
     /**
      * The probe the page sends on opening and on coming back, and every minute while it is open:
-     * "ready", plus the car's latest battery reading for the header's battery button. That reading
+     * "ready", the units chosen in the app (every other answer is metric, and the page shows it in
+     * these), plus the car's latest battery reading for the header's battery button. That reading
      * is the newest point of the 48-hour battery history, taken at least once a minute while the
      * app runs, so it follows a charge as it happens; the trips and charges the button used alone
      * show only where the last finished one ended.
      */
     private fun serveStatus(): Response {
         val status = JSONObject().put("ready", true)
+            .put("units", PreferencesManager(context).getCachedUnitSystem().name)
         BatteryVoltageHistoryRepository.getInstance(context).history.value
             .lastOrNull { it.soc > 0.0 || it.socPanel > 0 }
             ?.let { p ->

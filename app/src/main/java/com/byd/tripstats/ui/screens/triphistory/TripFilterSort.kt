@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import com.byd.tripstats.data.local.entity.TagEntity
 import com.byd.tripstats.data.preferences.UnitSystem
 import com.byd.tripstats.data.preferences.consumptionUnit
+import com.byd.tripstats.data.preferences.convertDistance
+import com.byd.tripstats.data.preferences.convertEfficiency
 import com.byd.tripstats.data.preferences.distanceUnit
 import com.byd.tripstats.data.preferences.speedUnit
 import androidx.compose.ui.res.stringResource
@@ -112,16 +114,19 @@ internal fun FilterSheetContent(
     onClear: () -> Unit
 ) {
     var selectedTagIds by remember { mutableStateOf(current.tagIds) }
-    var distMin    by remember { mutableStateOf(current.distanceMin?.toString()    ?: "") }
-    var distMax    by remember { mutableStateOf(current.distanceMax?.toString()    ?: "") }
+    // The filter is kept in km, km/h and kWh/100km like the trips; the fields are in the driver's unit.
+    val distanceFactor = unitSystem.convertDistance(1.0)
+    val consumptionFactor = unitSystem.convertEfficiency(1.0)
+    var distMin    by remember { mutableStateOf(filterText(current.distanceMin, distanceFactor)) }
+    var distMax    by remember { mutableStateOf(filterText(current.distanceMax, distanceFactor)) }
     var durMin     by remember { mutableStateOf(current.durationMin?.toString()    ?: "") }
     var durMax     by remember { mutableStateOf(current.durationMax?.toString()    ?: "") }
-    var consMin    by remember { mutableStateOf(current.consumptionMin?.toString() ?: "") }
-    var consMax    by remember { mutableStateOf(current.consumptionMax?.toString() ?: "") }
+    var consMin    by remember { mutableStateOf(filterText(current.consumptionMin, consumptionFactor)) }
+    var consMax    by remember { mutableStateOf(filterText(current.consumptionMax, consumptionFactor)) }
     var regenMin   by remember { mutableStateOf(current.regenEffMin?.toString()    ?: "") }
     var regenMax   by remember { mutableStateOf(current.regenEffMax?.toString()    ?: "") }
-    var speedMin   by remember { mutableStateOf(current.maxSpeedMin?.toString()    ?: "") }
-    var speedMax   by remember { mutableStateOf(current.maxSpeedMax?.toString()    ?: "") }
+    var speedMin   by remember { mutableStateOf(filterText(current.maxSpeedMin, distanceFactor)) }
+    var speedMax   by remember { mutableStateOf(filterText(current.maxSpeedMax, distanceFactor)) }
 
     Column(
         modifier = Modifier
@@ -169,16 +174,16 @@ internal fun FilterSheetContent(
             Button(
                 onClick = {
                     onApply(TripFilterState(
-                        distanceMin    = distMin.toFloatOrNull(),
-                        distanceMax    = distMax.toFloatOrNull(),
+                        distanceMin    = filterValue(distMin, current.distanceMin, distanceFactor),
+                        distanceMax    = filterValue(distMax, current.distanceMax, distanceFactor),
                         durationMin    = durMin.toFloatOrNull(),
                         durationMax    = durMax.toFloatOrNull(),
-                        consumptionMin = consMin.toFloatOrNull(),
-                        consumptionMax = consMax.toFloatOrNull(),
+                        consumptionMin = filterValue(consMin, current.consumptionMin, consumptionFactor),
+                        consumptionMax = filterValue(consMax, current.consumptionMax, consumptionFactor),
                         regenEffMin    = regenMin.toFloatOrNull(),
                         regenEffMax    = regenMax.toFloatOrNull(),
-                        maxSpeedMin    = speedMin.toFloatOrNull(),
-                        maxSpeedMax    = speedMax.toFloatOrNull(),
+                        maxSpeedMin    = filterValue(speedMin, current.maxSpeedMin, distanceFactor),
+                        maxSpeedMax    = filterValue(speedMax, current.maxSpeedMax, distanceFactor),
                         favouritesOnly = current.favouritesOnly,
                         tagIds         = selectedTagIds
                     ))
@@ -187,6 +192,23 @@ internal fun FilterSheetContent(
             ) { Text(stringResource(R.string.apply)) }
         }
     }
+}
+
+/** A filter limit as its field shows it: [stored] (metric) times [factor], at most one decimal. */
+internal fun filterText(stored: Float?, factor: Double): String {
+    if (stored == null) return ""
+    if (factor == 1.0) return stored.toString()
+    return (Math.round(stored * factor * 10.0) / 10.0).toString()
+}
+
+/**
+ * The metric limit for a field's [text]. An untouched field keeps [stored] as it was, so opening
+ * and applying the filter again doesn't shift the limit by the rounding of [filterText].
+ */
+internal fun filterValue(text: String, stored: Float?, factor: Double): Float? {
+    if (stored != null && text == filterText(stored, factor)) return stored
+    val shown = text.toFloatOrNull() ?: return null
+    return if (factor == 1.0) shown else (shown / factor).toFloat()
 }
 
 @Composable

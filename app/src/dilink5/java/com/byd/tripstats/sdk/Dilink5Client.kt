@@ -364,6 +364,8 @@ class Dilink5Client {
         // these getters are just an initial-value / missed-event backstop. getSportModeState raw ==
         // app canonical (1=Eco/2=Sport/3=Normal/4=Snow); getOutCarTemperature is plain °C.
         reflGetInt(instrumentDev, "getSportModeState")?.let { ds.applyDilink5DriveMode(it) }
+        // The unit of the statistic device's odometer and ranges: 1 = km, 2 = miles (CarDistanceUnit).
+        ds.applyMileageUnit(reflGetInt(instrumentDev, "getMileageUnit"))
         reflGetInt(instrumentDev, "getOutCarTemperature")?.let { ds.applyDilink5AmbientTemp(it) }
         // 12V aux voltage via ota.getBatteryVoltage(0) (arg-indexed; confirmed 13 V).
         reflGetIntArg(otaDev, "getBatteryVoltage", 0)?.let { ds.applyDilink5AuxVoltage(it) }

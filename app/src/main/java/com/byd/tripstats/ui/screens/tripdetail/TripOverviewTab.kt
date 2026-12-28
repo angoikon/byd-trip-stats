@@ -27,6 +27,7 @@ import com.byd.tripstats.data.preferences.UnitSystem
 import com.byd.tripstats.data.preferences.consumptionUnit
 import com.byd.tripstats.data.preferences.convertDistance
 import com.byd.tripstats.data.preferences.convertEfficiency
+import com.byd.tripstats.data.preferences.convertSpeed
 import com.byd.tripstats.data.preferences.distanceUnit
 import com.byd.tripstats.data.preferences.speedUnit
 import com.byd.tripstats.ui.components.tripSocLegsFull
@@ -197,8 +198,8 @@ fun TripOverviewTab(
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = (MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)))
 
-                DetailRow(stringResource(R.string.initial_mileage_label), "${String.format("%.1f", trip.startOdometer)} ${unitSystem.distanceUnit}")
-                DetailRow(stringResource(R.string.final_mileage_label), trip.endOdometer?.let { "${String.format("%.1f", it)} ${unitSystem.distanceUnit}" } ?: "-")
+                DetailRow(stringResource(R.string.initial_mileage_label), "${String.format("%.1f", unitSystem.convertDistance(trip.startOdometer))} ${unitSystem.distanceUnit}")
+                DetailRow(stringResource(R.string.final_mileage_label), trip.endOdometer?.let { "${String.format("%.1f", unitSystem.convertDistance(it))} ${unitSystem.distanceUnit}" } ?: "-")
                 DetailRow(stringResource(R.string.trip_distance_label), trip.distance?.let { "${String.format("%.1f", unitSystem.convertDistance(it))} ${unitSystem.distanceUnit}" } ?: "-")
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = (MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)))
 
@@ -232,8 +233,8 @@ fun TripOverviewTab(
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = (MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)))
 
-                DetailRow(stringResource(R.string.stat_max_speed), "${trip.maxSpeed.toInt()} ${unitSystem.speedUnit}")
-                DetailRow(stringResource(R.string.avg_speed_detail), stats?.avgSpeed?.toInt()?.toString()?.plus(" ${unitSystem.speedUnit}") ?: "-")
+                DetailRow(stringResource(R.string.stat_max_speed), "${unitSystem.convertSpeed(trip.maxSpeed).toInt()} ${unitSystem.speedUnit}")
+                DetailRow(stringResource(R.string.avg_speed_detail), stats?.avgSpeed?.let { "${unitSystem.convertSpeed(it).toInt()} ${unitSystem.speedUnit}" } ?: "-")
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = (MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)))
 
                 DetailRow(stringResource(R.string.max_power_label), "${trip.maxPower.toInt()} kW")

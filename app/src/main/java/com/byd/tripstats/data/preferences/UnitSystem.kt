@@ -5,7 +5,7 @@ enum class UnitSystem { METRIC, IMPERIAL }
 private const val KM_TO_MI = 0.621371
 private const val M_TO_FT = 3.28084
 
-/** Convert a distance calculated/stored in km to the display unit. BMS-sourced range values (electricDrivingRangeKm, projectedRangeKm) already arrive in the car's native unit and must NOT be passed here. */
+/** Convert a distance calculated/stored in km to the display unit. The odometer and the ranges are km too, on every car: a car that counts in miles is converted as it is read (`CarDistanceUnit`). */
 fun UnitSystem.convertDistance(km: Double): Double =
     if (this == UnitSystem.IMPERIAL) km * KM_TO_MI else km
 
@@ -13,7 +13,7 @@ fun UnitSystem.convertDistance(km: Double): Double =
 fun UnitSystem.toKilometers(distanceInDisplayUnit: Double): Double =
     if (this == UnitSystem.IMPERIAL) distanceInDisplayUnit / KM_TO_MI else distanceInDisplayUnit
 
-/** Convert a speed in km/h to the display unit. GPS/SDK speed is always in km/h regardless of market. BMS-sourced odometer is excluded — use only for app-calculated or GPS speeds. */
+/** Convert a speed in km/h to the display unit. GPS/SDK speed is always in km/h whatever unit the car counts distance in. */
 fun UnitSystem.convertSpeed(kmh: Double): Double =
     if (this == UnitSystem.IMPERIAL) kmh * KM_TO_MI else kmh
 

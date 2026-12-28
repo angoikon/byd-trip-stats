@@ -31,6 +31,7 @@ import com.byd.tripstats.R
 import com.byd.tripstats.data.model.VehicleTelemetry
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.preferences.consumptionUnit
+import com.byd.tripstats.data.preferences.convertDistance
 import com.byd.tripstats.data.preferences.convertEfficiency
 import com.byd.tripstats.data.preferences.distanceUnit
 import com.byd.tripstats.ui.theme.AccelerationOrange
@@ -86,7 +87,7 @@ internal fun LifetimeEnergyDialog(
             ) {
                 FigureRow(stringResource(R.string.stat_total_discharge), "%.1f kWh".format(telemetry.totalDischarge))
                 // As the Odometer card shows it.
-                FigureRow(stringResource(R.string.stat_odometer), "%.1f %s".format(telemetry.odometer, unitSystem.distanceUnit))
+                FigureRow(stringResource(R.string.stat_odometer), "%.1f %s".format(unitSystem.convertDistance(telemetry.odometer), unitSystem.distanceUnit))
                 lifetimeAverage?.let { FigureRow(stringResource(R.string.lifetime_avg_label), consumption(it), strong = true) }
                 if (recordedTrips != null && since != null) {
                     FigureRow(stringResource(R.string.trips_avg_since_label, since), consumption(recordedTrips.kwhPer100km), strong = true)

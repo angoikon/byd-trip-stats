@@ -175,4 +175,15 @@ class RangeProjectionChartTest {
             }
         }
     }
+
+    @Test
+    fun `an imperial driver's lines are in miles, consumption left per km`() {
+        val km = listOf(RangeDataPoint(10.0, 80.0, 400, projectedRangeKm = 350.0, projectionWhPerKm = 170.0))
+        val mi = km.inDisplayUnit(com.byd.tripstats.data.preferences.UnitSystem.IMPERIAL).single()
+        assertEquals(6.21, mi.distanceKm, 0.01)
+        assertEquals(249, mi.electricDrivingRangeKm)
+        assertEquals(217.5, mi.projectedRangeKm!!, 0.1)
+        assertEquals(170.0, mi.projectionWhPerKm!!, 0.0)
+        org.junit.Assert.assertSame(km, km.inDisplayUnit(com.byd.tripstats.data.preferences.UnitSystem.METRIC))
+    }
 }

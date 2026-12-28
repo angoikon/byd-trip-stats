@@ -35,8 +35,10 @@ import com.byd.tripstats.R
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.preferences.UnitSystem
 import com.byd.tripstats.data.preferences.consumptionUnit
+import com.byd.tripstats.data.preferences.convertDistance
 import com.byd.tripstats.data.preferences.convertEfficiency
 import com.byd.tripstats.data.preferences.displayLabel
+import com.byd.tripstats.data.preferences.distanceUnit
 import com.byd.tripstats.ui.theme.*
 import com.byd.tripstats.ui.viewmodel.DashboardViewModel
 import kotlinx.serialization.Serializable
@@ -86,7 +88,7 @@ internal fun bmsAtDistances(
     return out
 }
 
-/** The range chart's y axis: [min]..[max] with a gridline every [step], in the car's distance unit. */
+/** The range chart's y axis: [min]..[max] with a gridline every [step], in the driver's distance unit. */
 @Immutable
 internal data class RangeAxis(val min: Double, val max: Double, val step: Double)
 
@@ -215,11 +217,22 @@ data class RangeDataPoint(
     val projectionWhPerKm:      Double?  = null
 )
 
+/** These points with their distance and ranges in the driver's unit; the same list for metric. */
+internal fun List<RangeDataPoint>.inDisplayUnit(unitSystem: UnitSystem): List<RangeDataPoint> =
+    if (unitSystem == UnitSystem.METRIC) this
+    else map {
+        it.copy(
+            distanceKm = unitSystem.convertDistance(it.distanceKm),
+            electricDrivingRangeKm = unitSystem.convertDistance(it.electricDrivingRangeKm.toDouble()).roundToInt(),
+            projectedRangeKm = it.projectedRangeKm?.let(unitSystem::convertDistance)
+        )
+    }
+
 /**
  * Range Projection Chart
  *
- * X-axis : Distance driven during the trip (km)
- * Y-axis : Estimated remaining range (km)
+ * X-axis : Distance driven during the trip (km, or miles for imperial)
+ * Y-axis : Estimated remaining range (likewise)
  *
  * Two curves are drawn:
  *  • Projected range (colored, main) — computed in the ViewModel from the battery's
@@ -254,9 +267,14 @@ fun RangeProjectionChart(
 
         // ViewModel already gates emission to SAMPLE_INTERVAL_KM resolution,
         // so distinctBy is redundant. Keep sortedBy as defensive safety only.
-        val points = remember(dataPoints) {
-            dataPoints.sortedBy { it.distanceKm }
+        // From here on every distance and range is in the driver's unit, so the lines, the axis
+        // and its round gridlines are in miles for a driver who reads miles.
+        val unitSystem = if (useImperial) UnitSystem.IMPERIAL else UnitSystem.METRIC
+        val points = remember(dataPoints, unitSystem) {
+            dataPoints.sortedBy { it.distanceKm }.inDisplayUnit(unitSystem)
         }
+        val liveElectricRange = unitSystem.convertDistance(liveElectricRangeKm.toDouble())
+        val catalogWltp = unitSystem.convertDistance(car.wltpKm.toDouble())
 
         // BMS range at trip start — used as Y-axis scale anchor. Each candidate is
         // guarded against 0 because if the very first stored data point was captured
@@ -267,8 +285,8 @@ fun RangeProjectionChart(
         // earlier magic 400.0 so it tracks the selected car.
         val startBmsRange = (
             points.firstOrNull()?.electricDrivingRangeKm?.toDouble()?.takeIf { it > 0 }
-                ?: liveElectricRangeKm.toDouble().takeIf { it > 0 }
-                ?: (car.wltpKm.toDouble() * (liveSoc / 100.0)).takeIf { it > 0 }
+                ?: liveElectricRange.takeIf { it > 0 }
+                ?: (catalogWltp * (liveSoc / 100.0)).takeIf { it > 0 }
                 ?: 50.0
             ).coerceAtLeast(50.0)
 
@@ -276,9 +294,9 @@ fun RangeProjectionChart(
         // is the EV WLTP. For PHEVs allow the trip-start BMS EV range to raise it if that already
         // reads above WLTP (a fresh/efficient pack can). BEVs use the catalog wltpKm.
         val wltpKm = if (car.isPhev)
-            startBmsRange.coerceAtLeast(car.wltpKm.toDouble()).toInt()
+            startBmsRange.coerceAtLeast(catalogWltp).roundToInt()
         else
-            car.wltpKm
+            catalogWltp.roundToInt()
 
         val maxDistanceKm = points.lastOrNull()?.distanceKm?.coerceAtLeast(1.0) ?: 1.0
 
@@ -334,7 +352,6 @@ fun RangeProjectionChart(
 
         // ── Header ────────────────────────────────────────────────────────────────
         Column(modifier = modifier.fillMaxSize()) {
-            val unitSystem = if (useImperial) UnitSystem.IMPERIAL else UnitSystem.METRIC
             val windowLabel = when (activeRangeModel) {
                 DashboardViewModel.RangeModel.RECENT_DRIVING -> stringResource(
                     R.string.legend_recent_driving,
@@ -364,12 +381,7 @@ fun RangeProjectionChart(
                 // first itself, the capped "Value above WLTP average…" line took the width and
                 // folded the badge into a column that pushed the chart down the Cards tile.
                 Column(modifier = Modifier.weight(1f)) {
-                    // BMS-sourced values (currentBms, currentProjected, deltaKm) already
-                    // arrive in the car's native unit — UK-market BMSes report in miles
-                    // natively, so no conversion is applied here, only the unit label.
-                    // wltpKm is from the catalog which is always metric — convert it.
-                    val distUnit = if (useImperial) "mi" else "km"
-                    val wltpDisplay = if (useImperial) (wltpKm * 0.621371).toInt() else wltpKm.toInt()
+                    val distUnit = unitSystem.distanceUnit
                     if (!isStabilised && activeRangeModel == DashboardViewModel.RangeModel.BASELINE) {
                         Text(
                             text  = stringResource(R.string.proj_bms_low_cold, "${"%.0f".format(currentBms)} $distUnit"),
@@ -378,7 +390,7 @@ fun RangeProjectionChart(
                         )
                     } else if (isSaturated) {
                         Text(
-                            text  = stringResource(R.string.proj_wltp_limit, "$wltpDisplay $distUnit"),
+                            text  = stringResource(R.string.proj_wltp_limit, "$wltpKm $distUnit"),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = textColor.copy(alpha = 0.7f)
                         )
@@ -412,7 +424,7 @@ fun RangeProjectionChart(
                 Column(horizontalAlignment = Alignment.End) {
                     if (isStabilised && !isSaturated && projectedPoints.isNotEmpty()) {
                         val sign = if (beating) "+" else ""
-                        val distUnit = if (useImperial) "mi" else "km"
+                        val distUnit = unitSystem.distanceUnit
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(4.dp))

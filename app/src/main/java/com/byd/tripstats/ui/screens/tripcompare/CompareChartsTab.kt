@@ -22,6 +22,8 @@ import com.byd.tripstats.data.local.entity.TripEntity
 import com.byd.tripstats.data.preferences.SocSource
 import com.byd.tripstats.data.preferences.UnitSystem
 import com.byd.tripstats.data.preferences.consumptionUnit
+import com.byd.tripstats.data.preferences.convertEfficiency
+import com.byd.tripstats.data.preferences.convertSpeed
 import com.byd.tripstats.data.preferences.speedUnit
 
 private enum class CompareChartType(
@@ -94,9 +96,9 @@ internal fun CompareChartsTab(
                         yFloor        = chartType.yFloor,
                         valueSelector = { pt ->
                             when (chartType) {
-                                CompareChartType.SPEED              -> pt.avgSpeed
+                                CompareChartType.SPEED              -> unitSystem.convertSpeed(pt.avgSpeed)
                                 CompareChartType.POWER              -> pt.avgPower
-                                CompareChartType.ENERGY_CONSUMPTION -> pt.avgConsumption
+                                CompareChartType.ENERGY_CONSUMPTION -> unitSystem.convertEfficiency(pt.avgConsumption)
                                 CompareChartType.SOC                -> pt.avgSoc
                                 CompareChartType.ELEVATION          -> pt.avgElevation
                             }

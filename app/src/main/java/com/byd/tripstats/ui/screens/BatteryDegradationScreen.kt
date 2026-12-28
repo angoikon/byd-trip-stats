@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.byd.tripstats.R
 import com.byd.tripstats.data.entitlement.EntitlementManager
+import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.ui.components.BrandNavigationBar
 import com.byd.tripstats.ui.theme.*
 import com.byd.tripstats.ui.viewmodel.DashboardViewModel
@@ -164,6 +165,7 @@ fun BatteryDegradationScreen(
                         df.format(Date(sohExclusion.cutoffMs ?: 0L))
                     )
                     else null,
+                unitSystem = PreferencesManager(context).getCachedUnitSystem(),
                 entries = data.map {
                     BatteryHealthReport.Entry(
                         date = df.format(Date(it.timestamp)),

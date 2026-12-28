@@ -243,9 +243,19 @@ let charts = [];
 // distance instead: each point then carries _x, how far into the journey it is (km), and _d, its drive.
 let xMode = 'time';
 let currentDrives = null;
-const xOf = p => xMode === 'distance' ? p._x : p.timestamp;
+const xOf = p => xMode === 'distance' ? uVal(p._x, 'km') : p.timestamp;
 // The drives' colours on the map and in the drives table.
 const DRIVE_COLORS = ['#4cc9f0', '#b388ff', '#ffb84d', '#90e0a0', '#ff7f50', '#f72585'];
+
+// The file's figures are metric. An HTML export carries the unit chosen in the app
+// (window.__displayUnits), and they are shown in it; a JSON file opened by hand stays metric.
+const imperial = window.__displayUnits === 'IMPERIAL';
+const IMPERIAL = {
+  'km': [0.621371, 'mi'], 'km/h': [0.621371, 'mph'], 'm': [3.28084, 'ft'],
+  'kWh/100km': [1 / 0.621371, 'kWh/100mi'], 'L/100km': [1 / 0.621371, 'L/100mi'],
+};
+const uVal  = (v, unit) => imperial && v != null && IMPERIAL[unit] ? +v * IMPERIAL[unit][0] : v;
+const uName = unit => imperial && IMPERIAL[unit] ? IMPERIAL[unit][1] : unit;
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -379,7 +389,7 @@ function createLineChart(canvas, datasets, yLabel) {
           backgroundColor: '#181b22',
           borderColor: '#262b36',
           borderWidth: 1,
-          callbacks: byDistance ? { title: items => items.length ? `${(+items[0].parsed.x).toFixed(1)} km` : '' } : {}
+          callbacks: byDistance ? { title: items => items.length ? `${(+items[0].parsed.x).toFixed(1)} ${uName('km')}` : '' } : {}
         },
         decimation: { enabled: decimate, algorithm: 'lttb', samples: 2000 }
       },
@@ -389,7 +399,7 @@ function createLineChart(canvas, datasets, yLabel) {
           // From the start to the last reading, not on to the next round figure.
           min: 0,
           max: datasets.reduce((m, d) => d.data.length ? Math.max(m, d.data[d.data.length - 1].x) : m, 0) || undefined,
-          title: { display: true, text: 'km into the trip', color: '#9aa3b2' },
+          title: { display: true, text: `${uName('km')} into the trip`, color: '#9aa3b2' },
           ticks: { color: '#9aa3b2', maxTicksLimit: 10 },
           grid: { color: 'rgba(255,255,255,0.04)' }
         } : {
@@ -420,6 +430,8 @@ function createLineChart(canvas, datasets, yLabel) {
 // and the section is skipped.
 function rNum(v, d = 1, unit = '') {
   if (v == null || !isFinite(+v)) return '—';
+  v = uVal(v, unit);
+  unit = uName(unit);
   // '%' and '°C' hug the number the way the app prints them; real units get a space.
   const sep = (unit === '%' || unit === '°C') ? '' : ' ';
   return (+v).toFixed(d) + (unit ? sep + unit : '');
@@ -517,7 +529,7 @@ function renderReport(rep) {
       rRow('EV distance',  rNum(p.evKm, 1, 'km')),
       rRow('ICE distance', rNum(p.iceKm, 1, 'km')),
       rRow('Fuel used',    rNum(p.fuelLiters, 2, 'L')),
-      rRow('Fuel (ICE km)',   rNum(p.fuelLPer100IceKm, 1, 'L/100km')),
+      rRow(`Fuel (ICE ${uName('km')})`, rNum(p.fuelLPer100IceKm, 1, 'L/100km')),
       rRow('Fuel (combined)', rNum(p.fuelLPer100TotalKm, 1, 'L/100km')),
       rRow('EV consumption',  rNum(p.evKwhPer100EvKm, 2, 'kWh/100km')),
     ], 'Derived from the trip’s fuel and ICE counters.', bar));
@@ -578,19 +590,19 @@ function renderTrip(trip) {
 
   // Summary
   if (trip.tripId != null) summaryEl.appendChild(stat('Trip ID', `#${trip.tripId}`));
-  if (trip.distance != null) summaryEl.appendChild(stat('Distance', trip.distance.toFixed(2), 'km'));
+  if (trip.distance != null) summaryEl.appendChild(stat('Distance', uVal(trip.distance, 'km').toFixed(2), uName('km')));
   // Older exports carry no trip-level odometer — fall back to the data points.
   const odoPoints = points.filter(p => typeof p.odometer === 'number' && p.odometer > 0);
   const startOdo = trip.startOdometer != null ? trip.startOdometer
     : (odoPoints.length ? odoPoints[0].odometer : null);
   const endOdo = trip.endOdometer != null ? trip.endOdometer
     : (odoPoints.length ? odoPoints[odoPoints.length - 1].odometer : null);
-  if (startOdo != null) summaryEl.appendChild(stat('Start odometer', startOdo.toFixed(1), 'km'));
-  if (endOdo != null) summaryEl.appendChild(stat('Finish odometer', endOdo.toFixed(1), 'km'));
+  if (startOdo != null) summaryEl.appendChild(stat('Start odometer', uVal(startOdo, 'km').toFixed(1), uName('km')));
+  if (endOdo != null) summaryEl.appendChild(stat('Finish odometer', uVal(endOdo, 'km').toFixed(1), uName('km')));
   if (trip.duration != null) summaryEl.appendChild(stat('Duration', fmtDuration(trip.duration)));
   if (trip.energyConsumed != null) summaryEl.appendChild(stat('Energy', trip.energyConsumed.toFixed(2), 'kWh'));
-  if (trip.consumption != null) summaryEl.appendChild(stat('Consumption', trip.consumption.toFixed(1), 'kWh/100km'));
-  if (trip.maxSpeed != null) summaryEl.appendChild(stat('Max speed', trip.maxSpeed.toFixed(0), 'km/h'));
+  if (trip.consumption != null) summaryEl.appendChild(stat('Consumption', uVal(trip.consumption, 'kWh/100km').toFixed(1), uName('kWh/100km')));
+  if (trip.maxSpeed != null) summaryEl.appendChild(stat('Max speed', uVal(trip.maxSpeed, 'km/h').toFixed(0), uName('km/h')));
   if (trip.maxPower != null) summaryEl.appendChild(stat('Max power', trip.maxPower.toFixed(0), 'kW'));
   if (trip.startTime) summaryEl.appendChild(stat('Start', fmtDate(trip.startTime)));
 
@@ -673,13 +685,13 @@ function renderJourney(data) {
   const j = data.journey || {};
   if (j.name) summaryEl.appendChild(stat('Trip', esc(j.name)));
   summaryEl.appendChild(stat('Drives', String(drives.length)));
-  if (j.distance != null) summaryEl.appendChild(stat('Distance', (+j.distance).toFixed(1), 'km'));
+  if (j.distance != null) summaryEl.appendChild(stat('Distance', uVal(+j.distance, 'km').toFixed(1), uName('km')));
   if (j.duration != null) summaryEl.appendChild(stat('Driving time', fmtDuration(+j.duration)));
   if (j.energyConsumed != null) summaryEl.appendChild(stat('Energy', (+j.energyConsumed).toFixed(2), 'kWh'));
-  if (j.consumption != null) summaryEl.appendChild(stat('Consumption', (+j.consumption).toFixed(1), 'kWh/100km'));
-  if (j.avgSpeed != null) summaryEl.appendChild(stat('Avg speed', (+j.avgSpeed).toFixed(0), 'km/h'));
+  if (j.consumption != null) summaryEl.appendChild(stat('Consumption', uVal(+j.consumption, 'kWh/100km').toFixed(1), uName('kWh/100km')));
+  if (j.avgSpeed != null) summaryEl.appendChild(stat('Avg speed', uVal(+j.avgSpeed, 'km/h').toFixed(0), uName('km/h')));
   const maxSpeed = drives.reduce((m, d) => Math.max(m, +d.maxSpeed || 0), 0);
-  if (maxSpeed > 0) summaryEl.appendChild(stat('Max speed', maxSpeed.toFixed(0), 'km/h'));
+  if (maxSpeed > 0) summaryEl.appendChild(stat('Max speed', uVal(maxSpeed, 'km/h').toFixed(0), uName('km/h')));
   if (j.startTime) summaryEl.appendChild(stat('From', fmtDate(+j.startTime)));
   summaryEl.appendChild(stat('To', j.endTime ? fmtDate(+j.endTime) : 'Still running'));
 
@@ -703,11 +715,11 @@ function renderDrives(drives) {
     return `<tr>
       <td><span class="swatch" style="background:${color}"></span>${i + 1}</td>
       <td>${d.startTime ? esc(fmtDate(+d.startTime)) : '—'}</td>
-      <td>${num(d.distance, 1)} km</td>
+      <td>${num(uVal(d.distance, 'km'), 1)} ${uName('km')}</td>
       <td>${d.duration != null ? fmtDuration(+d.duration) : '—'}</td>
       <td>${num(d.energyConsumed, 2)} kWh</td>
-      <td>${num(d.consumption, 1)} kWh/100km</td>
-      <td>${num(avg, 0)} km/h</td>
+      <td>${num(uVal(d.consumption, 'kWh/100km'), 1)} ${uName('kWh/100km')}</td>
+      <td>${num(uVal(avg, 'km/h'), 0)} ${uName('km/h')}</td>
       <td>${num(from, dp)} → ${num(to, dp)}%</td>
     </tr>`;
   }).join('');
@@ -717,9 +729,11 @@ function renderDrives(drives) {
 }
 
 function renderSpec(spec, series, nonZero, points) {
+  // The specs name metric units; the title's "(km)" follows the unit shown.
+  const title = spec.title.replace(/\(([^)]+)\)$/, (_, unit) => `(${uName(unit)})`);
   // Custom builder — spec controls its own card contents.
   if (typeof spec.build === 'function') {
-    const wrap = makeChartCard(spec.title, !!spec.fullWidth, spec.wrapClass || '');
+    const wrap = makeChartCard(title, !!spec.fullWidth, spec.wrapClass || '');
     const result = spec.build(wrap, points);
     if (result == null) {
       wrap.closest('.chart-card').remove();
@@ -737,7 +751,8 @@ function renderSpec(spec, series, nonZero, points) {
     .filter(s => !s.requireNonZero || nonZero[s.field])
     .map(s => ({
       label: s.label,
-      data: series[s.field],
+      data: uName(spec.yLabel) === spec.yLabel ? series[s.field]
+        : series[s.field].map(p => ({ x: p.x, y: uVal(p.y, spec.yLabel) })),
       borderColor: s.color,
       backgroundColor: s.fill ? hexToRgba(s.color, 0.1) : 'transparent',
       fill: !!s.fill
@@ -748,9 +763,9 @@ function renderSpec(spec, series, nonZero, points) {
   // Whole-chart skip: if the spec is gated and nothing in it has a non-zero value.
   if (spec.requireNonZero && !spec.series.some(s => nonZero[s.field])) return;
 
-  const wrap = makeChartCard(spec.title, !!spec.fullWidth);
+  const wrap = makeChartCard(title, !!spec.fullWidth);
   const canvas = appendCanvas(wrap);
-  charts.push(createLineChart(canvas, datasets, spec.yLabel));
+  charts.push(createLineChart(canvas, datasets, uName(spec.yLabel)));
 }
 
 function hexToRgba(hex, alpha) {
@@ -804,7 +819,7 @@ function buildRouteMap(wrap, points) {
       if (c.length < 2) continue;
       const d = currentDrives[i] || {};
       const label = `Drive ${i + 1}` + (d.startTime ? ` · ${fmtDate(+d.startTime)}` : '') +
-        (d.distance != null ? ` · ${(+d.distance).toFixed(1)} km` : '');
+        (d.distance != null ? ` · ${uVal(+d.distance, 'km').toFixed(1)} ${uName('km')}` : '');
       L.polyline(c, { color: DRIVE_COLORS[i % DRIVE_COLORS.length], weight: 4, opacity: 0.9 })
         .bindTooltip(esc(label), { sticky: true })
         .addTo(map);
@@ -833,12 +848,12 @@ function buildCumulativeDistance(wrap, points) {
     const dt = (points[i].timestamp - points[i - 1].timestamp) / 1000;
     const v  = ((points[i].speed ?? 0) + (points[i - 1].speed ?? 0)) / 2;
     dist += v * dt / 3600;
-    data.push({ x: points[i].timestamp, y: dist });
+    data.push({ x: points[i].timestamp, y: uVal(dist, 'km') });
   }
   return createLineChart(appendCanvas(wrap), [{
     label: 'Distance', data,
     borderColor: '#90e0a0', backgroundColor: hexToRgba('#90e0a0', 0.1), fill: true
-  }], 'km');
+  }], uName('km'));
 }
 
 function buildCumulativeEnergy(wrap, points) {
@@ -867,7 +882,7 @@ function buildCumulativeEnergy(wrap, points) {
 function buildSpeedPowerScatter(wrap, points) {
   const data = points
     .filter(p => p.speed != null && p.power != null && !(p.speed === 0 && p.power === 0))
-    .map(p => ({ x: p.speed, y: p.power }));
+    .map(p => ({ x: uVal(p.speed, 'km/h'), y: p.power }));
   if (data.length < 5) return null;
   return new Chart(appendCanvas(wrap), {
     type: 'scatter',
@@ -880,7 +895,7 @@ function buildSpeedPowerScatter(wrap, points) {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        x: { title: { display: true, text: 'Speed (km/h)', color: '#9aa3b2' },
+        x: { title: { display: true, text: `Speed (${uName('km/h')})`, color: '#9aa3b2' },
              ticks: { color: '#9aa3b2' }, grid: { color: 'rgba(255,255,255,0.04)' } },
         y: { title: { display: true, text: 'Power (kW)',   color: '#9aa3b2' },
              ticks: { color: '#9aa3b2' }, grid: { color: 'rgba(255,255,255,0.04)' } }

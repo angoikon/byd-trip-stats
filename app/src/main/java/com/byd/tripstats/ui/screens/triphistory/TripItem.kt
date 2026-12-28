@@ -23,6 +23,7 @@ import com.byd.tripstats.data.preferences.SocSource
 import com.byd.tripstats.data.preferences.UnitSystem
 import com.byd.tripstats.data.preferences.convertDistance
 import com.byd.tripstats.data.preferences.convertEfficiency
+import com.byd.tripstats.data.preferences.convertSpeed
 import com.byd.tripstats.data.preferences.distanceUnit
 import com.byd.tripstats.data.preferences.speedUnit
 import com.byd.tripstats.ui.components.RecordIdLabel
@@ -33,6 +34,7 @@ import com.byd.tripstats.R
 import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.ui.theme.*
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalFoundationApi::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -270,14 +272,14 @@ fun TripItem(
                     icon = Icons.Filled.Speed,
                     label = stringResource(R.string.stat_avg_speed),
                     iconTint = BydEcoTealDim,
-                    value = if (avgSpeedKmh != null) "$avgSpeedKmh ${unitSystem.speedUnit}" else "—",
+                    value = if (avgSpeedKmh != null) "${unitSystem.convertSpeed(avgSpeedKmh.toDouble()).roundToInt()} ${unitSystem.speedUnit}" else "—",
                     modifier = Modifier.weight(1f)
                 )
                 TripMetricChip(
                     icon = Icons.AutoMirrored.Filled.TrendingUp,
                     label = stringResource(R.string.stat_max_speed),
                     iconTint = BydErrorRed,
-                    value = "${trip.maxSpeed.toInt()} ${unitSystem.speedUnit}",
+                    value = "${unitSystem.convertSpeed(trip.maxSpeed).toInt()} ${unitSystem.speedUnit}",
                     modifier = Modifier.weight(1f)
                 )
                 TripMetricChip(

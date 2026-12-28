@@ -517,7 +517,12 @@ data class VehicleTelemetrySnapshot(
     val instrumentOutCarTemperature: Int? = null,
     val pm25InCar: Int? = null,
     val pm25OutCar: Int? = null,
+    /** The unit the car counts distance in ([CarDistanceUnit]); null until it names one. The odometer,
+     *  range, trip-counter and EV/ICE fields here are in it; [toTelemetry] gives them in km. */
     val instrumentMileageUnit: Int? = null,
+    /** The odometer in km as the data source settled it ([OdometerInKm]), 0 while unread. Null on a
+     *  snapshot that didn't come from the car: its raw odometer is used. */
+    val odometerKm: Double? = null,
     val instrumentSafetyBeltDriverStatus: Int? = null,
     val instrumentSafetyBeltPassengerStatus: Int? = null,
     val locationLatitude: Double? = null,
@@ -642,6 +647,16 @@ data class VehicleTelemetrySnapshot(
         ?: AaosPlatform.carOnFromIgnitionState(aaosIgnitionState)
         ?: carOnFromBodyworkPowerLevel(bodyworkPowerLevel)?.takeIf { !DiLink5Platform.isDiLink5 }
 
+    /** The odometer as the car counts it, in its own unit; 0 while unread. */
+    // getOdometerDisplay() looks like a display/state code on current Seal firmware
+    // (for example a constant "3"), not a trustworthy mileage value. Only use
+    // the statistic mileage path here.
+    internal fun rawOdometer(): Double =
+        statisticTotalMileageDecimal?.takeIf { it.isFinite() && it > 1000.0 }
+            ?: statisticTotalMileageValue?.toDouble()
+            ?: 0.0
+
+    /** Distances come out in km whatever unit the car counts in ([CarDistanceUnit]). */
     fun toTelemetry(carConfig: CarConfig? = null): VehicleTelemetry {
         val batteryKwh = carConfig?.batteryKwh ?: 0.0
         val fallbackSoh = statisticBatterySoh
@@ -675,14 +690,8 @@ data class VehicleTelemetrySnapshot(
                 val n = carConfig?.cellCount ?: 0
                 if (cellV != null && n > 0) (cellV * n).toInt() else null
             }
-        // getOdometerDisplay() looks like a display/state code on current Seal firmware
-        // (for example a constant "3"), not a trustworthy mileage value. Only use
-        // the statistic mileage path here.
-        val odometerCandidate = statisticTotalMileageDecimal
-            ?.takeIf { it.isFinite() && it > 1000.0 }
-        val odometerValue = odometerCandidate
-            ?: statisticTotalMileageValue?.toDouble()
-            ?: 0.0
+        val odometerValue = odometerKm
+            ?: CarDistanceUnit.toKm(rawOdometer(), instrumentMileageUnit)
         val currentDatetime = Instant.now().toString()
         val derivedCarOn = effectiveCarOn() ?: 0
 
@@ -803,7 +812,7 @@ data class VehicleTelemetrySnapshot(
             // Derive HV from live cell voltage × cell count if Battery Device is silent
             batteryTotalVoltage = inferredPackVoltage ?: 0,
             batteryTotalCurrent = batteryTotalCurrent,
-            electricDrivingRangeKm = statisticElecDrivingRangeValue ?: 0,
+            electricDrivingRangeKm = CarDistanceUnit.toKm(statisticElecDrivingRangeValue ?: 0, instrumentMileageUnit),
             // Prefer the direct power-state source when it exists; keep MCU status as a fallback only.
             carOn = derivedCarOn,
             tyrePressureLF = tyrePressureLFPsi,
@@ -818,25 +827,28 @@ data class VehicleTelemetrySnapshot(
             carLocked = carLocked ?: 0,
             anyDoorOpened = anyDoorOpened ?: 0,
             fuelPercentage = statisticFuelPercentageValue ?: 0,
-            fuelDrivingRangeKm = statisticFuelDrivingRangeValue ?: 0,
+            fuelDrivingRangeKm = CarDistanceUnit.toKm(statisticFuelDrivingRangeValue ?: 0, instrumentMileageUnit),
             // PHEV fuel/engine data (null when in pure EV mode or not available)
             avgFuelConsumption = statisticAvgFuelConsumption,
             instantFuelConsumption = statisticInstantFuelCon,
             totalFuelConsumption = statisticTotalFuelConValue,
-            evMileageKm = statisticEvMileageValue,
-            iceMileageKm = statisticHevMileageValue,
+            evMileageKm = statisticEvMileageValue?.let { CarDistanceUnit.toKm(it, instrumentMileageUnit) },
+            iceMileageKm = statisticHevMileageValue?.let { CarDistanceUnit.toKm(it, instrumentMileageUnit) },
             engineCoolantTemp = statisticWaterTemperature,
             batteryRemainPowerEV = powerBatteryRemainPowerEV,
             speedAccelerateDeepness = speedAccelerateDeepness,
             speedBrakeDeepness = speedBrakeDeepness,
             gearboxBrakePedalState = gearboxBrakePedalState,
             averageSpeed = instrumentAverageSpeed,
-            currentJourneyDriveMileage = instrumentCurrentJourneyDriveMileage,
+            currentJourneyDriveMileage = instrumentCurrentJourneyDriveMileage
+                ?.let { CarDistanceUnit.toKm(it, instrumentMileageUnit) },
             currentJourneyDriveTime = instrumentCurrentJourneyDriveTime,
             turnSignalFlashState = turnSignalFlashState,
             turnSignalLeft = turnSignalLeft,
             turnSignalRight = turnSignalRight,
-            instrumentLast50KmPowerConsume = instrumentLast50KmPowerConsume,
+            // Per 100 of the car's own unit: 32.3 on a UK Seal averaging 21 kWh/100 km.
+            instrumentLast50KmPowerConsume = instrumentLast50KmPowerConsume
+                ?.let { it / CarDistanceUnit.kmPerCount(instrumentMileageUnit) },
             instrumentOutCarTemperature = instrumentOutCarTemperature,
             cabinTemperature = cabinTemperature,
             instrumentMileageUnit = instrumentMileageUnit,
@@ -1233,7 +1245,7 @@ class BydVehicleDataSource(context: Context) {
     private val _tyreTempRF = MutableStateFlow<Int?>(null)
     private val _tyreTempLR = MutableStateFlow<Int?>(null)
     private val _tyreTempRR = MutableStateFlow<Int?>(null)
-    private val _vehicleSnapshot = MutableStateFlow(VehicleTelemetrySnapshot())
+    private val _vehicleSnapshot = MutableStateFlow(VehicleTelemetrySnapshot(odometerKm = 0.0))
     // PM2.5 debounce: only publish to snapshot when the same value is seen
     // on two consecutive polls. This suppresses single-cycle oscillation
     // (e.g. sensor alternating 18/22 every second) while still reflecting
@@ -1297,6 +1309,32 @@ class BydVehicleDataSource(context: Context) {
     // is the BMS reading, never a copy of the panel. See acceptDirectBmsSoc.
     @Volatile private var bmsSocReadsDecimal =
         runCatching { statCache.getBoolean(KEY_BMS_SOC_DECIMAL, false) }.getOrDefault(false)
+    // The unit this car counts distance in, remembered from the last time it named one so a restart
+    // converts from its first reading. See CarDistanceUnit and OdometerInKm.
+    private val distanceUnitPrefs: SharedPreferences by lazy {
+        appContext.getSharedPreferences("car_distance_unit", Context.MODE_PRIVATE)
+    }
+    @Volatile private var carDistanceUnit: Int? =
+        CarDistanceUnit.known(runCatching { distanceUnitPrefs.getInt("unit", 0) }.getOrNull())
+    private val odometerInKm = OdometerInKm(
+        startedAtMs = SystemClock.elapsedRealtime(),
+        waitForUnit = !runCatching { distanceUnitPrefs.getBoolean("names_no_unit", false) }.getOrDefault(false),
+        onNoUnit = {
+            DiagLog.event(appContext, TAG, "📏 the car names no distance unit — taken as km")
+            runCatching { distanceUnitPrefs.edit().putBoolean("names_no_unit", true).apply() }
+        },
+    )
+
+    /** The car naming the unit it counts distance in, from `getMileageUnit()` on either platform. */
+    fun applyMileageUnit(raw: Int?) {
+        val unit = CarDistanceUnit.known(raw) ?: return
+        if (unit == carDistanceUnit) return
+        DiagLog.event(appContext, TAG, "📏 the car counts distance in " +
+            (if (unit == CarDistanceUnit.MILES) "miles" else "km") + " (was ${carDistanceUnit ?: "not known"})")
+        carDistanceUnit = unit
+        runCatching { distanceUnitPrefs.edit().putInt("unit", unit).apply() }
+        publishSnapshot()
+    }
     private var lastChargingPowerCandidateElapsedMs: Long = 0L
     private var lastPackChargingPowerElapsedMs: Long = 0L
     private var lastChargingDiagMs: Long = 0L
@@ -5398,7 +5436,7 @@ class BydVehicleDataSource(context: Context) {
             if (!DiLink5Platform.isDiLink5) {
                 outCarTemp?.let { _vehicleSnapshot.value = _vehicleSnapshot.value.copy(instrumentOutCarTemperature = it) }
             }
-            mileageUnit?.let { _vehicleSnapshot.value = _vehicleSnapshot.value.copy(instrumentMileageUnit = it) }
+            applyMileageUnit(mileageUnit)
             safetyBeltDriver?.let { _vehicleSnapshot.value = _vehicleSnapshot.value.copy(instrumentSafetyBeltDriverStatus = it) }
             safetyBeltPassenger?.let { _vehicleSnapshot.value = _vehicleSnapshot.value.copy(instrumentSafetyBeltPassengerStatus = it) }
             cabinTemp?.let { _vehicleSnapshot.value = _vehicleSnapshot.value.copy(cabinTemperature = it) }
@@ -6457,6 +6495,7 @@ class BydVehicleDataSource(context: Context) {
 
     private fun publishSnapshotNow() {
         val nowElapsedMs = SystemClock.elapsedRealtime()
+        val distanceUnit = carDistanceUnit
         val keepPhevDiagnostics = recordPhevDiagnostics
         val recentPackPower = hasFreshPackChargingPower(nowElapsedMs)
         val recentDirectPower = hasFreshDirectChargingPower(nowElapsedMs)
@@ -6589,7 +6628,8 @@ class BydVehicleDataSource(context: Context) {
             instrumentOutCarTemperature = _vehicleSnapshot.value.instrumentOutCarTemperature,
             pm25InCar = _vehicleSnapshot.value.pm25InCar,
             pm25OutCar = _vehicleSnapshot.value.pm25OutCar,
-            instrumentMileageUnit = _vehicleSnapshot.value.instrumentMileageUnit,
+            instrumentMileageUnit = distanceUnit,
+            odometerKm = odometerInKm.read(_vehicleSnapshot.value.rawOdometer(), distanceUnit, nowElapsedMs),
             instrumentSafetyBeltDriverStatus = _vehicleSnapshot.value.instrumentSafetyBeltDriverStatus,
             instrumentSafetyBeltPassengerStatus = _vehicleSnapshot.value.instrumentSafetyBeltPassengerStatus,
             locationLatitude = _vehicleSnapshot.value.locationLatitude,

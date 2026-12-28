@@ -251,13 +251,14 @@ internal suspend fun writeJourneyJson(
 
 /**
  * The trip viewer with the journey inside it, as a single trip's HTML export embeds its trip
- * ([buildTripEmbeddedHtml]): double-click it and every drive opens on one map.
+ * ([buildTripEmbeddedHtml]): double-click it and every drive opens on one map, in [unitSystem].
  */
 internal suspend fun writeJourneyHtml(
     out: Appendable,
     viewerTemplate: String,
     name: String,
     data: JourneyExportData,
+    unitSystem: UnitSystem,
     loadPoints: suspend (tripId: Long) -> List<TripDataPointEntity>,
 ) {
     val headEnd = viewerTemplate.indexOf("</head>")
@@ -266,6 +267,7 @@ internal suspend fun writeJourneyHtml(
     out.append("<script>window.__embeddedTrip = ")
     writeJourneyJson(out, name, data, loadPoints)
     out.append(";</script>\n")
+    writeViewerUnits(out, unitSystem)
     out.append(viewerTemplate, headEnd, viewerTemplate.length)
 }
 

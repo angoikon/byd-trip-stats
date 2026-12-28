@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.byd.tripstats.R
+import com.byd.tripstats.data.preferences.convertDistance
 import com.byd.tripstats.ui.components.OpensChevron
 import com.byd.tripstats.data.config.Drivetrain
 import com.byd.tripstats.data.model.VehicleTelemetry
@@ -272,7 +273,7 @@ fun VehicleStats(
         TyreEntry.takeIf { !dashboardIconsEnabled },
         StatEntry(
             title    = stringResource(R.string.stat_odometer),
-            value    = "${String.format("%.1f", telemetry.odometer)} $distanceUnit",
+            value    = "${String.format("%.1f", unitSystem.convertDistance(telemetry.odometer))} $distanceUnit",
             icon     = Icons.Filled.Speed,
             color    = MaterialTheme.colorScheme.primary,
             weight   = 0.75f

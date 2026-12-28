@@ -982,16 +982,16 @@ span.star { cursor: default; }
           </div>
         </div>
         <div class="card filter-panel" id="trip-filters" hidden>
-          <div class="filter-row"><span class="frl">Distance (km)</span>
+          <div class="filter-row"><span class="frl">Distance (<span data-unit="km">km</span>)</span>
             <input type="number" inputmode="decimal" placeholder="min" oninput="setFilter('trip','distMin',this.value)">
             <input type="number" inputmode="decimal" placeholder="max" oninput="setFilter('trip','distMax',this.value)"></div>
           <div class="filter-row"><span class="frl">Duration (min)</span>
             <input type="number" inputmode="decimal" placeholder="min" oninput="setFilter('trip','durMin',this.value)">
             <input type="number" inputmode="decimal" placeholder="max" oninput="setFilter('trip','durMax',this.value)"></div>
-          <div class="filter-row"><span class="frl">Avg speed (km/h)</span>
+          <div class="filter-row"><span class="frl">Avg speed (<span data-unit="km/h">km/h</span>)</span>
             <input type="number" inputmode="decimal" placeholder="min" oninput="setFilter('trip','spdMin',this.value)">
             <input type="number" inputmode="decimal" placeholder="max" oninput="setFilter('trip','spdMax',this.value)"></div>
-          <div class="filter-row"><span class="frl">Efficiency (kWh/100km)</span>
+          <div class="filter-row"><span class="frl">Efficiency (<span data-unit="kWh/100km">kWh/100km</span>)</span>
             <input type="number" inputmode="decimal" placeholder="min" oninput="setFilter('trip','effMin',this.value)">
             <input type="number" inputmode="decimal" placeholder="max" oninput="setFilter('trip','effMax',this.value)"></div>
           <button class="filter-clear" onclick="clearFilters('trip')">Clear filters</button>
@@ -1943,6 +1943,37 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const nf    = (v, d = 1) => (+v).toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 const nu    = (num, unit) => `<span class="n">${num}</span><span class="u">${unit}</span>`;
 const DASH  = '<span class="dash">—</span>';
+
+// Distances, speeds and consumptions arrive metric, from the car's app and from a backup alike, and
+// are shown in the unit chosen in the app. That comes with /api/status and is remembered, so the last
+// known car and a backup opened later follow it too.
+const UNITS_KEY = 'bydUnits';
+const IMPERIAL = {
+  'km': [0.621371, 'mi'], 'km/h': [0.621371, 'mph'], 'm': [3.28084, 'ft'],
+  'kWh/100km': [1 / 0.621371, 'kWh/100mi'], 'L/100km': [1 / 0.621371, 'L/100mi'],
+};
+let imperial = lsGet(UNITS_KEY) === 'IMPERIAL';
+/** A figure held in the metric [unit], in the unit shown; and that unit's name. */
+const uVal  = (v, unit) => imperial && v != null && IMPERIAL[unit] ? +v * IMPERIAL[unit][0] : v;
+const uName = unit => imperial && IMPERIAL[unit] ? IMPERIAL[unit][1] : unit;
+
+/** The unit names written in the page itself: the filter labels. */
+function labelUnits() {
+  document.querySelectorAll('[data-unit]').forEach(el => { el.textContent = uName(el.dataset.unit); });
+}
+/** Takes the app's units ("METRIC" / "IMPERIAL") and shows the open view again if they changed. */
+function setUnits(units) {
+  if (units !== 'METRIC' && units !== 'IMPERIAL') return;   // a car app from before it said
+  lsSet(UNITS_KEY, units);
+  if (imperial === (units === 'IMPERIAL')) return;
+  imperial = units === 'IMPERIAL';
+  labelUnits();
+  if (currentView === 'trips')   renderList('trip');
+  if (currentView === 'car')     renderCar();
+  if (currentView === 'journey') renderJourney(currentJourneySlot, false);
+  if ((currentView === 'trip' || currentView === 'charge') && detailItem) showView(currentView, detailItem.x.id);
+}
+
 const plural = (n, one, many) => `${n.toLocaleString(LOCALE)} ${n === 1 ? one : many}`;
 
 function fmtDate(ms) {
@@ -2186,10 +2217,10 @@ const KIND = {
     list: () => store.trips, fetch: fetchTrips, view: 'trips', detail: 'trip',
     sortKeys: { date: t => t.start, dist: t => t.dist, dur: t => t.durMs, avgSpd: t => t.avgSpd, eff: t => t.eff, energy: t => t.energy },
     match: (t, f) =>
-      inRange(t.dist,          f.distMin, f.distMax) &&
+      inRange(uVal(t.dist, 'km'),     f.distMin, f.distMax) &&
       inRange(t.durMs / 60000, f.durMin,  f.durMax)  &&
-      inRange(t.avgSpd,        f.spdMin,  f.spdMax)  &&
-      inRange(t.eff,           f.effMin,  f.effMax),
+      inRange(uVal(t.avgSpd, 'km/h'), f.spdMin,  f.spdMax)  &&
+      inRange(uVal(t.eff, 'kWh/100km'), f.effMin,  f.effMax),
   },
   charge: {
     list: () => store.charges, fetch: fetchCharges, view: 'charges', detail: 'charge',
@@ -2397,7 +2428,7 @@ function fillBuckets(bks, items, value) {
 
 function labelBuckets(bks, r, kind) {
   const n = bks.length;
-  const unit = kind === 'trip' ? 'km' : 'kWh';
+  const metric = kind === 'trip' ? 'km' : 'kWh', unit = uName(metric);
   const noun = kind === 'trip' ? ['trip', 'trips'] : ['session', 'sessions'];
   const step = n <= 8 ? 1 : n <= 16 ? 2 : n <= 36 ? 3 : 6;
   bks.forEach((b, i) => {
@@ -2420,7 +2451,7 @@ function labelBuckets(bks, r, kind) {
       if (fromEnd % step === 0) label = monthShort(b.from) + (d.getMonth() === 0 || i < step ? ` ’${String(d.getFullYear()).slice(2)}` : '');
     }
     b.label = label;
-    b.tip = `${when} · ${nf(b.value, 1)} ${unit} · ${plural(b.count, ...noun)}`;
+    b.tip = `${when} · ${nf(uVal(b.value, metric), 1)} ${unit} · ${plural(b.count, ...noun)}`;
   });
 }
 
@@ -2464,13 +2495,13 @@ function renderPeriodCard(kind, items, r) {
   if (isTrip) {
     const dist = items.reduce((a, t) => a + t.dist, 0);
     const energy = items.reduce((a, t) => a + t.energy, 0);
-    eyebrow = 'Distance'; hero = nf(dist, 1); unit = 'km';
+    eyebrow = 'Distance'; hero = nf(uVal(dist, 'km'), 1); unit = uName('km');
     subD = items.length ? `${fmtDur(shownMs)} behind the wheel` : 'No driving';
     subM = items.length ? `${fmtDur(shownMs)} driving` : '';
     const eff = weightedEff(items);
-    kpis = [[nf(energy, 1), 'kWh used'], [eff > 0 ? nf(eff, 1) : '—', 'kWh/100km'], [items.length.toLocaleString(LOCALE), items.length === 1 ? 'trip' : 'trips']];
+    kpis = [[nf(energy, 1), 'kWh used'], [eff > 0 ? nf(uVal(eff, 'kWh/100km'), 1) : '—', uName('kWh/100km')], [items.length.toLocaleString(LOCALE), items.length === 1 ? 'trip' : 'trips']];
     chartTitle = unitOf === 'hour' ? 'Distance by hour' : `${per} distance`;
-    perDay = unitOf === 'hour' ? '' : `${nf(dist / r.days, 1)} km/day avg`;
+    perDay = unitOf === 'hour' ? '' : `${nf(uVal(dist / r.days, 'km'), 1)} ${uName('km')}/day avg`;
   } else {
     const kwh = items.reduce((a, s) => a + s.kwh, 0);
     const hours = durMs / 3_600_000;
@@ -2535,7 +2566,7 @@ function starHtml(kind, x) {
 function effHtml(eff, avg) {
   if (!(eff > 0)) return DASH;
   const w = avg > 0 ? Math.max(4, effPos(eff, avg)) : 50;
-  return `<span class="eff ${effClass(eff, avg)}"><span class="eff-val">${nf(eff, 1)}</span><span class="eff-unit">kWh/100km</span><span class="eff-bar"><i style="width:${w.toFixed(0)}%"></i></span></span>`;
+  return `<span class="eff ${effClass(eff, avg)}"><span class="eff-val">${nf(uVal(eff, 'kWh/100km'), 1)}</span><span class="eff-unit">${uName('kWh/100km')}</span><span class="eff-bar"><i style="width:${w.toFixed(0)}%"></i></span></span>`;
 }
 
 /** "61% → 55%" with a strip under it: the level kept, and the part used (or added) in colour. */
@@ -2575,11 +2606,11 @@ function rowOpen(kind, x, label) {
 }
 
 function tripRowHtml(t, avg, flat) {
-  return rowOpen('trip', t, `${fmtShortDay(t.start)} ${fmtTime(t.start)}, ${nf(t.dist, 1)} km`) + `
+  return rowOpen('trip', t, `${fmtShortDay(t.start)} ${fmtTime(t.start)}, ${nf(uVal(t.dist, 'km'), 1)} ${uName('km')}`) + `
     ${timeCell(t, flat, t.manual ? '<span class="tag">Manual</span>' : '')}
-    <div class="c c-dist">${nu(nf(t.dist, 1), 'km')}</div>
+    <div class="c c-dist">${nu(nf(uVal(t.dist, 'km'), 1), uName('km'))}</div>
     <div class="c c-dur">${fmtDur(t.durMs)}${t.chargeMs > 0 ? `<span class="dur-on">${fmtDur(t.carOnMs)} car on</span>` : ''}</div>
-    <div class="c c-spd">${t.avgSpd > 0 ? nu(Math.round(t.avgSpd), 'km/h') : DASH}</div>
+    <div class="c c-spd">${t.avgSpd > 0 ? nu(Math.round(uVal(t.avgSpd, 'km/h')), uName('km/h')) : DASH}</div>
     <div class="c c-eff">${effHtml(t.eff, avg)}</div>
     <div class="c c-energy">${t.energy > 0 ? nu(nf(t.energy, 2), 'kWh') : DASH}</div>
     <div class="c c-batt">${(() => {
@@ -2613,7 +2644,7 @@ function groupSum(kind, items) {
     const dur = shownDurMs(items);
     const on = items.reduce((a, x) => a + (x.carOnMs > 0 ? Math.floor(x.carOnMs / 60000) * 60000 : 0), 0);
     const time = dur > 0 ? ` · ${fmtDur(dur)}${on > dur ? ` (${fmtDur(on)} car on)` : ''}` : '';
-    return `${plural(items.length, 'trip', 'trips')} · ${nf(dist, 1)} km${time}<span class="kwh"> · ${nf(kwh, 1)} kWh</span>`;
+    return `${plural(items.length, 'trip', 'trips')} · ${nf(uVal(dist, 'km'), 1)} ${uName('km')}${time}<span class="kwh"> · ${nf(kwh, 1)} kWh</span>`;
   }
   return `${plural(items.length, 'session', 'sessions')} · +${nf(items.reduce((a, s) => a + s.kwh, 0), 1)} kWh`;
 }
@@ -2631,7 +2662,7 @@ function renderSub(kind) {
   const lead = `<span class="d-only">${liveMode ? 'All time' : 'Backup'} · </span>`;
   if (kind === 'trip') {
     const km = all.reduce((a, t) => a + t.dist, 0), kwh = all.reduce((a, t) => a + t.energy, 0);
-    $('trip-sub').innerHTML = `${lead}<strong>${all.length.toLocaleString(LOCALE)}</strong> trips · <strong>${Math.round(km).toLocaleString(LOCALE)}</strong> km · <strong>${Math.round(kwh).toLocaleString(LOCALE)}</strong> kWh`;
+    $('trip-sub').innerHTML = `${lead}<strong>${all.length.toLocaleString(LOCALE)}</strong> trips · <strong>${Math.round(uVal(km, 'km')).toLocaleString(LOCALE)}</strong> ${uName('km')} · <strong>${Math.round(kwh).toLocaleString(LOCALE)}</strong> kWh`;
   } else {
     const kwh = all.reduce((a, s) => a + s.kwh, 0);
     $('charge-sub').innerHTML = `${lead}<strong>${all.length.toLocaleString(LOCALE)}</strong> sessions · <strong>${Math.round(kwh).toLocaleString(LOCALE)}</strong> kWh added`;
@@ -2672,7 +2703,7 @@ function renderList(kind) {
   if (kind === 'trip') {
     $('trip-legend').innerHTML = avg > 0
       ? `<span><span class="dot good"></span>Better than avg</span><span><span class="dot warn"></span>Above avg</span>` +
-        `<span>${ui.period === '1' || (r.custom && r.days === 1) ? '7-day avg' : 'Avg'} <strong>${nf(avg, 1)}</strong> kWh/100km</span>`
+        `<span>${ui.period === '1' || (r.custom && r.days === 1) ? '7-day avg' : 'Avg'} <strong>${nf(uVal(avg, 'kWh/100km'), 1)}</strong> ${uName('kWh/100km')}</span>`
       : '';
   }
 
@@ -2900,8 +2931,8 @@ function tripPanelHtml(t, avg, page = false) {
       <div class="p-title">${fmtLongDate(t.start)}</div>
       <div class="p-time">${timeRange(t)}</div></div>${starHtml('trip', t)}</div>`;
   const sub = [fmtDur(t.durMs), t.chargeMs > 0 ? `${fmtDur(t.carOnMs)} with the car on` : '',
-               t.avgSpd > 0 ? `${Math.round(t.avgSpd)} km/h average` : ''].filter(Boolean).join(' · ');
-  const hero = `<div class="p-hero"${page ? ' style="margin-top:0"' : ''}><div class="hero hero-md"><span class="v">${nf(t.dist, 1)}</span><span class="u">km</span></div>
+               t.avgSpd > 0 ? `${Math.round(uVal(t.avgSpd, 'km/h'))} ${uName('km/h')} average` : ''].filter(Boolean).join(' · ');
+  const hero = `<div class="p-hero"${page ? ' style="margin-top:0"' : ''}><div class="hero hero-md"><span class="v">${nf(uVal(t.dist, 'km'), 1)}</span><span class="u">${uName('km')}</span></div>
     <div class="hero-sub">${sub}${t.manual ? ' · manual trip' : ''}</div></div>`;
 
   let eff = '';
@@ -2912,11 +2943,11 @@ function tripPanelHtml(t, avg, page = false) {
       note = p < 2 ? `About the same as ${than}`
                    : `${p}% ${d > 0 ? 'more' : 'less'} energy than ${than}`;
       gauge = `<div class="gauge" aria-hidden="true"><div class="gauge-track"></div><div class="gauge-tick"></div>
-        <div class="gauge-avg">avg ${nf(avg, 1)}</div>
+        <div class="gauge-avg">avg ${nf(uVal(avg, 'kWh/100km'), 1)}</div>
         <div class="gauge-dot ${cls}" style="left:${clamp(effPos(t.eff, avg), 2, 98).toFixed(1)}%"></div></div>`;
     }
     eff = `<div class="p-sec"><div class="p-row"><span class="l">Efficiency</span>
-      <span class="v ${cls}">${nf(t.eff, 1)}<span class="u">kWh/100km</span></span></div>
+      <span class="v ${cls}">${nf(uVal(t.eff, 'kWh/100km'), 1)}<span class="u">${uName('kWh/100km')}</span></span></div>
       ${gauge}${note ? `<div class="p-note">${note}</div>` : ''}</div>`;
   }
 
@@ -2947,8 +2978,8 @@ function tripPanelHtml(t, avg, page = false) {
   }
 
   const odo = `<div class="p-sec odo-grid">
-    <div><div class="l">Odometer start</div><div class="v">${t.odoStart ? nf(t.odoStart, 1) + ' km' : '—'}</div></div>
-    <div><div class="l">Odometer end</div><div class="v">${t.odoEnd ? nf(t.odoEnd, 1) + ' km' : '—'}</div></div></div>`;
+    <div><div class="l">Odometer start</div><div class="v">${t.odoStart ? nf(uVal(t.odoStart, 'km'), 1) + ' ' + uName('km') : '—'}</div></div>
+    <div><div class="l">Odometer end</div><div class="v">${t.odoEnd ? nf(uVal(t.odoEnd, 'km'), 1) + ' ' + uName('km') : '—'}</div></div></div>`;
   const open = page ? '' : `<button class="btn p-open" onclick="navigate('trip', ${t.id})">Open trip — map &amp; charts${icon('right')}</button>`;
   return head + hero + eff + batt + odo + open;
 }
@@ -2976,7 +3007,7 @@ function chargePanelHtml(s, page = false) {
     ? `${nf(s.tempStart, 1)}°C${s.tempEnd != null ? ` → ${nf(s.tempEnd, 1)}°C` : ''}` : '—';
   const more = `<div class="p-sec odo-grid">
     <div><div class="l">Battery temp</div><div class="v">${temp}</div></div>
-    <div><div class="l">Odometer</div><div class="v">${s.odo ? nf(s.odo, 1) + ' km' : '—'}</div></div></div>`;
+    <div><div class="l">Odometer</div><div class="v">${s.odo ? nf(uVal(s.odo, 'km'), 1) + ' ' + uName('km') : '—'}</div></div></div>`;
   const open = page ? '' : `<button class="btn p-open" onclick="navigate('charge', ${s.id})">Open session — chart${icon('right')}</button>`;
   return head + hero + power + batt + more + open;
 }
@@ -2998,6 +3029,7 @@ function renderSide(kind, x) {
 
 /** Takes the battery reading that comes with /api/status (absent from a car without one yet). */
 function noteStatus(j) {
+  setUnits(j?.units);
   const b = j?.battery;
   const soc = b ? (+b.socPanel > 0 ? +b.socPanel : +b.soc) : 0;   // the panel's figure first, as the lists
   liveBatt = liveMode && b && soc > 0 && +b.t > 0 ? { t: +b.t, soc, charging: !!b.charging } : null;
@@ -3034,13 +3066,13 @@ function updateBattChip() {
   const soc = Math.round(best.soc);
   $('batt-ico').innerHTML = battIcon(soc, best.what === 'live' && best.charging);
   $('batt-soc').textContent = soc + '%';
-  $('batt-odo').textContent = odo > 0 ? `${Math.round(odo).toLocaleString(LOCALE)} km` : '';
+  $('batt-odo').textContent = odo > 0 ? `${Math.round(uVal(odo, 'km')).toLocaleString(LOCALE)} ${uName('km')}` : '';
   chip.querySelector('.vsep').hidden = !(odo > 0);
   chip.disabled = !liveMode;
   const what = (best.what === 'live'
       ? `${soc}%${best.charging ? ', charging' : ''}, the car's latest reading, ${fmtDate(best.t)}`
       : `${soc}% at the end of the last ${best.what}, ${fmtDate(best.t)}`) +
-               (odo > 0 ? ` · odometer ${nf(odo, 1)} km` : '');
+               (odo > 0 ? ` · odometer ${nf(uVal(odo, 'km'), 1)} ${uName('km')}` : '');
   chip.title = what + (liveMode ? '\nOpens the 48-hour HV / 12V battery chart' : '');
   chip.setAttribute('aria-label', liveMode ? `Battery history. ${what}` : what);
   chip.hidden = false;
@@ -3322,7 +3354,7 @@ function renderCar() {
   let html = `<div class="p-head"><div><div class="eyebrow">Battery</div></div>${chip}</div>`;
   if (soc) {
     const pct = soc.v;
-    const sub = [R.range ? `${nf(R.range.v, 0)} km range` : '', panel ? 'as the car shows it' : 'BMS'].filter(Boolean).join(' · ');
+    const sub = [R.range ? `${nf(uVal(R.range.v, 'km'), 0)} ${uName('km')} range` : '', panel ? 'as the car shows it' : 'BMS'].filter(Boolean).join(' · ');
     html += `<div class="p-hero"><div class="hero hero-md"><span class="v">${nf(pct, panel || pct % 1 === 0 ? 0 : 1)}</span><span class="u">%</span>${stale(soc)}</div>
       <div class="hero-sub">${sub}</div></div>
       <div class="level${pct <= 20 ? ' low' : ''}" aria-hidden="true"><i style="width:${clamp(pct, 0, 100)}%"></i></div>`;
@@ -3332,7 +3364,7 @@ function renderCar() {
   const row = (label, value, r) => value ? `<div class="p-row"><span class="l">${label}</span><span class="v">${value}${stale(r)}</span></div>` : '';
   const battRows = [
     charging && c.charging.kw > 0 ? row('Charging power', `${nf(c.charging.kw, 1)}<span class="u">kW</span>`) : '',
-    R.fuel ? row('Fuel', `${nf(R.fuel.v, 0)}<span class="u">%</span>${R.fuelRange ? ` · ${nf(R.fuelRange.v, 0)}<span class="u">km</span>` : ''}`, R.fuel) : '',
+    R.fuel ? row('Fuel', `${nf(R.fuel.v, 0)}<span class="u">%</span>${R.fuelRange ? ` · ${nf(uVal(R.fuelRange.v, 'km'), 0)}<span class="u">${uName('km')}</span>` : ''}`, R.fuel) : '',
     R.v12 ? row('12 V battery', `${nf(R.v12.v, 2)}<span class="u">V</span>`, R.v12) : '',
     R.batteryTemp ? row('Battery temperature', `${nf(R.batteryTemp.v, 0)}<span class="u">°C</span>` +
       (R.cellTempMin && R.cellTempMax && Math.round(R.cellTempMin.v) !== Math.round(R.cellTempMax.v)
@@ -3371,7 +3403,7 @@ function renderCar() {
   // ── Odometer ──
   if (R.odometer || R.totalDischarge) {
     html += `<div class="p-sec odo-grid">
-      <div><div class="l">Odometer</div><div class="v">${R.odometer ? nf(R.odometer.v, 0) + ' km' : '—'}</div></div>
+      <div><div class="l">Odometer</div><div class="v">${R.odometer ? nf(uVal(R.odometer.v, 'km'), 0) + ' ' + uName('km') : '—'}</div></div>
       <div><div class="l">Total discharge</div><div class="v">${R.totalDischarge ? nf(R.totalDischarge.v, 0) + ' kWh' : '—'}</div></div></div>`;
   }
   status.innerHTML = html;
@@ -3432,17 +3464,17 @@ function journeyCardHtml(j, page = false) {
       <div class="p-time">${journeyRuleText(j)}</div></div>${chip}</div>`;
   const sub = [plural(T.drives || 0, 'drive', 'drives'),
                T.drivingMs > 0 ? `${fmtDur(T.drivingMs)} driving` : '',
-               T.avgSpeedKmh > 0 ? `${Math.round(T.avgSpeedKmh)} km/h average` : ''].filter(Boolean).join(' · ');
-  const hero = `<div class="p-hero"${page ? ' style="margin-top:0"' : ''}><div class="hero hero-md"><span class="v">${nf(T.distanceKm || 0, 1)}</span><span class="u">km</span></div>
+               T.avgSpeedKmh > 0 ? `${Math.round(uVal(T.avgSpeedKmh, 'km/h'))} ${uName('km/h')} average` : ''].filter(Boolean).join(' · ');
+  const hero = `<div class="p-hero"${page ? ' style="margin-top:0"' : ''}><div class="hero hero-md"><span class="v">${nf(uVal(T.distanceKm || 0, 'km'), 1)}</span><span class="u">${uName('km')}</span></div>
     <div class="hero-sub">${sub}</div></div>`;
   const rows = `<div class="p-sec">
-    <div class="p-row"><span class="l">Consumption</span><span class="v">${T.consumption != null ? `${nf(T.consumption, 1)}<span class="u">kWh/100km</span>` : '—'}</span></div>
+    <div class="p-row"><span class="l">Consumption</span><span class="v">${T.consumption != null ? `${nf(uVal(T.consumption, 'kWh/100km'), 1)}<span class="u">${uName('kWh/100km')}</span>` : '—'}</span></div>
     <div class="p-row"><span class="l">Energy used</span><span class="v">${nf(T.energyKwh || 0, 1)}<span class="u">kWh</span></span></div>${
     T.cost != null ? `
     <div class="p-row"><span class="l">Estimated cost</span><span class="v">${money(T.cost, j.currencySymbol)}${
       T.unpricedDrives > 0 ? `<span class="u">+ ${plural(T.unpricedDrives, 'drive', 'drives')} unpriced</span>` : ''}</span></div>` : ''}</div>`;
   const under = j.underWay
-    ? `<div class="p-note">A drive is under way${j.underWay.distanceKm != null ? `, ${nf(j.underWay.distanceKm, 1)} km so far` : ''}. It joins these figures once it ends.</div>`
+    ? `<div class="p-note">A drive is under way${j.underWay.distanceKm != null ? `, ${nf(uVal(j.underWay.distanceKm, 'km'), 1)} ${uName('km')} so far` : ''}. It joins these figures once it ends.</div>`
     : '';
   const open = page || !(T.drives > 0) ? ''
     : `<button class="btn p-open" onclick="navigate('journey', ${j.slot})">Open — map &amp; drives${icon('right')}</button>`;
@@ -3477,8 +3509,8 @@ function renderJourney(slot, withMap) {
   $('journey-card').innerHTML = journeyCardHtml(j, true);
   const drives = j.drives || [];
   $('journey-drives').innerHTML = drives.length ? drives.map((d, i) => {
-    const fig = [`${nf(d.distanceKm, 1)} km`, fmtDur(d.drivingMs),
-                 d.consumption != null ? `${nf(d.consumption, 1)} kWh/100km` : '',
+    const fig = [`${nf(uVal(d.distanceKm, 'km'), 1)} ${uName('km')}`, fmtDur(d.drivingMs),
+                 d.consumption != null ? `${nf(uVal(d.consumption, 'kWh/100km'), 1)} ${uName('kWh/100km')}` : '',
                  d.cost != null ? money(d.cost, j.currencySymbol) : ''].filter(Boolean).join(' · ');
     return `<button class="drive-row" onclick="navigate('trip', ${d.id})">
       <span class="dot" style="background:${DRIVE_COLOURS[i % DRIVE_COLOURS.length]}"></span>
@@ -3687,6 +3719,8 @@ function tryParse(s) { try { return s ? JSON.parse(s) : null; } catch { return n
 // rows but not the physics/PHEV analyses, so the section stays empty there.
 function rNum(v, d = 1, unit = '') {
   if (v == null || !isFinite(+v)) return '—';
+  v = uVal(v, unit);   // the report is metric
+  unit = uName(unit);
   // '%' and '°C' hug the number the way the app prints them; real units get a space.
   const sep = (unit === '%' || unit === '°C') ? '' : ' ';
   return (+v).toFixed(d) + (unit ? sep + unit : '');
@@ -3787,7 +3821,7 @@ function renderTripReport(rep) {
       rRow('EV distance',   rNum(p.evKm, 1, 'km')),
       rRow('ICE distance',  rNum(p.iceKm, 1, 'km')),
       rRow('Fuel used',     rNum(p.fuelLiters, 2, 'L')),
-      rRow('Fuel (ICE km)',      rNum(p.fuelLPer100IceKm, 1, 'L/100km')),
+      rRow(`Fuel (ICE ${uName('km')})`, rNum(p.fuelLPer100IceKm, 1, 'L/100km')),
       rRow('Fuel (combined)',    rNum(p.fuelLPer100TotalKm, 1, 'L/100km')),
       rRow('EV consumption',     rNum(p.evKwhPer100EvKm, 2, 'kWh/100km')),
     ], 'Derived from the trip’s fuel and ICE counters.', bar));
@@ -3973,10 +4007,10 @@ function renderTripCharts(pts) {
   // 1. Speed Profile
   mkChart('chart-speed', {
     type: 'line',
-    data: { datasets: [{ label: 'Speed (km/h)', data: d.map(p => ({ x: +p.timestamp, y: +p.speed || 0 })),
+    data: { datasets: [{ label: `Speed (${uName('km/h')})`, data: d.map(p => ({ x: +p.timestamp, y: uVal(+p.speed || 0, 'km/h') })),
       borderColor: C.azure, borderWidth: 1.5, pointRadius: 0, tension: 0.3, fill: false }] },
     options: { responsive: true, maintainAspectRatio: false, animation: false,
-      plugins: pluginBase, scales: { x: xAxis, y: yAxisLeft('km/h', C.azure) } }
+      plugins: pluginBase, scales: { x: xAxis, y: yAxisLeft(uName('km/h'), C.azure) } }
   });
 
   // 2. Motor RPM (skip if no data — not all BYD models expose motor RPM)
@@ -4045,11 +4079,11 @@ function renderTripCharts(pts) {
     liveMode ? 'Elevation profile' : 'Elevation profile (GPS height, not above sea level)';
   mkChart('chart-altitude', {
     type: 'line',
-    data: { datasets: [{ label: 'Altitude (m)', data: d.map(p => ({ x: +p.timestamp, y: +p.altitude || 0 })),
+    data: { datasets: [{ label: `Altitude (${uName('m')})`, data: d.map(p => ({ x: +p.timestamp, y: uVal(+p.altitude || 0, 'm') })),
       borderColor: C.orange, borderWidth: 1.5, pointRadius: 0, tension: 0.3,
       fill: 'origin', backgroundColor: 'rgba(255,152,0,0.08)' }] },
     options: { responsive: true, maintainAspectRatio: false, animation: false,
-      plugins: pluginBase, scales: { x: xAxis, y: yAxisLeft('m', C.orange) } }
+      plugins: pluginBase, scales: { x: xAxis, y: yAxisLeft(uName('m'), C.orange) } }
   });
 
   // 7. Battery Voltage — HV bus (left axis) + cell min/max (right axis)
@@ -4098,7 +4132,7 @@ function renderTripCharts(pts) {
   const WINDOW = 5, CLAMP = 120;
   const drivePts = d.filter(p => +p.speed >= 5);
   if (drivePts.length >= 5) {
-    const raw = drivePts.map(p => Math.max(-CLAMP, Math.min(CLAMP, +p.power / +p.speed * 100)));
+    const raw = drivePts.map(p => uVal(Math.max(-CLAMP, Math.min(CLAMP, +p.power / +p.speed * 100)), 'kWh/100km'));
     const avg = raw.map((_, i) => {
       const s = Math.max(0, i - Math.floor(WINDOW/2));
       const e = Math.min(raw.length, i + Math.floor(WINDOW/2) + 1);
@@ -4113,7 +4147,7 @@ function renderTripCharts(pts) {
           borderColor: C.azure, borderWidth: 2, pointRadius: 0, tension: 0.3, fill: false },
       ]},
       options: { responsive: true, maintainAspectRatio: false, animation: false,
-        plugins: pluginBase, scales: { x: xAxis, y: yAxisLeft('kWh/100km', C.azure) } }
+        plugins: pluginBase, scales: { x: xAxis, y: yAxisLeft(uName('kWh/100km'), C.azure) } }
     });
   } else {
     emptyChart('chart-instant', 'Not enough driving data');
@@ -4206,6 +4240,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
+labelUnits();
 probeCar();
 </script>
 </body>

@@ -45,6 +45,7 @@ class LiveProjectionCache private constructor(context: Context) {
     private data class Snapshot(val tripId: Long, val points: List<RangeDataPoint>)
 
     private val file = File(context.filesDir, FILE_NAME)
+        .also { File(context.filesDir, OLD_FILE_NAME).delete() }
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val ioScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
@@ -119,7 +120,9 @@ class LiveProjectionCache private constructor(context: Context) {
 
     companion object {
         private const val TAG = "LiveProjectionCache"
-        private const val FILE_NAME = "live_projection_cache.json"
+        private const val FILE_NAME = "live_projection_cache_km.json"
+        /** Before 2.22.0: distances in the car's own unit, miles on a UK car. */
+        private const val OLD_FILE_NAME = "live_projection_cache.json"
         private const val FLUSH_INTERVAL_MS = 15_000L
 
         @Volatile private var INSTANCE: LiveProjectionCache? = null

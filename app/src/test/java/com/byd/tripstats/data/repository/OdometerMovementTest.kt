@@ -60,6 +60,21 @@ class OdometerMovementTest {
         assertEquals(10702.0, start(10702.0, 10702.5, di5 = false), 0.0)
     }
 
+    // ── A car that counts in miles: the same whole numbers, 1.609 km apart ──
+
+    private fun mi(count: Double) = count * 1.609344
+
+    @Test fun `the post-boot whole mile giving way to the decimal is not a drive`() {
+        assertFalse(TripRepository.odometerShowsMovement(mi(10702.0), mi(10702.9), true, mileageUnit = 2))
+        assertTrue(TripRepository.odometerShowsMovement(mi(10702.0), mi(10703.0), true, mileageUnit = 2))
+        assertTrue(TripRepository.odometerShowsMovement(mi(10702.5), mi(10702.6), true, mileageUnit = 2))
+    }
+
+    @Test fun `a trip opened on the post-boot whole mile starts where the car parked`() {
+        assertEquals(mi(10702.9), TripRepository.anchoredStartOdometer(mi(10702.0), mi(10702.9), true, mileageUnit = 2), 0.0)
+        assertEquals(mi(10702.6), TripRepository.anchoredStartOdometer(mi(10702.6), mi(10702.9), true, mileageUnit = 2), 0.0)
+    }
+
     @Test fun `no reading, or no step, is never a drive`() {
         assertFalse(moved(0.0, 14355.0))            // the car coming online
         assertFalse(moved(10702.5, 10702.5))

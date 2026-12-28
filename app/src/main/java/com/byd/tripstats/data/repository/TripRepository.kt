@@ -22,6 +22,7 @@ import com.byd.tripstats.data.notify.VehicleEvents
 import com.byd.tripstats.data.preferences.DEFAULT_CAR_OFF_TIMEOUT_MINUTES
 import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.sdk.AaosPlatform
+import com.byd.tripstats.sdk.CarDistanceUnit
 import com.byd.tripstats.sdk.DiLink5Platform
 import com.byd.tripstats.sdk.isPlausibleTotalDischargeKwh
 import com.byd.tripstats.util.DiagLog
@@ -218,7 +219,9 @@ sealed class MergeResult {
 
 private enum class TripState { IDLE, ACTIVE }
 
-private const val KEY_LAST_TELEMETRY_JSON = "last_telemetry_json"
+private const val KEY_LAST_TELEMETRY_JSON = "last_telemetry_json_km"
+/** The key before distances were kept in km on cars that count in miles; read once after updating. */
+private const val KEY_LAST_TELEMETRY_JSON_CAR_UNIT = "last_telemetry_json"
 
 /**
  * The one [TripRepository.doEndTrip] reason that is not a live close: the trip is finalised on
@@ -1696,7 +1699,9 @@ class TripRepository private constructor(context: Context) {
         // counter on DiLink-5), so it only ever adjusts the plain current reading.
         val startOdometer = (telemetry.odometer - journeyKm).coerceAtLeast(0.0).let { raw ->
             if (journeyKm > 0.0 || !DiLink5Platform.isDiLink5) raw
-            else anchoredStartOdometer(raw, runCatching { tripDao.getLastEndOdometer() }.getOrNull(), true)
+            else anchoredStartOdometer(
+                raw, runCatching { tripDao.getLastEndOdometer() }.getOrNull(), true, telemetry.instrumentMileageUnit
+            )
         }
         val backdateMs = if (journeyKm > 0.0) {
             journeyTimeMin
@@ -2182,7 +2187,9 @@ class TripRepository private constructor(context: Context) {
         // Nor is the whole-number reading being replaced by the decimal one (see
         // odometerShowsMovement).
         val movedByOdometer = previousTelemetry != null &&
-            odometerShowsMovement(previousTelemetry.odometer, t.odometer, DiLink5Platform.isDiLink5)
+            odometerShowsMovement(
+                previousTelemetry.odometer, t.odometer, DiLink5Platform.isDiLink5, t.instrumentMileageUnit
+            )
         val effectiveSpeed = maxOf(t.speed, t.locationGpsSpeed ?: 0.0)
         val drivetrainAlive = t.engineSpeedFront > 0 ||
             t.engineSpeedRear > 0 ||
@@ -2716,10 +2723,13 @@ class TripRepository private constructor(context: Context) {
     }
 
     private fun restoreCachedTelemetry() {
-        val cachedJson = telemetryCachePrefs.getString(KEY_LAST_TELEMETRY_JSON, null) ?: return
+        val inKm = telemetryCachePrefs.getString(KEY_LAST_TELEMETRY_JSON, null)
+        val cachedJson = inKm ?: telemetryCachePrefs.getString(KEY_LAST_TELEMETRY_JSON_CAR_UNIT, null) ?: return
         runCatching {
             telemetryJson.decodeFromString(VehicleTelemetry.serializer(), cachedJson)
         }.onSuccess { cached ->
+            // Saved by an older version, in miles: the first real reading would look like a drive.
+            if (inKm == null && cached.instrumentMileageUnit == CarDistanceUnit.MILES) return
             _latestTelemetry.value = cached
             Log.d(TAG, "Restored cached telemetry snapshot for faster startup")
         }.onFailure { error ->
@@ -2731,6 +2741,7 @@ class TripRepository private constructor(context: Context) {
         runCatching {
             telemetryCachePrefs.edit()
                 .putString(KEY_LAST_TELEMETRY_JSON, telemetryJson.encodeToString(telemetry))
+                .remove(KEY_LAST_TELEMETRY_JSON_CAR_UNIT)
                 .apply()
         }.onFailure { error ->
             Log.w(TAG, "Failed to cache latest telemetry snapshot", error)
@@ -3198,11 +3209,18 @@ class TripRepository private constructor(context: Context) {
          * 10702.0, then 10702.5, and that half kilometre opened a 0 km trip after the boot (trip 44,
          * 2026-10-14; trip 40 started the same way). So on DiLink-5 a rise from a whole number to
          * within the next kilometre isn't movement. A real drive still opens its trip from speed
-         * and gear, and the odometer counts again from its next step.
+         * and gear, and the odometer counts again from its next step. Whole in the unit the car
+         * counts in ([mileageUnit]): 10702 miles is 17223.2 km.
          */
-        internal fun odometerShowsMovement(previousKm: Double, currentKm: Double, isDiLink5: Boolean): Boolean {
+        internal fun odometerShowsMovement(
+            previousKm: Double,
+            currentKm: Double,
+            isDiLink5: Boolean,
+            mileageUnit: Int? = null,
+        ): Boolean {
             if (previousKm <= 0.0 || currentKm <= previousKm + 0.01) return false
-            if (isDiLink5 && previousKm == kotlin.math.floor(previousKm) && currentKm < previousKm + 1.0) return false
+            if (isDiLink5 && CarDistanceUnit.isWholeCount(previousKm, mileageUnit) &&
+                currentKm < previousKm + CarDistanceUnit.kmPerCount(mileageUnit)) return false
             return true
         }
 
@@ -3216,10 +3234,15 @@ class TripRepository private constructor(context: Context) {
          * instead. Anything else — DiLink-3, a decimal reading, no previous trip, a previous end
          * outside that kilometre — keeps [startKm].
          */
-        internal fun anchoredStartOdometer(startKm: Double, lastEndKm: Double?, isDiLink5: Boolean): Double {
+        internal fun anchoredStartOdometer(
+            startKm: Double,
+            lastEndKm: Double?,
+            isDiLink5: Boolean,
+            mileageUnit: Int? = null,
+        ): Double {
             if (!isDiLink5 || lastEndKm == null || startKm <= 0.0) return startKm
-            if (startKm != kotlin.math.floor(startKm)) return startKm
-            return if (lastEndKm > startKm && lastEndKm < startKm + 1.0) lastEndKm else startKm
+            if (!CarDistanceUnit.isWholeCount(startKm, mileageUnit)) return startKm
+            return if (lastEndKm > startKm && lastEndKm < startKm + CarDistanceUnit.kmPerCount(mileageUnit)) lastEndKm else startKm
         }
 
         /**

@@ -87,8 +87,9 @@ internal fun DirectBydTelemetryCard(
                 )
                 SettingsDetailRow(
                     "Trip",
-                    "avg=${snapshot.instrumentAverageSpeed?.let { "%.1f km/h".format(it) } ?: "n/a"}, " +
-                        "journey=${snapshot.instrumentCurrentJourneyDriveMileage?.let { "%.1f km".format(it) } ?: "n/a"}, " +
+                    // The cluster's own figures, in the unit the car counts in.
+                    "avg=${snapshot.instrumentAverageSpeed?.let { "%.1f".format(it) } ?: "n/a"}, " +
+                        "journey=${snapshot.instrumentCurrentJourneyDriveMileage?.let { "%.1f".format(it) } ?: "n/a"}, " +
                         "time=${snapshot.instrumentCurrentJourneyDriveTime?.let { "%.1f".format(it) } ?: "n/a"}"
                 )
                 HorizontalDivider()

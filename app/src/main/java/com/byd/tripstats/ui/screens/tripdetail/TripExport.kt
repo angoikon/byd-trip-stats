@@ -6,6 +6,7 @@ import com.byd.tripstats.data.analysis.TripCharges
 import com.byd.tripstats.data.backup.TelegramManager
 import com.byd.tripstats.data.local.entity.TripDataPointEntity
 import com.byd.tripstats.data.local.entity.TripEntity
+import com.byd.tripstats.data.preferences.PreferencesManager
 import com.byd.tripstats.data.preferences.SocSource
 import com.byd.tripstats.data.preferences.UnitSystem
 import com.byd.tripstats.data.preferences.consumptionUnit
@@ -266,13 +267,15 @@ fun buildTripEmbeddedHtml(
     val viewerTemplate = context.assets.open("trip-viewer.html")
         .bufferedReader(Charsets.UTF_8)
         .use { it.readText() }
-    return buildString { writeTripEmbeddedHtml(this, viewerTemplate, trip, dataPoints, report) }
+    val unitSystem = PreferencesManager(context).getCachedUnitSystem()
+    return buildString { writeTripEmbeddedHtml(this, viewerTemplate, trip, dataPoints, report, unitSystem) }
 }
 
 /**
  * The trip viewer with the trip inside it, before its `</head>`, written as it goes: the web
  * companion's Export streams it to a file, where a whole copy, and a copy of that with `</`
- * escaped, ran a 48 MB heap out of memory on a 3 MB trip.
+ * escaped, ran a 48 MB heap out of memory on a 3 MB trip. The trip stays metric, as in the JSON
+ * export; the viewer shows it in [unitSystem].
  */
 fun writeTripEmbeddedHtml(
     out: Appendable,
@@ -280,6 +283,7 @@ fun writeTripEmbeddedHtml(
     trip: TripEntity,
     dataPoints: List<TripDataPointEntity>,
     report: org.json.JSONObject? = null,
+    unitSystem: UnitSystem = UnitSystem.METRIC,
 ) {
     val headEnd = viewerTemplate.indexOf("</head>")
     if (headEnd < 0) throw java.io.IOException("The trip viewer has no </head>")
@@ -287,7 +291,14 @@ fun writeTripEmbeddedHtml(
     out.append("<script>window.__embeddedTrip = ")
     writeTripJson(ScriptSafeAppendable(out), trip, dataPoints, report)
     out.append(";</script>\n")
+    writeViewerUnits(out, unitSystem)
     out.append(viewerTemplate, headEnd, viewerTemplate.length)
+}
+
+/** Tells the trip viewer which unit to show its (metric) figures in; metric needs no telling. */
+internal fun writeViewerUnits(out: Appendable, unitSystem: UnitSystem) {
+    if (unitSystem == UnitSystem.METRIC) return
+    out.append("<script>window.__displayUnits = \"").append(unitSystem.name).append("\";</script>\n")
 }
 
 /**

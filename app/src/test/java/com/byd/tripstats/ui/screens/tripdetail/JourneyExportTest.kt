@@ -158,10 +158,17 @@ class JourneyExportTest {
     fun `the HTML is the viewer with the journey inside its head`() = runBlocking {
         val template = "<html><head><title>v</title></head><body>viewer</body></html>"
         val out = StringBuilder()
-        writeJourneyHtml(out, template, "Trip 1", data) { emptyList() }
+        writeJourneyHtml(out, template, "Trip 1", data, UnitSystem.METRIC) { emptyList() }
         val html = out.toString()
         assertTrue(html.startsWith("<html><head><title>v</title><script>window.__embeddedTrip = {"))
         assertTrue(html.endsWith(";</script>\n</head><body>viewer</body></html>"))
+        // An imperial driver's file tells the viewer so; the figures in it stay metric.
+        val imperial = StringBuilder()
+        writeJourneyHtml(imperial, template, "Trip 1", data, UnitSystem.IMPERIAL) { emptyList() }
+        assertEquals(
+            html.replace("</head>", "<script>window.__displayUnits = \"IMPERIAL\";</script>\n</head>"),
+            imperial.toString()
+        )
         val embedded = html.substringAfter("window.__embeddedTrip = ").substringBefore(";</script>")
         assertEquals(2, JSONObject(embedded).getJSONArray("drives").length())
     }

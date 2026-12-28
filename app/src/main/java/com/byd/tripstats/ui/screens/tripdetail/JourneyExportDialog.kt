@@ -126,7 +126,7 @@ fun JourneyExportDialog(
         val template = withContext(Dispatchers.IO) {
             appContext.assets.open("trip-viewer.html").bufferedReader(Charsets.UTF_8).use { it.readText() }
         }
-        writeJourneyHtml(writer, template, name, d, loadPoints)
+        writeJourneyHtml(writer, template, name, d, unitSystem, loadPoints)
     }
     val writeGpx: suspend (Writer, JourneyExportData) -> Unit = { writer, d -> writeJourneyGpx(writer, name, d, unitSystem, loadPoints) }
     val writeKml: suspend (Writer, JourneyExportData) -> Unit = { writer, d -> writeJourneyKml(writer, name, d, unitSystem, loadPoints) }

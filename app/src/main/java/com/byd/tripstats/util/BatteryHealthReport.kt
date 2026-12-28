@@ -14,6 +14,9 @@ import java.io.OutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.byd.tripstats.data.preferences.UnitSystem
+import com.byd.tripstats.data.preferences.convertDistance
+import com.byd.tripstats.data.preferences.distanceUnit
 
 /**
  * Generates a **battery health report** — as HTML or as a native PDF — and saves it to
@@ -48,6 +51,7 @@ object BatteryHealthReport {
         val tripsAnalyzed: Int,
         val warrantyNote: String,
         val exclusionNote: String? = null,
+        val unitSystem: UnitSystem = UnitSystem.METRIC,
         val entries: List<Entry>
     )
 
@@ -118,6 +122,9 @@ object BatteryHealthReport {
 
     private const val PAGE_W = 595   // A4 @ 72 dpi, points
     private const val PAGE_H = 842
+
+    private fun odometerText(e: Entry, unitSystem: UnitSystem): String =
+        "%,.0f %s".format(unitSystem.convertDistance(e.odometerKm), unitSystem.distanceUnit)
 
     private fun renderPdf(d: Data): PdfDocument {
         val doc = PdfDocument()
@@ -234,7 +241,7 @@ object BatteryHealthReport {
             }
             y += pCell.fontSpacing
             canvas.drawText(e.date, colDate, y, pCell)
-            canvas.drawText("%,.0f km".format(e.odometerKm), colOdo, y, pCell)
+            canvas.drawText(odometerText(e, d.unitSystem), colOdo, y, pCell)
             canvas.drawText("%.1f%%".format(e.soh), colSoh, y, pCell)
         }
 
@@ -280,7 +287,7 @@ object BatteryHealthReport {
         val generated = SimpleDateFormat("dd MMM yyyy HH:mm", Locale.getDefault()).format(Date())
         val battery = d.batteryKwh?.let { "%.1f kWh".format(it) } ?: "—"
         val rows = d.entries.joinToString("\n") { e ->
-            "<tr><td>${esc(e.date)}</td><td>${"%,.0f".format(e.odometerKm)} km</td>" +
+            "<tr><td>${esc(e.date)}</td><td>${odometerText(e, d.unitSystem)}</td>" +
                 "<td>${"%.1f".format(e.soh)}%</td></tr>"
         }
         return """<!DOCTYPE html>
