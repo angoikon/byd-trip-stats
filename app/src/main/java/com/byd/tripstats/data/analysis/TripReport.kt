@@ -122,8 +122,11 @@ object TripReport {
         put("overview", buildOverview(trip, stats, blendedRate, currencySymbol, chargeStops))
         val drivePoints = if (chargeStops.isEmpty()) dataPoints
             else dataPoints.filterNot { p -> chargeStops.any { p.timestamp in it.startTime..it.endTime } }
-        // On a PHEV the forces are broken down only for an all-electric trip, which the PHEV analysis tells.
-        val phev = if (carConfig?.isPhev == true) PhevTripAnalysis.analyze(drivePoints, trip.energyConsumed) else null
+        // Keep all points for cumulative PHEV counters. Exclude known charging intervals
+        // only from the EV segment energy estimate; physics still uses drivePoints.
+        val phev = if (carConfig?.isPhev == true) {
+            PhevTripAnalysis.analyze(dataPoints, trip.energyConsumed, chargeStops.map { it.startTime..it.endTime })
+        } else null
         calculateTripEnergyBreakdown(drivePoints, carConfig, trip.energyConsumed, phevTrip = phev)
             ?.let { put("energyBreakdown", buildEnergyBreakdown(it)) }
         phev?.let { put("phev", buildPhev(it)) }
@@ -264,5 +267,7 @@ object TripReport {
         putNum("fuelLPer100IceKm",    p.fuelLPer100IceKm)
         putNum("fuelLPer100TotalKm",  p.fuelLPer100TotalKm)
         putNum("evKwhPer100EvKm",     p.evKwhPer100EvKm)
+        put("distanceEstimated",      p.distanceEstimated)
+        put("evEnergyPartial",       p.evEnergyPartial)
     }
 }

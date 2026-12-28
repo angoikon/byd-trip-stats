@@ -295,7 +295,8 @@ class TripEnergyBreakdownTest {
 
     private fun phevTrip(iceKm: Double, fuelLiters: Double) = PhevTripBreakdown(
         totalKm = 10.0, iceKm = iceKm, evKm = 10.0 - iceKm, evSharePct = (10.0 - iceKm) * 10.0,
-        fuelLiters = fuelLiters, fuelLPer100IceKm = null, fuelLPer100TotalKm = null, evKwhPer100EvKm = null
+        fuelLiters = fuelLiters, fuelLPer100IceKm = null, fuelLPer100TotalKm = null, evKwhPer100EvKm = null,
+        allElectricEvidence = iceKm == 0.0 && fuelLiters == 0.0
     )
 
     @Test
@@ -331,6 +332,16 @@ class TripEnergyBreakdownTest {
 
         assertTrue(b.excludedAsHybrid)
         assertFalse(b.hasPhysicsBreakdown)
+    }
+
+    @Test
+    fun unknownPhevDistanceOrFuelCannotProveAllElectricTrip() {
+        val base = phevTrip(iceKm = 0.0, fuelLiters = 0.0)
+        listOf(base.copy(iceKm = null, evKm = null, evSharePct = null), base.copy(fuelLiters = null), base.copy(allElectricEvidence = false)).forEach { trip ->
+            val b = calculateTripEnergyBreakdown(drive(100.0, 110.0, 120.0), phev, phevTrip = trip)!!
+            assertTrue(b.excludedAsHybrid)
+            assertFalse(b.hasPhysicsBreakdown)
+        }
     }
 
     @Test
