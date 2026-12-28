@@ -235,7 +235,7 @@ class DashboardViewModelProjectionTest {
         assertTrue(DashboardViewModel.historyApplies(seal))
         assertTrue(DashboardViewModel.historyApplies(null))
         // A PHEV without a measured reserve too.
-        val phev = com.byd.tripstats.data.config.CarCatalog.allCars.first { it.isPhev && it.phevEvReserveSocPct == null }
+        val phev = com.byd.tripstats.data.config.CarCatalog.BYD_SEAL_U_DM_I.copy(phevEvReserveSocPct = null)
         assertTrue(DashboardViewModel.historyApplies(phev))
     }
 

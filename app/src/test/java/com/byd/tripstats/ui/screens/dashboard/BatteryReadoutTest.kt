@@ -12,7 +12,7 @@ class BatteryReadoutTest {
 
     private val shark = CarCatalog.BYD_SHARK_6_AWD                 // PHEV, 29.58 kWh, 25 % EV reserve
     private val sealion7 = CarCatalog.BYD_SEALION_7_DESIGN         // BEV, 82.5 kWh
-    private val phevNoReserve = CarCatalog.allCars.first { it.isPhev && it.phevEvReserveSocPct == null }
+    private val phevNoReserve = CarCatalog.BYD_SEAL_U_DM_I.copy(phevEvReserveSocPct = null)
 
     @Test fun `a sane reading is shown as it is`() {
         assertEquals(30.0, remainingKwhForTile(30.0, 37.0, sealion7)!!, 0.0)

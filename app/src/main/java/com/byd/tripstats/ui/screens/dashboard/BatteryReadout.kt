@@ -47,14 +47,10 @@ fun remainingKwhForTile(
     socPercent: Double,
     car: com.byd.tripstats.data.config.CarConfig?,
 ): Double? {
-    val pack = car?.batteryKwh
-    val plausible = rawKwh?.takeIf { it.isFinite() && it > 0.0 }
-        ?.takeIf { pack == null || it <= pack * 1.05 }
-        ?.takeIf { car?.isPhev != true || socPercent < 10.0 || kotlin.math.abs(it - socPercent) >= 5.0 }
-    if (plausible != null) return plausible
-    val reserve = car?.phevEvReserveSocPct
-    if (car?.isPhev == true && pack != null && reserve != null && socPercent > 0.0) {
-        return pack * ((socPercent - reserve) / 100.0).coerceAtLeast(0.0)
+    val usable = car?.let { if (it.isPhev) it.phevUsableBatteryKwh ?: it.batteryKwh else it.batteryKwh }
+    com.byd.tripstats.data.config.BatteryEnergyPolicy.validRemainingKwh(rawKwh, socPercent, usable, car?.isPhev == true)?.let { return it }
+    if (car?.isPhev == true && usable != null) {
+        return com.byd.tripstats.data.config.BatteryEnergyPolicy.reserveEnergyKwh(usable, car.batteryKwh, socPercent, car.phevEvReserveSocPct)
     }
     return null
 }

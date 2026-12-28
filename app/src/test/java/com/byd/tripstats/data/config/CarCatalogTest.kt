@@ -102,8 +102,8 @@ class CarCatalogTest {
         assertEquals(Drivetrain.FWD, CarCatalog.BYD_SEAL_U_DESIGN.drivetrain)
     }
 
-    @Test fun `catalog contains all 49 expected cars`() {
-        assertEquals(49, CarCatalog.allCars.size)
+    @Test fun `catalog contains all 52 expected cars`() {
+        assertEquals(52, CarCatalog.allCars.size)
     }
 
     /** The EVO breaks the Atto 3 family's FWD pattern — Design is RWD, Excellence is dual-motor AWD. */
@@ -148,6 +148,17 @@ class CarCatalogTest {
         CarCatalog.allCars.forEach { car ->
             assertTrue("${car.id} is in allCars but not in any picker group", car in grouped)
         }
+    }
+
+    @Test fun `all DM-i profiles use nominal 20 to 100 percent EV window`() {
+        val dmi = CarCatalog.allCars.filter { it.isPhev && it.displayName.contains("DM-i") }
+        assertEquals(16, dmi.size)
+        for (car in dmi) {
+            assertEquals(car.id, 20.0, car.phevEvReserveSocPct!!, 1e-9)
+            assertEquals(car.id, car.batteryKwh * 0.8, car.phevUsableBatteryKwh!!, 1e-9)
+        }
+        assertEquals(25.0, CarCatalog.BYD_SHARK_6_AWD.phevEvReserveSocPct!!, 0.0)
+        assertEquals(26.0, CarCatalog.BYD_SHARK_6_AWD.phevUsableBatteryKwh!!, 0.0)
     }
 
     @Test fun `every PHEV declares a usable EV capacity below its gross pack`() {
