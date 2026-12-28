@@ -1382,6 +1382,8 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favoris</string>
     <string name="music_radio_search">Rechercher une station</string>
+    <string name="music_radio_learn">Dans la liste qui s\'ouvre, touchez une fois chacune de vos stations favorites et laissez-la jouer une ou deux secondes pour que l\'application la retienne. Revenez ensuite ici : précédent et suivant parcourront vos favoris.</string>
+    <string name="music_radio_open_list">Ouvrir la liste</string>
     <string name="music_position">Position dans le titre</string>
     <string name="music_lyrics">Paroles</string>
     <string name="music_lyrics_hide">Masquer les paroles</string>

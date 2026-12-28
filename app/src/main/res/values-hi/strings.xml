@@ -1382,6 +1382,8 @@
     <string name="music_source_radio">रेडियो</string>
     <string name="music_radio_favourites">पसंदीदा</string>
     <string name="music_radio_search">स्टेशन खोजें</string>
+    <string name="music_radio_learn">खुलने वाली सूची में अपने हर पसंदीदा स्टेशन पर एक बार टैप करें और उसे एक-दो सेकंड चलने दें, ताकि ऐप उसे याद रख सके। फिर यहाँ लौट आएँ: पिछला और अगला बटन आपके पसंदीदा स्टेशनों के बीच बदलेंगे।</string>
+    <string name="music_radio_open_list">सूची खोलें</string>
     <string name="music_position">गाने में स्थिति</string>
     <string name="music_lyrics">गीत के बोल</string>
     <string name="music_lyrics_hide">बोल छिपाएँ</string>

@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -254,7 +255,6 @@ private fun WatchPlayerWhileVisible() {
 
 @Composable
 private fun TrackControls(track: MusicState.Track, textWidth: Dp, onOpen: () -> Unit) {
-    val context = LocalContext.current
     val favourites = track.offersFavourites()
     Row(verticalAlignment = Alignment.CenterVertically) {
         // The star takes its room from the texts, which are short for a station, and not from the car's name.
@@ -264,7 +264,7 @@ private fun TrackControls(track: MusicState.Track, textWidth: Dp, onOpen: () -> 
         if (favourites) {
             TransportButton(
                 Icons.Filled.Star, stringResource(R.string.music_radio_favourites),
-                enabled = true, buttonSize = 56.dp, iconSize = 30.dp, onClick = { MusicControls.openFavourites(context) }
+                enabled = true, buttonSize = 56.dp, iconSize = 30.dp, onClick = openFavourites(track)
             )
         }
         TransportButtons(track, buttonSize = 56.dp, iconSize = BAR_ICON_SIZE, gap = 0.dp)
@@ -347,13 +347,67 @@ private fun Cover(cover: ImageBitmap?, size: Dp, corner: Dp) {
 @Composable
 private fun MusicState.Track.offersFavourites(): Boolean = hasFavourites && !inSplitScreen()
 
+/** Opens the list of favourites; while the app knows too few of them, it says first how it learns them. */
+@Composable
+private fun openFavourites(track: MusicState.Track): () -> Unit {
+    val context = LocalContext.current
+    var explain by remember { mutableStateOf(false) }
+    if (explain) LearnFavouritesDialog(onDismiss = { explain = false })
+    return { if (track.stepsFavourites) MusicControls.openFavourites(context) else explain = true }
+}
+
+/** The app can't read BYD's list, so each favourite has to play once ([MusicControls.openFavourites]). */
+@Composable
+private fun LearnFavouritesDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { MusicControls.favouritesExplained(context) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        icon = {
+            Icon(
+                Icons.Filled.Star,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp)
+            )
+        },
+        title = { Text(stringResource(R.string.music_radio_favourites), fontWeight = FontWeight.Bold) },
+        text = {
+            Text(
+                stringResource(R.string.music_radio_learn),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.verticalScroll(rememberScrollState())
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onDismiss(); MusicControls.openFavourites(context) }) {
+                Text(stringResource(R.string.music_radio_open_list))
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+    )
+}
+
 /**
  * Previous, play/pause, next — in that order in every language, as on any player. On the car's radio
- * previous and next go through the favourites, by way of BYD's screen, so not in split screen.
+ * previous and next go through the favourites.
  */
 @Composable
 private fun TransportButtons(track: MusicState.Track, buttonSize: Dp, iconSize: Dp, gap: Dp) {
-    val favourites = track.stepsFavourites && !inSplitScreen()
+    val favourites = track.stepsFavourites
+    val mayCover = !inSplitScreen()
+    val context = LocalContext.current
+    var explain by remember { mutableStateOf(false) }
+    if (explain) LearnFavouritesDialog(onDismiss = { explain = false })
+    fun step(up: Boolean) {
+        if (favourites) MusicControls.playFavourite(up, mayCover)
+        else {
+            if (up) MusicControls.next() else MusicControls.previous()
+            // Said once: without favourites in BYD's list, going from station to station is all there is.
+            if (track.hasFavourites && mayCover && !MusicControls.areFavouritesExplained(context)) explain = true
+        }
+    }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -362,7 +416,7 @@ private fun TransportButtons(track: MusicState.Track, buttonSize: Dp, iconSize: 
             TransportButton(
                 Icons.Filled.SkipPrevious, stringResource(R.string.music_previous),
                 track.canPrevious || favourites, buttonSize, iconSize,
-                { if (favourites) MusicControls.playFavourite(up = false) else MusicControls.previous() },
+                { step(up = false) },
                 onHold = if (track.canSearchStations) ({ MusicControls.searchStation(up = false) }) else null
             )
             TransportButton(
@@ -373,7 +427,7 @@ private fun TransportButtons(track: MusicState.Track, buttonSize: Dp, iconSize: 
             TransportButton(
                 Icons.Filled.SkipNext, stringResource(R.string.music_next),
                 track.canNext || favourites, buttonSize, iconSize,
-                { if (favourites) MusicControls.playFavourite(up = true) else MusicControls.next() },
+                { step(up = true) },
                 onHold = if (track.canSearchStations) ({ MusicControls.searchStation(up = true) }) else null
             )
         }
@@ -459,7 +513,7 @@ private fun MusicDialog(track: MusicState.Track, onDismiss: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     // The radio has no lyrics to look up; its favourites take their place.
-                    if (!showLyrics && track.offersFavourites()) TextButton(onClick = { MusicControls.openFavourites(context) }) {
+                    if (!showLyrics && track.offersFavourites()) TextButton(onClick = openFavourites(track)) {
                         Icon(Icons.Filled.Star, contentDescription = null, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.music_radio_favourites))

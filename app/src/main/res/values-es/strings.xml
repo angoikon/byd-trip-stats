@@ -1483,6 +1483,8 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favoritos</string>
     <string name="music_radio_search">Buscar una emisora</string>
+    <string name="music_radio_learn">En la lista que se abre, toque una vez cada una de sus emisoras favoritas y déjela sonar uno o dos segundos para que la app la aprenda. Después vuelva aquí: anterior y siguiente recorrerán sus favoritas.</string>
+    <string name="music_radio_open_list">Abrir la lista</string>
     <string name="music_position">Posición en la canción</string>
     <string name="music_lyrics">Letra</string>
     <string name="music_lyrics_hide">Ocultar letra</string>

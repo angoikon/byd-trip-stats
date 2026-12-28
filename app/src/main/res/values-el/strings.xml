@@ -1382,6 +1382,8 @@
     <string name="music_source_radio">Ραδιόφωνο</string>
     <string name="music_radio_favourites">Αγαπημένα</string>
     <string name="music_radio_search">Αναζήτηση σταθμού</string>
+    <string name="music_radio_learn">Στη λίστα που ανοίγει, πατήστε μία φορά κάθε αγαπημένο σας σταθμό και αφήστε τον να παίξει ένα-δύο δευτερόλεπτα, ώστε να τον μάθει η εφαρμογή. Μετά επιστρέψτε εδώ: το προηγούμενο και το επόμενο θα αλλάζουν ανάμεσα στα αγαπημένα σας.</string>
+    <string name="music_radio_open_list">Άνοιγμα λίστας</string>
     <string name="music_position">Θέση στο κομμάτι</string>
     <string name="music_lyrics">Στίχοι</string>
     <string name="music_lyrics_hide">Απόκρυψη στίχων</string>

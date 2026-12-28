@@ -1478,6 +1478,8 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favorit</string>
     <string name="music_radio_search">Cari stasiun</string>
+    <string name="music_radio_learn">Di daftar yang terbuka, ketuk setiap stasiun favorit Anda sekali dan biarkan diputar satu atau dua detik agar aplikasi mengenalinya. Lalu kembali ke sini: tombol sebelumnya dan berikutnya akan berpindah di antara favorit Anda.</string>
+    <string name="music_radio_open_list">Buka daftar</string>
     <string name="music_position">Posisi dalam lagu</string>
     <string name="music_lyrics">Lirik</string>
     <string name="music_lyrics_hide">Sembunyikan lirik</string>

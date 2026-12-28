@@ -22,6 +22,7 @@ import com.byd.tripstats.data.preferences.RangeWindow
 import com.byd.tripstats.data.preferences.SocSource
 import com.byd.tripstats.data.preferences.ThemeMode
 import com.byd.tripstats.data.preferences.UnitSystem
+import com.byd.tripstats.media.MusicControls
 import com.byd.tripstats.util.TailscaleManager
 import com.byd.tripstats.ui.screens.settings.AppDiagnosticsMonitor
 import com.byd.tripstats.util.LocaleHelper
@@ -144,6 +145,8 @@ object SettingsBackup {
                 put("carOffTimeoutMinutes",      pm.carOffTimeoutMinutes.first())
                 put("confirmBeforeAutoStop",     pm.confirmBeforeAutoStop.first())
                 put("musicControlsShown",        pm.musicControlsShown.first())
+                MusicControls.storedFavourites(app).takeIf { it.isNotEmpty() }
+                    ?.let { put("radioFavourites", JSONArray(it.sorted())) }
                 put("lyricsAllowed",             pm.lyricsAllowed.first())
                 put("openOnSwitchOn",            pm.openOnSwitchOn.first())
                 put("minTripDistanceKm",         pm.minTripDistanceKm.first())
@@ -430,6 +433,9 @@ object SettingsBackup {
         if (p.has("carOffTimeoutMinutes")) pm.saveCarOffTimeoutMinutes(p.getInt("carOffTimeoutMinutes"))
         if (p.has("confirmBeforeAutoStop")) pm.saveConfirmBeforeAutoStop(p.getBoolean("confirmBeforeAutoStop"))
         if (p.has("musicControlsShown")) pm.saveMusicControlsShown(p.getBoolean("musicControlsShown"))
+        p.optJSONArray("radioFavourites")?.let { list ->
+            MusicControls.restoreFavourites(context, List(list.length()) { list.optString(it) })
+        }
         if (p.has("lyricsAllowed")) pm.saveLyricsAllowed(p.getBoolean("lyricsAllowed"))
         if (p.has("openOnSwitchOn")) pm.saveOpenOnSwitchOn(p.getBoolean("openOnSwitchOn"))
         if (p.has("minTripDistanceKm")) pm.saveMinTripDistanceKm(p.getDouble("minTripDistanceKm"))

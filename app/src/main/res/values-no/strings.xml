@@ -1483,6 +1483,8 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favoritter</string>
     <string name="music_radio_search">Søk etter en stasjon</string>
+    <string name="music_radio_learn">Trykk én gang på hver av favorittstasjonene dine i listen som åpnes, og la den spille et sekund eller to, så appen lærer den. Kom så tilbake hit: forrige og neste går gjennom favorittene dine.</string>
+    <string name="music_radio_open_list">Åpne listen</string>
     <string name="music_position">Posisjon i sporet</string>
     <string name="music_lyrics">Sangtekst</string>
     <string name="music_lyrics_hide">Skjul sangtekst</string>

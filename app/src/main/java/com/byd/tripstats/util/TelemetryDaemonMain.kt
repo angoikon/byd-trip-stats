@@ -114,6 +114,8 @@ object TelemetryDaemonMain {
         val recover = runCatching {
             daemonLoopRecovers(com.byd.tripstats.sdk.DiLink5Platform.isDiLink5, Build.VERSION.SDK_INT)
         }.getOrDefault(false)
+        // The same platforms: DiLink-3 on Android 10.
+        if (recover) HiddenRadioServer.start(ctx, ::log)
         runLooper(recover)
     }
 

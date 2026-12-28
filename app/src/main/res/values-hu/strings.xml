@@ -1479,6 +1479,8 @@
     <string name="music_source_radio">Rádió</string>
     <string name="music_radio_favourites">Kedvencek</string>
     <string name="music_radio_search">Állomás keresése</string>
+    <string name="music_radio_learn">A megnyíló listában koppintson egyszer minden kedvenc állomására, és hagyja szólni egy-két másodpercig, hogy az alkalmazás megjegyezze. Ezután térjen vissza ide: az előző és a következő gomb a kedvencei között lépked.</string>
+    <string name="music_radio_open_list">Lista megnyitása</string>
     <string name="music_position">Pozíció a számban</string>
     <string name="music_lyrics">Dalszöveg</string>
     <string name="music_lyrics_hide">Dalszöveg elrejtése</string>
