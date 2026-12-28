@@ -66,15 +66,28 @@ internal fun switchStep(byd: Boolean, needsScreen: Boolean, hasTrack: Boolean): 
 internal fun mayComeBack(gear: String?, screenInFront: String?, ownPackage: String): Boolean =
     gear != "R" && (screenInFront == null || screenInFront == BYD_MEDIA_PACKAGE || screenInFront == ownPackage)
 
-/** The station BYD's radio is on, as it reports it beside its play state. */
-internal data class RadioStation(val band: Int, val frequency: Int)
+/** A station of BYD's radio, as it reports it beside its play state: band 1 is FM, 2 AM; the frequency in kHz. */
+internal data class RadioStation(val band: Int, val frequency: Int) {
+    fun stored(): String = "$band:$frequency"
+
+    companion object {
+        fun fromStored(text: String): RadioStation? {
+            val parts = text.split(':').mapNotNull(String::toIntOrNull)
+            return if (parts.size == 2) RadioStation(parts[0], parts[1]) else null
+        }
+    }
+}
+
+/** Fewer known favourites than this, and the arrows go from station to station as BYD's own do. */
+internal const val FAVOURITES_TO_STEP_THROUGH = 2
+
+/** The favourite after [from], or before it, by frequency and round again at the end. Null when there is no other. */
+internal fun favouriteFrom(favourites: Set<RadioStation>, from: RadioStation?, up: Boolean): RadioStation? {
+    val order = compareBy(RadioStation::band, RadioStation::frequency)
+    val sorted = favourites.filter { it != from }.sortedWith(order).let { if (up) it else it.reversed() }
+    if (from == null) return sorted.firstOrNull()
+    return sorted.firstOrNull { if (up) order.compare(it, from) > 0 else order.compare(it, from) < 0 } ?: sorted.firstOrNull()
+}
 
 /** FM/AM and DAB, by the mode in BYD's metadata: what the wheel's long press searches a station on. */
 internal fun searchesStations(mode: Long?): Boolean = mode == 0L || mode == 9L
-
-/**
- * Whether someone chose another station in BYD's list since [before]. A search still running passes
- * over many. Choosing the one that already plays can't be told from doing nothing.
- */
-internal fun choseAnotherStation(before: RadioStation?, now: RadioStation?, playing: Boolean, searching: Boolean): Boolean =
-    before != null && now != null && now != before && playing && !searching

@@ -347,9 +347,13 @@ private fun Cover(cover: ImageBitmap?, size: Dp, corner: Dp) {
 @Composable
 private fun MusicState.Track.offersFavourites(): Boolean = hasFavourites && !inSplitScreen()
 
-/** Previous, play/pause, next — in that order in every language, as on any player. */
+/**
+ * Previous, play/pause, next — in that order in every language, as on any player. On the car's radio
+ * previous and next go through the favourites, by way of BYD's screen, so not in split screen.
+ */
 @Composable
 private fun TransportButtons(track: MusicState.Track, buttonSize: Dp, iconSize: Dp, gap: Dp) {
+    val favourites = track.stepsFavourites && !inSplitScreen()
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -357,7 +361,8 @@ private fun TransportButtons(track: MusicState.Track, buttonSize: Dp, iconSize: 
         ) {
             TransportButton(
                 Icons.Filled.SkipPrevious, stringResource(R.string.music_previous),
-                track.canPrevious, buttonSize, iconSize, MusicControls::previous,
+                track.canPrevious || favourites, buttonSize, iconSize,
+                { if (favourites) MusicControls.playFavourite(up = false) else MusicControls.previous() },
                 onHold = if (track.canSearchStations) ({ MusicControls.searchStation(up = false) }) else null
             )
             TransportButton(
@@ -367,7 +372,8 @@ private fun TransportButtons(track: MusicState.Track, buttonSize: Dp, iconSize: 
             )
             TransportButton(
                 Icons.Filled.SkipNext, stringResource(R.string.music_next),
-                track.canNext, buttonSize, iconSize, MusicControls::next,
+                track.canNext || favourites, buttonSize, iconSize,
+                { if (favourites) MusicControls.playFavourite(up = true) else MusicControls.next() },
                 onHold = if (track.canSearchStations) ({ MusicControls.searchStation(up = true) }) else null
             )
         }

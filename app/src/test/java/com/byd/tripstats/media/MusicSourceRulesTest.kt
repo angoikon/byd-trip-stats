@@ -78,19 +78,38 @@ class MusicSourceRulesTest {
         for (mode in listOf(null, 1L, 2L, 8L)) assertFalse(searchesStations(mode))
     }
 
-    @Test fun `another station that plays means one was chosen`() {
-        val before = RadioStation(band = 1, frequency = 92_600)
-        val other = RadioStation(band = 1, frequency = 101_300)
-        assertTrue(choseAnotherStation(before, other, playing = true, searching = false))
-        assertTrue(choseAnotherStation(before, before.copy(band = 2), playing = true, searching = false))
-        assertFalse(choseAnotherStation(before, before, playing = true, searching = false))
-        assertFalse(choseAnotherStation(before, other, playing = false, searching = false))
-        assertFalse(choseAnotherStation(before, other, playing = true, searching = true))
+    private fun fm(kHz: Int) = RadioStation(band = 1, frequency = kHz)
+    private val favourites = setOf(fm(101_300), fm(92_600), fm(95_200))
+
+    @Test fun `the arrows step through the favourites by frequency, and round again`() {
+        assertEquals(fm(95_200), favouriteFrom(favourites, fm(92_600), up = true))
+        assertEquals(fm(92_600), favouriteFrom(favourites, fm(101_300), up = true))
+        assertEquals(fm(95_200), favouriteFrom(favourites, fm(101_300), up = false))
+        assertEquals(fm(101_300), favouriteFrom(favourites, fm(92_600), up = false))
     }
 
-    @Test fun `a radio that doesn't name its station never brings the app back`() {
-        val station = RadioStation(band = 1, frequency = 92_600)
-        assertFalse(choseAnotherStation(null, station, playing = true, searching = false))
-        assertFalse(choseAnotherStation(station, null, playing = true, searching = false))
+    @Test fun `from a station between them, the nearest favourite that way`() {
+        assertEquals(fm(101_300), favouriteFrom(favourites, fm(99_000), up = true))
+        assertEquals(fm(95_200), favouriteFrom(favourites, fm(99_000), up = false))
+        assertEquals(fm(92_600), favouriteFrom(favourites, fm(107_000), up = true))
+    }
+
+    @Test fun `AM favourites come after the FM ones`() {
+        val am = RadioStation(band = 2, frequency = 729)
+        assertEquals(am, favouriteFrom(favourites + am, fm(101_300), up = true))
+        assertEquals(fm(92_600), favouriteFrom(favourites + am, am, up = true))
+        assertEquals(am, favouriteFrom(favourites + am, fm(92_600), up = false))
+    }
+
+    @Test fun `no other favourite, nowhere to go`() {
+        assertNull(favouriteFrom(emptySet(), fm(92_600), up = true))
+        assertNull(favouriteFrom(setOf(fm(92_600)), fm(92_600), up = true))
+        assertEquals(fm(92_600), favouriteFrom(favourites, null, up = true))
+        assertEquals(fm(101_300), favouriteFrom(favourites, null, up = false))
+    }
+
+    @Test fun `a remembered station reads back, and nonsense doesn't`() {
+        assertEquals(fm(92_600), RadioStation.fromStored(fm(92_600).stored()))
+        for (text in listOf("", "92600", "1:x", "1:2:3")) assertNull(RadioStation.fromStored(text))
     }
 }

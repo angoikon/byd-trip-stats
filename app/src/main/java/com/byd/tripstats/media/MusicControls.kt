@@ -8,6 +8,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadata
+import android.media.Rating
 import android.media.browse.MediaBrowser
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
@@ -67,6 +68,8 @@ sealed interface MusicState {
         val canSearchStations: Boolean,
         /** The car's radio, with a list of favourites to open ([openFavourites]). */
         val hasFavourites: Boolean,
+        /** Enough of them are known for previous and next to step through ([playFavourite]). */
+        val stepsFavourites: Boolean,
         val durationMs: Long,
         val reportedPositionMs: Long,
         val reportedAtMs: Long,
@@ -135,6 +138,12 @@ object MusicControls {
     private var spotifyHere = false
     private var switchJob: Job? = null
 
+    /** The car radio's favourites heard so far. */
+    private var favourites: Set<RadioStation> = emptySet()
+    private var heard: Pair<RadioStation, Boolean>? = null
+    private var heardJob: Job? = null
+    private var tuningTo: RadioStation? = null
+
     /** BYD's screen covers the dashboard only while the source changes: the floating trip card stays down. */
     @Volatile var switching = false
         private set
@@ -175,6 +184,8 @@ object MusicControls {
         bydSwitchable = false
         _sources.value = emptyList()
         trackSeen = false
+        heardJob?.cancel()
+        heard = null
         coverJob?.cancel()
         // One that was still loading is asked for again next time.
         if (cover == null) coverKey = null
@@ -206,6 +217,7 @@ object MusicControls {
             sessionManager = msm
             bydSwitchable = !DiLink5Platform.isDiLink5 && bydScreenIsOpen(ctx)
             spotifyHere = spotifyLauncher(ctx) != null
+            if (bydSwitchable) loadFavourites(ctx)
             follow(now)
             logRoute(ctx, "every player, through the media sessions")
             refresh()
@@ -310,6 +322,7 @@ object MusicControls {
         val ctx = app ?: return
         if (watchers == 0) return
         runCatching {
+            if (bydSwitchable) learnFavourite(ctx)
             publish(ctx)
             _sources.value = if (bydSwitchable) sourcesNow(ctx) else emptyList()
         }.onFailure {
@@ -369,6 +382,7 @@ object MusicControls {
             canSeek = actions.seek,
             canSearchStations = searchesStations(bydMode),
             hasFavourites = bydMode == 0L,
+            stepsFavourites = bydMode == 0L && favourites.size >= FAVOURITES_TO_STEP_THROUGH,
             durationMs = duration,
             reportedPositionMs = playback?.position?.coerceAtLeast(0) ?: 0L,
             reportedAtMs = playback?.lastPositionUpdateTime ?: 0L,
@@ -625,15 +639,15 @@ object MusicControls {
         ctx.startActivity(bydScreenIntent(source.byd ?: return "not one of BYD's"))
         // No phone connected, say: BYD's screen shows why, and has the buttons for it.
         if (!waitUntilPlaying(source, atLeastMs = BYD_SCREEN_MIN_MS)) return "not playing after ${took()}, BYD's screen left open"
-        return "plays, ${comeBack(ctx, CameraScreenWatch(ctx), ::took)}"
+        return "plays, ${comeBack(ctx, CameraScreenWatch(ctx), animate = true, ::took)}"
     }
 
     /** Back to the front after BYD's screen, unless something else took its place ([mayComeBack]). */
-    private suspend fun comeBack(ctx: Context, watch: CameraScreenWatch, took: () -> String): String {
+    private suspend fun comeBack(ctx: Context, watch: CameraScreenWatch, animate: Boolean, took: () -> String): String {
         val screen = inFront(watch)
         val gear = AppViewModels.dashboard(ctx as Application).vehicleSnapshot.value?.gear
         if (!mayComeBack(gear, screen, ctx.packageName)) return "not come back after ${took()} (gear $gear, $screen in front)"
-        val how = OpenOnSwitchOn.bringToFront(ctx)
+        val how = OpenOnSwitchOn.bringToFront(ctx, animate)
         withTimeoutOrNull(COME_BACK_MS) { while (!dashboardOnScreen) delay(POLL_MS) }
         return "back after ${took()}: $how"
     }
@@ -641,10 +655,15 @@ object MusicControls {
     private suspend fun inFront(watch: CameraScreenWatch): String? =
         withContext(Dispatchers.Default) { watch.look(); watch.screenInFront }
 
+    // ── The radio's favourites ────────────────────────────────────────────────
+    //
+    // BYD keeps its list to itself and has no "next favourite" command. It does mark the station that
+    // plays with a heart, and its screen tunes to a frequency. So the app remembers each favourite once
+    // it has been heard, and forgets one that comes up without the heart.
+
     /**
-     * Opens BYD's radio at its list of favourites, and comes back once another station plays. BYD keeps
-     * the list to itself, so it can't be shown here. Left alone for a minute, or for another app, its
-     * screen stays.
+     * Opens BYD's radio at its list of favourites, and stays there. The sessions are watched while it is
+     * open, so that every favourite chosen there is known to [playFavourite] afterwards.
      */
     @MainThread
     fun openFavourites(context: Context) {
@@ -655,35 +674,99 @@ object MusicControls {
     private suspend fun throughFavourites(ctx: Context): String {
         val from = SystemClock.elapsedRealtime()
         fun waited() = SystemClock.elapsedRealtime() - from
-        fun took() = "${waited()} ms"
-        val before = station()
+        fun known() = "${waited() / 1000} s, ${favourites.size} known"
         val watch = CameraScreenWatch(ctx)
-        var left = false
-        var nextLook = SCREEN_LOOK_MS
-        switching = true
+        var opened = false
         ctx.startActivity(
             bydScreenIntent(BydSource.RADIO, BYD_NAVIGATE)
                 .putExtra("MediaParams", Bundle().apply { putString("navigation_dest", "favorites") })
         )
-        while (waited() < CHOOSE_WAIT_MS) {
-            delay(POLL_MS)
-            if (!dashboardOnScreen) left = true
-            else if (left) return "closed after ${took()}, no other station"
+        while (waited() < LIST_WATCH_MS) {
+            delay(SCREEN_LOOK_MS)
+            if (!dashboardOnScreen) opened = true
+            else if (opened) return "closed after ${known()}"
             else if (waited() > SWITCH_WAIT_MS) return "BYD's screen didn't open"
-            val state = controllerOf(BYD_MEDIA_PACKAGE)?.playbackState
-            val playing = state?.state == PlaybackState.STATE_PLAYING
-            if (left && choseAnotherStation(before, station(), playing, searching = state?.extras?.getBoolean("is_search") == true)) {
-                // Long enough to see the choice taken.
-                delay(CHOSEN_SHOWN_MS)
-                return "chosen, ${comeBack(ctx, watch, ::took)}"
-            }
-            if (left && waited() >= nextLook) {
-                nextLook = waited() + SCREEN_LOOK_MS
-                val screen = inFront(watch)
-                if (screen != null && screen != BYD_MEDIA_PACKAGE && screen != ctx.packageName) return "left for $screen after ${took()}"
+            if (!opened) continue
+            val screen = inFront(watch)
+            if (screen != null && screen != BYD_MEDIA_PACKAGE) return "left for $screen after ${known()}"
+        }
+        return "still open after ${known()}"
+    }
+
+    /**
+     * Tunes the radio to the favourite above the station it is on, or below. Only BYD's screen takes a
+     * frequency, so it shows for a moment; the app comes back even if the station didn't.
+     */
+    @MainThread
+    fun playFavourite(up: Boolean) {
+        val ctx = app ?: return
+        // A second tap before the first has arrived goes one further.
+        val target = favouriteFrom(favourites, tuningTo ?: station(), up) ?: return
+        tuningTo = target
+        onTheWay(ctx, "favourite ${if (up) "up" else "down"}") {
+            try {
+                tuneTo(ctx, target)
+            } finally {
+                if (tuningTo == target) tuningTo = null
             }
         }
-        return "no other station after ${took()}, BYD's screen left open"
+    }
+
+    private suspend fun tuneTo(ctx: Context, target: RadioStation): String {
+        val from = SystemClock.elapsedRealtime()
+        fun took() = "${SystemClock.elapsedRealtime() - from} ms"
+        suspend fun arrives() = withTimeoutOrNull(TUNE_WAIT_MS) { while (station() != target) delay(TUNE_POLL_MS) } != null
+        val tune = bydScreenIntent(BydSource.RADIO)
+            .putExtra("MediaParams", Bundle().apply {
+                putInt("radio_band", target.band)
+                putInt("radiofreq", target.frequency)
+            })
+            .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        switching = true
+        ctx.startActivity(tune)
+        var result = "tuned in"
+        if (!arrives()) {
+            // A search was running: the first command only stops it.
+            ctx.startActivity(tune)
+            result = if (arrives()) "tuned at the second try in" else "not tuned in"
+        }
+        return "$result ${took()}, ${comeBack(ctx, CameraScreenWatch(ctx), animate = false, ::took)}"
+    }
+
+    /**
+     * Learns whether the station that plays is a favourite. The frequency and the heart come one after
+     * the other, so a pair counts once it has stood for a moment.
+     */
+    private fun learnFavourite(ctx: Context) {
+        val now = heardStation()
+        if (now == heard) return
+        heard = now
+        heardJob?.cancel()
+        if (now == null) return
+        heardJob = scope.launch {
+            delay(HEARD_MS)
+            val (station, favourite) = now
+            if (favourite == (station in favourites)) return@launch
+            favourites = if (favourite) favourites + station else favourites - station
+            favouritePrefs(ctx).edit().putStringSet(KEY_FAVOURITES, favourites.map { it.stored() }.toSet()).apply()
+            DiagLog.event(ctx, TAG, "radio favourite ${if (favourite) "learned" else "dropped"}: ${favourites.size} known")
+            refresh()
+        }
+    }
+
+    private fun heardStation(): Pair<RadioStation, Boolean>? {
+        val byd = controllerOf(BYD_MEDIA_PACKAGE) ?: return null
+        if (isOnBydSource(byd, BydSource.RADIO) != true || byd.playbackState?.extras?.getBoolean("is_search") == true) return null
+        val rating = byd.metadata?.getRating(MediaMetadata.METADATA_KEY_USER_RATING)
+            ?.takeIf { it.ratingStyle == Rating.RATING_HEART } ?: return null
+        return station()?.let { it to rating.hasHeart() }
+    }
+
+    private fun favouritePrefs(ctx: Context) = ctx.getSharedPreferences("music_radio", Context.MODE_PRIVATE)
+
+    private fun loadFavourites(ctx: Context) {
+        favourites = favouritePrefs(ctx).getStringSet(KEY_FAVOURITES, null).orEmpty()
+            .mapNotNull(RadioStation::fromStored).toSet()
     }
 
     private fun station(): RadioStation? = controllerOf(BYD_MEDIA_PACKAGE)?.playbackState?.extras
@@ -722,8 +805,12 @@ object MusicControls {
     private const val BYD_KEY_NEXT_HELD = 302
     private const val BYD_KEY_PREVIOUS_HELD = 303
     private const val POLL_MS = 100L
-    private const val CHOOSE_WAIT_MS = 60_000L
-    private const val CHOSEN_SHOWN_MS = 400L
+    private const val TUNE_POLL_MS = 30L
+    private const val TUNE_WAIT_MS = 800L
+    private const val HEARD_MS = 600L
+    private const val KEY_FAVOURITES = "favourites"
+    /** How long the stations chosen in BYD's list are followed. */
+    private const val LIST_WATCH_MS = 180_000L
     private const val SCREEN_LOOK_MS = 1_000L
     private const val SWITCH_WAIT_MS = 4_000L
     private const val BYD_SCREEN_MIN_MS = 300L

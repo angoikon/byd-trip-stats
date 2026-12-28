@@ -59,11 +59,12 @@ object OpenOnSwitchOn {
     }
 
     /** Also how the app comes back after BYD's media screen (MusicControls). */
-    internal suspend fun bringToFront(context: Context): String {
+    internal suspend fun bringToFront(context: Context, animate: Boolean = true): String {
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
             ?: return "not opened — no launch intent"
         if (Settings.canDrawOverlays(context)) {
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (!animate) launch.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
             return runCatching {
                 withContext(Dispatchers.Main) { context.startActivity(launch) }
                 "opened (display over other apps)"
