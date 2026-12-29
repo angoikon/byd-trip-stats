@@ -26,6 +26,12 @@ import java.net.Socket
  * sees; the app itself may not. The dashboard, or both halves of a split screen, stay as they are.
  * Tried on the dev Seal, 2026-12-28.
  *
+ * BYD's status and navigation bars turn see-through, so black here, whenever its radio is the app in
+ * front, even for the 30 ms until the focus is handed back (dev Seal, 2026-12-29). A screen in a new
+ * task always comes to the front, whatever its options say, so the hidden display first gets an empty
+ * one of this app's (HiddenScreenActivity), the front goes back to what the driver sees, and BYD's
+ * screen opens in the task that is there by then: that moves nothing.
+ *
  * One connection is one station: the hidden display lasts as long as the connection does, so it is gone
  * when the app closes it, or dies. Any app on the head unit could connect, and all it could do is tune
  * the radio.
@@ -86,6 +92,7 @@ internal object HiddenRadioServer {
     private const val DISPLAY_FLAGS = 8 or 256
     private const val SHELL_PACKAGE = "com.android.shell"
     private val BYD_SCREEN = ComponentName("com.byd.mediacenter", "com.byd.mediacenter.main.MediaActivity")
+    private val EMPTY_SCREEN = ComponentName("com.byd.tripstats", "com.byd.tripstats.util.HiddenScreenActivity")
 
     fun start(ctx: Context, log: (String) -> Unit) {
         Thread({
@@ -103,7 +110,7 @@ internal object HiddenRadioServer {
                     try {
                         sock.use { serve(it, shell, Handler(frames.looper)) }
                     } catch (t: Throwable) {
-                        log("hidden radio: ${t.javaClass.simpleName}: ${t.message}")
+                        log("hidden radio: ${t.cause ?: t}")
                     }
                 }
             } catch (t: Throwable) {
@@ -121,7 +128,7 @@ internal object HiddenRadioServer {
 
         // Already on the car's screen, beside the app: asked there, as a hidden display would take it away.
         if (isShown()) {
-            answer(resultOf(startScreen(band, frequency, displayId = null)))
+            answer(resultOf(start(radioScreen(band, frequency), options = null)))
             return
         }
         val reader = ImageReader.newInstance(WIDTH, HEIGHT, PixelFormat.RGBA_8888, 2)
@@ -130,7 +137,7 @@ internal object HiddenRadioServer {
         var display: VirtualDisplay? = null
         try {
             display = displayManager(ctx).createVirtualDisplay("tripstats-radio", WIDTH, HEIGHT, DENSITY, reader.surface, DISPLAY_FLAGS)
-            val result = startScreen(band, frequency, display.display.displayId)
+            val result = startBehind(radioScreen(band, frequency), display.display.displayId)
             answer(resultOf(result))
             if (result < 0) return
             // Until the app hangs up: the station is on, or it gave up.
@@ -150,28 +157,48 @@ internal object HiddenRadioServer {
     private fun activityTasks(): Any =
         Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null)!!
 
-    private fun isShown(): Boolean = runCatching {
+    private fun stacks(): List<Any> {
         val service = activityTasks()
-        val stacks = service.javaClass.getMethod("getAllStackInfos").invoke(service) as List<*>
-        stacks.filterNotNull().any { stack ->
-            fun field(name: String): Any? = stack.javaClass.getField(name).get(stack)
-            field("visible") == true && field("displayId") == 0 && field("topActivity") == BYD_SCREEN
-        }
+        return (service.javaClass.getMethod("getAllStackInfos").invoke(service) as List<*>).filterNotNull()
+    }
+
+    private fun Any.field(name: String): Any? = javaClass.getField(name).get(this)
+
+    private fun isShown(): Boolean = runCatching {
+        stacks().any { it.field("visible") == true && it.field("displayId") == 0 && it.field("topActivity") == BYD_SCREEN }
     }.getOrDefault(false)
 
-    private fun startScreen(band: Int, frequency: Int, displayId: Int?): Int {
-        val intent = Intent("byd.intent.action.START_MEDIA").setComponent(BYD_SCREEN)
-            .putExtra("MediaMode", 0)
-            .putExtra("MediaAction", 1)
-            .putExtra("MediaParams", Bundle().apply {
-                putInt("radio_band", band)
-                putInt("radiofreq", frequency)
-            })
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val options = displayId?.let { ActivityOptions.makeBasic().setLaunchDisplayId(it).toBundle() }
+    /** Opens [screen] on the hidden display while what the driver sees stays the app in front. */
+    private fun startBehind(screen: Intent, displayId: Int): Int {
+        val service = activityTasks()
+        // The app, or one half of a split screen.
+        val front = service.javaClass.getMethod("getFocusedStackInfo").invoke(service)!!.field("stackId") as Int
+        val empty = Intent().setComponent(EMPTY_SCREEN)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+        val opened = start(empty, ActivityOptions.makeBasic().setLaunchDisplayId(displayId))
+        if (opened < 0) return opened
+        service.javaClass.getMethod("setFocusedStack", Int::class.javaPrimitiveType).invoke(service, front)
+        val task = (stacks().first { it.field("displayId") == displayId }.field("taskIds") as IntArray).first()
+        // Without naming the display: its task says so, and SystemUI would put a notice on it.
+        val options = ActivityOptions.makeBasic()
+        ActivityOptions::class.java.getMethod("setLaunchTaskId", Int::class.javaPrimitiveType).invoke(options, task)
+        ActivityOptions::class.java.getMethod("setAvoidMoveToFront").invoke(options)
+        return start(screen, options)
+    }
+
+    private fun radioScreen(band: Int, frequency: Int) = Intent("byd.intent.action.START_MEDIA").setComponent(BYD_SCREEN)
+        .putExtra("MediaMode", 0)
+        .putExtra("MediaAction", 1)
+        .putExtra("MediaParams", Bundle().apply {
+            putInt("radio_band", band)
+            putInt("radiofreq", frequency)
+        })
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    private fun start(intent: Intent, options: ActivityOptions?): Int {
         val service = activityTasks()
         // Android 10's: caller, package, intent, type, result to, result who, request, flags, profiler, options, user.
         val start = service.javaClass.methods.first { it.name == "startActivityAsUser" && it.parameterTypes.size == 11 }
-        return start.invoke(service, null, SHELL_PACKAGE, intent, null, null, null, 0, 0, null, options, 0) as Int
+        return start.invoke(service, null, SHELL_PACKAGE, intent, null, null, null, 0, 0, null, options?.toBundle(), 0) as Int
     }
 }

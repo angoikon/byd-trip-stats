@@ -27,6 +27,10 @@ interface TripDao {
     @Query("SELECT endOdometer FROM trips WHERE isActive = 0 AND endOdometer IS NOT NULL ORDER BY startTime DESC LIMIT 1")
     suspend fun getLastEndOdometer(): Double?
 
+    /** The last finished trip, for keeping the next one from starting before it ended (journeyAnchorAfterLastTrip). */
+    @Query("SELECT * FROM trips WHERE isActive = 0 AND endTime IS NOT NULL ORDER BY startTime DESC LIMIT 1")
+    suspend fun getLastFinishedTrip(): TripEntity?
+
     @Query("SELECT * FROM trips WHERE id = :tripId")
     suspend fun getTripById(tripId: Long): TripEntity?
 
@@ -98,6 +102,10 @@ interface TripDataPointDao {
 
     @Query("DELETE FROM trip_data_points WHERE tripId = :tripId")
     suspend fun deleteDataPointsForTrip(tripId: Long)
+
+    /** Drops what [tripId] recorded after [after]: the trip ends there (TripRepository.doEndTrip's cut). */
+    @Query("DELETE FROM trip_data_points WHERE tripId = :tripId AND timestamp > :after")
+    suspend fun deleteDataPointsAfter(tripId: Long, after: Long)
 
     /** Re-points every data point of [oldTripId] onto [newTripId]. Used by trip merge. */
     @Query("UPDATE trip_data_points SET tripId = :newTripId WHERE tripId = :oldTripId")
@@ -214,6 +222,13 @@ interface TripSegmentDao {
     /** Called by deleteTrip to keep segment data in sync with the trip row. */
     @Query("DELETE FROM trip_segments WHERE tripId = :tripId")
     suspend fun deleteSegmentsForTrip(tripId: Long)
+
+    /** With [endSegmentsBy], the segments' side of TripDataPointDao.deleteDataPointsAfter. */
+    @Query("DELETE FROM trip_segments WHERE tripId = :tripId AND startTime >= :from")
+    suspend fun deleteSegmentsFrom(tripId: Long, from: Long)
+
+    @Query("UPDATE trip_segments SET endTime = :at WHERE tripId = :tripId AND endTime > :at")
+    suspend fun endSegmentsBy(tripId: Long, at: Long)
 
     /** Re-points every segment of [oldTripId] onto [newTripId]. Used by trip merge. */
     @Query("UPDATE trip_segments SET tripId = :newTripId WHERE tripId = :oldTripId")

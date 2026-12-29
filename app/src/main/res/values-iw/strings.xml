@@ -1010,6 +1010,10 @@
     <string name="currency_custom_placeholder">לדוגמה kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 תווים, ללא ספרות</string>
     <string name="active_tariff_value">פעיל: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">סיום נסיעה לאחר זמן ב-P</string>
+    <string name="parked_timeout_desc">מסיים את הנסיעה לאחר שהרכב עמד ב-P כשהוא דלוק במשך זמן זה. הנסיעה מסתיימת במקום ובזמן שבהם שולב P, והנהיגה הבאה מתחילה נסיעה חדשה. גם עצירת טעינה ארוכה יותר מסיימת את הנסיעה. כבוי כברירת מחדל: הנסיעה נמשכת עד לכיבוי הרכב.</string>
+    <string name="parked_timeout_off">נוכחי: כבוי</string>
+    <string name="parked_timeout_input_desc">הנסיעה מסתיימת לאחר מספר דקות זה ב-P כשהרכב דלוק. יש להשאיר ריק או להזין 0 כדי לכבות.</string>
     <string name="timeout_dialog_title">פסק זמן לנסיעה לאחר כיבוי מנוע</string>
     <string name="timeout_input_desc">הנסיעה נשארת פתוחה כך וכך דקות לאחר כיבוי המנוע. ברירת מחדל %1$s דקות.</string>
     <string name="minutes_label">דקות</string>
@@ -1471,6 +1475,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">פקדי מוזיקה</string>
     <string name="music_controls_desc">מציג את השיר המתנגן בסרגל העליון של לוח המחוונים, עם הקודם, נגן/השהה והבא. הקישו על העטיפה לתצוגה גדולה יותר עם כפתורים גדולים יותר.</string>
+    <string name="music_controls_radio_desc">ברדיו של הרכב, הקודם והבא עוברים בין המועדפים שלכם; לחצו עליהם לחיצה ארוכה כדי לחפש תחנה.</string>
     <string name="music_now_playing">מתנגן כעת</string>
     <string name="music_previous">השיר הקודם</string>
     <string name="music_play">נגן</string>
@@ -1481,7 +1486,7 @@
     <string name="music_source_radio">רדיו</string>
     <string name="music_radio_favourites">מועדפים</string>
     <string name="music_radio_search">חיפוש תחנה</string>
-    <string name="music_radio_learn">ברשימה שתיפתח, הקישו פעם אחת על כל תחנה מועדפת ותנו לה להתנגן שנייה או שתיים, כדי שהאפליקציה תלמד אותה. אחר כך חזרו לכאן: הקודם והבא יעברו בין המועדפים שלכם.</string>
+    <string name="music_radio_learn">ברשימה שתיפתח, הקישו פעם אחת על כל תחנה מועדפת ותנו לה להתנגן שנייה או שתיים, כדי שהאפליקציה תלמד אותה. אחר כך חזרו לכאן: הקודם והבא יעברו בין המועדפים שלכם. כדי לחפש תחנה במקום זאת, לחצו לחיצה ארוכה על אחד מהם. הסרגלים של הרכב סביב האפליקציה עשויים להחשיך לרגע בזמן החלפת התחנה; זה תקין.</string>
     <string name="music_radio_open_list">פתיחת הרשימה</string>
     <string name="music_position">מיקום בשיר</string>
     <string name="music_lyrics">מילות השיר</string>

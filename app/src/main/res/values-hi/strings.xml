@@ -936,6 +936,10 @@
     <string name="currency_custom_placeholder">उदा. kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 अक्षर, कोई अंक नहीं</string>
     <string name="active_tariff_value">सक्रिय: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">P में समय के बाद यात्रा समाप्त करें</string>
+    <string name="parked_timeout_desc">कार के चालू रहते हुए इतनी देर P में खड़ी रहने पर यात्रा समाप्त हो जाती है। यात्रा वहीं और उसी समय समाप्त होती है जहाँ P लगाया गया था, और अगली ड्राइव नई यात्रा शुरू करती है। इससे लंबा चार्जिंग स्टॉप भी यात्रा समाप्त कर देता है। डिफ़ॉल्ट रूप से बंद: कार बंद होने तक यात्रा जारी रहती है।</string>
+    <string name="parked_timeout_off">वर्तमान: बंद</string>
+    <string name="parked_timeout_input_desc">कार चालू रहते हुए P में इतने मिनट के बाद यात्रा समाप्त होती है। बंद करने के लिए खाली छोड़ें या 0 डालें।</string>
     <string name="timeout_dialog_title">इंजन बंद टाइमआउट</string>
     <string name="timeout_input_desc">इंजन बंद होने के बाद यात्रा इतने मिनट खुली रहेगी। डिफ़ॉल्ट: %1$s मिनट।</string>
     <string name="minutes_label">मिनट</string>
@@ -1372,6 +1376,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">संगीत नियंत्रण</string>
     <string name="music_controls_desc">डैशबोर्ड की ऊपरी पट्टी में चल रहा गाना दिखाता है, साथ में पिछला, चलाएँ/रोकें और अगला बटन। बड़े बटनों वाले बड़े दृश्य के लिए कवर पर टैप करें।</string>
+    <string name="music_controls_radio_desc">कार के रेडियो पर पिछला और अगला बटन आपके पसंदीदा स्टेशनों के बीच बदलते हैं; स्टेशन खोजने के लिए इन्हें दबाकर रखें।</string>
     <string name="music_now_playing">अभी चल रहा है</string>
     <string name="music_previous">पिछला गाना</string>
     <string name="music_play">चलाएँ</string>
@@ -1382,7 +1387,7 @@
     <string name="music_source_radio">रेडियो</string>
     <string name="music_radio_favourites">पसंदीदा</string>
     <string name="music_radio_search">स्टेशन खोजें</string>
-    <string name="music_radio_learn">खुलने वाली सूची में अपने हर पसंदीदा स्टेशन पर एक बार टैप करें और उसे एक-दो सेकंड चलने दें, ताकि ऐप उसे याद रख सके। फिर यहाँ लौट आएँ: पिछला और अगला बटन आपके पसंदीदा स्टेशनों के बीच बदलेंगे।</string>
+    <string name="music_radio_learn">खुलने वाली सूची में अपने हर पसंदीदा स्टेशन पर एक बार टैप करें और उसे एक-दो सेकंड चलने दें, ताकि ऐप उसे याद रख सके। फिर यहाँ लौट आएँ: पिछला और अगला बटन आपके पसंदीदा स्टेशनों के बीच बदलेंगे। स्टेशन खोजने के लिए दोनों में से किसी एक को दबाकर रखें। स्टेशन बदलते समय ऐप के आसपास की कार की पट्टियाँ पल भर के लिए काली हो सकती हैं; यह सामान्य है।</string>
     <string name="music_radio_open_list">सूची खोलें</string>
     <string name="music_position">गाने में स्थिति</string>
     <string name="music_lyrics">गीत के बोल</string>

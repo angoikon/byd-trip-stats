@@ -1013,6 +1013,10 @@
     <string name="currency_custom_placeholder">例: kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1〜4文字、数字なし</string>
     <string name="active_tariff_value">現在：%1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">Pでの経過時間後にトリップを終了</string>
+    <string name="parked_timeout_desc">車の電源が入ったままPでこの時間停車すると、トリップを終了します。トリップはPに入れた場所と時刻で終わり、次の走行から新しいトリップが始まります。これより長い充電停車でもトリップは終了します。デフォルトはオフ：車の電源を切るまでトリップは続きます。</string>
+    <string name="parked_timeout_off">現在: オフ</string>
+    <string name="parked_timeout_input_desc">車の電源が入ったままPでこの分数が経過すると、トリップが終了します。オフにするには空欄にするか0を入力してください。</string>
     <string name="timeout_dialog_title">エンジンオフ後のタイムアウト</string>
     <string name="timeout_input_desc">エンジンがオフになってからこの分数の間、トリップが開いたままになります。デフォルトは %1$s 分です。</string>
     <string name="minutes_label">分</string>
@@ -1472,6 +1476,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">音楽コントロール</string>
     <string name="music_controls_desc">再生中の曲をダッシュボードの上部バーに表示し、前へ・再生/一時停止・次へのボタンを付けます。ジャケットをタップすると、大きなボタンの拡大表示が開きます。</string>
+    <string name="music_controls_radio_desc">車のラジオでは、前へ・次へでお気に入りを切り替えます。長押しすると放送局を検索します。</string>
     <string name="music_now_playing">再生中</string>
     <string name="music_previous">前の曲</string>
     <string name="music_play">再生</string>
@@ -1482,7 +1487,7 @@
     <string name="music_source_radio">ラジオ</string>
     <string name="music_radio_favourites">お気に入り</string>
     <string name="music_radio_search">放送局を探す</string>
-    <string name="music_radio_learn">開いたリストで、お気に入りの放送局を1つずつタップし、1〜2秒ほど流してください。アプリがその局を覚えます。その後ここに戻ると、前へ・次へでお気に入りを切り替えられます。</string>
+    <string name="music_radio_learn">開いたリストで、お気に入りの放送局を1つずつタップし、1〜2秒ほど流してください。アプリがその局を覚えます。その後ここに戻ると、前へ・次へでお気に入りを切り替えられます。どちらかを長押しすると放送局を検索します。局が切り替わる間、アプリの周りにある車のバーが一瞬暗くなることがありますが、異常ではありません。</string>
     <string name="music_radio_open_list">リストを開く</string>
     <string name="music_position">曲の再生位置</string>
     <string name="music_lyrics">歌詞</string>

@@ -1037,6 +1037,10 @@
     <string name="currency_custom_placeholder">e.g. kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 characters, no digits</string>
     <string name="active_tariff_value">Active: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">End trip after time in P</string>
+    <string name="parked_timeout_desc">Ends the trip once the car has stood in P, switched on, for this long. The trip ends where and when it was put in P, and the next drive starts a new one. A charging stop longer than this ends the trip too. Off by default: a trip continues until the car is switched off.</string>
+    <string name="parked_timeout_off">Current: off</string>
+    <string name="parked_timeout_input_desc">The trip ends after this many minutes in P with the car on. Leave empty or enter 0 to turn it off.</string>
     <string name="timeout_dialog_title">Engine-off trip timeout</string>
     <string name="timeout_input_desc">Trip stays open for this many minutes after the engine turns off. Default is %1$s min.</string>
     <string name="minutes_label">Minutes</string>
@@ -1501,6 +1505,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Music controls</string>
     <string name="music_controls_desc">Shows the track that\'s playing in the dashboard\'s top bar, with previous, play/pause and next. Tap the cover for a larger view with bigger buttons.</string>
+    <string name="music_controls_radio_desc">On the car\'s radio, previous and next go through your favourites; hold them to search for a station.</string>
     <string name="music_now_playing">Now playing</string>
     <string name="music_previous">Previous track</string>
     <string name="music_play">Play</string>
@@ -1511,7 +1516,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favourites</string>
     <string name="music_radio_search">Search for a station</string>
-    <string name="music_radio_learn">In the list that opens, tap each of your favourite stations once and let it play for a second or two, so the app can learn it. Then come back here: previous and next will go through your favourites.</string>
+    <string name="music_radio_learn">In the list that opens, tap each of your favourite stations once and let it play for a second or two, so the app can learn it. Then come back here: previous and next will go through your favourites. Hold either of them to search for a station instead. The car\'s own bars around the app may go dark for a moment while the station changes; that\'s normal.</string>
     <string name="music_radio_open_list">Open the list</string>
     <string name="music_position">Position in the track</string>
     <string name="music_lyrics">Lyrics</string>

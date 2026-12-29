@@ -1010,6 +1010,10 @@
     <string name="currency_custom_placeholder">de ex. kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 caractere, fără cifre</string>
     <string name="active_tariff_value">Activ: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">Încheie călătoria după un timp în P</string>
+    <string name="parked_timeout_desc">Încheie călătoria după ce mașina a stat în P, pornită, atâta timp. Călătoria se încheie în locul și în momentul în care s-a trecut în P, iar următorul drum începe una nouă. Și o oprire de încărcare mai lungă încheie călătoria. Dezactivat implicit: călătoria continuă până la oprirea mașinii.</string>
+    <string name="parked_timeout_off">Curent: dezactivat</string>
+    <string name="parked_timeout_input_desc">Călătoria se încheie după atâtea minute în P cu mașina pornită. Lăsați gol sau introduceți 0 pentru a dezactiva.</string>
     <string name="timeout_dialog_title">Timp de așteptare după oprirea motorului</string>
     <string name="timeout_input_desc">Călătoria rămâne deschisă atâtea minute după oprirea motorului. Implicit %1$s min.</string>
     <string name="minutes_label">Minute</string>
@@ -1470,6 +1474,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Comenzi pentru muzică</string>
     <string name="music_controls_desc">Afișează piesa redată în bara de sus a panoului, cu anterioara, redare/pauză și următoarea. Atingeți coperta pentru o vedere mai mare, cu butoane mai mari.</string>
+    <string name="music_controls_radio_desc">La radioul mașinii, anterior și următor trec prin favoritele dvs.; țineți-le apăsate pentru a căuta un post.</string>
     <string name="music_now_playing">Se redă acum</string>
     <string name="music_previous">Piesa anterioară</string>
     <string name="music_play">Redare</string>
@@ -1480,7 +1485,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favorite</string>
     <string name="music_radio_search">Caută un post</string>
-    <string name="music_radio_learn">În lista care se deschide, atingeți o dată fiecare post preferat și lăsați-l să cânte o secundă sau două, ca aplicația să îl rețină. Apoi reveniți aici: anterior și următor vor trece prin favoritele dvs.</string>
+    <string name="music_radio_learn">În lista care se deschide, atingeți o dată fiecare post preferat și lăsați-l să cânte o secundă sau două, ca aplicația să îl rețină. Apoi reveniți aici: anterior și următor vor trece prin favoritele dvs. Țineți apăsat pe unul dintre ele pentru a căuta un post. Barele mașinii din jurul aplicației se pot întuneca o clipă cât se schimbă postul; este normal.</string>
     <string name="music_radio_open_list">Deschide lista</string>
     <string name="music_position">Poziția în piesă</string>
     <string name="music_lyrics">Versuri</string>

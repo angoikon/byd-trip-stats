@@ -936,6 +936,10 @@
     <string name="currency_custom_placeholder">예: kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1~4자, 숫자 없음</string>
     <string name="active_tariff_value">활성: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">P 상태 시간 경과 후 주행 종료</string>
+    <string name="parked_timeout_desc">차량 전원이 켜진 채 P에서 이 시간만큼 정차하면 주행을 종료합니다. 주행은 P로 변속한 장소와 시각에서 끝나고, 다음 운전은 새 주행으로 시작됩니다. 이보다 긴 충전 정차도 주행을 종료합니다. 기본값은 꺼짐이며, 차량을 끌 때까지 주행이 계속됩니다.</string>
+    <string name="parked_timeout_off">현재: 꺼짐</string>
+    <string name="parked_timeout_input_desc">차량 전원이 켜진 채 P에서 이 시간(분)이 지나면 주행이 종료됩니다. 끄려면 비워 두거나 0을 입력하세요.</string>
     <string name="timeout_dialog_title">엔진 꺼짐 타임아웃</string>
     <string name="timeout_input_desc">엔진 꺼짐 후 주행이 이 분 동안 열린 상태로 유지됩니다. 기본값: %1$s분.</string>
     <string name="minutes_label">분</string>
@@ -1371,6 +1375,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">음악 컨트롤</string>
     <string name="music_controls_desc">재생 중인 곡을 대시보드 상단 바에 이전, 재생/일시정지, 다음 버튼과 함께 표시합니다. 커버를 누르면 버튼이 더 큰 확대 화면이 열립니다.</string>
+    <string name="music_controls_radio_desc">차량 라디오에서는 이전과 다음 버튼으로 즐겨찾기를 넘기고, 길게 누르면 방송국을 검색합니다.</string>
     <string name="music_now_playing">지금 재생 중</string>
     <string name="music_previous">이전 곡</string>
     <string name="music_play">재생</string>
@@ -1381,7 +1386,7 @@
     <string name="music_source_radio">라디오</string>
     <string name="music_radio_favourites">즐겨찾기</string>
     <string name="music_radio_search">방송국 검색</string>
-    <string name="music_radio_learn">열리는 목록에서 즐겨찾는 방송국을 하나씩 한 번 탭하고 1~2초 동안 재생되게 두면 앱이 기억합니다. 그런 다음 여기로 돌아오면 이전과 다음 버튼으로 즐겨찾기를 넘길 수 있습니다.</string>
+    <string name="music_radio_learn">열리는 목록에서 즐겨찾는 방송국을 하나씩 한 번 탭하고 1~2초 동안 재생되게 두면 앱이 기억합니다. 그런 다음 여기로 돌아오면 이전과 다음 버튼으로 즐겨찾기를 넘길 수 있습니다. 둘 중 하나를 길게 누르면 방송국을 검색합니다. 방송국이 바뀌는 동안 앱 주변의 차량 표시줄이 잠시 어두워질 수 있으며, 이는 정상입니다.</string>
     <string name="music_radio_open_list">목록 열기</string>
     <string name="music_position">곡 재생 위치</string>
     <string name="music_lyrics">가사</string>

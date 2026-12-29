@@ -1013,6 +1013,10 @@
     <string name="currency_custom_placeholder">bijv. kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 tekens, geen cijfers</string>
     <string name="active_tariff_value">Actief: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">Rit beëindigen na tijd in P</string>
+    <string name="parked_timeout_desc">Beëindigt de rit zodra de auto zo lang ingeschakeld in P heeft gestaan. De rit eindigt waar en wanneer P werd ingeschakeld, en de volgende rit begint opnieuw. Een laadstop die langer duurt, beëindigt de rit ook. Standaard uit: de rit loopt door tot de auto wordt uitgeschakeld.</string>
+    <string name="parked_timeout_off">Huidig: uit</string>
+    <string name="parked_timeout_input_desc">De rit eindigt na zoveel minuten in P met de auto aan. Laat leeg of voer 0 in om dit uit te schakelen.</string>
     <string name="timeout_dialog_title">Time-out na motoruitschakeling</string>
     <string name="timeout_input_desc">Rit blijft dit aantal minuten open nadat de motor uitschakelt. Standaard is %1$s min.</string>
     <string name="minutes_label">Minuten</string>
@@ -1473,6 +1477,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Muziekbediening</string>
     <string name="music_controls_desc">Toont het nummer dat speelt in de bovenbalk van het dashboard, met vorige, afspelen/pauzeren en volgende. Tik op de hoes voor een grotere weergave met grotere knoppen.</string>
+    <string name="music_controls_radio_desc">Bij de autoradio gaan vorige en volgende langs je favorieten; houd ze ingedrukt om naar een zender te zoeken.</string>
     <string name="music_now_playing">Nu aan het spelen</string>
     <string name="music_previous">Vorig nummer</string>
     <string name="music_play">Afspelen</string>
@@ -1483,7 +1488,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favorieten</string>
     <string name="music_radio_search">Zender zoeken</string>
-    <string name="music_radio_learn">Tik in de lijst die opent elke favoriete zender één keer aan en laat hem een seconde of twee spelen, zodat de app hem leert kennen. Kom daarna hier terug: vorige en volgende gaan dan langs je favorieten.</string>
+    <string name="music_radio_learn">Tik in de lijst die opent elke favoriete zender één keer aan en laat hem een seconde of twee spelen, zodat de app hem leert kennen. Kom daarna hier terug: vorige en volgende gaan dan langs je favorieten. Houd een van beide ingedrukt om naar een zender te zoeken. De balken van de auto rond de app kunnen even donker worden terwijl de zender wisselt; dat is normaal.</string>
     <string name="music_radio_open_list">Lijst openen</string>
     <string name="music_position">Positie in het nummer</string>
     <string name="music_lyrics">Songtekst</string>

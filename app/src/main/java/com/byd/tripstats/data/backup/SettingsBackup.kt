@@ -143,6 +143,7 @@ object SettingsBackup {
                 }
                 put("currencySymbol",            pm.currencySymbol.first())
                 put("carOffTimeoutMinutes",      pm.carOffTimeoutMinutes.first())
+                put("parkedTimeoutMinutes",      pm.parkedTimeoutMinutes.first())
                 put("confirmBeforeAutoStop",     pm.confirmBeforeAutoStop.first())
                 put("musicControlsShown",        pm.musicControlsShown.first())
                 MusicControls.storedFavourites(app).takeIf { it.isNotEmpty() }
@@ -431,6 +432,7 @@ object SettingsBackup {
             )
         }
         if (p.has("carOffTimeoutMinutes")) pm.saveCarOffTimeoutMinutes(p.getInt("carOffTimeoutMinutes"))
+        if (p.has("parkedTimeoutMinutes")) pm.saveParkedTimeoutMinutes(p.getInt("parkedTimeoutMinutes"))
         if (p.has("confirmBeforeAutoStop")) pm.saveConfirmBeforeAutoStop(p.getBoolean("confirmBeforeAutoStop"))
         if (p.has("musicControlsShown")) pm.saveMusicControlsShown(p.getBoolean("musicControlsShown"))
         p.optJSONArray("radioFavourites")?.let { list ->

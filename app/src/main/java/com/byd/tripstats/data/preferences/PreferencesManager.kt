@@ -64,6 +64,7 @@ private val DASHBOARD_SHOW_DISTANCE_SINCE_CHARGE = booleanPreferencesKey("dashbo
 private val DASHBOARD_SHOW_INSTANT_CONSUMPTION = booleanPreferencesKey("dashboard_show_instant_consumption")
 private val DASHBOARD_SHOW_ALTITUDE      = booleanPreferencesKey("dashboard_show_altitude")
 private val CAR_OFF_TIMEOUT_MINUTES      = intPreferencesKey("car_off_timeout_minutes")
+private val PARKED_TIMEOUT_MINUTES       = intPreferencesKey("parked_timeout_minutes")
 private val CONFIRM_BEFORE_AUTO_STOP     = booleanPreferencesKey("confirm_before_auto_stop")
 private val MIN_TRIP_DISTANCE_KM         = doublePreferencesKey("min_trip_distance_km")
 private val WEB_SERVER_ENABLED           = booleanPreferencesKey("web_server_enabled")
@@ -659,6 +660,21 @@ class PreferencesManager(private val context: Context) {
         val clamped = minutes.coerceAtLeast(1)
         context.dataStore.edit { it[CAR_OFF_TIMEOUT_MINUTES] = clamped }
         cache.edit().putInt("car_off_timeout_minutes", clamped).apply()
+    }
+
+    // Minutes in P with the car on after which a trip ends where it parked; 0 = never, the default.
+    // Not used on DiLink 5, which reports no gear. Read synchronously by TripRepository.
+    val parkedTimeoutMinutes: Flow<Int> = context.dataStore.data
+        .map { it[PARKED_TIMEOUT_MINUTES] ?: 0 }
+        .onEach { cache.edit().putInt("parked_timeout_minutes", it).apply() }
+
+    fun getCachedParkedTimeoutMinutes(): Int =
+        cache.getInt("parked_timeout_minutes", 0).coerceAtLeast(0)
+
+    suspend fun saveParkedTimeoutMinutes(minutes: Int) {
+        val clamped = minutes.coerceAtLeast(0)
+        context.dataStore.edit { it[PARKED_TIMEOUT_MINUTES] = clamped }
+        cache.edit().putInt("parked_timeout_minutes", clamped).apply()
     }
 
     // When true, an active trip that hits the car-off timeout while the app is in

@@ -936,6 +936,10 @@
     <string name="currency_custom_placeholder">z. B. kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 Zeichen, keine Ziffern</string>
     <string name="active_tariff_value">Aktiv: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">Fahrt nach Zeit in P beenden</string>
+    <string name="parked_timeout_desc">Beendet die Fahrt, sobald das Auto so lange eingeschaltet in P gestanden hat. Die Fahrt endet dort und zu dem Zeitpunkt, wo P eingelegt wurde, und die nächste beginnt neu. Auch ein längerer Ladestopp beendet die Fahrt. Standardmäßig aus: Die Fahrt läuft weiter, bis das Auto ausgeschaltet wird.</string>
+    <string name="parked_timeout_off">Aktuell: aus</string>
+    <string name="parked_timeout_input_desc">Die Fahrt endet nach so vielen Minuten in P bei eingeschaltetem Auto. Leer lassen oder 0 eingeben, um dies auszuschalten.</string>
     <string name="timeout_dialog_title">Motor-Aus-Fahrt-Timeout</string>
     <string name="timeout_input_desc">Fahrt bleibt für diese Anzahl Minuten offen, nachdem der Motor ausschaltet. Standard ist %1$s Min.</string>
     <string name="minutes_label">Minuten</string>
@@ -1372,6 +1376,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Musiksteuerung</string>
     <string name="music_controls_desc">Zeigt den laufenden Titel in der oberen Leiste des Dashboards, mit Zurück, Wiedergabe/Pause und Weiter. Tippen Sie auf das Cover für eine größere Ansicht mit größeren Tasten.</string>
+    <string name="music_controls_radio_desc">Beim Autoradio wechseln Zurück und Weiter durch Ihre Favoriten; halten Sie sie gedrückt, um einen Sender zu suchen.</string>
     <string name="music_now_playing">Aktuelle Wiedergabe</string>
     <string name="music_previous">Vorheriger Titel</string>
     <string name="music_play">Wiedergabe</string>
@@ -1382,7 +1387,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favoriten</string>
     <string name="music_radio_search">Sender suchen</string>
-    <string name="music_radio_learn">Tippen Sie in der Liste, die sich öffnet, jeden Ihrer Lieblingssender einmal an und lassen Sie ihn ein bis zwei Sekunden spielen, damit die App ihn sich merkt. Kehren Sie dann hierher zurück: Zurück und Weiter wechseln durch Ihre Favoriten.</string>
+    <string name="music_radio_learn">Tippen Sie in der Liste, die sich öffnet, jeden Ihrer Lieblingssender einmal an und lassen Sie ihn ein bis zwei Sekunden spielen, damit die App ihn sich merkt. Kehren Sie dann hierher zurück: Zurück und Weiter wechseln durch Ihre Favoriten. Halten Sie eine der beiden Tasten gedrückt, um stattdessen einen Sender zu suchen. Die Leisten des Autos rund um die App können beim Senderwechsel kurz dunkel werden; das ist normal.</string>
     <string name="music_radio_open_list">Liste öffnen</string>
     <string name="music_position">Position im Titel</string>
     <string name="music_lyrics">Songtext</string>

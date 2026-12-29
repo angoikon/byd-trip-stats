@@ -936,6 +936,10 @@
     <string name="currency_custom_placeholder">เช่น kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 อักขระ ไม่มีตัวเลข</string>
     <string name="active_tariff_value">ใช้งานอยู่: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">จบการเดินทางหลังจอดในเกียร์ P</string>
+    <string name="parked_timeout_desc">จบการเดินทางเมื่อรถจอดในเกียร์ P โดยเปิดเครื่องอยู่นานเท่านี้ การเดินทางจะจบ ณ จุดและเวลาที่เข้าเกียร์ P และการขับครั้งถัดไปจะเริ่มการเดินทางใหม่ การหยุดชาร์จที่นานกว่านี้ก็จบการเดินทางเช่นกัน ค่าเริ่มต้นคือปิด: การเดินทางจะดำเนินต่อไปจนกว่าจะดับเครื่อง</string>
+    <string name="parked_timeout_off">ปัจจุบัน: ปิด</string>
+    <string name="parked_timeout_input_desc">การเดินทางจะจบหลังอยู่ในเกียร์ P ครบจำนวนนาทีนี้โดยเปิดเครื่องอยู่ เว้นว่างหรือใส่ 0 เพื่อปิด</string>
     <string name="timeout_dialog_title">เวลาหมดอายุเมื่อดับเครื่อง</string>
     <string name="timeout_input_desc">การเดินทางจะยังคงเปิดอยู่เป็นเวลานาทีจำนวนนี้หลังดับเครื่อง ค่าเริ่มต้น: %1$s นาที</string>
     <string name="minutes_label">นาที</string>
@@ -1371,6 +1375,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">ปุ่มควบคุมเพลง</string>
     <string name="music_controls_desc">แสดงเพลงที่กำลังเล่นในแถบด้านบนของแดชบอร์ด พร้อมปุ่มก่อนหน้า เล่น/หยุดชั่วคราว และถัดไป แตะปกเพลงเพื่อเปิดมุมมองขนาดใหญ่ที่มีปุ่มใหญ่ขึ้น</string>
+    <string name="music_controls_radio_desc">เมื่อฟังวิทยุของรถ ปุ่มก่อนหน้าและถัดไปจะเปลี่ยนไปตามสถานีโปรดของคุณ กดค้างไว้เพื่อค้นหาสถานี</string>
     <string name="music_now_playing">กำลังเล่น</string>
     <string name="music_previous">เพลงก่อนหน้า</string>
     <string name="music_play">เล่น</string>
@@ -1381,7 +1386,7 @@
     <string name="music_source_radio">วิทยุ</string>
     <string name="music_radio_favourites">รายการโปรด</string>
     <string name="music_radio_search">ค้นหาสถานี</string>
-    <string name="music_radio_learn">ในรายการที่เปิดขึ้น ให้แตะสถานีโปรดแต่ละสถานีหนึ่งครั้ง แล้วปล่อยให้เล่นสักหนึ่งถึงสองวินาที เพื่อให้แอปจดจำ จากนั้นกลับมาที่นี่ ปุ่มก่อนหน้าและถัดไปจะเปลี่ยนไปตามสถานีโปรดของคุณ</string>
+    <string name="music_radio_learn">ในรายการที่เปิดขึ้น ให้แตะสถานีโปรดแต่ละสถานีหนึ่งครั้ง แล้วปล่อยให้เล่นสักหนึ่งถึงสองวินาที เพื่อให้แอปจดจำ จากนั้นกลับมาที่นี่ ปุ่มก่อนหน้าและถัดไปจะเปลี่ยนไปตามสถานีโปรดของคุณ กดปุ่มใดปุ่มหนึ่งค้างไว้เพื่อค้นหาสถานีแทน แถบของรถรอบแอปอาจมืดลงชั่วครู่ขณะเปลี่ยนสถานี ซึ่งเป็นเรื่องปกติ</string>
     <string name="music_radio_open_list">เปิดรายการ</string>
     <string name="music_position">ตำแหน่งในเพลง</string>
     <string name="music_lyrics">เนื้อเพลง</string>

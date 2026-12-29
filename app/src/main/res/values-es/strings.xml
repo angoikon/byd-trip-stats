@@ -1013,6 +1013,10 @@
     <string name="currency_custom_placeholder">p. ej. kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 caracteres, sin dígitos</string>
     <string name="active_tariff_value">Activa: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">Terminar el viaje tras un tiempo en P</string>
+    <string name="parked_timeout_desc">Termina el viaje cuando el coche lleva este tiempo en P y encendido. El viaje acaba en el lugar y el momento en que se puso P, y la siguiente conducción empieza uno nuevo. Una parada de carga más larga también termina el viaje. Desactivado por defecto: el viaje sigue hasta que se apaga el coche.</string>
+    <string name="parked_timeout_off">Actual: desactivado</string>
+    <string name="parked_timeout_input_desc">El viaje termina tras estos minutos en P con el coche encendido. Déjalo vacío o pon 0 para desactivarlo.</string>
     <string name="timeout_dialog_title">Tiempo de espera al apagar el motor</string>
     <string name="timeout_input_desc">El viaje permanece abierto durante este número de minutos tras apagar el motor. El valor predeterminado es %1$s min.</string>
     <string name="minutes_label">Minutos</string>
@@ -1473,6 +1477,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Controles de música</string>
     <string name="music_controls_desc">Muestra la canción que suena en la barra superior del panel, con anterior, reproducir/pausar y siguiente. Toque la portada para una vista más grande con botones mayores.</string>
+    <string name="music_controls_radio_desc">Con la radio del coche, anterior y siguiente recorren sus favoritas; manténgalos pulsados para buscar una emisora.</string>
     <string name="music_now_playing">En reproducción</string>
     <string name="music_previous">Canción anterior</string>
     <string name="music_play">Reproducir</string>
@@ -1483,7 +1488,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favoritos</string>
     <string name="music_radio_search">Buscar una emisora</string>
-    <string name="music_radio_learn">En la lista que se abre, toque una vez cada una de sus emisoras favoritas y déjela sonar uno o dos segundos para que la app la aprenda. Después vuelva aquí: anterior y siguiente recorrerán sus favoritas.</string>
+    <string name="music_radio_learn">En la lista que se abre, toque una vez cada una de sus emisoras favoritas y déjela sonar uno o dos segundos para que la app la aprenda. Después vuelva aquí: anterior y siguiente recorrerán sus favoritas. Mantenga pulsado cualquiera de los dos para buscar una emisora. Las barras del coche alrededor de la app pueden oscurecerse un momento al cambiar de emisora; es normal.</string>
     <string name="music_radio_open_list">Abrir la lista</string>
     <string name="music_position">Posición en la canción</string>
     <string name="music_lyrics">Letra</string>

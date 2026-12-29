@@ -1013,6 +1013,10 @@
     <string name="currency_custom_placeholder">例如 kr、zł、₺、Fr</string>
     <string name="currency_custom_hint">1–4 个字符，不含数字</string>
     <string name="active_tariff_value">当前：%1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">P 挡停留后结束行程</string>
+    <string name="parked_timeout_desc">车辆处于开启状态并在 P 挡停留达到此时长后结束行程。行程在挂入 P 挡的地点和时间结束，下次驾驶开始新的行程。超过此时长的充电停留也会结束行程。默认关闭：行程持续到车辆关闭为止。</string>
+    <string name="parked_timeout_off">当前：关闭</string>
+    <string name="parked_timeout_input_desc">车辆开启时在 P 挡停留达到此分钟数后行程结束。留空或输入 0 即可关闭。</string>
     <string name="timeout_dialog_title">车辆关闭后行程超时</string>
     <string name="timeout_input_desc">车辆关闭后行程保持开启的分钟数。默认为 %1$s 分钟。</string>
     <string name="minutes_label">分钟</string>
@@ -1472,6 +1476,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">音乐控制</string>
     <string name="music_controls_desc">在仪表盘顶部栏显示正在播放的曲目，并提供上一首、播放/暂停和下一首按钮。点按封面可打开按钮更大的大视图。</string>
+    <string name="music_controls_radio_desc">使用车载收音机时，上一个和下一个按钮会在您的收藏之间切换；长按可搜索电台。</string>
     <string name="music_now_playing">正在播放</string>
     <string name="music_previous">上一首</string>
     <string name="music_play">播放</string>
@@ -1482,7 +1487,7 @@
     <string name="music_source_radio">收音机</string>
     <string name="music_radio_favourites">收藏</string>
     <string name="music_radio_search">搜索电台</string>
-    <string name="music_radio_learn">在打开的列表中，将每个收藏的电台各点一次，并让它播放一两秒，应用就会记住它。然后返回这里：上一个和下一个按钮会在您的收藏之间切换。</string>
+    <string name="music_radio_learn">在打开的列表中，将每个收藏的电台各点一次，并让它播放一两秒，应用就会记住它。然后返回这里：上一个和下一个按钮会在您的收藏之间切换。长按其中一个按钮则会搜索电台。切换电台时，应用周围的车机栏可能会短暂变黑，这是正常现象。</string>
     <string name="music_radio_open_list">打开列表</string>
     <string name="music_position">曲目播放位置</string>
     <string name="music_lyrics">歌词</string>

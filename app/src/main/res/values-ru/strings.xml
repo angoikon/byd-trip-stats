@@ -1010,6 +1010,10 @@
     <string name="currency_custom_placeholder">напр. kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 символа, без цифр</string>
     <string name="active_tariff_value">Активный: %1$s %2$s / кВт·ч</string>
+    <string name="pref_parked_timeout">Завершать поездку после времени в P</string>
+    <string name="parked_timeout_desc">Завершает поездку, когда включённый автомобиль простоял в P указанное время. Поездка заканчивается там и тогда, где и когда было включено P, а следующая начинается заново. Более долгая остановка на зарядку тоже завершает поездку. По умолчанию выключено: поездка продолжается до выключения автомобиля.</string>
+    <string name="parked_timeout_off">Сейчас: выключено</string>
+    <string name="parked_timeout_input_desc">Поездка завершается после стольких минут в P с включённым автомобилем. Оставьте поле пустым или введите 0, чтобы выключить.</string>
     <string name="timeout_dialog_title">Тайм-аут поездки после выключения</string>
     <string name="timeout_input_desc">Поездка остаётся открытой столько минут после выключения двигателя. По умолчанию %1$s мин.</string>
     <string name="minutes_label">Минуты</string>
@@ -1471,6 +1475,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Управление музыкой</string>
     <string name="music_controls_desc">Показывает играющий трек в верхней панели приборной доски с кнопками «предыдущий», «воспроизведение/пауза» и «следующий». Нажмите на обложку, чтобы открыть крупный вид с большими кнопками.</string>
+    <string name="music_controls_radio_desc">Для радио автомобиля кнопки «назад» и «вперёд» переключают избранные станции; удерживайте их, чтобы искать станцию.</string>
     <string name="music_now_playing">Сейчас играет</string>
     <string name="music_previous">Предыдущий трек</string>
     <string name="music_play">Воспроизвести</string>
@@ -1481,7 +1486,7 @@
     <string name="music_source_radio">Радио</string>
     <string name="music_radio_favourites">Избранное</string>
     <string name="music_radio_search">Найти станцию</string>
-    <string name="music_radio_learn">В открывшемся списке нажмите по одному разу на каждую избранную станцию и дайте ей поиграть секунду-другую, чтобы приложение её запомнило. Затем вернитесь сюда: кнопки «назад» и «вперёд» будут переключать избранные станции.</string>
+    <string name="music_radio_learn">В открывшемся списке нажмите по одному разу на каждую избранную станцию и дайте ей поиграть секунду-другую, чтобы приложение её запомнило. Затем вернитесь сюда: кнопки «назад» и «вперёд» будут переключать избранные станции. Удерживайте любую из них, чтобы искать станцию. Панели автомобиля вокруг приложения могут на мгновение потемнеть при смене станции; это нормально.</string>
     <string name="music_radio_open_list">Открыть список</string>
     <string name="music_position">Позиция в треке</string>
     <string name="music_lyrics">Текст песни</string>

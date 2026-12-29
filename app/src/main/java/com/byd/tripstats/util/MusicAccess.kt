@@ -20,14 +20,16 @@ import kotlinx.coroutines.CancellationException
 object MusicAccess {
     const val COMPONENT = "com.byd.tripstats/com.byd.tripstats.service.MusicAccessListenerService"
 
+    /** DiLink-3 proper: elsewhere the music controls see Spotify only. */
+    val isSupported: Boolean get() = !DiLink5Platform.isDiLink5 && !DiLink5Platform.isPostDiLink3
+
     fun shouldHoldAccess(classicDiLink3: Boolean, controlsShown: Boolean): Boolean = classicDiLink3 && controlsShown
 
     /** Brings the access in step with the setting. True when it is held afterwards. Never throws. */
     suspend fun sync(context: Context): Boolean {
         val app = context.applicationContext
         return try {
-            val classic = !DiLink5Platform.isDiLink5 && !DiLink5Platform.isPostDiLink3
-            val want = shouldHoldAccess(classic, PreferencesManager(app).getCachedMusicControlsShown())
+            val want = shouldHoldAccess(isSupported, PreferencesManager(app).getCachedMusicControlsShown())
             BootAnchor.setAccess(app, COMPONENT, want, "the music controls")
         } catch (e: CancellationException) {
             throw e

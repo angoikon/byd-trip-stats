@@ -1013,6 +1013,10 @@
     <string name="currency_custom_placeholder">ör. kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 karakter, rakam yok</string>
     <string name="active_tariff_value">Etkin: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">P konumunda süre dolunca seyahati bitir</string>
+    <string name="parked_timeout_desc">Araç açıkken P konumunda bu süre kadar durduğunda seyahati bitirir. Seyahat, P konumuna alındığı yerde ve anda sona erer; sonraki sürüş yeni bir seyahat başlatır. Bundan uzun bir şarj molası da seyahati bitirir. Varsayılan olarak kapalı: seyahat araç kapatılana kadar sürer.</string>
+    <string name="parked_timeout_off">Geçerli: kapalı</string>
+    <string name="parked_timeout_input_desc">Araç açıkken P konumunda bu kadar dakika geçince seyahat sona erer. Kapatmak için boş bırakın veya 0 girin.</string>
     <string name="timeout_dialog_title">Motor kapalı seyahat zaman aşımı</string>
     <string name="timeout_input_desc">Motor kapandıktan sonra seyahat bu kadar dakika açık kalır. Varsayılan %1$s dk\'dır.</string>
     <string name="minutes_label">Dakika</string>
@@ -1473,6 +1477,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Müzik kontrolleri</string>
     <string name="music_controls_desc">Çalan parçayı gösterge panelinin üst çubuğunda önceki, oynat/duraklat ve sonraki düğmeleriyle gösterir. Daha büyük düğmeli geniş görünüm için kapağa dokunun.</string>
+    <string name="music_controls_radio_desc">Aracın radyosunda önceki ve sonraki, favorileriniz arasında geçiş yapar; istasyon aramak için basılı tutun.</string>
     <string name="music_now_playing">Şimdi çalıyor</string>
     <string name="music_previous">Önceki parça</string>
     <string name="music_play">Oynat</string>
@@ -1483,7 +1488,7 @@
     <string name="music_source_radio">Radyo</string>
     <string name="music_radio_favourites">Favoriler</string>
     <string name="music_radio_search">İstasyon ara</string>
-    <string name="music_radio_learn">Açılan listede her favori istasyonunuza bir kez dokunun ve uygulamanın öğrenmesi için bir iki saniye çalmasına izin verin. Ardından buraya dönün: önceki ve sonraki, favorileriniz arasında geçiş yapar.</string>
+    <string name="music_radio_learn">Açılan listede her favori istasyonunuza bir kez dokunun ve uygulamanın öğrenmesi için bir iki saniye çalmasına izin verin. Ardından buraya dönün: önceki ve sonraki, favorileriniz arasında geçiş yapar. İstasyon aramak için ikisinden birini basılı tutun. İstasyon değişirken uygulamanın çevresindeki araca ait çubuklar bir anlığına kararabilir; bu normaldir.</string>
     <string name="music_radio_open_list">Listeyi aç</string>
     <string name="music_position">Parçadaki konum</string>
     <string name="music_lyrics">Şarkı sözleri</string>

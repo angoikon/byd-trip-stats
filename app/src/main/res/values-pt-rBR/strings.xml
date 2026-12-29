@@ -1013,6 +1013,10 @@
     <string name="currency_custom_placeholder">ex.: kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 caracteres, sem dígitos</string>
     <string name="active_tariff_value">Ativa: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">Encerrar a viagem após um tempo em P</string>
+    <string name="parked_timeout_desc">Encerra a viagem quando o carro fica em P, ligado, por este tempo. A viagem termina no local e no momento em que o P foi engatado, e a próxima condução inicia uma nova. Uma parada de recarga mais longa também encerra a viagem. Desativado por padrão: a viagem continua até o carro ser desligado.</string>
+    <string name="parked_timeout_off">Atual: desativado</string>
+    <string name="parked_timeout_input_desc">A viagem termina após estes minutos em P com o carro ligado. Deixe vazio ou digite 0 para desativar.</string>
     <string name="timeout_dialog_title">Tempo limite de viagem com motor desligado</string>
     <string name="timeout_input_desc">A viagem permanece aberta por este número de minutos após o motor desligar. O padrão é %1$s min.</string>
     <string name="minutes_label">Minutos</string>
@@ -1473,6 +1477,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Controles de música</string>
     <string name="music_controls_desc">Mostra a faixa que está tocando na barra superior do painel, com anterior, reproduzir/pausar e próxima. Toque na capa para uma visualização maior com botões maiores.</string>
+    <string name="music_controls_radio_desc">Com o rádio do carro, anterior e próxima percorrem seus favoritos; segure os botões para buscar uma estação.</string>
     <string name="music_now_playing">Tocando agora</string>
     <string name="music_previous">Faixa anterior</string>
     <string name="music_play">Reproduzir</string>
@@ -1483,7 +1488,7 @@
     <string name="music_source_radio">Rádio</string>
     <string name="music_radio_favourites">Favoritos</string>
     <string name="music_radio_search">Buscar uma estação</string>
-    <string name="music_radio_learn">Na lista que se abre, toque uma vez em cada uma das suas estações favoritas e deixe tocar por um ou dois segundos, para o app memorizá-la. Depois volte aqui: anterior e próxima vão percorrer seus favoritos.</string>
+    <string name="music_radio_learn">Na lista que se abre, toque uma vez em cada uma das suas estações favoritas e deixe tocar por um ou dois segundos, para o app memorizá-la. Depois volte aqui: anterior e próxima vão percorrer seus favoritos. Segure um dos dois para buscar uma estação. As barras do carro em volta do app podem escurecer por um instante enquanto a estação muda; isso é normal.</string>
     <string name="music_radio_open_list">Abrir a lista</string>
     <string name="music_position">Posição na faixa</string>
     <string name="music_lyrics">Letra</string>

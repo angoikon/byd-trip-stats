@@ -1010,6 +1010,10 @@
     <string name="currency_custom_placeholder">ví dụ: kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 ký tự, không có chữ số</string>
     <string name="active_tariff_value">Đang hoạt động: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">Kết thúc chuyến đi sau thời gian ở P</string>
+    <string name="parked_timeout_desc">Kết thúc chuyến đi khi xe đang bật và đứng ở số P trong khoảng thời gian này. Chuyến đi kết thúc tại nơi và lúc vào số P, và lần lái tiếp theo bắt đầu chuyến mới. Lần dừng sạc lâu hơn khoảng này cũng kết thúc chuyến đi. Mặc định tắt: chuyến đi tiếp tục cho đến khi tắt xe.</string>
+    <string name="parked_timeout_off">Hiện tại: tắt</string>
+    <string name="parked_timeout_input_desc">Chuyến đi kết thúc sau số phút này ở số P khi xe đang bật. Để trống hoặc nhập 0 để tắt.</string>
     <string name="timeout_dialog_title">Thời gian chờ chuyến đi sau khi tắt máy</string>
     <string name="timeout_input_desc">Chuyến đi mở trong bấy nhiêu phút sau khi tắt máy. Mặc định là %1$s phút.</string>
     <string name="minutes_label">Phút</string>
@@ -1468,6 +1472,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Điều khiển nhạc</string>
     <string name="music_controls_desc">Hiển thị bài đang phát trên thanh trên cùng của bảng điều khiển, với các nút trước, phát/tạm dừng và tiếp theo. Chạm vào ảnh bìa để mở chế độ xem lớn với các nút to hơn.</string>
+    <string name="music_controls_radio_desc">Với radio của xe, nút trước và tiếp theo chuyển giữa các đài yêu thích của bạn; nhấn giữ để dò đài.</string>
     <string name="music_now_playing">Đang phát</string>
     <string name="music_previous">Bài trước</string>
     <string name="music_play">Phát</string>
@@ -1478,7 +1483,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Yêu thích</string>
     <string name="music_radio_search">Tìm đài</string>
-    <string name="music_radio_learn">Trong danh sách mở ra, hãy chạm một lần vào từng đài yêu thích và để đài phát một hai giây để ứng dụng ghi nhớ. Sau đó quay lại đây: nút trước và tiếp theo sẽ chuyển giữa các đài yêu thích của bạn.</string>
+    <string name="music_radio_learn">Trong danh sách mở ra, hãy chạm một lần vào từng đài yêu thích và để đài phát một hai giây để ứng dụng ghi nhớ. Sau đó quay lại đây: nút trước và tiếp theo sẽ chuyển giữa các đài yêu thích của bạn. Nhấn giữ một trong hai nút để dò đài. Các thanh của xe quanh ứng dụng có thể tối đi trong chốc lát khi đổi đài; điều này là bình thường.</string>
     <string name="music_radio_open_list">Mở danh sách</string>
     <string name="music_position">Vị trí trong bài</string>
     <string name="music_lyrics">Lời bài hát</string>

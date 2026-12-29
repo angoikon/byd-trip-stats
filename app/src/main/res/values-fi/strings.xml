@@ -1013,6 +1013,10 @@
     <string name="currency_custom_placeholder">esim. kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 merkkiä, ei numeroita</string>
     <string name="active_tariff_value">Aktiivinen: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">Lopeta matka P-asennon ajan jälkeen</string>
+    <string name="parked_timeout_desc">Lopettaa matkan, kun auto on seissyt P-asennossa virta päällä näin kauan. Matka päättyy siihen paikkaan ja hetkeen, jossa P kytkettiin, ja seuraava ajo aloittaa uuden. Myös tätä pidempi lataustauko päättää matkan. Oletuksena pois: matka jatkuu, kunnes auto sammutetaan.</string>
+    <string name="parked_timeout_off">Nykyinen: pois</string>
+    <string name="parked_timeout_input_desc">Matka päättyy, kun auto on ollut P-asennossa virta päällä näin monta minuuttia. Jätä tyhjäksi tai anna 0, jos et halua käyttää tätä.</string>
     <string name="timeout_dialog_title">Moottorin sammutuksen aikakatkaisu</string>
     <string name="timeout_input_desc">Matka pysyy auki tämän monta minuuttia moottorin sammumisen jälkeen. Oletus on %1$s min.</string>
     <string name="minutes_label">Minuutit</string>
@@ -1473,6 +1477,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Musiikin ohjaus</string>
     <string name="music_controls_desc">Näyttää soivan kappaleen kojetaulun yläpalkissa sekä painikkeet edellinen, toista/tauko ja seuraava. Napauta kansikuvaa, niin saat suuremman näkymän ja isommat painikkeet.</string>
+    <string name="music_controls_radio_desc">Auton radiossa edellinen ja seuraava siirtyvät suosikista toiseen; hae asemaa pitämällä niitä painettuna.</string>
     <string name="music_now_playing">Nyt soi</string>
     <string name="music_previous">Edellinen kappale</string>
     <string name="music_play">Toista</string>
@@ -1483,7 +1488,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Suosikit</string>
     <string name="music_radio_search">Hae asemaa</string>
-    <string name="music_radio_learn">Napauta avautuvassa luettelossa kutakin suosikkiasemaasi kerran ja anna sen soida sekunti tai kaksi, jotta sovellus oppii sen. Palaa sitten tänne: edellinen ja seuraava siirtyvät suosikista toiseen.</string>
+    <string name="music_radio_learn">Napauta avautuvassa luettelossa kutakin suosikkiasemaasi kerran ja anna sen soida sekunti tai kaksi, jotta sovellus oppii sen. Palaa sitten tänne: edellinen ja seuraava siirtyvät suosikista toiseen. Pidä jompaakumpaa painettuna, jos haluat hakea asemaa. Auton omat palkit sovelluksen ympärillä voivat pimentyä hetkeksi aseman vaihtuessa; se on normaalia.</string>
     <string name="music_radio_open_list">Avaa luettelo</string>
     <string name="music_position">Kohta kappaleessa</string>
     <string name="music_lyrics">Sanoitukset</string>

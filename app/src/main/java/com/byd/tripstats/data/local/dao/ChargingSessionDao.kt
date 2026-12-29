@@ -54,6 +54,10 @@ interface ChargingSessionDao {
     @Query("SELECT * FROM charging_sessions WHERE isActive = 0 AND endTime IS NOT NULL AND socEnd IS NOT NULL AND startTime >= :start AND endTime <= :end ORDER BY startTime ASC")
     suspend fun getCompletedSessionsWithin(start: Long, end: Long): List<ChargingSessionEntity>
 
+    /** When the charges begun after [start] and by [end] started, finished or not (trailingChargeStart). */
+    @Query("SELECT startTime FROM charging_sessions WHERE startTime > :start AND startTime <= :end ORDER BY startTime ASC")
+    suspend fun getSessionStartsWithin(start: Long, end: Long): List<Long>
+
     @Query("SELECT * FROM charging_sessions WHERE startTime >= :startDate AND startTime <= :endDate ORDER BY startTime DESC")
     fun getSessionsByDateRange(startDate: Long, endDate: Long): Flow<List<ChargingSessionEntity>>
 

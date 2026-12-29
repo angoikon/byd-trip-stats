@@ -2250,6 +2250,10 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                 val tripOpenNow = currentTripId.value != null
                 if (wasTripOpen && !tripOpenNow) {
                     clearLiveDriveRuntime(keepPoints = false)
+                    // Ended with the car still on (time in P): its journey counter goes on from
+                    // switch-on, so the next session starts at the current odometer, as after a
+                    // manual stop.
+                    if (telemetry.isCarOn) forceFreshAnchorNextSession = true
                     liveDriveSessionActive = false
                     wasInTrip = false
                     wasTripOpen = false

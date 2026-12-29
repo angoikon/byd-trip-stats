@@ -381,6 +381,8 @@ class TripRepository private constructor(context: Context) {
     // Timestamp (ms) when the car turned off during an active trip.
     // 0L means the car is currently on (or no active trip).
     private var carOffSinceMs: Long = 0L
+    /** Since when the car stands in P with the power on (evaluateParkedStop); 0 = it doesn't. */
+    private var parkedSinceMs: Long = 0L
 
     // DiLink-5 standstill hold — see di5StandstillCountsAsCarOn. Both are per trip and per
     // process: a process revived after a switch-off starts with di5MovedInThisProcess = false,
@@ -477,6 +479,27 @@ class TripRepository private constructor(context: Context) {
                 doEndTrip(reason = "car-off-timeout", overrideEndTime = carOffSinceMs + timeoutMs)
             }
         }
+    }
+
+    /**
+     * The optional time in P (#45, off by default): with the car left on in P for longer than the
+     * setting, the trip ends where it parked. Never on DiLink 5, which reports no gear.
+     */
+    private suspend fun evaluateParkedStop(t: VehicleTelemetry) {
+        if (DiLink5Platform.isDiLink5) return
+        // The car's own speed, or GPS's when it reads none, except a fix that wanders while it reads P.
+        val speed = startSpeedKmh(t.speed, t.locationGpsSpeed, t.speedFromGps, isDiLink5 = false, t.carReadsPark)
+        val now = System.currentTimeMillis()
+        // Tracked with the setting off too, so switching it on counts the stop under way.
+        parkedSinceMs = parkedSince(parkedSinceMs, t.carReadsPark, t.gear, speed, now)
+        val timeoutMs = prefsManager.getCachedParkedTimeoutMinutes() * 60_000L
+        if (timeoutMs <= 0L || parkedSinceMs <= 0L || now - parkedSinceMs < timeoutMs) return
+        DiagLog.event(
+            appContext, TAG,
+            "parked stop: in P with the car on for ${(now - parkedSinceMs) / 1000}s " +
+                "(limit ${timeoutMs / 1000}s) — ending the trip where it parked"
+        )
+        doEndTrip(reason = "parked-timeout", cutAt = parkedSinceMs)
     }
 
     // ── Timing constants ──────────────────────────────────────────────────────
@@ -1150,6 +1173,7 @@ class TripRepository private constructor(context: Context) {
                 val di5StandstillIsCarOn = di5HoldStandstill(t, now)
 
                 if (!t.isCarOn && !di5StandstillIsCarOn) {
+                    parkedSinceMs = 0L   // time in P counts with the car on; from here the car-off timeout decides
                     if (carOffSinceMs == 0L) {
                         carOffSinceMs = resolveCarOffSince(now)
                         Log.i(TAG, "Engine OFF — will end trip in ${carOffTimeoutMs() / 60_000} min if not restarted")
@@ -1333,6 +1357,9 @@ class TripRepository private constructor(context: Context) {
 
                 lastTelemetry     = t
                 lastTelemetryTime = now
+
+                // After the point above is written, so the trip keeps the one that shows P.
+                evaluateParkedStop(t)
             }
         }
     }
@@ -1693,7 +1720,28 @@ class TripRepository private constructor(context: Context) {
         if (journeyCountersStale) {
             Log.w(TAG, "Trip start: journey counters stale (${journeyKmRaw}km implied >200km/h) — anchoring at current odometer")
         }
-        val journeyKm = if (journeyCountersStale) 0.0 else journeyKmRaw
+        val journeyKmSinceOn = if (journeyCountersStale) 0.0 else journeyKmRaw
+        val backdateSinceOnMs = if (journeyKmSinceOn > 0.0) {
+            journeyTimeMin
+                ?.takeIf { it.isFinite() && it > 0.0 }
+                ?.let { (it * 60_000.0).toLong() }
+                ?: run {
+                    val effectiveSpeedKmh = effectiveSpeedKmh(telemetry).coerceAtLeast(1.0)
+                    ((journeyKmSinceOn / effectiveSpeedKmh) * 3_600_000.0).toLong()
+                }
+        } else 0L
+        // Both counters run from switch-on, so they hold the last trip too when that ended with the
+        // car on (time in P, a manual stop, a long gap).
+        val lastTrip = if (journeyKmSinceOn > 0.0) runCatching { tripDao.getLastFinishedTrip() }.getOrNull() else null
+        val anchor = journeyAnchorAfterLastTrip(
+            odometerKm        = telemetry.odometer,
+            journeyKm         = journeyKmSinceOn,
+            backdateMs        = backdateSinceOnMs,
+            nowMs             = now,
+            lastEndOdometerKm = lastTrip?.endOdometer,
+            lastEndMs         = lastTrip?.endTime
+        )
+        val journeyKm = anchor.km
         // DiLink-5: not below where the last trip ended, when the start is the post-boot whole
         // number (anchoredStartOdometer). Journey back-anchoring never applies there (no journey
         // counter on DiLink-5), so it only ever adjusts the plain current reading.
@@ -1703,16 +1751,7 @@ class TripRepository private constructor(context: Context) {
                 raw, runCatching { tripDao.getLastEndOdometer() }.getOrNull(), true, telemetry.instrumentMileageUnit
             )
         }
-        val backdateMs = if (journeyKm > 0.0) {
-            journeyTimeMin
-                ?.takeIf { it.isFinite() && it > 0.0 }
-                ?.let { (it * 60_000.0).toLong() }
-                ?: run {
-                    val effectiveSpeedKmh = effectiveSpeedKmh(telemetry).coerceAtLeast(1.0)
-                    ((journeyKm / effectiveSpeedKmh) * 3_600_000.0).toLong()
-                }
-        } else 0L
-        val clampedBackdateMs = backdateMs.coerceAtMost(maxBackdateMs)
+        val clampedBackdateMs = anchor.backdateMs.coerceAtMost(maxBackdateMs)
         val startTime = now - clampedBackdateMs
 
         val startBatteryTemp = validBatteryTemp(telemetry.batteryTempAvg)
@@ -1786,13 +1825,21 @@ class TripRepository private constructor(context: Context) {
                 "odo=${"%.1f".format(startOdometer)}" +
                 (anchoredOdometer?.let { " (read ${"%.1f".format(telemetry.odometer)}, anchored to the last trip's end)" } ?: "") +
                 " backdate=${clampedBackdateMs / 1000}s " +
-                "journey=$journeyKm backAnchor=$backAnchorToJourney reason=${startReason ?: "-"}"
+                "journey=$journeyKm" +
+                (if (journeyKm != journeyKmSinceOn) " (${"%.1f".format(journeyKmSinceOn)} since switch-on, less the last trip)" else "") +
+                " backAnchor=$backAnchorToJourney reason=${startReason ?: "-"}"
         )
     }
 
     /**
      * Closes the active trip. Override params are only used by recoverActiveTrip
      * to supply DB-sourced values when lastTelemetry is null on cold start.
+     *
+     * [cutAt] ends the trip at an earlier moment, where the car parked; a charge at the end of the
+     * trip does the same by itself ([trailingChargeStart]). What was recorded after it (standing, or
+     * charging, which has its own session) is left out of the trip: its end values come from the
+     * last point before the cut and the later points are deleted. The end odometer needs no cut:
+     * the car hasn't moved since.
      */
     private suspend fun doEndTrip(
         /** Which trigger closed the trip. Recorded in diag.log — the close path is the
@@ -1804,7 +1851,8 @@ class TripRepository private constructor(context: Context) {
         overrideOdometer:       Double? = null,
         overrideSoc:            Double? = null,
         overrideSocPanel:       Double? = null,
-        overrideTotalDischarge: Double? = null
+        overrideTotalDischarge: Double? = null,
+        cutAt:                  Long?   = null
     ) {
         val tripId = _currentTripId.value ?: run {
             Log.w(TAG, "doEndTrip called with no currentTripId")
@@ -1845,7 +1893,7 @@ class TripRepository private constructor(context: Context) {
 
         // Floor endTime against the last data-point timestamp so that a service-restart
         // recovery with lastTelemetryTime ≈ trip.startTime cannot produce duration = 0.
-        val endTime = (overrideEndTime ?: System.currentTimeMillis())
+        val closeTime = (overrideEndTime ?: System.currentTimeMillis())
             .coerceAtLeast(endPointFallback?.timestamp ?: trip.startTime)
 
         flushSegment(endTelemetry = endTelemetry)
@@ -1853,10 +1901,33 @@ class TripRepository private constructor(context: Context) {
         // Charges taken inside this trip: the car left on through a charge keeps the trip open
         // (it records until car-off or a manual stop). They move the end-SoC floor, the energy
         // cap and the driving time below. Read once with the points, which those share.
-        val tripPoints = dataPointDao.getDataPointsForTripSync(tripId)
+        val recordedPoints = dataPointDao.getDataPointsForTripSync(tripId)
+        val trailingCharge = trailingChargeStart(
+            recordedPoints,
+            runCatching { database.chargingSessionDao().getSessionStartsWithin(trip.startTime, closeTime) }
+                .getOrDefault(emptyList())
+        )
+        // Only a cut that leaves something recorded: a trip can't end before its first point.
+        val cut = listOfNotNull(cutAt, trailingCharge).minOrNull()
+            ?.takeIf { c -> c < closeTime && recordedPoints.any { it.timestamp <= c } }
+        val endTime = cut ?: closeTime
+        val tripPoints = if (cut == null) recordedPoints else recordedPoints.filter { it.timestamp <= cut }
         val chargeStops = chargeStopsOf(trip.copy(endTime = endTime))
 
-        val finalAvgTemp = if (batteryTempSamples > 0)
+        // The end values at the cut. Null (no usable reading before it) falls through to the
+        // overrides and the live readings below, as without a cut.
+        val cutSoc      = if (cut == null) null else tripPoints.lastOrNull { it.soc > 0.0 }?.soc
+        val cutSocPanel = if (cut == null) null else tripPoints.lastOrNull { it.socPanel > 0 }?.socPanel?.toDouble()
+        val cutDischarge = if (cut == null) null else
+            netDischargeKwh(tripPoints).takeIf { it > 0.0 }?.let { trip.startTotalDischarge + it }
+                ?: tripPoints.maxOfOrNull { it.totalDischarge }?.takeIf { it > trip.startTotalDischarge }
+                ?: trip.startTotalDischarge
+
+        val cutAvgTemp = if (cut == null) null else
+            tripPoints.mapNotNull { validBatteryTemp(it.batteryTemp) }.takeIf { it.isNotEmpty() }?.average()
+        val finalAvgTemp = if (cutAvgTemp != null)
+            cutAvgTemp
+        else if (batteryTempSamples > 0)
             batteryTempSum / batteryTempSamples
         else
             trip.avgBatteryTemp
@@ -1903,7 +1974,8 @@ class TripRepository private constructor(context: Context) {
         // Prefer the cumulative NET value whenever it's available; only fall back to
         // the raw end/peak reads when no net total was accumulated (e.g. a trip that
         // never produced a usable per-tick delta).
-        val candidateEndDischarge = overrideTotalDischarge
+        val candidateEndDischarge = cutDischarge
+            ?: overrideTotalDischarge
             ?: cumulativeBmsCandidate
             ?: dischargeCandidates.maxOrNull()
             ?: powerIntegratedFallback
@@ -1952,10 +2024,12 @@ class TripRepository private constructor(context: Context) {
                 lastChargeEnd = chargeStops.lastOrNull()?.endTime
             )
         )
-        val resolvedEndSoc = overrideSoc
+        val resolvedEndSoc = cutSoc
+            ?: overrideSoc
             ?: socCandidates.minOrNull()
             ?: trip.startSoc
         val endSocSource = when {
+            cutSoc != null             -> "cut"
             overrideSoc != null        -> "override"
             socCandidates.isNotEmpty() -> "min-of-${socCandidates.size}"
             else                       -> "START-FALLBACK"
@@ -1972,6 +2046,7 @@ class TripRepository private constructor(context: Context) {
         // Carried as (source, value) pairs purely so the close line in diag.log can name
         // which one won — a "START-FALLBACK" there is the flat-pair bug reproducing.
         val panelCandidates: List<Pair<String, Double>> = listOfNotNull(
+            cutSocPanel?.let { "cut" to it },
             overrideSocPanel?.takeIf { it > 0.0 }?.let { "override" to it },
             endTelemetry?.socPanel?.toDouble()?.takeIf { it > 0.0 }?.let { "telemetry" to it },
             endPointFallback?.socPanel?.toDouble()?.takeIf { it > 0.0 }?.let { "point" to it }
@@ -1995,19 +2070,28 @@ class TripRepository private constructor(context: Context) {
             gapThresholdMs = offStateGapThresholdMs(DiLink5Platform.isDiLink5)
         )
 
-        tripDao.updateTrip(
-            trip.copy(
-                endTime             = endTime,
-                endOdometer         = resolvedEndOdometer,
-                endSoc              = resolvedEndSoc,
-                endSocPanel         = resolvedEndSocPanel,
-                endTotalDischarge   = resolvedEndDischarge,
-                isActive            = false,
-                avgBatteryTemp      = finalAvgTemp,
-                offStateDurationMs  = offStateMs,
-                chargingDurationMs  = chargingMs
-            )
+        val closed = trip.copy(
+            endTime             = endTime,
+            endOdometer         = resolvedEndOdometer,
+            endSoc              = resolvedEndSoc,
+            endSocPanel         = resolvedEndSocPanel,
+            endTotalDischarge   = resolvedEndDischarge,
+            isActive            = false,
+            avgBatteryTemp      = finalAvgTemp,
+            offStateDurationMs  = offStateMs,
+            chargingDurationMs  = chargingMs
         )
+        if (cut == null) {
+            tripDao.updateTrip(closed)
+        } else {
+            // Together: a trip closed at the cut with its later points still there would show both.
+            database.withTransaction {
+                tripDao.updateTrip(closed)
+                dataPointDao.deleteDataPointsAfter(tripId, cut)
+                segmentDao.deleteSegmentsFrom(tripId, cut)
+                segmentDao.endSegmentsBy(tripId, cut)
+            }
+        }
 
         // Persistent record of HOW this trip was closed. The logcat ring buffer on these head
         // units is shredded within minutes, so without this there is no way — after the fact —
@@ -2027,7 +2111,11 @@ class TripRepository private constructor(context: Context) {
                 "kwh=${"%.2f".format(resolvedEndDischarge - trip.startTotalDischarge)} " +
                 "offState=${offStateMs / 1000}s" +
                 (if (chargeStops.isNotEmpty())
-                    " charges=${chargeStops.size} charging=${chargingMs / 1000}s" else "")
+                    " charges=${chargeStops.size} charging=${chargingMs / 1000}s" else "") +
+                (if (cut != null)
+                    " cut=${(closeTime - cut) / 1000}s before the close, at " +
+                        (if (cut == trailingCharge) "the charge" else "P") +
+                        " (${recordedPoints.size - tripPoints.size} points left out)" else "")
         )
 
         // Drop trips shorter than the user-configured minimum. Done before stats
@@ -2115,6 +2203,7 @@ class TripRepository private constructor(context: Context) {
         batteryTempSum        = 0.0
         batteryTempSamples    = 0
         carOffSinceMs         = 0L
+        parkedSinceMs         = 0L
         keepCurrentOffWindow  = false
         lastLoggedCarOffAction = null
         _pendingAutoStop.value = false

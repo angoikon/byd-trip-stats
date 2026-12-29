@@ -936,6 +936,10 @@
     <string name="currency_custom_placeholder">π.χ. kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 χαρακτήρες, χωρίς ψηφία</string>
     <string name="active_tariff_value">Ενεργό: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">Τέλος διαδρομής μετά από χρόνο στο P</string>
+    <string name="parked_timeout_desc">Τερματίζει τη διαδρομή όταν το αυτοκίνητο μείνει στο P, αναμμένο, για τόσο χρόνο. Η διαδρομή τελειώνει εκεί και τότε που μπήκε το P, και η επόμενη οδήγηση ξεκινά νέα. Τη διαδρομή τερματίζει και μια στάση φόρτισης που διαρκεί περισσότερο. Από προεπιλογή ανενεργό: η διαδρομή συνεχίζεται μέχρι να σβήσει το αυτοκίνητο.</string>
+    <string name="parked_timeout_off">Τρέχον: ανενεργό</string>
+    <string name="parked_timeout_input_desc">Η διαδρομή τελειώνει μετά από τόσα λεπτά στο P με το αυτοκίνητο αναμμένο. Αφήστε το κενό ή βάλτε 0 για απενεργοποίηση.</string>
     <string name="timeout_dialog_title">Χρονικό όριο σβησίματος κινητήρα</string>
     <string name="timeout_input_desc">Η διαδρομή παραμένει ανοιχτή για αυτόν τον αριθμό λεπτών μετά το σβήσιμο κινητήρα. Προεπιλογή: %1$s λεπτά.</string>
     <string name="minutes_label">Λεπτά</string>
@@ -1372,6 +1376,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Χειριστήρια μουσικής</string>
     <string name="music_controls_desc">Δείχνει το κομμάτι που παίζει στην επάνω γραμμή του πίνακα, με προηγούμενο, αναπαραγωγή/παύση και επόμενο. Πατήστε το εξώφυλλο για μεγαλύτερη προβολή με μεγαλύτερα κουμπιά.</string>
+    <string name="music_controls_radio_desc">Στο ραδιόφωνο του αυτοκινήτου, το προηγούμενο και το επόμενο αλλάζουν ανάμεσα στα αγαπημένα σας· κρατήστε τα πατημένα για αναζήτηση σταθμού.</string>
     <string name="music_now_playing">Παίζει τώρα</string>
     <string name="music_previous">Προηγούμενο κομμάτι</string>
     <string name="music_play">Αναπαραγωγή</string>
@@ -1382,7 +1387,7 @@
     <string name="music_source_radio">Ραδιόφωνο</string>
     <string name="music_radio_favourites">Αγαπημένα</string>
     <string name="music_radio_search">Αναζήτηση σταθμού</string>
-    <string name="music_radio_learn">Στη λίστα που ανοίγει, πατήστε μία φορά κάθε αγαπημένο σας σταθμό και αφήστε τον να παίξει ένα-δύο δευτερόλεπτα, ώστε να τον μάθει η εφαρμογή. Μετά επιστρέψτε εδώ: το προηγούμενο και το επόμενο θα αλλάζουν ανάμεσα στα αγαπημένα σας.</string>
+    <string name="music_radio_learn">Στη λίστα που ανοίγει, πατήστε μία φορά κάθε αγαπημένο σας σταθμό και αφήστε τον να παίξει ένα-δύο δευτερόλεπτα, ώστε να τον μάθει η εφαρμογή. Μετά επιστρέψτε εδώ: το προηγούμενο και το επόμενο θα αλλάζουν ανάμεσα στα αγαπημένα σας. Κρατήστε πατημένο ένα από τα δύο για αναζήτηση σταθμού. Οι μπάρες του αυτοκινήτου γύρω από την εφαρμογή ίσως μαυρίσουν για μια στιγμή όσο αλλάζει ο σταθμός· είναι φυσιολογικό.</string>
     <string name="music_radio_open_list">Άνοιγμα λίστας</string>
     <string name="music_position">Θέση στο κομμάτι</string>
     <string name="music_lyrics">Στίχοι</string>

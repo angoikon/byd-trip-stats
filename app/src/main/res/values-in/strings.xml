@@ -1010,6 +1010,10 @@
     <string name="currency_custom_placeholder">mis. kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 karakter, tanpa angka</string>
     <string name="active_tariff_value">Aktif: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">Akhiri perjalanan setelah waktu di P</string>
+    <string name="parked_timeout_desc">Mengakhiri perjalanan setelah mobil berada di P dalam keadaan menyala selama ini. Perjalanan berakhir di tempat dan saat tuas dipindah ke P, dan perjalanan berikutnya dimulai sebagai yang baru. Berhenti mengisi daya yang lebih lama dari ini juga mengakhiri perjalanan. Nonaktif secara bawaan: perjalanan berlanjut sampai mobil dimatikan.</string>
+    <string name="parked_timeout_off">Saat ini: nonaktif</string>
+    <string name="parked_timeout_input_desc">Perjalanan berakhir setelah sekian menit di P dengan mobil menyala. Kosongkan atau isi 0 untuk menonaktifkan.</string>
     <string name="timeout_dialog_title">Batas waktu perjalanan mesin mati</string>
     <string name="timeout_input_desc">Perjalanan tetap terbuka selama sekian menit setelah mesin dimatikan. Bawaan adalah %1$s mnt.</string>
     <string name="minutes_label">Menit</string>
@@ -1468,6 +1472,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Kontrol musik</string>
     <string name="music_controls_desc">Menampilkan lagu yang sedang diputar di bilah atas dasbor, dengan tombol sebelumnya, putar/jeda, dan berikutnya. Ketuk sampul untuk tampilan lebih besar dengan tombol lebih besar.</string>
+    <string name="music_controls_radio_desc">Pada radio mobil, tombol sebelumnya dan berikutnya berpindah di antara favorit Anda; tahan untuk mencari stasiun.</string>
     <string name="music_now_playing">Sedang diputar</string>
     <string name="music_previous">Lagu sebelumnya</string>
     <string name="music_play">Putar</string>
@@ -1478,7 +1483,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favorit</string>
     <string name="music_radio_search">Cari stasiun</string>
-    <string name="music_radio_learn">Di daftar yang terbuka, ketuk setiap stasiun favorit Anda sekali dan biarkan diputar satu atau dua detik agar aplikasi mengenalinya. Lalu kembali ke sini: tombol sebelumnya dan berikutnya akan berpindah di antara favorit Anda.</string>
+    <string name="music_radio_learn">Di daftar yang terbuka, ketuk setiap stasiun favorit Anda sekali dan biarkan diputar satu atau dua detik agar aplikasi mengenalinya. Lalu kembali ke sini: tombol sebelumnya dan berikutnya akan berpindah di antara favorit Anda. Tahan salah satunya untuk mencari stasiun. Bilah milik mobil di sekitar aplikasi mungkin menggelap sesaat saat stasiun berganti; itu normal.</string>
     <string name="music_radio_open_list">Buka daftar</string>
     <string name="music_position">Posisi dalam lagu</string>
     <string name="music_lyrics">Lirik</string>

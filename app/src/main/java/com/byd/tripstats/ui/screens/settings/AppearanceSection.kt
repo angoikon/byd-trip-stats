@@ -224,7 +224,11 @@ internal fun AppearanceSection(
         ) {
             SwitchRow(
                 title = stringResource(R.string.pref_music_controls),
-                description = stringResource(R.string.music_controls_desc),
+                // Its favourites and its search need the car's own radio in the list of players.
+                description = listOfNotNull(
+                    stringResource(R.string.music_controls_desc),
+                    if (MusicAccess.isSupported) stringResource(R.string.music_controls_radio_desc) else null
+                ).joinToString("\n"),
                 checked = musicControlsShown,
                 onCheckedChange = { shown ->
                     scope.launch {

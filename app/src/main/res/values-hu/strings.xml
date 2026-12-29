@@ -1010,6 +1010,10 @@
     <string name="currency_custom_placeholder">pl. kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 karakter, számjegyek nélkül</string>
     <string name="active_tariff_value">Aktív: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">Út befejezése P-ben töltött idő után</string>
+    <string name="parked_timeout_desc">Befejezi az utat, ha az autó ennyi ideig áll bekapcsolva P-ben. Az út ott és akkor ér véget, ahol és amikor P-be került, a következő vezetés pedig újat kezd. Az ennél hosszabb töltési megálló is befejezi az utat. Alapértelmezetten ki van kapcsolva: az út az autó kikapcsolásáig tart.</string>
+    <string name="parked_timeout_off">Jelenlegi: ki</string>
+    <string name="parked_timeout_input_desc">Az út ennyi perc után ér véget P-ben, bekapcsolt autóval. Hagyja üresen, vagy írjon be 0-t a kikapcsoláshoz.</string>
     <string name="timeout_dialog_title">Út-időkorlát motor leállítása után</string>
     <string name="timeout_input_desc">Az út ennyi percig marad nyitva a motor leállítása után. Alapértelmezés: %1$s perc.</string>
     <string name="minutes_label">Perc</string>
@@ -1469,6 +1473,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Zenevezérlők</string>
     <string name="music_controls_desc">A lejátszott számot mutatja az irányítópult felső sávjában, előző, lejátszás/szünet és következő gombbal. Koppintson a borítóra a nagyobb nézethez és gombokhoz.</string>
+    <string name="music_controls_radio_desc">Az autó rádiójánál az előző és a következő gomb a kedvencei között lépked; nyomva tartva állomást keres.</string>
     <string name="music_now_playing">Most szól</string>
     <string name="music_previous">Előző szám</string>
     <string name="music_play">Lejátszás</string>
@@ -1479,7 +1484,7 @@
     <string name="music_source_radio">Rádió</string>
     <string name="music_radio_favourites">Kedvencek</string>
     <string name="music_radio_search">Állomás keresése</string>
-    <string name="music_radio_learn">A megnyíló listában koppintson egyszer minden kedvenc állomására, és hagyja szólni egy-két másodpercig, hogy az alkalmazás megjegyezze. Ezután térjen vissza ide: az előző és a következő gomb a kedvencei között lépked.</string>
+    <string name="music_radio_learn">A megnyíló listában koppintson egyszer minden kedvenc állomására, és hagyja szólni egy-két másodpercig, hogy az alkalmazás megjegyezze. Ezután térjen vissza ide: az előző és a következő gomb a kedvencei között lépked. Bármelyiket nyomva tartva állomást kereshet. Az autó saját sávjai az alkalmazás körül egy pillanatra elsötétülhetnek, amíg az állomás vált; ez normális.</string>
     <string name="music_radio_open_list">Lista megnyitása</string>
     <string name="music_position">Pozíció a számban</string>
     <string name="music_lyrics">Dalszöveg</string>

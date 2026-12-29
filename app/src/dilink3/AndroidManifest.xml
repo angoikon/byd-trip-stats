@@ -58,5 +58,16 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <!-- Holds the place for BYD's radio screen on the daemon's hidden display, never on the car's
+             own. DUMP: held by adb's shell, not by other apps. See util/HiddenRadio. -->
+        <activity
+            android:name="com.byd.tripstats.util.HiddenScreenActivity"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:autoRemoveFromRecents="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoTitleBar" />
     </application>
 </manifest>

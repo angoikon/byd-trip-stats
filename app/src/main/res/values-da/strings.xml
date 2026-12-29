@@ -1013,6 +1013,10 @@
     <string name="currency_custom_placeholder">f.eks. kr, zł, ₺, Fr</string>
     <string name="currency_custom_hint">1–4 tegn, ingen tal</string>
     <string name="active_tariff_value">Aktiv: %1$s %2$s / kWh</string>
+    <string name="pref_parked_timeout">Afslut turen efter tid i P</string>
+    <string name="parked_timeout_desc">Afslutter turen, når bilen har stået tændt i P så længe. Turen slutter dér, hvor og hvornår bilen blev sat i P, og næste kørsel starter en ny. Et ladestop, der varer længere, afslutter også turen. Slået fra som standard: turen fortsætter, indtil bilen slukkes.</string>
+    <string name="parked_timeout_off">Nuværende: fra</string>
+    <string name="parked_timeout_input_desc">Turen slutter efter så mange minutter i P med bilen tændt. Lad feltet være tomt, eller skriv 0, for at slå det fra.</string>
     <string name="timeout_dialog_title">Motor-slukket tur-timeout</string>
     <string name="timeout_input_desc">Turen forbliver åben dette antal minutter efter motoren slukker. Standard er %1$s min.</string>
     <string name="minutes_label">Minutter</string>
@@ -1473,6 +1477,7 @@
     <!-- Music controls in the dashboard's top bar -->
     <string name="pref_music_controls">Musikstyring</string>
     <string name="music_controls_desc">Viser det nummer, der afspilles, i dashboardets topbjælke med forrige, afspil/pause og næste. Tryk på coveret for en større visning med større knapper.</string>
+    <string name="music_controls_radio_desc">Med bilens radio går forrige og næste gennem dine favoritter; hold dem nede for at søge efter en station.</string>
     <string name="music_now_playing">Afspilles nu</string>
     <string name="music_previous">Forrige nummer</string>
     <string name="music_play">Afspil</string>
@@ -1483,7 +1488,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favoritter</string>
     <string name="music_radio_search">Søg efter en station</string>
-    <string name="music_radio_learn">Tryk én gang på hver af dine favoritstationer på listen, der åbnes, og lad den spille et sekund eller to, så appen kan lære den. Kom så tilbage hertil: forrige og næste går gennem dine favoritter.</string>
+    <string name="music_radio_learn">Tryk én gang på hver af dine favoritstationer på listen, der åbnes, og lad den spille et sekund eller to, så appen kan lære den. Kom så tilbage hertil: forrige og næste går gennem dine favoritter. Hold en af dem nede for i stedet at søge efter en station. Bilens egne bjælker rundt om appen kan blive mørke et øjeblik, mens stationen skifter; det er normalt.</string>
     <string name="music_radio_open_list">Åbn listen</string>
     <string name="music_position">Position i nummeret</string>
     <string name="music_lyrics">Sangtekst</string>
