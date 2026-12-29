@@ -874,7 +874,7 @@ data class VehicleTelemetrySnapshot(
             statisticSocBms = effectiveBmsSoc ?: statisticSocBms,
             statisticAvailPower = statisticAvailPower,
             probeValues = probeValues,
-            acCompressorMode = acCompressorMode,
+            acCompressorMode = acCompressorMode.takeUnless { DiLink5Platform.isDiLink5 },
             acPtcPreheatSignal = acPtcPreheatSignal,
             tecControlTempRaw = tecControlTempRaw,
             hvacEstimatedKw = hvacEstimatedKw,
@@ -1371,7 +1371,18 @@ class BydVehicleDataSource(context: Context) {
     private val _statisticCellTempMin     = MutableStateFlow<Double?>(null)
     private val _statisticCellTempAvg     = MutableStateFlow<Double?>(null)
     private val _statisticCellTempMax     = MutableStateFlow<Double?>(null)
+    // Raw ÷ 100 (50.0 = 0 A), the scale every recorded trip holds. The amps are packCurrentAmps.
     private val _statisticBatteryCurrent  = MutableStateFlow<Double?>(null)
+    /**
+     * Pack current decoded from the same event, in amps. Live readings only: it isn't in the stat
+     * cache, so a start never publishes the last drive's current. Always null on DiLink 5, where
+     * [applyDilink5HvCurrent] supplies the current from the motor controllers.
+     */
+    @Volatile private var packCurrentAmps: Double? = null
+    /** The same readings added up over time, for MQTT's average. Never fed on DiLink 5. */
+    val packCurrentMeter = PackCurrentMeter()
+    private var packCurrentLogged = false
+    private var acCompressorLogged = false
     private val _statisticBatterySoh      = MutableStateFlow<Double?>(null)
     private val _statisticSocBms          = MutableStateFlow<Double?>(null)
     private val _statisticAvailPower      = MutableStateFlow<Double?>(null)
@@ -2574,6 +2585,9 @@ class BydVehicleDataSource(context: Context) {
         instrumentDevice = null
         instrumentGearKnown = false
         climateDevice = null
+        packCurrentAmps = null
+        packCurrentMeter.clear()
+        _vehicleSnapshot.update { it.copy(acCompressorMode = null) }
         mqttDevice = null
         mqttSnapshotLogged = false
         vemManager = null
@@ -5150,6 +5164,11 @@ class BydVehicleDataSource(context: Context) {
 
         val hvacEstimatedKw = estimateHvacKw(compressorMode, ptcPreheat, tecTempRaw, ambientTempC)
 
+        if (compressorMode != null && !acCompressorLogged) {
+            acCompressorLogged = true
+            DiagLog.event(appContext, TAG, "AC compressor: first reading $compressorMode")
+        }
+
         val hvacChanged = compressorMode != _vehicleSnapshot.value.acCompressorMode ||
             ptcPreheat != _vehicleSnapshot.value.acPtcPreheatSignal ||
             tecTempRaw != _vehicleSnapshot.value.tecControlTempRaw ||
@@ -6644,7 +6663,7 @@ class BydVehicleDataSource(context: Context) {
             engineSpeedRear = _vehicleSnapshot.value.engineSpeedRear,
             batterySoh = _vehicleSnapshot.value.batterySoh,
             batteryTotalVoltage = _vehicleSnapshot.value.batteryTotalVoltage,
-            batteryTotalCurrent = _vehicleSnapshot.value.batteryTotalCurrent,
+            batteryTotalCurrent = packCurrentAmps ?: _vehicleSnapshot.value.batteryTotalCurrent,
             battery12vVoltage = _battery12vVoltage.value
                 ?: _vehicleSnapshot.value.battery12vVoltage,
             batteryPackTemp = validatePackTemp(_vehicleSnapshot.value.batteryPackTemp),
@@ -6694,6 +6713,10 @@ class BydVehicleDataSource(context: Context) {
             statisticAvailPower     = _statisticAvailPower.value,
             probeValues             = _vehicleSnapshot.value.probeValues,
             roadSlopeDeg            = _vehicleSnapshot.value.roadSlopeDeg,
+            // Written with copy() by pollHvacState, so carried over like the PHEV readings above.
+            // Not on DiLink 5: BYD's getter there answers 0 (off) while its own service is still
+            // connecting, which can't be told from a real "off".
+            acCompressorMode        = _vehicleSnapshot.value.acCompressorMode.takeUnless { DiLink5Platform.isDiLink5 },
         )
         persistStatisticState(_vehicleSnapshot.value)
         logPrimaryTelemetrySummaryIfChanged(_vehicleSnapshot.value)
@@ -8343,7 +8366,19 @@ class BydVehicleDataSource(context: Context) {
                     if (currentMax == null || decoded > currentMax) _statisticCellVoltageMax.value = decoded
                 } else matched = false
             }
-            sdf["batteryCurrent"] -> if (v in 10.0..200000.0) _statisticBatteryCurrent.value  = v / 100.0  else matched = false
+            sdf["batteryCurrent"] -> if (v in 10.0..200000.0) {
+                _statisticBatteryCurrent.value = v / 100.0
+                if (!DiLink5Platform.isDiLink5) {
+                    decodeStatisticPackCurrentAmps(v)?.let {
+                        packCurrentAmps = it
+                        packCurrentMeter.add(it, SystemClock.elapsedRealtime())
+                    }
+                    if (!packCurrentLogged) {
+                        packCurrentLogged = true
+                        DiagLog.event(appContext, TAG, "battery current: first reading raw=$rawNumber → $packCurrentAmps A")
+                    }
+                }
+            } else matched = false
             sdf["cellTLow"] -> {
                 val resolved = decodeStatisticRawMinus40Temp(v.toInt())
                 if (resolved != null) {

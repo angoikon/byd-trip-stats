@@ -57,6 +57,7 @@ data class VehicleTelemetry(
         @SerialName("engine_speed_rear") val engineSpeedRear: Int = 0, // absent on FWD
         @SerialName("wifi_ssid") val wifiSsid: String = "",
         @SerialName("battery_total_voltage") val batteryTotalVoltage: Int = 0,
+        /** Pack current in amps: positive = discharge, negative = regen or charging. */
         @SerialName("battery_total_current") val batteryTotalCurrent: Double? = null,
         @SerialName("electric_driving_range_km") val electricDrivingRangeKm: Int = 0,
         /** BYD car power state. 0 = off, 1 = awake/accessory, 2 = ready to drive. */
@@ -124,6 +125,7 @@ data class VehicleTelemetry(
         @SerialName("statistic_cell_temp_min") val statisticCellTempMin: Double? = null,
         @SerialName("statistic_cell_temp_max") val statisticCellTempMax: Double? = null,
         @SerialName("statistic_cell_temp_avg") val statisticCellTempAvg: Double? = null,
+        /** Raw ÷ 100, as every trip has recorded it: 50.0 = 0 A. The amps are [batteryTotalCurrent]. */
         @SerialName("statistic_battery_current") val statisticBatteryCurrent: Double? = null,
         @SerialName("statistic_battery_soh") val statisticBatterySoh: Double? = null,
         @SerialName("statistic_soc_bms") val statisticSocBms: Double? = null,
@@ -146,7 +148,7 @@ data class VehicleTelemetry(
         @SerialName("power_gen_kw") val powerGenerationKw: Int? = null,
         @SerialName("mandatory_ev_state") val mandatoryElectricState: Int? = null,
         // ── HVAC fields ─────────────────────────────────────────────────────────
-        /** 0 = off, non-zero = compressor running. Sourced from getAcCompressorMode(). */
+        /** 0 = off, 1 = on, from getAcCompressorMode(); keeps its last value with the car off. Null on DiLink 5. */
         @SerialName("ac_compressor_mode") val acCompressorMode: Int? = null,
         /** Non-zero when the PTC resistive heater is active. */
         @SerialName("ac_ptc_preheat_signal") val acPtcPreheatSignal: Int? = null,

@@ -126,7 +126,7 @@ class AbrpConnectionManager(context: Context) {
         telemetry.locationOrientation?.takeIf { it.isFinite() }?.let { payload.put("heading", it) }
         telemetry.instrumentOutCarTemperature?.let { payload.put("ext_temp", it) }
         // HV pack voltage + signed current (positive = discharge, negative = regen/charge) — matches
-        // ABRP's convention. Available on DiLink-5 via the collectdata events.
+        // ABRP's convention. From the collectdata events on DiLink-5, the statistic device on DiLink-3.
         telemetry.batteryTotalVoltage.takeIf { it > 0 }?.let { payload.put("voltage", it) }
         telemetry.batteryTotalCurrent?.let { payload.put("current", it) }
         payload.put("is_charging", if (telemetry.isCharging) 1 else 0)

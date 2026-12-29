@@ -200,6 +200,7 @@ The maintainer's car publishes to this setup: Home Assistant in Docker on a Rasp
 | SOC (Panel) | `soc_panel` | % | battery |
 | Battery 12V Voltage | `battery_12v_voltage` | V | voltage |
 | Battery Total Voltage | `battery_total_voltage` | V | voltage |
+| Battery Total Current | `battery_total_current` | A | current |
 | Driving Range | `electric_driving_range_km` | km | — |
 | Total Discharge | `total_discharge` | kWh | — |
 | Speed | `speed` | km/h | speed |
@@ -270,6 +271,19 @@ The maintainer's car publishes to this setup: Home Assistant in Docker on a Rasp
 | Car On | `car_on` | running | Car is on |
 | Locked | `car_locked` | lock | Locked |
 | Door Open | `any_door_opened` | door | Any door open |
+| AC Compressor | `ac_compressor_on` | running | AC compressor on (DiLink 3) |
+
+> **Battery current:** positive while the battery is being used, negative while it charges or
+> recuperates. `battery_total_voltage` × `battery_total_current` ÷ 1000 is the power in kW. On
+> DiLink 3 (since 2.23.0) it is the whole battery's current, so with the car standing still it shows
+> what the AC and the car's electronics draw. Each update there carries the average since the one
+> before, so short bursts are counted and the energy adds up. On DiLink 5 it comes from the motor
+> controllers, as the reading of the moment.
+>
+> **AC compressor:** *on* means the AC is on, not how hard it works; with the car off it reads off. The car reports no AC power;
+> comparing the battery's power with the AC on and off, while parked, gives an idea of it. Compare
+> averages over several minutes, not single readings: on a Seal the AC draws in bursts every 15 seconds. On
+> DiLink 5 the sensor stays *Unknown*, as its reading there can't be trusted.
 
 > **Note:** GPS fields (`location_latitude`, `location_longitude`, `location_altitude`, `heading`) retain their last known value when the car turns off, so HA always knows where the car is parked.
 

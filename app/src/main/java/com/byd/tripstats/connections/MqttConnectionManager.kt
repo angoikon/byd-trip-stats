@@ -16,6 +16,8 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 import android.provider.Settings
 import android.os.Build
+import com.byd.tripstats.sdk.PackCurrentMeter
+import com.byd.tripstats.sdk.acCompressorOnFrom
 import com.byd.tripstats.ui.components.energyModeLabel
 import com.byd.tripstats.util.DiagLog
 import com.byd.tripstats.util.Geoid
@@ -51,6 +53,8 @@ class MqttConnectionManager(context: Context) {
     @Volatile private var lastKnownLon: Double = 0.0
     @Volatile private var lastKnownAlt: Double = 0.0
     @Volatile private var lastKnownHeading: Double? = null
+    // The pack current's running total at the last update that got through.
+    @Volatile private var lastSentPackCurrent: PackCurrentMeter.Reading? = null
 
     init {
         val prefs = appContext.getSharedPreferences("mqtt_gps_cache", android.content.Context.MODE_PRIVATE)
@@ -71,10 +75,16 @@ class MqttConnectionManager(context: Context) {
     private val availabilityTopic get() = "byd-trip-stats/$currentDeviceId/availability"
     private val stateTopic get() = "byd-trip-stats/$currentDeviceId/state"
 
+    /**
+     * [packCurrent] is where the pack current's running total stands (DiLink 3). With it, the current
+     * goes out as its average since the last update that got through; without it (DiLink 5, or nothing
+     * read yet) as the telemetry's own reading.
+     */
     fun onTelemetry(
         telemetry: VehicleTelemetry,
         carConfig: CarConfig?,
-        scope: CoroutineScope
+        scope: CoroutineScope,
+        packCurrent: PackCurrentMeter.Reading? = null,
     ) {
         val config = MqttConnectionStore.load(appContext)
         if (!config.enabled || config.brokerUrl.isBlank()) return
@@ -90,9 +100,12 @@ class MqttConnectionManager(context: Context) {
 
         scope.launch(Dispatchers.IO) {
             try {
-                val ok = publish(buildPayload(telemetry, carConfig), config, isPhevCar(carConfig))
+                val amps = packCurrent?.let { PackCurrentMeter.average(lastSentPackCurrent, it).round(2) }
+                    ?: telemetry.batteryTotalCurrent
+                val ok = publish(buildPayload(telemetry, carConfig, amps), config, isPhevCar(carConfig))
                 val status = if (ok) "MQTT publish ok" else "MQTT publish failed"
                 if (ok) {
+                    lastSentPackCurrent = packCurrent
                     MqttConnectionStore.updateStatus(appContext, status, now)
                 } else {
                     MqttConnectionStore.updateStatus(appContext, status)
@@ -629,6 +642,7 @@ class MqttConnectionManager(context: Context) {
             BinarySensorDef("car_locked", "Locked", "lock",
                 valueTemplate = "{{ (not value_json.car_locked) | lower }}"),
             BinarySensorDef("any_door_opened", "Door Open", "door"),
+            BinarySensorDef("ac_compressor_on", "AC Compressor", "running"),
         )
         for ((id, name, deviceClass, valueTemplate) in binarySensors) {
             val discovery = JSONObject()
@@ -662,7 +676,11 @@ class MqttConnectionManager(context: Context) {
         }
     }
 
-    private fun buildPayload(telemetry: VehicleTelemetry, carConfig: CarConfig?): JSONObject {
+    private fun buildPayload(
+        telemetry: VehicleTelemetry,
+        carConfig: CarConfig?,
+        batteryAmps: Double? = telemetry.batteryTotalCurrent,
+    ): JSONObject {
         val isPhev = isPhevCar(carConfig)
         val payload = JSONObject()
         payload.put("current_datetime", Instant.now().toString())
@@ -675,7 +693,7 @@ class MqttConnectionManager(context: Context) {
         )
         payload.put("battery_12v_voltage", telemetry.battery12vVoltage)
         payload.put("battery_total_voltage", telemetry.batteryTotalVoltage)
-        telemetry.batteryTotalCurrent?.let { payload.put("battery_total_current", it) }
+        batteryAmps?.let { payload.put("battery_total_current", it) }
         payload.put("electric_driving_range_km", telemetry.electricDrivingRangeKm)
         payload.put("speed", telemetry.locationGpsSpeed?.takeIf { it > 0.1 } ?: telemetry.speed)
         payload.put("gear", telemetry.gear)
@@ -687,6 +705,7 @@ class MqttConnectionManager(context: Context) {
         payload.put("car_on", telemetry.isCarOn)
         payload.put("car_locked", telemetry.carLocked > 0)
         payload.put("any_door_opened", telemetry.anyDoorOpened > 0)
+        acCompressorOnFrom(telemetry.acCompressorMode, telemetry.isCarOn)?.let { payload.put("ac_compressor_on", it) }
         if (isPhev) {
             payload.put("fuel_percentage", telemetry.fuelPercentage)
             payload.put("fuel_driving_range_km", telemetry.fuelDrivingRangeKm)
