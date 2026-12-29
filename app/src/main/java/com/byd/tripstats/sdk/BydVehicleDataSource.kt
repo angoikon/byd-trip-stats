@@ -6462,13 +6462,19 @@ class BydVehicleDataSource(context: Context) {
      * silently stall and only resume after the listeners are re-registered (empirically, a full
      * service restart fixed it). This does the lightweight in-process equivalent: unregister the
      * current listeners and register fresh ones, so we don't have to bounce the whole service.
-     * Throttled so a persistent stall can't spin. Returns true if a recovery pass ran.
+     * Throttled so a persistent stall can't spin. Returns true if a recovery pass ran. [force] skips the
+     * throttle, for the precautionary passes after a start or an update that didn't install.
      */
     fun recoverEventDelivery(force: Boolean = false): Boolean {
         val now = SystemClock.elapsedRealtime()
         if (!force && now - lastWedgeRecoveryMs < 30_000L) return false
         lastWedgeRecoveryMs = now
-        DiagLog.event(appContext, TAG, "♻️ SDK event-delivery wedge — re-registering listeners (force=$force)")
+        // Forced passes are precautions (after a start, or an update that didn't install), not a stall.
+        DiagLog.event(
+            appContext, TAG,
+            if (force) "♻️ re-registering SDK listeners (precaution, nothing wrong)"
+            else "♻️ SDK events stalled while moving — re-registering listeners"
+        )
         // Separate runCatching per step so a failed unregister never leaves us without the listener.
         runCatching { gearboxDevice?.unregisterListener(gearboxListener) }
         runCatching { gearboxDevice?.registerListener(gearboxListener) }
