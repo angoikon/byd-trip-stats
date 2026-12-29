@@ -1486,7 +1486,7 @@
     <string name="music_source_radio">רדיו</string>
     <string name="music_radio_favourites">מועדפים</string>
     <string name="music_radio_search">חיפוש תחנה</string>
-    <string name="music_radio_learn">ברשימה שתיפתח, הקישו פעם אחת על כל תחנה מועדפת ותנו לה להתנגן שנייה או שתיים, כדי שהאפליקציה תלמד אותה. אחר כך חזרו לכאן: הקודם והבא יעברו בין המועדפים שלכם. כדי לחפש תחנה במקום זאת, לחצו לחיצה ארוכה על אחד מהם. הסרגלים של הרכב סביב האפליקציה עשויים להחשיך לרגע בזמן החלפת התחנה; זה תקין.</string>
+    <string name="music_radio_learn">ברשימה שתיפתח, הקישו פעם אחת על כל תחנה מועדפת ותנו לה להתנגן שנייה או שתיים, כדי שהאפליקציה תלמד אותה. אחר כך חזרו לכאן: הקודם והבא יעברו בין המועדפים שלכם. כדי לחפש תחנה במקום זאת, לחצו לחיצה ארוכה על אחד מהם.</string>
     <string name="music_radio_open_list">פתיחת הרשימה</string>
     <string name="music_position">מיקום בשיר</string>
     <string name="music_lyrics">מילות השיר</string>

@@ -1488,7 +1488,7 @@
     <string name="music_source_radio">Radyo</string>
     <string name="music_radio_favourites">Favoriler</string>
     <string name="music_radio_search">İstasyon ara</string>
-    <string name="music_radio_learn">Açılan listede her favori istasyonunuza bir kez dokunun ve uygulamanın öğrenmesi için bir iki saniye çalmasına izin verin. Ardından buraya dönün: önceki ve sonraki, favorileriniz arasında geçiş yapar. İstasyon aramak için ikisinden birini basılı tutun. İstasyon değişirken uygulamanın çevresindeki araca ait çubuklar bir anlığına kararabilir; bu normaldir.</string>
+    <string name="music_radio_learn">Açılan listede her favori istasyonunuza bir kez dokunun ve uygulamanın öğrenmesi için bir iki saniye çalmasına izin verin. Ardından buraya dönün: önceki ve sonraki, favorileriniz arasında geçiş yapar. İstasyon aramak için ikisinden birini basılı tutun.</string>
     <string name="music_radio_open_list">Listeyi aç</string>
     <string name="music_position">Parçadaki konum</string>
     <string name="music_lyrics">Şarkı sözleri</string>

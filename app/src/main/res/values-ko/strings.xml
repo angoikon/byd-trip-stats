@@ -1386,7 +1386,7 @@
     <string name="music_source_radio">라디오</string>
     <string name="music_radio_favourites">즐겨찾기</string>
     <string name="music_radio_search">방송국 검색</string>
-    <string name="music_radio_learn">열리는 목록에서 즐겨찾는 방송국을 하나씩 한 번 탭하고 1~2초 동안 재생되게 두면 앱이 기억합니다. 그런 다음 여기로 돌아오면 이전과 다음 버튼으로 즐겨찾기를 넘길 수 있습니다. 둘 중 하나를 길게 누르면 방송국을 검색합니다. 방송국이 바뀌는 동안 앱 주변의 차량 표시줄이 잠시 어두워질 수 있으며, 이는 정상입니다.</string>
+    <string name="music_radio_learn">열리는 목록에서 즐겨찾는 방송국을 하나씩 한 번 탭하고 1~2초 동안 재생되게 두면 앱이 기억합니다. 그런 다음 여기로 돌아오면 이전과 다음 버튼으로 즐겨찾기를 넘길 수 있습니다. 둘 중 하나를 길게 누르면 방송국을 검색합니다.</string>
     <string name="music_radio_open_list">목록 열기</string>
     <string name="music_position">곡 재생 위치</string>
     <string name="music_lyrics">가사</string>

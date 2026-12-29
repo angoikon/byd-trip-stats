@@ -1486,7 +1486,7 @@
     <string name="music_source_radio">Rádio</string>
     <string name="music_radio_favourites">Oblíbené</string>
     <string name="music_radio_search">Vyhledat stanici</string>
-    <string name="music_radio_learn">V seznamu, který se otevře, klepněte jednou na každou oblíbenou stanici a nechte ji sekundu nebo dvě hrát, aby si ji aplikace zapamatovala. Pak se vraťte sem: předchozí a další budou procházet vaše oblíbené. Podržením jednoho z nich stanici vyhledáte. Lišty auta kolem aplikace mohou při změně stanice na okamžik ztmavnout; to je normální.</string>
+    <string name="music_radio_learn">V seznamu, který se otevře, klepněte jednou na každou oblíbenou stanici a nechte ji sekundu nebo dvě hrát, aby si ji aplikace zapamatovala. Pak se vraťte sem: předchozí a další budou procházet vaše oblíbené. Podržením jednoho z nich stanici vyhledáte.</string>
     <string name="music_radio_open_list">Otevřít seznam</string>
     <string name="music_position">Pozice ve skladbě</string>
     <string name="music_lyrics">Text písně</string>

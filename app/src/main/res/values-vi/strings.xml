@@ -1483,7 +1483,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Yêu thích</string>
     <string name="music_radio_search">Tìm đài</string>
-    <string name="music_radio_learn">Trong danh sách mở ra, hãy chạm một lần vào từng đài yêu thích và để đài phát một hai giây để ứng dụng ghi nhớ. Sau đó quay lại đây: nút trước và tiếp theo sẽ chuyển giữa các đài yêu thích của bạn. Nhấn giữ một trong hai nút để dò đài. Các thanh của xe quanh ứng dụng có thể tối đi trong chốc lát khi đổi đài; điều này là bình thường.</string>
+    <string name="music_radio_learn">Trong danh sách mở ra, hãy chạm một lần vào từng đài yêu thích và để đài phát một hai giây để ứng dụng ghi nhớ. Sau đó quay lại đây: nút trước và tiếp theo sẽ chuyển giữa các đài yêu thích của bạn. Nhấn giữ một trong hai nút để dò đài.</string>
     <string name="music_radio_open_list">Mở danh sách</string>
     <string name="music_position">Vị trí trong bài</string>
     <string name="music_lyrics">Lời bài hát</string>

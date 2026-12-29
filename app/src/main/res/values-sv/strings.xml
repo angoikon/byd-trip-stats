@@ -1488,7 +1488,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favoriter</string>
     <string name="music_radio_search">Sök efter en station</string>
-    <string name="music_radio_learn">Tryck en gång på var och en av dina favoritstationer i listan som öppnas och låt den spela en sekund eller två, så att appen lär sig den. Kom sedan tillbaka hit: föregående och nästa går igenom dina favoriter. Håll någon av dem intryckt för att söka efter en station i stället. Bilens egna fält runt appen kan bli mörka ett ögonblick när stationen byts; det är normalt.</string>
+    <string name="music_radio_learn">Tryck en gång på var och en av dina favoritstationer i listan som öppnas och låt den spela en sekund eller två, så att appen lär sig den. Kom sedan tillbaka hit: föregående och nästa går igenom dina favoriter. Håll någon av dem intryckt för att söka efter en station i stället.</string>
     <string name="music_radio_open_list">Öppna listan</string>
     <string name="music_position">Position i låten</string>
     <string name="music_lyrics">Låttext</string>

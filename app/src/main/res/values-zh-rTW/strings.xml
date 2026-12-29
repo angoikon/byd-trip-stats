@@ -1487,7 +1487,7 @@
     <string name="music_source_radio">收音機</string>
     <string name="music_radio_favourites">我的最愛</string>
     <string name="music_radio_search">搜尋電台</string>
-    <string name="music_radio_learn">在開啟的清單中，將每個最愛的電台各點一次，並讓它播放一兩秒，應用程式就會記住它。然後返回這裡：上一個和下一個按鈕會在您的最愛之間切換。長按其中一個按鈕則會搜尋電台。切換電台時，應用程式周圍的車機列可能會短暫變黑，這是正常現象。</string>
+    <string name="music_radio_learn">在開啟的清單中，將每個最愛的電台各點一次，並讓它播放一兩秒，應用程式就會記住它。然後返回這裡：上一個和下一個按鈕會在您的最愛之間切換。長按其中一個按鈕則會搜尋電台。</string>
     <string name="music_radio_open_list">開啟清單</string>
     <string name="music_position">曲目播放位置</string>
     <string name="music_lyrics">歌詞</string>

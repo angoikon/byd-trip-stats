@@ -47,6 +47,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -55,6 +56,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import com.byd.tripstats.R
 import com.byd.tripstats.data.config.CarConfig
@@ -1137,10 +1139,25 @@ private fun RangeBlock(
     val rangeKm = displayRangeKm(projectedRangeKm, telemetry)
     val fuelRangeKm = phevFuelRangeKm(telemetry, selectedCar)
     val accent = accentTextColor(MaterialTheme.extendedColors.range)
+    val fontScale = LocalDensity.current.fontScale
+    // PHEV: the petrol and combined range under the EV projection, as the Range tile's subtitle.
+    val fuelLine = fuelRangeKm?.let {
+        stringResource(
+            R.string.range_subtitle_phev,
+            "${unitSystem.convertDistance(it.toDouble()).toInt()}",
+            "${unitSystem.convertDistance(rangeKm + it).toInt()}"
+        )
+    }
 
     BoxWithConstraints(modifier = modifier) {
-        val bigSize = minOf(maxHeight.value * 0.34f, maxWidth.value * 0.22f).coerceIn(34f, 92f).sp
-        Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+        // Too short for the petrol line below the chip (split screen with the music bar): it goes
+        // under the large figure, beside the other two windows.
+        val fuelUnderFigure = maxHeight.value < FUEL_BELOW_CHIP_MIN * fontScale
+        val figure = unitSystem.convertDistance(rangeKm).roundToInt().toString()
+        // The large figure takes a smaller size over that line.
+        val bigShare = if (fuelLine != null && fuelUnderFigure) 0.8f else 1f
+        val fullSize = minOf(maxHeight.value * 0.34f, maxWidth.value * 0.22f).coerceIn(34f, 92f) * bigShare
+        Column(modifier = Modifier.fillMaxSize()) {
             // The chart icon, as on the Cards layout's chart tile, says what opens, and the ›, as on
             // everything else that opens something, that it does.
             Row(
@@ -1169,62 +1186,78 @@ private fun RangeBlock(
                 )
                 if (interactive) OpensChevron()
             }
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(8.dp))
-                        .then(if (interactive) Modifier.clickable(onClick = onOpenChart) else Modifier)
-                ) {
-                    Text(
-                        text = unitSystem.convertDistance(rangeKm).roundToInt().toString(),
-                        fontSize = bigSize,
-                        lineHeight = bigSize,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        modifier = Modifier.alignByBaseline()
+            // The label and the chip keep their height and the figures share what's left: the chip
+            // was squashed where the block is short.
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth().weight(1f).padding(vertical = 2.dp)) {
+                val othersGap = otherRangesGap(maxHeight.value, fontScale)
+                val othersScale = otherRangesScale(maxHeight.value, fontScale)
+                Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                    BoxWithConstraints(modifier = Modifier.weight(1f)) {
+                        // Smaller still where the other windows' names run so long that its unit
+                        // doesn't fit beside them.
+                        val bigSize = (fullSize * figureFit(figure, unitSystem.distanceUnit, fullSize.sp, maxWidth)).sp
+                        Column(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .then(if (interactive) Modifier.clickable(onClick = onOpenChart) else Modifier)
+                                .fillMaxWidth()
+                        ) {
+                            Row {
+                                Text(
+                                    text = figure,
+                                    fontSize = bigSize,
+                                    lineHeight = bigSize,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    modifier = Modifier.alignByBaseline()
+                                )
+                                Spacer(Modifier.width(FIGURE_UNIT_GAP))
+                                Text(
+                                    text = unitSystem.distanceUnit,
+                                    fontSize = bigSize * FIGURE_UNIT_SHARE,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    modifier = Modifier.alignByBaseline()
+                                )
+                            }
+                            if (fuelLine != null && fuelUnderFigure) {
+                                Text(
+                                    text = fuelLine,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                    VerticalDivider(
+                        modifier = Modifier.padding(horizontal = 12.dp).height(fullSize.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant
                     )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = unitSystem.distanceUnit,
-                        fontSize = bigSize * 0.34f,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        modifier = Modifier.alignByBaseline()
-                    )
-                }
-                VerticalDivider(
-                    modifier = Modifier.padding(horizontal = 12.dp).height(bigSize.value.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RangeWindow.entries.filter { it != rangeWindow }.forEach { window ->
-                        OtherWindowRange(window, rangeByWindow[window], unitSystem)
+                    Column(verticalArrangement = Arrangement.spacedBy(othersGap.dp)) {
+                        RangeWindow.entries.filter { it != rangeWindow }.forEach { window ->
+                            OtherWindowRange(window, rangeByWindow[window], unitSystem, othersScale)
+                        }
                     }
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                RangeWindowChip(
-                    label = stringResource(R.string.range_subtitle_window, rangeWindow.displayLabel(unitSystem)),
-                    accent = accent,
-                    onClick = if (interactive) ({ showWindowDialog = true }) else null
+            RangeWindowChip(
+                label = stringResource(R.string.range_subtitle_window, rangeWindow.displayLabel(unitSystem)),
+                accent = accent,
+                onClick = if (interactive) ({ showWindowDialog = true }) else null
+            )
+            if (fuelLine != null && !fuelUnderFigure) {
+                Text(
+                    text = fuelLine,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 6.dp)
                 )
-                // PHEV: the petrol and combined range under the EV projection, as the Range tile's subtitle.
-                if (fuelRangeKm != null) {
-                    Text(
-                        text = stringResource(
-                            R.string.range_subtitle_phev,
-                            "${unitSystem.convertDistance(fuelRangeKm.toDouble()).toInt()}",
-                            "${unitSystem.convertDistance(rangeKm + fuelRangeKm).toInt()}"
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
             }
         }
     }
@@ -1242,13 +1275,55 @@ private fun RangeBlock(
     }
 }
 
+/** The unit beside the range block's large figure: the gap before it, and its size as a share of the figure's. */
+private val FIGURE_UNIT_GAP: Dp = 6.dp
+private const val FIGURE_UNIT_SHARE = 0.34f
+
+/** The share of [size] at which the large [figure] and its [unit] fit [width]: 1 at most, 0.6 at least. */
 @Composable
-private fun OtherWindowRange(window: RangeWindow, rangeKm: Int?, unitSystem: UnitSystem) {
+private fun figureFit(figure: String, unit: String, size: TextUnit, width: Dp): Float {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val base = LocalTextStyle.current
+    return remember(figure, unit, size, width, density, base) {
+        fun widthOf(text: String, fontSize: TextUnit, weight: FontWeight) =
+            measurer.measure(text, base.copy(fontSize = fontSize, fontWeight = weight), maxLines = 1).size.width
+        val needed = widthOf(figure, size, FontWeight.Bold) + widthOf(unit, size * FIGURE_UNIT_SHARE, FontWeight.Medium)
+        // 2 dp to spare: text widths are rounded up.
+        val room = with(density) { (width - FIGURE_UNIT_GAP - 2.dp).toPx() }
+        (room / needed).coerceIn(0.6f, 1f)
+    }
+}
+
+/** Lower than this, in dp at a font scale of 1, the range block has no room for a line below its chip. */
+private const val FUEL_BELOW_CHIP_MIN = 165f
+
+/** Another window's range at full size: its figure line and its name line, in dp at a font scale of 1. */
+private const val OTHER_RANGE_FIGURE_LINE = 28f
+private const val OTHER_RANGE_NAME_LINE = 16f
+
+/** The gap in dp between the other two windows' ranges, one above the other in [heightDp]. */
+internal fun otherRangesGap(heightDp: Float, fontScale: Float): Float =
+    (heightDp - (OTHER_RANGE_FIGURE_LINE + OTHER_RANGE_NAME_LINE) * fontScale * 2).coerceIn(4f, 8f)
+
+/**
+ * The size, as a share of the full size, at which the figures of the other two windows' ranges fit
+ * [heightDp], one above the other: as [tripStatScale] does for the trip's figures.
+ */
+internal fun otherRangesScale(heightDp: Float, fontScale: Float): Float {
+    val each = (heightDp - otherRangesGap(heightDp, fontScale)) / 2f
+    return ((each - OTHER_RANGE_NAME_LINE * fontScale) / (OTHER_RANGE_FIGURE_LINE * fontScale)).coerceIn(0.6f, 1f)
+}
+
+/** Another window's range, its figure at [scale] of the full size. */
+@Composable
+private fun OtherWindowRange(window: RangeWindow, rangeKm: Int?, unitSystem: UnitSystem, scale: Float) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         val value = rangeKm?.let { unitSystem.convertDistance(it.toDouble()).roundToInt().toString() } ?: "—"
+        val full = MaterialTheme.typography.titleLarge
         ReadingText(
             value = "$value ${unitSystem.distanceUnit}",
-            style = MaterialTheme.typography.titleLarge,
+            style = if (scale < 1f) full.copy(fontSize = full.fontSize * scale, lineHeight = full.lineHeight * scale) else full,
             unitScale = 0.65f,
             figureScale = 1.1f
         )

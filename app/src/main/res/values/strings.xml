@@ -1516,7 +1516,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favourites</string>
     <string name="music_radio_search">Search for a station</string>
-    <string name="music_radio_learn">In the list that opens, tap each of your favourite stations once and let it play for a second or two, so the app can learn it. Then come back here: previous and next will go through your favourites. Hold either of them to search for a station instead. The car\'s own bars around the app may go dark for a moment while the station changes; that\'s normal.</string>
+    <string name="music_radio_learn">In the list that opens, tap each of your favourite stations once and let it play for a second or two, so the app can learn it. Then come back here: previous and next will go through your favourites. Hold either of them to search for a station instead.</string>
     <string name="music_radio_open_list">Open the list</string>
     <string name="music_position">Position in the track</string>
     <string name="music_lyrics">Lyrics</string>

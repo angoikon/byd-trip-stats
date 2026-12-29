@@ -1488,7 +1488,7 @@
     <string name="music_source_radio">Rádio</string>
     <string name="music_radio_favourites">Favoritos</string>
     <string name="music_radio_search">Buscar uma estação</string>
-    <string name="music_radio_learn">Na lista que se abre, toque uma vez em cada uma das suas estações favoritas e deixe tocar por um ou dois segundos, para o app memorizá-la. Depois volte aqui: anterior e próxima vão percorrer seus favoritos. Segure um dos dois para buscar uma estação. As barras do carro em volta do app podem escurecer por um instante enquanto a estação muda; isso é normal.</string>
+    <string name="music_radio_learn">Na lista que se abre, toque uma vez em cada uma das suas estações favoritas e deixe tocar por um ou dois segundos, para o app memorizá-la. Depois volte aqui: anterior e próxima vão percorrer seus favoritos. Segure um dos dois para buscar uma estação.</string>
     <string name="music_radio_open_list">Abrir a lista</string>
     <string name="music_position">Posição na faixa</string>
     <string name="music_lyrics">Letra</string>

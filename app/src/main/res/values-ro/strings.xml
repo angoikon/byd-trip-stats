@@ -1485,7 +1485,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Favorite</string>
     <string name="music_radio_search">Caută un post</string>
-    <string name="music_radio_learn">În lista care se deschide, atingeți o dată fiecare post preferat și lăsați-l să cânte o secundă sau două, ca aplicația să îl rețină. Apoi reveniți aici: anterior și următor vor trece prin favoritele dvs. Țineți apăsat pe unul dintre ele pentru a căuta un post. Barele mașinii din jurul aplicației se pot întuneca o clipă cât se schimbă postul; este normal.</string>
+    <string name="music_radio_learn">În lista care se deschide, atingeți o dată fiecare post preferat și lăsați-l să cânte o secundă sau două, ca aplicația să îl rețină. Apoi reveniți aici: anterior și următor vor trece prin favoritele dvs. Țineți apăsat pe unul dintre ele pentru a căuta un post.</string>
     <string name="music_radio_open_list">Deschide lista</string>
     <string name="music_position">Poziția în piesă</string>
     <string name="music_lyrics">Versuri</string>

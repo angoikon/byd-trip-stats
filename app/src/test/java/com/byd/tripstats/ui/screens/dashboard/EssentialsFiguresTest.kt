@@ -67,6 +67,19 @@ class EssentialsFiguresTest {
         assertTrue(tripStatScale(58f, 1.3f) < tripStatScale(58f, 1f))
     }
 
+    @Test fun `the other windows' ranges fit the height the label and the chip leave them`() {
+        // Full width on the car, no music bar: full size, 8 dp apart.
+        assertEquals(1f, otherRangesScale(112f, 1f), 1e-6f)
+        assertEquals(8f, otherRangesGap(112f, 1f), 1e-6f)
+        // Split screen with the music bar: closer together, then smaller; both fit, name lines included.
+        val height = 80f
+        val scale = otherRangesScale(height, 1f)
+        assertTrue("figures shrink, got $scale", scale < 1f && scale > 0.6f)
+        assertEquals(height, 2 * (28f * scale + 16f) + otherRangesGap(height, 1f), 1e-3f)
+        assertEquals(0.6f, otherRangesScale(10f, 1f), 1e-6f)
+        assertTrue(otherRangesScale(height, 1.15f) < scale)
+    }
+
     @Test fun `a journey adds the drive under way to its finished drives`() {
         val totals = com.byd.tripstats.data.repository.JourneyRules.Totals(
             distanceKm = 350.0, drivingMs = 250 * 60_000L, energyKwh = 58.0, drives = 2

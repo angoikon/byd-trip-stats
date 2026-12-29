@@ -1488,7 +1488,7 @@
     <string name="music_source_radio">Radio</string>
     <string name="music_radio_favourites">Suosikit</string>
     <string name="music_radio_search">Hae asemaa</string>
-    <string name="music_radio_learn">Napauta avautuvassa luettelossa kutakin suosikkiasemaasi kerran ja anna sen soida sekunti tai kaksi, jotta sovellus oppii sen. Palaa sitten tänne: edellinen ja seuraava siirtyvät suosikista toiseen. Pidä jompaakumpaa painettuna, jos haluat hakea asemaa. Auton omat palkit sovelluksen ympärillä voivat pimentyä hetkeksi aseman vaihtuessa; se on normaalia.</string>
+    <string name="music_radio_learn">Napauta avautuvassa luettelossa kutakin suosikkiasemaasi kerran ja anna sen soida sekunti tai kaksi, jotta sovellus oppii sen. Palaa sitten tänne: edellinen ja seuraava siirtyvät suosikista toiseen. Pidä jompaakumpaa painettuna, jos haluat hakea asemaa.</string>
     <string name="music_radio_open_list">Avaa luettelo</string>
     <string name="music_position">Kohta kappaleessa</string>
     <string name="music_lyrics">Sanoitukset</string>

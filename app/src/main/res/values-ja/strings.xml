@@ -1487,7 +1487,7 @@
     <string name="music_source_radio">ラジオ</string>
     <string name="music_radio_favourites">お気に入り</string>
     <string name="music_radio_search">放送局を探す</string>
-    <string name="music_radio_learn">開いたリストで、お気に入りの放送局を1つずつタップし、1〜2秒ほど流してください。アプリがその局を覚えます。その後ここに戻ると、前へ・次へでお気に入りを切り替えられます。どちらかを長押しすると放送局を検索します。局が切り替わる間、アプリの周りにある車のバーが一瞬暗くなることがありますが、異常ではありません。</string>
+    <string name="music_radio_learn">開いたリストで、お気に入りの放送局を1つずつタップし、1〜2秒ほど流してください。アプリがその局を覚えます。その後ここに戻ると、前へ・次へでお気に入りを切り替えられます。どちらかを長押しすると放送局を検索します。</string>
     <string name="music_radio_open_list">リストを開く</string>
     <string name="music_position">曲の再生位置</string>
     <string name="music_lyrics">歌詞</string>
