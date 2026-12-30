@@ -21,6 +21,17 @@ object DiLink5Platform {
     val vehicleType: String by lazy { systemProp("ro.vehicle.type") }
 
     /**
+     * BYD's software version of the head unit, as its own settings show it: `13.1.33.2606100.1` on the
+     * dev Seal, `13.1.33` being the release and `260610` its build date. Empty where BYD doesn't set it.
+     */
+    val softwareVersion: String by lazy {
+        systemProp("apps.setting.product.outswver").ifEmpty { systemProp("persist.sys.version") }
+    }
+
+    /** Software version of the MCU, the chip that powers the head unit. Empty where it can't be read. */
+    val mcuVersion: String by lazy { systemProp("persist.sys.mcu_version").ifEmpty { systemProp("mcu_version") } }
+
+    /**
      * True on DiLink-5 hardware — detected solely by `ro.vehicle.type` starting with "Di5".
      * No SDK-version fallback: an SDK>=30 check would misdetect a newer-Android DiLink-3 unit that
      * doesn't expose `ro.vehicle.type` as D5.
@@ -51,6 +62,23 @@ object DiLink5Platform {
      * the DiLink-5 guard exists to prevent. An unknown platform must fail safe, not fail open.
      */
     val isPostDiLink3: Boolean get() = Build.VERSION.SDK_INT >= 30
+
+    /** DiLink 3 proper, on Android 10: where every BYD-specific feature was built and seen working. */
+    val isClassicDiLink3: Boolean get() = !isDiLink5 && !isPostDiLink3
+
+    /**
+     * True on a DiLink 50F head unit, marketed as DiLink 5.1: Android 13, `D50F_LC for BYD AUTO`,
+     * `ro.vehicle.type=DiLink50_5.0UI` (2026 Atto 3 Premium). It runs the `dilink3` build and its
+     * bydauto path, not DiLink 5's, and it isn't Android Automotive.
+     *
+     * Opts the unit into single features only. The [isPostDiLink3] guards stay on: nobody has shown
+     * the blind sweep or a self-restart to be safe there. By model, because the vehicle type is also
+     * found on DiLink-3 units; a renamed one falls back to being an unknown platform.
+     */
+    val isDiLink50F: Boolean by lazy { isDiLink50F(Build.MODEL.orEmpty(), Build.VERSION.SDK_INT, vehicleType) }
+
+    internal fun isDiLink50F(model: String, sdkInt: Int, vehicleType: String): Boolean =
+        sdkInt >= 30 && model.startsWith("D50F", ignoreCase = true) && !vehicleType.startsWith("Di5", ignoreCase = true)
 
     /**
      * True when the compat probe must NOT blind-invoke every no-arg method on an OEM device.

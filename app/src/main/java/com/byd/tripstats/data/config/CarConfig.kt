@@ -302,24 +302,8 @@ object CarCatalog {
         cdA = 0.694       // Cd 0.272 × A 2.55 m²
     )
 
-    // Ships with DiLink 100
-    val BYD_ATTO_3_PREMIUM = CarConfig(
-        id = "BYD_ATTO_3_PREMIUM",
-        displayName = "Atto 3 Premium",
-        drivetrain = Drivetrain.FWD,
-        batteryKwh = 74.88,
-        estimatedKerbMassKg = 1915.0,   // estimate: ~90 kg over the 60 kWh car
-        wltpKm = 520,                   // estimate: scaled from the 60 kWh car at equal efficiency
-        referenceConsumptionKwhPer100km = 18.3,
-        frontTyrePressureBar = 2.5,
-        rearTyrePressureBar = 2.5,
-        frontMotorRatedKw = 150,
-        cellCount = 156,  // 74.88 kWh = 156 × 0.48 kWh blade cell
-        cdA = 0.694       // Cd 0.272 × A 2.55 m²
-    )
-
     // BYD Atto 3 EVO — the 2026 model-year overhaul, and a different car under the skin from
-    // the three FWD Atto 3 entries above: rear- or all-wheel drive, a 74.8 kWh pack (published
+    // the FWD Atto 3 entries above: rear- or all-wheel drive, a 74.8 kWh pack (published
     // usable; 76.0 kWh gross) and 220 kW DC charging. Ships with DiLink 100 (Android 14), which
     // runs the `dilink3` build: its `ro.vehicle.type` is `DiLink100_5.0UI`, not `Di5*`, so none of
     // the dilink5 code applies (there is no `dilink100` flavor). Two trims are offered — Design
@@ -343,6 +327,14 @@ object CarCatalog {
         rearMotorRatedKw = 230,         // published (single rear motor)
         cellCount = 156,                // 499.2 V ÷ 3.2 V per cell
         cdA = 0.694                     // Cd 0.272 × A 2.55 m² — same body as the pre-EVO Atto 3
+    )
+
+    // The 2026 Atto 3 Premium (Malaysia) is the EVO Design under another name: rear-wheel drive, 230 kW,
+    // 74.88 kWh, 1880 kg and 510 km WLTP, all published. Its head unit is a DiLink 50F, though (Android 13,
+    // `dilink3` build). An owner's car read 514 V at 3.30 V per cell, which confirms the 156 cells.
+    val BYD_ATTO_3_PREMIUM = BYD_ATTO_3_EVO_DESIGN.copy(
+        id = "BYD_ATTO_3_PREMIUM",
+        displayName = "Atto 3 Premium",
     )
 
     val BYD_ATTO_3_EVO_EXCELLENCE = CarConfig(
@@ -1019,7 +1011,8 @@ object CarCatalog {
      * Cars grouped for display in selection screens.
      * Two top-level categories (BEV / PHEV), each with named model groups.
      * Mostly DiLink 3 vehicles. The Sealion 7 (DiLink 5) needs the `dilink5` flavor; the Atto 3 EVO
-     * (DiLink 100) runs the `dilink3` one, since nothing in dilink5 activates off DiLink-5 hardware.
+     * (DiLink 100) and the Atto 3 Premium (DiLink 50F) run the `dilink3` one, since nothing in dilink5
+     * activates off DiLink-5 hardware.
      */
     val groupedBev: LinkedHashMap<String, List<CarConfig>> = linkedMapOf(
         "BYD Seal" to listOf(BYD_SEAL_DYNAMIC_RWD, BYD_SEAL_PREMIUM_RWD, BYD_SEAL_EXCELLENCE),

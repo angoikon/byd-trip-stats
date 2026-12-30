@@ -25,7 +25,6 @@ import androidx.annotation.MainThread
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import com.byd.tripstats.sdk.DiLink5Platform
 import com.byd.tripstats.service.CameraScreenWatch
 import com.byd.tripstats.ui.viewmodel.AppViewModels
 import com.byd.tripstats.util.BootAnchor
@@ -220,11 +219,13 @@ object MusicControls {
             val now = msm.getActiveSessions(listener)
             msm.addOnActiveSessionsChangedListener(sessionsChanged, listener, main)
             sessionManager = msm
-            bydSwitchable = !DiLink5Platform.isDiLink5 && bydScreenIsOpen(ctx)
+            bydSwitchable = MusicAccess.canSwitchBydSources && bydScreenIsOpen(ctx)
             spotifyHere = spotifyLauncher(ctx) != null
             if (bydSwitchable) loadFavourites(ctx)
             follow(now)
-            logRoute(ctx, "every player, through the media sessions")
+            // Where the app doesn't switch BYD's sources yet, a tester's log says whether it could.
+            val bydScreen = if (MusicAccess.canSwitchBydSources) "" else "; BYD's media screen ${if (bydScreenIsOpen(ctx)) "can" else "can't"} be opened"
+            logRoute(ctx, "every player, through the media sessions$bydScreen")
             refresh()
         }.onFailure {
             // Access withdrawn between the check and the call.

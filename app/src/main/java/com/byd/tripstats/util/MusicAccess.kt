@@ -15,15 +15,21 @@ import kotlinx.coroutines.CancellationException
  * emulator (2026-12-24): sessions listed, no start within 20 s of a force-stop or after a reboot, where
  * an ordinary listener did start.
  *
- * Held while the music controls are shown, on DiLink-3 proper, whatever the background mode.
+ * Held while the music controls are shown, on DiLink-3 proper and DiLink 50F, whatever the background mode.
  */
 object MusicAccess {
     const val COMPONENT = "com.byd.tripstats/com.byd.tripstats.service.MusicAccessListenerService"
 
-    /** DiLink-3 proper: elsewhere the music controls see Spotify only. */
-    val isSupported: Boolean get() = !DiLink5Platform.isDiLink5 && !DiLink5Platform.isPostDiLink3
+    /** Elsewhere the music controls see Spotify only. */
+    private val isSupported: Boolean get() = DiLink5Platform.isClassicDiLink3 || DiLink5Platform.isDiLink50F
 
-    fun shouldHoldAccess(classicDiLink3: Boolean, controlsShown: Boolean): Boolean = classicDiLink3 && controlsShown
+    /**
+     * Whether the app may drive BYD's own media screen: the source list, the radio's favourites and its
+     * search. DiLink-3 proper only, as nobody has seen what that screen does on a DiLink 50F.
+     */
+    val canSwitchBydSources: Boolean get() = DiLink5Platform.isClassicDiLink3
+
+    fun shouldHoldAccess(supported: Boolean, controlsShown: Boolean): Boolean = supported && controlsShown
 
     /** Brings the access in step with the setting. True when it is held afterwards. Never throws. */
     suspend fun sync(context: Context): Boolean {

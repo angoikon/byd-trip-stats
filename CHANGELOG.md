@@ -18,6 +18,8 @@
 >
 > **Plug-in hybrid owners can now help make the app's hybrid figures right.** With *Enable compatibility probing* on (*Settings → App → Vehicle Compatibility*), trips on a DiLink-3 PHEV record whether the car is driving on electricity or with its engine, the engine's rpm and the EV/HEV mode as the car reports it, and `diag.log` notes them, so a few drives and one log show what a DM-i really reports. With probing off, as it is unless you turn it on, nothing is recorded. Nothing changes on screen yet.
 >
+> **The 2026 Atto 3 Premium is now supported**, on its DiLink 50F head unit (BYD's *DiLink 5.1*): the app has the car's right figures, starts by itself when the head unit does, and its music controls follow every player.
+>
 > **Home Assistant now gets the battery's current on DiLink 3 cars, and whether the AC compressor is on**, enough to see what the AC and the electronics draw while the car is parked.
 >
 > **A trip that ends on a charger now ends where you plugged in**, even with the car left on, so it no longer shows the battery fuller at the end than at the start. **A trip can also end after a set time in P with the car still on**, for those who park without switching off: *Settings → Preferences → Trip recording*. It is off unless you turn it on, and DiLink 5 cars don't have it.
@@ -25,6 +27,8 @@
 > **The built-in Tailscale is updated to version 1.106.7**, with Tailscale's security fixes since 1.102.4, so the Tailscale admin console no longer marks the car *Security update available*. There is nothing to do: after the update the car switches to the new version by itself and keeps its name, its address and its HTTPS link. **Settings → Tailscale now shows the version the car is running**, to set beside what the admin console says.
 >
 > **On DiLink-5, the app no longer has any switch-off routine that asks the car to wake.** The one it had was meant for DiLink-3, and it probably never ran on a DiLink-5 car, but now it can't. **A switch that doesn't apply, such as *Wi-Fi keepalive* outside *Always On*, now looks like the others, dimmed**, rather than like a different control.
+>
+> **The compatibility probe now names the head unit's software version**, so a report from a car says which BYD release it came from.
 >
 > **On Essentials, the range on the top card is no longer cut off** on plug-in hybrids, or in split screen in languages with longer words.
 
@@ -62,16 +66,23 @@
 
   Nothing changes on screen yet. These readings are there to settle what a DM-i really reports before the hybrid trip breakdown and range rely on it. For one, no DM-i has yet shown that it numbers its EV and HEV modes the way the app assumes; a Shark 6 did. On DiLink 5 the app reads nothing new: with probing on, trips keep the energy mode as the car reports it, and the `PHEV` lines show what DiLink 5 already reads. Probing is off unless you turn it on, and then a PHEV reads and records none of this; switching it off mid-drive stops it within a second. Battery-electric cars read and record nothing new.
 
+- **The 2026 Atto 3 Premium, on DiLink 50F** — this head unit, which BYD calls *DiLink 5.1*, runs Android 13 and uses the `dilink3` build. An owner's log shows instant speed, gear and power, the odometer, tyre pressures, cell voltages and the battery's current all arriving as on DiLink 3; the battery's health hasn't been seen yet. Three things are new:
+  - **The car's figures** — *Atto 3 Premium* was in the list of cars as a front-wheel-drive car with 150 kW, which was a guess. It is the rear-wheel-drive car it really is: 230 kW, 74.88 kWh, 1,880 kg and 510 km WLTP, with the picture of the current body. If you had picked it, it is corrected by itself. If you had picked *Atto 3 EVO Design*, its figures are the same, so changing it is optional.
+  - **The app starts with the head unit** in *Always On*, also when it restarts while the car is off, as on DiLink 3. Until now nothing started the app after such a restart until you opened it, so a drive before that wasn't recorded. For this the app gives itself *Notification access* through its ADB connection; it reads no notifications.
+  - **The music controls follow every player**, not only Spotify. Choosing the source and the radio's favourites remain DiLink 3 only for now.
+
 - **MQTT and Home Assistant: battery current and AC compressor on DiLink 3** ([#44](https://github.com/angoikon/byd-trip-stats/issues/44)) — **Battery Total Current** (`battery_total_current`) had a sensor on every car but a value only on DiLink 5. DiLink 3 cars now fill it too: amps, positive while the battery is being used and negative while it charges or recuperates. Multiplied by the battery's voltage it gives the power to a fraction of a kW, so with the car standing still it shows what the AC and the electronics draw. On a Seal's recorded trips it adds up to within 1% of the car's own energy counter. Each update carries the average since the one before, as the AC draws its power in short bursts that single readings mostly miss. A new sensor, **AC Compressor** (`ac_compressor_on`), says whether the AC compressor is on, not how hard it works; with the car off it reads off. aimanzaidd asked for both.
   - ABRP gets the current from DiLink 3 cars too, as it already did from DiLink 5.
   - On DiLink 5 the current is unchanged, and the new sensor stays *Unknown*, as its reading there can't be trusted.
-  - `diag.log` notes the first reading of each after a start.
+  - `diag.log` notes the first reading of each after a start, and each time the compressor turns on or off.
 
 - **End a trip after a set time in P** ([#45](https://github.com/angoikon/byd-trip-stats/issues/45)) — *Settings → Preferences → Trip recording → End trip after time in P* takes a number of minutes. Once the car has stood in P, switched on, for that long, the trip ends where and when it was put in P, and the next drive starts a new one. The time spent standing isn't part of either trip. A charging stop longer than the set time ends the trip too. It is off by default, so a trip still continues until the car is switched off, and a settings backup carries it. DiLink 5 reports no gear, so the setting isn't there. aimanzaidd asked for it.
 
 - **Settings → Tailscale shows the Tailscale version** — once the car is connected, a line under its address reads *Tailscale 1.106.7*: the version of Tailscale running on the car, the number the admin console shows on its Machines page. It comes from the running daemon, not from the copy inside the app, so a car still running an older daemon after an update shows the older number. `diag.log` records it too, on the `start:` lines (`version=1.106.7`), including the version a restart replaces.
 
 ### Changed
+
+- **The compatibility probe has the head unit's software version** — the file made with *Enable compatibility probing* now holds BYD's version as the car's own settings show it, such as `13.1.33.2606100.1`, and the version of the MCU, the chip that powers the head unit. Cars of the same model can behave differently from one BYD release to the next, so this saves asking.
 
 - **Tailscale 1.102.4 → 1.106.7** — the Tailscale built into the app (for remote access to the web companion and ADB) is rebuilt from Tailscale's 1.106.7 release, with the same trimmed set of features as before. Tailscale has published security bulletins TS-2026-011 to TS-2026-019 since 1.102.4, and the admin console flags every machine still on an older version. Only one of them reached the app's build: **TS-2026-013**, eMudhra certificates whose private keys leaked and that were still trusted, fixed in the newer Go the daemon is now built with. That affects the daemon's own encrypted connections, such as the one that fetches the HTTPS certificate; the traffic between your devices was never at risk. The others don't apply: Tailscale SSH and the Kubernetes parts aren't in the app's build, the car is no subnet router, and the two `tailscale serve` issues need a set-up the app doesn't use.
   - After the update, the app replaces the daemon at its next start and restarts it once, so the car drops off your tailnet for a few seconds. If you are connected to the car over Tailscale at that moment, through the web companion or `adb connect`, reconnect.

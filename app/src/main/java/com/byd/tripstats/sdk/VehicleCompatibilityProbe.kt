@@ -515,7 +515,8 @@ object VehicleCompatibilityProbe {
      *   "schema": 4,
      *   "capturedAt": "...",
      *   "androidBuild": "...",
-     *   "platform": { "flavor": "...", "vehicleType": "...", "sdkInt": 34,   // schema 4
+     *   "platform": { "flavor": "...", "vehicleType": "...", "softwareVersion": "13.1.33.2606100.1",
+     *                 "mcuVersion": "...", "sdkInt": 34,   // schema 4
      *                 "bydautoPermissions": { ... } },
      *   "deviceClasses": { "climate": "...", ... },
      *   "deviceSnapshots": { "climate": { ... }, "phev-sweep": { ... },
@@ -586,6 +587,8 @@ object VehicleCompatibilityProbe {
         val obj = JSONObject()
         obj.put("flavor", BuildConfig.FLAVOR.ifEmpty { "none" })
         obj.put("vehicleType", DiLink5Platform.vehicleType.ifEmpty { "unset" })
+        obj.put("softwareVersion", DiLink5Platform.softwareVersion.ifEmpty { "unset" })
+        obj.put("mcuVersion", DiLink5Platform.mcuVersion.ifEmpty { "unset" })
         obj.put("sdkInt", Build.VERSION.SDK_INT)
         obj.put("isDiLink5", DiLink5Platform.isDiLink5)
         obj.put("blindSweepUnsafe", DiLink5Platform.blindSweepUnsafe)

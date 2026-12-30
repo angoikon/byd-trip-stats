@@ -37,16 +37,20 @@ A BYD with one of these head units, BEV or PHEV:
 |---|---|---|---|
 | **DiLink 3.0** | Seal, Dolphin, Atto 3, Seal U, Seagull, Han, Tang and most others | 10 | `dilink3` |
 | **DiLink 5.0** | Sealion 7, Shark 6 | 11 | `dilink5` — see [**Running on DiLink 5.0**](docs/DILINK5.md) |
+| **DiLink 50F** (*DiLink 5.1*) | Atto 3 Premium (2026) | 13 | `dilink3` |
 | **DiLink 100** | Atto 3 EVO | 14 (Android Automotive) | `dilink3` |
 
 - **Atto 3 EVO:** install the `dilink3` APK, not `dilink5`. The screen says *DiLink 5.0 UI*, but that is
   the interface version; the head unit underneath is DiLink 100, a different platform. Speed, gear,
   power, battery level, range, charging, outside temperature and trip distance work there; the
   odometer, tyre pressures and the battery's health and cell readings can't be read yet.
+- **Atto 3 Premium (2026):** the `dilink3` APK too, although BYD calls the head unit DiLink 5.1. Speed,
+  gear, power, battery level, odometer, tyre pressures, cell voltages and battery current work there as
+  on DiLink 3; the battery's health hasn't been seen yet.
 
 ### Installation
 
-1. Download the latest signed APK from the [**Releases**](https://github.com/angoikon/byd-trip-stats/releases) tab — `dilink5` on a DiLink 5.0 car, `dilink3` on every other car, the Atto 3 EVO included
+1. Download the latest signed APK from the [**Releases**](https://github.com/angoikon/byd-trip-stats/releases) tab — `dilink5` on a DiLink 5.0 car, `dilink3` on every other car, the Atto 3 EVO and the 2026 Atto 3 Premium included
 2. On your DiLink unit, open the APK, enable installation from unknown sources and follow the on-screen prompt to install
 3. Launch BYD Trip Stats, grant permissions for saving data to your car's internal storage
 4. On first launch, select your BYD model and allow the app to finish initial setup
@@ -345,7 +349,7 @@ All except the web companion are opt-in, and any of them can be disabled without
 | Maps | OpenStreetMap (OSMDroid) | Tiles cached on the car after the first download |
 | Optional outbound connections | ABRP, HiveMQ MQTT client, Telegram Bot API, embedded Tailscale daemon | Disabled by default; used only when configured |
 | Build | Gradle KTS | ProGuard release build, signed APK pipeline |
-| Min SDK | API 29 (Android 10) | DiLink 3.0; DiLink 5.0 runs Android 11, DiLink 100 Android 14 |
+| Min SDK | API 29 (Android 10) | DiLink 3.0; DiLink 5.0 runs Android 11, DiLink 50F Android 13, DiLink 100 Android 14 |
 
 ---
 
@@ -537,7 +541,7 @@ See [Issues](https://github.com/angoikon/byd-trip-stats/issues) for full list.
 ## ❓ FAQ
 
 ### Q: Does this work with other BYD EVs?
-**A:** Yes. Any DiLink 3 car works with the `dilink3` build, DiLink 5 cars (Sealion 7, Shark 6) with the `dilink5` build, and the Atto 3 EVO (DiLink 100) with the `dilink3` build. A few readings aren't available on DiLink 5 and DiLink 100; see [Requirements](#requirements).
+**A:** Yes. Any DiLink 3 car works with the `dilink3` build, DiLink 5 cars (Sealion 7, Shark 6) with the `dilink5` build, and the Atto 3 EVO (DiLink 100) and the 2026 Atto 3 Premium (DiLink 50F) with the `dilink3` build. A few readings aren't available on DiLink 5 and DiLink 100; see [Requirements](#requirements).
 
 ### Q: Will this drain my car's 12V battery?
 **A:** It uses your 12V which is always being charged via your high-voltage EV battery. Very minimal battery impact.

@@ -119,6 +119,15 @@ class CarCatalogTest {
             330, awd.frontMotorRatedKw!! + awd.rearMotorRatedKw!!)
     }
 
+    /** Its first entry was a guess with front-wheel drive; the id stays, for anyone who picked it. */
+    @Test fun `the Atto 3 Premium is the EVO Design under another name`() {
+        assertEquals(
+            CarCatalog.BYD_ATTO_3_EVO_DESIGN.copy(id = "BYD_ATTO_3_PREMIUM", displayName = "Atto 3 Premium"),
+            CarCatalog.allCars.single { it.id == "BYD_ATTO_3_PREMIUM" },
+        )
+        assertEquals(Drivetrain.RWD, CarCatalog.BYD_ATTO_3_PREMIUM.drivetrain)
+    }
+
     @Test fun `both Sealion 7 AWD trims are dual-motor`() {
         listOf(CarCatalog.BYD_SEALION_7_DESIGN, CarCatalog.BYD_SEALION_7_PERFORMANCE).forEach { car ->
             assertEquals("${car.id} should be AWD", Drivetrain.AWD, car.drivetrain)

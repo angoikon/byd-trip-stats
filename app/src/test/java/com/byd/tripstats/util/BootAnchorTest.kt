@@ -7,14 +7,14 @@ import org.junit.Test
 
 /**
  * Unit tests for [BootAnchor.shouldHoldAccess] — when the DiLink-3 boot listener holds notification
- * access. Only Always On on DiLink-3 proper: Minimal and Deep Sleep must stay dark while parked, and
+ * access. Only Always On, on DiLink-3 proper and DiLink 50F: Minimal and Deep Sleep must stay dark while parked, and
  * other platforms don't have BYD's QuickBoot.
  */
 class BootAnchorTest {
 
     @Test
     fun `DiLink-3 in Always On holds access`() {
-        assertTrue(BootAnchor.shouldHoldAccess(classicDiLink3 = true, mode = OffStateMode.ENABLED))
+        assertTrue(BootAnchor.shouldHoldAccess(hasQuickBoot = true, mode = OffStateMode.ENABLED))
     }
 
     @Test
@@ -24,7 +24,7 @@ class BootAnchorTest {
     }
 
     @Test
-    fun `never outside DiLink-3`() {
+    fun `never where there is no QuickBoot`() {
         OffStateMode.values().forEach { assertFalse(BootAnchor.shouldHoldAccess(false, it)) }
     }
 }

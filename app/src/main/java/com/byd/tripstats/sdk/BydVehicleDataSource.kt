@@ -1382,7 +1382,7 @@ class BydVehicleDataSource(context: Context) {
     /** The same readings added up over time, for MQTT's average. Never fed on DiLink 5. */
     val packCurrentMeter = PackCurrentMeter()
     private var packCurrentLogged = false
-    private var acCompressorLogged = false
+    private var acCompressorLogged: Int? = null
     private val _statisticBatterySoh      = MutableStateFlow<Double?>(null)
     private val _statisticSocBms          = MutableStateFlow<Double?>(null)
     private val _statisticAvailPower      = MutableStateFlow<Double?>(null)
@@ -5164,9 +5164,10 @@ class BydVehicleDataSource(context: Context) {
 
         val hvacEstimatedKw = estimateHvacKw(compressorMode, ptcPreheat, tecTempRaw, ambientTempC)
 
-        if (compressorMode != null && !acCompressorLogged) {
-            acCompressorLogged = true
-            DiagLog.event(appContext, TAG, "AC compressor: first reading $compressorMode")
+        // Every change, with the current at that moment, so a tester's log can show an AC on/off test.
+        if (compressorMode != null && compressorMode != acCompressorLogged) {
+            DiagLog.event(appContext, TAG, "AC compressor: ${acCompressorLogged ?: "first reading"} → $compressorMode, battery current ${packCurrentAmps ?: "-"} A")
+            acCompressorLogged = compressorMode
         }
 
         val hvacChanged = compressorMode != _vehicleSnapshot.value.acCompressorMode ||

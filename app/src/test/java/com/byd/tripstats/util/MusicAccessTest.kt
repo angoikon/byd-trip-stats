@@ -10,14 +10,14 @@ import javax.xml.parsers.DocumentBuilderFactory
 /** When the music controls hold notification access, and that holding it can't wake the app. */
 class MusicAccessTest {
 
-    @Test fun `held on DiLink-3 while the controls are shown`() {
-        assertTrue(MusicAccess.shouldHoldAccess(classicDiLink3 = true, controlsShown = true))
-        assertFalse(MusicAccess.shouldHoldAccess(classicDiLink3 = true, controlsShown = false))
-        assertFalse(MusicAccess.shouldHoldAccess(classicDiLink3 = false, controlsShown = true))
+    @Test fun `held where supported, while the controls are shown`() {
+        assertTrue(MusicAccess.shouldHoldAccess(supported = true, controlsShown = true))
+        assertFalse(MusicAccess.shouldHoldAccess(supported = true, controlsShown = false))
+        assertFalse(MusicAccess.shouldHoldAccess(supported = false, controlsShown = true))
     }
 
     // An enabled listener is started by Android after every switch-off and boot: Deep Sleep would never sleep.
-    @Test fun `its listener is switched off in the manifest, and only DiLink-3 has it`() {
+    @Test fun `its listener is switched off in the manifest, and only the dilink3 build has it`() {
         assertEquals("false", listenerEnabled("src/dilink3/AndroidManifest.xml"))
         assertEquals(null, listenerEnabled("src/main/AndroidManifest.xml"))
         assertEquals(null, listenerEnabled("src/dilink5/AndroidManifest.xml"))

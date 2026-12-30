@@ -25,8 +25,11 @@ import kotlinx.coroutines.sync.withLock
  *
  * Granted only in Always On, the one mode meant to keep running while parked: in Deep Sleep the
  * listener would restart the app after every switch-off and every boot, and that mode is meant to
- * stay dark — so leaving Always On withdraws it (a stored Minimal runs as Deep Sleep). Only on DiLink-3 proper (not DiLink-5, which
- * doesn't ship the listener, nor a newer Android such as DiLink-100, which has no QuickBoot).
+ * stay dark — so leaving Always On withdraws it (a stored Minimal runs as Deep Sleep).
+ *
+ * Only on DiLink-3 proper and DiLink 50F, which has QuickBoot too: there, nothing started the app after
+ * a cold boot, and the first 47 km of a morning went unrecorded (Atto 3 Premium, 2026-12-30). Not on
+ * DiLink-5, which doesn't ship the listener, nor on DiLink-100, which has no QuickBoot.
  *
  * [sync] also keeps [MusicAccess] in step, which has a listener of its own and holds in Deep Sleep too.
  *
@@ -39,8 +42,8 @@ object BootAnchor {
     const val COMPONENT = "com.byd.tripstats/com.byd.tripstats.service.BootAnchorListenerService"
 
     /** Whether the boot listener should hold notification access. */
-    fun shouldHoldAccess(classicDiLink3: Boolean, mode: OffStateMode): Boolean =
-        classicDiLink3 && mode == OffStateMode.ENABLED
+    fun shouldHoldAccess(hasQuickBoot: Boolean, mode: OffStateMode): Boolean =
+        hasQuickBoot && mode == OffStateMode.ENABLED
 
     suspend fun sync(context: Context) {
         runCatching { syncInternal(context.applicationContext) }
@@ -49,8 +52,8 @@ object BootAnchor {
     }
 
     private suspend fun syncInternal(app: Context) {
-        val classic = !DiLink5Platform.isDiLink5 && !DiLink5Platform.isPostDiLink3
-        setAccess(app, COMPONENT, shouldHoldAccess(classic, PreferencesManager(app).offStateMode.first()), "the boot listener")
+        val hasQuickBoot = DiLink5Platform.isClassicDiLink3 || DiLink5Platform.isDiLink50F
+        setAccess(app, COMPONENT, shouldHoldAccess(hasQuickBoot, PreferencesManager(app).offStateMode.first()), "the boot listener")
     }
 
     private val accessLock = Mutex()
